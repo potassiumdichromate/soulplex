@@ -342,3 +342,43 @@ def test_feedback_counts_people_not_repeated_submissions(client, login):
         )
     login("operator")
     assert client.get("/api/admin").json()["metrics"]["outcome_responses"] == 1
+
+
+PROFILE_FIELDS = ("name", "age", "city", "gender", "seeking", "age_min", "age_max", "intent", "contact", "discovery")
+
+
+def test_new_member_can_turn_on_discovery_without_operator(client):
+    """A fresh account with a verified email can switch discovery on itself; no operator step is needed."""
+    r = client.post("/api/auth/register", json=REG)
+    assert r.status_code == 200, r.text
+    uid = r.json()["user"]["id"]
+    client.headers["X-CSRF-Token"] = r.json()["csrf"]
+    body = {k: REG[k] for k in PROFILE_FIELDS}
+
+    # unverified email: turning discovery on is refused
+    assert client.put("/api/profile", json=body).status_code == 409
+
+    with SessionLocal() as db:
+        db.get(User, uid).email_verified = True
+        db.commit()
+    r = client.put("/api/profile", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["discovery"] is True
+    with SessionLocal() as db:
+        assert db.get(User, uid).verified is False  # never touched by an operator
+
+
+def test_profile_saves_while_discovery_already_on(client):
+    """Once discovery is on (e.g. switched on automatically), later profile saves keep working."""
+    r = client.post("/api/auth/register", json=REG)
+    uid = r.json()["user"]["id"]
+    client.headers["X-CSRF-Token"] = r.json()["csrf"]
+    with SessionLocal() as db:
+        account = db.get(User, uid)
+        account.discovery = True
+        account.email_verified = False
+        db.commit()
+    body = {**{k: REG[k] for k in PROFILE_FIELDS}, "name": "Samira"}
+    r = client.put("/api/profile", json=body)
+    assert r.status_code == 200, r.text
+    assert r.json()["name"] == "Samira"

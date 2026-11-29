@@ -471,10 +471,10 @@ def profile(
 ):
     u = me(request, db, True)
     validate_profile(body)
-    if body.discovery and (not u.verified or not u.email_verified):
-        raise HTTPException(
-            409, "An operator must verify your eligibility before discovery opens."
-        )
+    # Discovery needs a verified email, the same rule date_ready() and discovery_blocker() use.
+    # Only check when switching it on: a save that keeps discovery as it is must always work.
+    if body.discovery and not u.discovery and not u.email_verified:
+        raise HTTPException(409, "Verify your email before turning on discovery.")
     values = body.model_dump()
     changed = any(getattr(u, key) != value for key, value in values.items())
     for key, value in values.items():

@@ -1,6 +1,7 @@
 import os, tempfile
 from pathlib import Path
 
+os.environ["SOULPLEX_SKIP_DOTENV"] = "1"  # a developer's .env must not leak into tests
 os.environ["DATABASE_URL"] = "sqlite:///" + str(Path(tempfile.mkdtemp()) / "test.db")
 os.environ["APP_ENV"] = "development"
 os.environ["APP_ORIGIN"] = "http://testserver"

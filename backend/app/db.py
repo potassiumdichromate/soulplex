@@ -31,6 +31,8 @@ class Base(DeclarativeBase):
 
 
 def _load_dotenv():
+    if os.environ.get("SOULPLEX_SKIP_DOTENV"):  # tests run with their own environment
+        return
     root = Path(__file__).resolve().parents[2]
     for path in (root / ".env", root / "backend" / ".env"):
         if not path.is_file():

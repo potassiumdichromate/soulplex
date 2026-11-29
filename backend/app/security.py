@@ -8,6 +8,8 @@ from .db import AuthSession, User, Quota, Event
 
 def _load_dotenv():
     """Load the project .env without overriding variables already set in the process."""
+    if os.environ.get("SOULPLEX_SKIP_DOTENV"):  # tests run with their own environment
+        return
     root = Path(__file__).resolve().parents[2]
     for path in (root / ".env", root / "backend" / ".env"):
         if not path.is_file():
