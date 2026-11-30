@@ -11,6 +11,7 @@ from sqlalchemy import (
     UniqueConstraint,
     event,
     inspect,
+    or_,
     select,
     update,
     text,
@@ -405,7 +406,7 @@ class AiUsage(Base):
     total_tokens: Mapped[int] = mapped_column(Integer, default=0)
 
 
-SCHEMA = 10
+SCHEMA = 11
 
 
 class SchemaVersion(Base):
@@ -450,8 +451,26 @@ def init_db():
             Base.metadata.create_all(conn, tables=[AiUsage.__table__])
             conn.execute(update(SchemaVersion).values(version=10))
             version = 10
+        if version == 10:
+            _close_outdated_dates(conn)
+            version = 11
         if version != SCHEMA:
             raise RuntimeError(f"Unsupported schema version {version!r}; expected {SCHEMA}.")
+
+
+def _close_outdated_dates(conn):
+    """v10 -> v11: dates now go out of date only when something they shared is withdrawn. Every date that was
+    already out of date stays closed, because the record doesn't say whether consent was the reason."""
+    current = lambda person: select(User.memory_version).where(User.id == person).scalar_subquery()  # noqa: E731
+    conn.execute(
+        update(Scene)
+        .where(
+            Scene.status == "completed",
+            or_(Scene.a_version != current(Scene.a), Scene.b_version != current(Scene.b)),
+        )
+        .values(a_version=-1)
+    )
+    conn.execute(update(SchemaVersion).values(version=11))
 
 
 def _upgrade_v1(conn):

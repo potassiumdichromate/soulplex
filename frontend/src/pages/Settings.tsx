@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Download, Trash2, LogOut, Mail, Save, ShieldCheck, Ban, Check, RotateCcw } from "lucide-react";
 import { api, STATIC } from "../api";
 import { useStore } from "../store";
@@ -11,10 +11,13 @@ const GENDERS = [
   ["man", "Men"],
   ["nonbinary", "Non-binary people"],
   ["self-described", "People who self-describe their gender"],
+  ["prefer_not", "People who prefer not to say"],
 ];
+/** A twin can't date without both of these. */
+const NEEDED = ["allow_matching", "allow_virtual_interactions"];
 
 export function Settings() {
-  const { user, setUser, perform, busy, load, logout, notify } = useStore();
+  const { user, setUser, perform, busy, load, logout, notify, arg } = useStore();
   const [p, setP] = useState({ ...user! });
   const [pw, setPw] = useState("");
   const [delAsk, setDelAsk] = useState(false);
@@ -26,6 +29,11 @@ export function Settings() {
     api<{ grants: Record<string, boolean> }>("/privacy/permissions").then((p) => setGrants(p.grants)).catch(() => {});
   }, [user?.id]);
   useEffect(() => setP({ ...user! }), [user]);
+  // "Allow virtual dates" on the checklist links straight to the permissions
+  const center = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (arg === "permissions" && perms.length) center.current?.scrollIntoView({ block: "start" });
+  }, [arg, perms.length]);
   const set = (k: string, v: unknown) => setP({ ...p, [k]: v });
   return (
     <Panel wide>
@@ -50,7 +58,7 @@ export function Settings() {
             });
             setUser(updated);
             await load();
-          }, "Saved. Earlier dates are refreshed so nothing outdated unlocks contact.");
+          }, "Saved.");
         }}
       >
         <h3>Profile &amp; preferences</h3>
@@ -138,20 +146,24 @@ export function Settings() {
         </button>
       </form>
 
-      <section className="glass card">
+      <section className="glass card" ref={center}>
         <h3>Twin Permission Center</h3>
         <p className="fine">Optional uses stay off until you turn them on. Revoking stops new virtual dates.</p>
         {perms.map((c) => (
           <label key={c.id} className="switch big">
             <input type="checkbox" checked={!!grants[c.id]} onChange={(e) => setGrants({ ...grants, [c.id]: e.target.checked })} />
             <i />
-            <span>{c.label}</span>
+            <span>
+              {c.label}
+              {NEEDED.includes(c.id) && <small className="fine"> Needed for dates.</small>}
+            </span>
           </label>
         ))}
         <div className="btn-row">
           <button className="btn primary sm" type="button" disabled={busy} onClick={() => perform(async () => {
             const saved = await api<{ grants: Record<string, boolean> }>("/privacy/permissions", "PUT", { grants });
             setGrants(saved.grants);
+            await load();
           }, "Permissions saved.")}>Save permissions</button>
           <button className="btn ghost sm" type="button" disabled={busy} onClick={() => perform(async () => {
             await api("/privacy/revoke", "POST");

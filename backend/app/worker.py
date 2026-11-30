@@ -3,7 +3,7 @@
 import asyncio, time, os, logging
 from sqlalchemy import select, update
 from .db import SessionLocal, Scene, User, init_db
-from .domain import scene_ok, stale, actor_data
+from .domain import scene_ok, stale, withdrawn, actor_data
 from .ai import run_dialogue, ProviderError
 from . import minds
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
@@ -47,7 +47,7 @@ async def process_one():
             return True
         scene = db.get(Scene, sid)
         a, b = db.get(User, scene.a), db.get(User, scene.b)
-        if not scene_ok(db, scene, a, b) or stale(scene, a, b):
+        if not scene_ok(db, scene, a, b) or stale(db, scene, a, b):
             scene.status = "failed"
             scene.dedupe_key = None
             scene.error = "Profiles changed. Start a fresh experience."
@@ -69,10 +69,6 @@ async def process_one():
         venue = scene.venue
         sid = scene.id
     try:
-        if not aa["facts"] or not bb["facts"]:
-            raise ProviderError(
-                "Both representatives need approved shareable memories."
-            )
         engine_note = await _check_cognition(aa, bb)
         output, tokens = await asyncio.wait_for(
             run_dialogue(venue, aa, bb, sid),
@@ -103,7 +99,7 @@ async def process_one():
             if not s:
                 return True
             a, b = db.get(User, s.a), db.get(User, s.b)
-            if not scene_ok(db, s, a, b) or stale(s, a, b):
+            if not scene_ok(db, s, a, b) or stale(db, s, a, b) or withdrawn(db, output):
                 s.status = "failed"
                 s.dedupe_key = None
                 s.error = "Consent or memory changed during the experience."

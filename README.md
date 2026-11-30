@@ -44,7 +44,7 @@ The database persists in a named volume across restarts. The default port is bou
 
 ### Memory means personal context, not model-weight training
 
-An answer becomes a **private proposal**, not an automatically verified fact. Its owner approves and chooses whether it may be shared. That version is retrieved for the next relevant request. Editing or withdrawing memory invalidates earlier scenes and closes their contact reveal. Agent-generated dialogue never trains a person's memory. Private date feedback is saved for evaluation; it does not silently change preferences.
+An answer becomes a **private proposal**, not an automatically verified fact. Its owner approves and chooses whether it may be shared. That version is retrieved for the next relevant request. Withdrawing or rewording something a date shared hides that date and closes its contact reveal. New facts, private edits and profile edits that still fit leave it open. Withdrawing consent, a suspension or a block closes it for good. Agent-generated dialogue never trains a person's memory. Private date feedback is saved for evaluation; it does not silently change preferences.
 
 ### Honest release status
 

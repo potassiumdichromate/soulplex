@@ -53,6 +53,10 @@ export type User = {
   verified: boolean;
   email_verified: boolean;
   age_verified?: boolean;
+  /** The starter questions are answered (the deeper lifestyle profile also counts). */
+  starter_done?: boolean;
+  /** Matching and virtual dates are both allowed: without them the server refuses every date. */
+  dates_allowed?: boolean;
   synthetic: boolean;
   role: string;
   memory_version: number;

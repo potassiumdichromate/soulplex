@@ -14,14 +14,14 @@ function greeting() {
 }
 
 export function ExploreButton({ big = false }: { big?: boolean }) {
-  const { perform, busy, loadScenes, notify, blocker } = useStore();
+  const { perform, busy, loadScenes, notify } = useStore();
   return (
     <button
       className={"btn primary glow" + (big ? " lg" : "")}
       disabled={busy}
       onClick={() =>
         perform(async () => {
-          if (blocker) throw new Error(blocker);
+          // the stored reason can be out of date, so let the server decide
           const r = await api("/agent/explore", "POST", { count: 3 });
           notify(r.message);
           await loadScenes();
@@ -35,7 +35,7 @@ export function ExploreButton({ big = false }: { big?: boolean }) {
 
 type Step = { done: boolean; label: string; act: () => void; cta?: string };
 
-/** Required steps gate dates (the server checks the same: verified email, a chosen face, discovery on).
+/** Required steps gate dates (the server checks the same: verified email, a chosen face, both date permissions, discovery on).
  *  Optional steps only make the agent a better representative. */
 export function Readiness() {
   const { user, memories, go, openSetup, perform } = useStore();
@@ -54,11 +54,12 @@ export function Readiness() {
       act: () => go("agent", "face"),
     },
   ];
+  required.push({ done: !!user?.dates_allowed, label: "Allow matching and virtual dates", cta: "Review", act: () => go("settings", "permissions") });
   // discovery switches on by itself once they're ready; only ask if they turned it off
   if (user?.email_verified && face.kind && !face.auto && !user?.discovery)
     required.push({ done: false, label: "Turn on discovery so other twins can meet yours", act: () => go("settings") });
   const optional: Step[] = [
-    { done: (user?.about_complete ?? 0) >= 60, label: `Complete your profile (${user?.about_complete ?? 0}%)`, act: () => openSetup(0) },
+    { done: !!user?.starter_done, label: "Answer the starter questions", act: () => openSetup(0) },
     { done: shareable >= 3, label: `Mark 3 things your twin may share on dates (${Math.min(shareable, 3)}/3)`, act: () => go("agent") },
   ];
   if ([...required, ...optional].every((s) => s.done)) return null;
@@ -97,7 +98,7 @@ export function Readiness() {
 
 type Essential = { done: boolean; label: string; cta: string; act: () => void };
 
-/** The five things a twin needs before it can date for you. A countable list, not a score. */
+/** What a twin needs before it can date for you. A countable list, not a score. */
 export function useEssentials(): Essential[] {
   const { user, memories, go, openSetup, perform } = useStore();
   const face = (user?.face ?? {}) as { kind?: string; auto?: boolean };
@@ -105,8 +106,9 @@ export function useEssentials(): Essential[] {
   return [
     { done: !!user?.email_verified, label: "Email verified", cta: "Resend my link", act: () => perform(async () => void (await api("/auth/resend-verification", "POST")), "Verification link sent.") },
     { done: !!face.kind && !face.auto, label: "A face for your twin", cta: "Choose a face", act: () => go("agent", "face") },
-    { done: (user?.about_complete ?? 0) >= 60, label: "Starter questions answered", cta: "Answer the starter questions", act: () => openSetup(0) },
+    { done: !!user?.starter_done, label: "Starter questions answered", cta: "Answer the starter questions", act: () => openSetup(0) },
     { done: known >= 3, label: `3 things your twin knows (${Math.min(known, 3)}/3)`, cta: "Answer a quick question", act: () => go("agent") },
+    { done: !!user?.dates_allowed, label: "Matching and virtual dates allowed", cta: "Allow virtual dates", act: () => go("settings", "permissions") },
     { done: !!user?.discovery, label: "Discovery switched on", cta: "Review discovery", act: () => go("settings") },
   ];
 }

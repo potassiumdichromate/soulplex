@@ -36,6 +36,8 @@ async def interview(text, history, memory, index, mind=None):
 
 
 def _line(i, type_id, me, other, fact, ask):
+    if fact is None:
+        return f"So nice to meet you. I'd love to hear more about {other['name']}."
     quoted = f"“{fact['content'].rstrip('.')}.”"
     question = QUESTIONS_BY_CATEGORY.get(
         ask.get("category", ""), "What matters most to {n}?"
@@ -57,14 +59,14 @@ async def run_dialogue(venue, a, b, scene_id=""):
         stage = spec["stages"][i // 2]
         actor = a if i % 2 == 0 else b
         other = b if actor is a else a
-        fact = actor["facts"][(i // 2) % len(actor["facts"])]
-        nxt = other["facts"][((i + 1) // 2) % len(other["facts"])]
+        fact = actor["facts"][(i // 2) % len(actor["facts"])] if actor["facts"] else None
+        nxt = other["facts"][((i + 1) // 2) % len(other["facts"])] if other["facts"] else {}
         lines.append(
             {
                 "speaker_id": actor["id"],
                 "speaker": actor["name"] + "’s representative",
                 "text": _line(i, type_id, actor, other, fact, nxt)[:1200],
-                "fact_ids": [fact["id"]],
+                "fact_ids": [fact["id"]] if fact else [],
                 "stage": i // 2,
                 "mood": stage["mood"],
             }

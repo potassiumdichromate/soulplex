@@ -219,8 +219,13 @@ function runDialogue(venue: string, a: Actor, b: Actor) {
     const fact = actor.facts[Math.floor(i / 2) % actor.facts.length];
     const ask = other.facts[Math.floor((i + 1) / 2) % other.facts.length];
     const stage = spec.stages[Math.floor(i / 2)];
+    if (!fact) {
+      // nothing it may mention yet: ask and react, claim nothing
+      lines.push({ speaker_id: actor.id, speaker: actor.name + "’s representative", text: `So nice to meet you. I'd love to hear more about ${other.name}.`, fact_ids: [], stage: Math.floor(i / 2), mood: stage.mood });
+      continue;
+    }
     const q = `“${fact.content.replace(/\.$/, "")}.”`;
-    const question = (DQ[ask.category] ?? "What matters most to {n}?").replace("{n}", other.name);
+    const question = (DQ[ask?.category] ?? "What matters most to {n}?").replace("{n}", other.name);
     const tpl: string = i % 2 === 0 ? stage.a : B_LINES[Math.floor(i / 2)];
     const text = tpl.replaceAll("{me}", actor.name).replaceAll("{other}", other.name).replaceAll("{q}", q).replaceAll("{ask}", question).replace(/\s+/g, " ").trim();
     lines.push({ speaker_id: actor.id, speaker: actor.name + "’s representative", text, fact_ids: [fact.id], stage: Math.floor(i / 2), mood: stage.mood });
@@ -380,6 +385,7 @@ const ownProfile = (u: User) => ({
   face: faceView(u.face, true),
   about: { ...(u.about ?? {}) },
   about_complete: completion(u.about ?? {}),
+  starter_done: true, dates_allowed: true, // the demo has no setup or permission service, so it doesn't ask for them
   auto_accept: u.auto_accept !== false, public_dates: !!u.public_dates, email: u.email, gender: u.gender, seeking: u.seeking, age_min: u.age_min, age_max: u.age_max,
   contact: u.contact, discovery: u.discovery, verified: u.verified, email_verified: u.email_verified, role: u.role, memory_version: u.memory_version,
 });
@@ -406,7 +412,12 @@ const actor = (u: User): Actor => ({
   id: u.id, name: u.name, about: u.about ?? {},
   facts: [...memories(u.id, true)].sort((x, y) => rank(x) - rank(y)).slice(0, 16).map((m) => ({ id: m.id, content: m.content, category: m.category })),
 });
-const stale = (s: Scene, a: User, b: User) => !s.history && (s.a_version !== a.memory_version || s.b_version !== b.memory_version);
+/** A date goes out of date when something it shared is withdrawn or reworded, not on every edit. */
+function withdrawn(output: any) {
+  return (output?.evidence ?? []).some((e: any) => !memories(e.owner_id, true).some((m) => m.content === e.content));
+}
+const stale = (s: Scene, a: User, b: User) =>
+  !s.history && s.status === "completed" && (s.a_version !== a.memory_version || s.b_version !== b.memory_version) && withdrawn(s.output);
 const bump = (u: User) => (u.memory_version += 1);
 function quota(key: string, limit: number) {
   const k = key + ":" + Math.floor(now() / 86400);
@@ -516,14 +527,12 @@ function me(): User {
 }
 function blocker(u: User) {
   if (!u.discovery || !u.verified) return "Complete your profile and turn on discovery in Settings.";
-  if (!memories(u.id, true).length) return "Approve at least one shareable memory first.";
   return "";
 }
 function* partners(u: User) {
   for (const p of [...db.users].sort((x, y) => x.created - y.created)) {
     if (p.city === u.city && p.discovery && p.verified && !p.disabled && p.id !== u.id && eligible(u, p)) {
-      const f = memories(p.id, true);
-      if (f.length) yield [p, f] as const;
+      yield [p, memories(p.id, true)] as const;
     }
   }
 }
@@ -541,7 +550,6 @@ function queueScene(u: User, p: User | undefined, venueIn: string, waive = false
   const venue = chooseType(u, p, venueIn);
   const waivedBy = waive && p && !prefsOk(u, p) ? u.id : null;
   if (!eligible(u, p, waivedBy)) fail(409, "Both people must be eligible, verified and opted in.");
-  if (!memories(u.id, true).length || !memories(p!.id, true).length) fail(409, "Both representatives need approved shareable memories.");
   const existing = db.scenes.find(
     (s) => s.status !== "failed" && s.venue === venue && ((s.a === u.id && s.b === p!.id && s.a_version === u.memory_version && s.b_version === p!.memory_version) || (s.b === u.id && s.a === p!.id && s.b_version === u.memory_version && s.a_version === p!.memory_version)),
   );
@@ -992,6 +1000,7 @@ function route(path: string, method: string, b: Body): any {
   if (path === "/settings" && M_ === "PUT") {
     if (b.auto_accept !== undefined) u.auto_accept = !!b.auto_accept;
     if (b.public_dates !== undefined) u.public_dates = !!b.public_dates;
+    if (typeof b.contact === "string") u.contact = b.contact.trim().slice(0, 160);
     return ownProfile(u);
   }
   if (path.startsWith("/search")) return search(u, new URLSearchParams(path.split("?")[1] ?? ""));
@@ -1002,7 +1011,9 @@ function route(path: string, method: string, b: Body): any {
     if (bl) fail(409, bl);
     const met = new Set<string>();
     for (const s of db.scenes.filter((s) => (s.a === u.id || s.b === u.id) && s.status !== "failed")) {
-      if ((s.a === u.id ? s.a_version : s.b_version) === u.memory_version) met.add(s.a === u.id ? s.b : s.a);
+      const mine = db.parts.find((p) => p.scene_id === s.id && p.user_id === u.id);
+      const open = ["invited", "queued", "running"].includes(s.status) || (s.status === "completed" && !stale(s, user(s.a)!, user(s.b)!) && mine?.decision !== "pass");
+      if (open || (s.a === u.id ? s.a_version : s.b_version) === u.memory_version) met.add(s.a === u.id ? s.b : s.a);
     }
     const own = memories(u.id, true);
     const pool = [...partners(u)].filter(([p]) => !met.has(p.id)).map(([p, f]) => [previewCommon(own, f).length, p] as const).sort((x, y) => y[0] - x[0]);
@@ -1011,7 +1022,7 @@ function route(path: string, method: string, b: Body): any {
       const [id, isNew] = queueScene(u, p, "auto");
       if (isNew) started.push({ id, partner: p.name });
     });
-    return { started, message: started.length ? `Your agent is heading out on ${started.length} date${started.length === 1 ? "" : "s"}.` : met.size ? "Your agent has already met everyone available. Add new traits to see them with fresh eyes." : "No one nearby matches your preferences yet. Try a wider age range or fewer must-haves." };
+    return { started, message: started.length ? `Your twin is heading out on ${started.length} date${started.length === 1 ? "" : "s"}.${own.length ? "" : " It has nothing you've said it may mention yet, so it will keep things light."}` : met.size ? "Your twin has already met everyone available. Check back soon, or teach it something new." : "No one nearby matches your preferences yet. Try a wider age range or fewer must-haves." };
   }
   if ((x = m(/^\/scenes\/([\w-]+)$/))) return sceneData(getScene(x[1], u), u);
   if ((x = m(/^\/scenes\/([\w-]+)\/participation$/))) {

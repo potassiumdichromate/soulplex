@@ -1,11 +1,12 @@
 import hashlib
-from sqlalchemy import select, or_, and_
+from sqlalchemy import select, update, or_, and_
+from sqlalchemy.orm import object_session
 from fastapi import HTTPException
 from .db import User, Memory, Block, Scene, Participation, PersonalityProfile
 from .faces import view as face_view
 from .about import violates, completion
 from .date_types import spot_for
-from .studio import cities_fit, external_allowed, guidance_text, matching_allowed, why_click
+from .studio import cities_fit, external_allowed, guidance_text, matching_allowed, may_start_virtual, starter_done, why_click
 from .personality import shared_levels, style_hints
 
 
@@ -55,6 +56,11 @@ def public_profile(u, revealed=False):
     }
 
 
+def dates_allowed(db, u):
+    """Both permissions a twin needs before it can date: matching and virtual dates."""
+    return bool(db and matching_allowed(db, u) and may_start_virtual(db, u))
+
+
 def own_profile(u):
     return {
         **public_profile(u),
@@ -65,6 +71,8 @@ def own_profile(u):
         "age_verified": bool(getattr(u, "age_verified", False)),
         "identity_status": getattr(u, "identity_status", None) or "unverified",
         "studio": dict(getattr(u, "studio", None) or {}),
+        "starter_done": starter_done(u) or completion(u.about or {}) >= 60,
+        "dates_allowed": dates_allowed(object_session(u), u),
         "public_dates": bool(u.public_dates),
         "email": u.email,
         "gender": u.gender,
@@ -223,13 +231,49 @@ def get_scene(db, sid, user):
     return s, a, b
 
 
-def stale(s, a, b):
-    return s.a_version != a.memory_version or s.b_version != b.memory_version
+CLOSED = -1
+
+
+def close_introductions(db, user_id):
+    """Withdrawn consent or a suspension closes earlier introductions for good, even if the person comes back."""
+    db.execute(
+        update(Scene).where(or_(Scene.a == user_id, Scene.b == user_id)).values(a_version=CLOSED)
+    )
+
+
+def withdrawn(db, output):
+    """True if anything shared on this date is no longer approved, shareable and word for word the same."""
+    shared = {(e.get("owner_id"), e.get("content")) for e in output.get("evidence") or []}
+    if not shared:
+        return False
+    current = db.execute(
+        select(Memory.user_id, Memory.content).where(
+            Memory.user_id.in_({owner for owner, _ in shared}),
+            Memory.status == "approved",
+            Memory.visibility == "shareable",
+        )
+    ).all()
+    return not shared <= {(owner, content) for owner, content in current}
+
+
+def stale(db, s, a, b):
+    """A date is out of date when something it shared was withdrawn or reworded, not whenever either person
+    learns something new or tidies their profile. Eligibility is checked separately, by scene_ok()."""
+    if s.a_version == CLOSED:
+        return True
+    if s.status != "completed":
+        return False  # nothing has been shared yet; the worker reads current facts when it runs
+    if s.a_version == a.memory_version and s.b_version == b.memory_version:
+        return False
+    output = s.output or {}
+    if output.get("dialogue") and "evidence" not in output:
+        return True  # an old record that doesn't say what it shared: stay on the safe side
+    return withdrawn(db, output)
 
 
 def scene_data(db, s, user):
     a, b = db.get(User, s.a), db.get(User, s.b)
-    changed = stale(s, a, b)
+    changed = stale(db, s, a, b)
     parts = db.scalars(
         select(Participation).where(Participation.scene_id == s.id)
     ).all()

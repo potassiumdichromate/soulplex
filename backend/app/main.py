@@ -23,7 +23,7 @@ from .minds import (
 )
 from . import minds as minds_client
 from .mind_sync import enqueue as enqueue_mind, pair_payload, retire as retire_mind
-from .studio import external_allowed
+from .studio import cities_fit, external_allowed, reach
 from .places import valid_city
 from .auth_flow import mail_ready, issue_token, consume_token, send_auth_email
 from .usage import KEEP_DAYS, area as usage_area, route as usage_route, summary as usage_summary
@@ -140,9 +140,9 @@ class Profile(Strict):
     name: str = Field(min_length=1, max_length=40)
     age: int = Field(ge=18, le=100)
     city: str = Field(max_length=60)  # checked against places.CITIES in validate_profile
-    gender: Literal["woman", "man", "nonbinary", "self-described"]
-    seeking: list[Literal["woman", "man", "nonbinary", "self-described"]] = Field(
-        min_length=1, max_length=4
+    gender: Literal["woman", "man", "nonbinary", "self-described", "prefer_not"]
+    seeking: list[Literal["woman", "man", "nonbinary", "self-described", "prefer_not"]] = Field(
+        min_length=1, max_length=5
     )
     age_min: int = Field(ge=18, le=100)
     age_max: int = Field(ge=18, le=100)
@@ -231,6 +231,7 @@ class Respond(Strict):
 class SettingsInput(Strict):
     auto_accept: bool | None = None
     public_dates: bool | None = None
+    contact: str | None = Field(default=None, max_length=160)
 
 
 class Participate(Strict):
@@ -476,7 +477,8 @@ def profile(
     if body.discovery and not u.discovery and not u.email_verified:
         raise HTTPException(409, "Verify your email before turning on discovery.")
     values = body.model_dump()
-    changed = any(getattr(u, key) != value for key, value in values.items())
+    # The twin never sees these two, so saving them must not start a new memory version.
+    changed = any(getattr(u, key) != value for key, value in values.items() if key not in ("contact", "discovery"))
     for key, value in values.items():
         setattr(u, key, value)
     from .faces import apply_auto_face
@@ -485,6 +487,7 @@ def profile(
     if not changed:
         # The profile editor saves on every step. An unchanged save must not start a new
         # memory version, which would send the agent back to people it already met.
+        log(db, u, "profile_and_discovery_updated")
         db.commit()
         return own_profile(u)
     db.execute(
@@ -530,7 +533,10 @@ async def set_about(
         await moderate(t)
     db.rollback()
     u = me(request, db, True)
-    db.execute(delete(Memory).where(Memory.user_id == u.id, Memory.source_id.like("about:%")))
+    about_rows = (Memory.user_id == u.id, Memory.source_id.like("about:%"))
+    # A fact the owner made private stays private when the profile is saved again.
+    kept = dict(db.execute(select(Memory.source_id, Memory.visibility).where(*about_rows)).all())
+    db.execute(delete(Memory).where(*about_rows))
     learned = []
     for key, category, sentence in facts(about):
         learned.append(f"({category}) {sentence}")
@@ -542,7 +548,7 @@ async def set_about(
                 source_quote=sentence,
                 source_id="about:" + key,
                 status="approved",
-                visibility="shareable",
+                visibility=kept.get("about:" + key, "shareable"),
             )
         )
     # Keys the setup flow owns survive a profile edit.
@@ -834,7 +840,7 @@ def eligible_partners(db, u):
     for p in db.scalars(
         select(User)
         .where(
-            User.city == u.city,
+            User.city.in_(reach(u)),
             User.discovery == True,
             User.email_verified == True,
             User.disabled == False,
@@ -986,6 +992,8 @@ def settings(body: SettingsInput, request: Request, db: Session = Depends(get_db
         u.auto_accept = body.auto_accept
     if body.public_dates is not None:
         u.public_dates = body.public_dates
+    if body.contact is not None:
+        u.contact = body.contact.strip()
     db.commit()
     return own_profile(u)
 
@@ -1015,10 +1023,12 @@ def search(
     matches, outside, hidden = [], [], 0
     for p in db.scalars(
         select(User)
-        .where(User.city == u.city, User.discovery == True, User.email_verified == True, User.disabled == False, User.id != u.id)
+        .where(User.city.in_(reach(u)), User.discovery == True, User.email_verified == True, User.disabled == False, User.id != u.id)
         .order_by(User.created)
         .limit(500)
     ):
+        if not cities_fit(u, p):
+            continue  # they only meet people in their own city, so they aren't part of this pool
         if not base_ok(db, u, p) or not prefs_ok(p, u):
             hidden += 1  # their side (or a rule nobody can waive) says no: never shown
             continue
@@ -1051,6 +1061,18 @@ def search(
     return {"matches": matches[:30], "outside": outside[:30], "hidden": hidden, "blocked": False, "reason": ""}
 
 
+def still_open(db, s, u):
+    """A date with this person is under way, waiting for a decision, or already said yes to."""
+    if s.status in ("invited", "queued", "running"):
+        return True
+    if s.status != "completed" or stale(db, s, db.get(User, s.a), db.get(User, s.b)):
+        return False
+    decision = db.scalar(
+        select(Participation.decision).where(Participation.scene_id == s.id, Participation.user_id == u.id)
+    )
+    return decision != "pass"
+
+
 @app.post("/api/agent/explore")
 def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
     """Send my agent out: it picks partners it hasn't met at this memory version."""
@@ -1066,7 +1088,7 @@ def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
     ):
         other = sc.b if sc.a == u.id else sc.a
         mine = sc.a_version if sc.a == u.id else sc.b_version
-        if mine == u.memory_version:
+        if mine == u.memory_version or still_open(db, sc, u):
             met.add(other)
     own = memories(db, u.id, True)
     pool = [
@@ -1089,10 +1111,11 @@ def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
     return {
         "started": started,
         "message": (
-            f"Your agent is heading out on {len(started)} date{'s' if len(started) != 1 else ''}."
+            f"Your twin is heading out on {len(started)} date{'s' if len(started) != 1 else ''}."
+            + ("" if own else " It has nothing you've said it may mention yet, so it will keep things light.")
             if started
             else (
-                "Your agent has already met everyone available. Add new traits to see them with fresh eyes."
+                "Your twin has already met everyone available. Check back soon, or teach it something new."
                 if met
                 else "No one nearby matches your preferences yet. Try a wider age range or fewer must-haves."
             )
@@ -1267,7 +1290,7 @@ def public_date(sid: str, db: Session = Depends(get_db)):
     if not s or s.status not in ("queued", "running", "completed") or not watchable(a, b):
         raise HTTPException(404, "This date is private.")
     lines = []
-    if s.status == "completed" and not stale(s, a, b):
+    if s.status == "completed" and not stale(db, s, a, b):
         names = {a.id: a.name.split()[0], b.id: b.name.split()[0]}
         for l in (s.output or {}).get("dialogue", []):
             lines.append({
@@ -1304,7 +1327,7 @@ async def participate(
 ):
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
-    if s.status != "completed" or stale(s, a, b):
+    if s.status != "completed" or stale(db, s, a, b):
         raise HTTPException(409, "Review a current, completed experience first.")
     if body.decision == "accept" and (
         not body.reviewed or len(body.contribution.strip()) < 5 or not u.contact
@@ -1322,7 +1345,7 @@ async def participate(
     db.rollback()
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
-    if s.status != "completed" or stale(s, a, b):
+    if s.status != "completed" or stale(db, s, a, b):
         raise HTTPException(409, "The experience changed while saving. Please refresh.")
     part = db.scalar(
         select(Participation).where(
@@ -1718,11 +1741,8 @@ def admin_user(
     u.disabled = body.disabled
     if body.identity_status:
         u.identity_status = body.identity_status
-    db.execute(
-        update(User)
-        .where(User.id == u.id)
-        .values(memory_version=User.memory_version + 1)
-    )
+    if body.disabled:
+        close_introductions(db, u.id)
     log(db, operator, "operator_verified_or_suspended", uid)
     db.commit()
     return {"ok": True}

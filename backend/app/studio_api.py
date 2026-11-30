@@ -21,6 +21,7 @@ from .db import (
 from .security import log
 from .places import valid_city
 from .studio import (
+    REQUIRED,
     NOTICE_VERSION,
     CONSENTS,
     SCHEMA_VERSION,
@@ -222,9 +223,11 @@ def save_answer(field_id: str, body: AnswerIn, request: Request, db: Session = D
 @router.post("/onboarding/preview")
 def make_preview(request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
-    lines = preview_lines(_answers(db, user.id))
+    answers = _answers(db, user.id)
+    lines = preview_lines(answers)
     studio = dict(user.studio or {})
-    studio["previewed"] = True
+    if set(REQUIRED) <= {row.field_id for row in answers if row.status == "answered"}:
+        studio["previewed"] = True
     studio["step"] = "preview"
     user.studio = studio
     log(db, user, "studio_preview")
@@ -481,6 +484,8 @@ def put_permissions(body: ConsentIn, request: Request, db: Session = Depends(get
 
 @router.post("/privacy/revoke")
 def revoke(request: Request, db: Session = Depends(get_db)):
+    from .domain import close_introductions
+
     user = _me(request, db, True)
     for row in consents_for(db, user.id):
         if row.purpose != "notice_ack":
@@ -490,6 +495,7 @@ def revoke(request: Request, db: Session = Depends(get_db)):
     user.discovery = False
     _external_changed(db, user, False)
     stopped = cancel_queued(db, user.id)
+    close_introductions(db, user.id)
     user.memory_version += 1
     log(db, user, "consent_revoked")
     db.commit()

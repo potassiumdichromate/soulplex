@@ -469,7 +469,9 @@ function Resonance({ s }: { s: Experience }) {
 }
 
 function YourTurn({ s }: { s: Experience }) {
-  const { perform, busy, loadScenes, user, go } = useStore();
+  const { perform, busy, loadScenes, user, setUser, go } = useStore();
+  const [contact, setContact] = useState("");
+  const needsContact = !user!.contact;
   const [words, setWords] = useState(s.mine.contribution);
   const [next, setNext] = useState(s.mine.next_step);
   const [reportOpen, setReportOpen] = useState(false);
@@ -482,6 +484,7 @@ function YourTurn({ s }: { s: Experience }) {
   const decide = (decision: string) =>
     perform(
       async () => {
+        if (decision === "accept" && needsContact) setUser(await api("/settings", "PUT", { contact: contact.trim() }));
         await api("/scenes/" + s.id + "/participation", "PUT", { reviewed: true, contribution: words, decision, next_step: next });
         await loadScenes();
       },
@@ -567,17 +570,15 @@ function YourTurn({ s }: { s: Experience }) {
               <Coffee size={14} /> Public café
             </button>
           </div>
-          {!user!.contact && (
-            <p className="warn-line">
-              Add a private contact in{" "}
-              <button className="link" onClick={() => go("settings")}>
-                Settings
-              </button>{" "}
-              before you can accept.
-            </p>
+          {needsContact && (
+            <label className="contact-ask">
+              How can {s.partner.name} reach you if it's mutual?
+              <input maxLength={160} autoComplete="off" placeholder="Phone, email or Instagram" value={contact} onChange={(e) => setContact(e.target.value)} />
+              <small>🔒 Private. {s.partner.name} sees it only if you both say yes. You can change it in Settings.</small>
+            </label>
           )}
           <div className="decide">
-              <button className="btn primary" disabled={busy || words.trim().length < 5} onClick={() => decide("accept")}>
+              <button className="btn primary" disabled={busy || words.trim().length < 5 || (needsContact && contact.trim().length < 3)} onClick={() => decide("accept")}>
                 <Heart size={16} /> I'd like to meet
               </button>
             <button className="btn ghost" disabled={busy} onClick={() => decide("pending")}>
@@ -837,7 +838,7 @@ function DateDetail({ s }: { s: Experience }) {
         </Empty>
       ) : s.stale ? (
         <Empty icon={<RefreshCw />} title="This date is out of date">
-          <p>Someone's traits or preferences changed, so the old conversation is hidden and can't unlock contact.</p>
+          <p>Something shared on this date was changed or made private, so the conversation is hidden and can't unlock contact.</p>
           <button className="btn ghost" onClick={() => go("discover")}>
             Start a fresh date
           </button>

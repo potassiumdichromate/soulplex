@@ -413,13 +413,28 @@ def apply_profile(user, answers):
     user.about = about
 
 
+WIDE = ("uae", "nearby")
+
+
+def reach(user):
+    """Every city this person is open to. Wider distances work inside the UAE, where the cities are close together."""
+    if (user.about or {}).get("distance") in WIDE and user.city in UAE:
+        return UAE
+    return {user.city}
+
+
+REQUIRED = ("Q01_gender", "Q01_seeking", "Q01_distance", "Q02")
+
+
+def starter_done(user):
+    """They answered the required starter questions and reached the preview."""
+    return bool((user.studio or {}).get("previewed"))
+
+
 def cities_fit(a, b):
     if a.city == b.city:
         return True
-    dist_a = (a.about or {}).get("distance")
-    dist_b = (b.about or {}).get("distance")
-    both_wide = dist_a in ("uae", "nearby") and dist_b in ("uae", "nearby")
-    return bool(both_wide and a.city in UAE and b.city in UAE)
+    return b.city in reach(a) and a.city in reach(b)
 
 
 def preview_lines(answers):

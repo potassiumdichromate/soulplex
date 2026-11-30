@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, X, Sparkles, ShieldCheck } from "lucide-react";
 import { api } from "../api";
 import { CityPicker } from "../CityPicker";
+import { countryOf } from "../places";
 import { useStore } from "../store";
 import { Wisp } from "../ui";
 
@@ -105,6 +106,8 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
   const id = STEPS[step];
   const field = fieldOf(schema, id);
   const selected = answers[id]?.option_ids ?? [];
+  // twins only travel between cities inside the UAE so far: don't offer a reach that can't work
+  const options = (field?.options ?? []).filter((o) => id !== "Q01_distance" || !["uae", "nearby"].includes(o.id) || countryOf(city) === "United Arab Emirates");
 
   const saveAnswer = (fieldId: string, optionIds: string[], status = "answered", free = note) =>
     perform(async () => {
@@ -122,6 +125,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
   const exit = () =>
     perform(async () => {
       await api("/onboarding/state", "PUT", { step: id, mode });
+      await load();
       onClose();
     }, "Saved. You can resume this step.");
 
@@ -250,7 +254,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
           {field && id !== "ages" && !group && (
             <>
               <div className="w-chips big four">
-                {field.options.map((o) => {
+                {options.map((o) => {
                   const on = other !== null ? o.id === "other" : selected.includes(o.id);
                   return (
                     <button key={o.id} type="button" className={on ? "on" : ""} aria-pressed={on} disabled={busy} onClick={() => {
@@ -320,7 +324,10 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                 <label key={c.id} className="switch big">
                   <input type="checkbox" checked={!!grants[c.id]} onChange={(e) => setGrants({ ...grants, [c.id]: e.target.checked })} />
                   <i />
-                  <span>{c.label}</span>
+                  <span>
+                    {c.label}
+                    {["allow_matching", "allow_virtual_interactions"].includes(c.id) && <small className="fine"> Needed for dates.</small>}
+                  </span>
                 </label>
               ))}
               <button className="btn primary" disabled={busy} onClick={finishPermissions}>Save and finish</button>

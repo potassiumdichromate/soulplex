@@ -92,7 +92,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const load = useCallback(async () => {
     const e = epoch.current;
-    const [mm, cc, ss, chat, ins] = await Promise.all([
+    const [me, mm, cc, ss, chat, ins] = await Promise.all([
+      api("/me"), // answers, permissions and email checks change what the checklist shows
       api("/memories"),
       api("/candidates"),
       api("/scenes"),
@@ -100,6 +101,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       api("/insights"),
     ]);
     if (e !== epoch.current) return;
+    setUser(me.user);
     setMemories(mm);
     setCandidates(cc.candidates);
     setBlocker(cc.blocked ? cc.reason : "");

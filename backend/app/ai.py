@@ -358,7 +358,7 @@ async def run_dialogue(venue, a, b, scene_id=""):
             tokens += cost
             allowed = {f["id"] for f in facts}
             if (
-                not turn.fact_ids
+                (facts and not turn.fact_ids)  # with nothing to share, a twin may only ask and react
                 or not set(turn.fact_ids) <= allowed
                 or contains_contact(turn.text)
             ):

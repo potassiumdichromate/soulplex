@@ -196,11 +196,14 @@ def test_upgrade_from_v1_preserves_existing_scene(tmp_path, monkeypatch):
     raw = sqlite3.connect(path)
     raw.execute("CREATE TABLE schema_version (version INTEGER PRIMARY KEY)")
     raw.execute("INSERT INTO schema_version VALUES (1)")
-    raw.execute("CREATE TABLE users (id VARCHAR PRIMARY KEY)")
+    raw.execute("CREATE TABLE users (id VARCHAR PRIMARY KEY, memory_version INTEGER NOT NULL DEFAULT 1)")
+    raw.execute("INSERT INTO users (id) VALUES ('a'), ('b')")
     raw.execute(
         "CREATE TABLE scenes (id VARCHAR PRIMARY KEY, a VARCHAR, b VARCHAR, venue VARCHAR, status VARCHAR, a_version INTEGER, b_version INTEGER, created FLOAT)"
     )
     raw.execute("INSERT INTO scenes VALUES ('old','a','b','cafe','queued',1,1,1)")
+    raw.execute("INSERT INTO scenes VALUES ('current','a','b','garden','completed',1,1,2)")
+    raw.execute("INSERT INTO scenes VALUES ('outdated','a','b','walk','completed',1,0,3)")
     raw.commit()
     raw.close()
     engine = create_engine("sqlite:///" + str(path))
@@ -213,6 +216,8 @@ def test_upgrade_from_v1_preserves_existing_scene(tmp_path, monkeypatch):
         assert "face" in cols and "about" in cols and "auto_accept" in cols and "public_dates" in cols
         assert "mind_id" in cols and "mind_email" in cols and "studio" in cols and "age_verified" in cols
         assert "waived_by" in [c["name"] for c in inspect(conn).get_columns("scenes")]
+        versions = dict(conn.execute(select(Scene.id, Scene.a_version)).all())
+        assert versions == {"old": 1, "current": 1, "outdated": -1}  # already out of date: stays closed
         row = conn.execute(select(Scene.dedupe_key).where(Scene.id == "old")).scalar()
         assert row == domain.scene_key("a", "b", "cafe", 1, 1)
         assert "email_verified" in [

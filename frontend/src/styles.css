@@ -5592,3 +5592,7 @@ textarea::placeholder {
   .skeleton-list i { animation: none; }
   .home.theatre .home-left, .home.theatre .home-right { transition: none; }
 }
+
+/* asking for a contact at the moment it's needed */
+.contact-ask { display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-2); margin: 4px 0 2px; }
+.contact-ask small { color: var(--ink-3); }
