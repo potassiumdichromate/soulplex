@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 from .db import *
 from .security import *
 from .domain import *
-from .ai import interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
+from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .studio import matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
@@ -26,7 +26,7 @@ from .mind_sync import enqueue as enqueue_mind, pair_payload, retire as retire_m
 from .studio import cities_fit, external_allowed, reach
 from .places import valid_city
 from .auth_flow import mail_ready, issue_token, consume_token, send_auth_email
-from .usage import KEEP_DAYS, area as usage_area, route as usage_route, summary as usage_summary
+from .usage import KEEP_DAYS, log as usage_log, area as usage_area, route as usage_route, summary as usage_summary
 from .usage import flush as flush_usage, flush_forever as flush_usage_forever
 
 
@@ -56,6 +56,7 @@ async def lifespan(app):
             "The site will load. Dates and safety screening wait until those are set."
         )
     init_db()
+    usage_log.info("%s service=web minds=%s", describe(), "on" if minds_enabled() else "off")
     flusher = asyncio.create_task(flush_usage_forever())
     yield
     flusher.cancel()

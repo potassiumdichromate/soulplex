@@ -4,14 +4,14 @@ import asyncio, time, os, logging
 from sqlalchemy import select, update
 from .db import SessionLocal, Scene, User, init_db
 from .domain import scene_ok, stale, withdrawn, actor_data
-from .ai import run_dialogue, ProviderError
+from .ai import describe, run_dialogue, ProviderError
 from . import minds
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
 from .mind_sync import process_outbox
 from .studio import external_allowed
 from .resonance import assess
 from .security import log
-from .usage import area as usage_area, flush as flush_usage, prune as prune_usage
+from .usage import log as usage_log, area as usage_area, flush as flush_usage, prune as prune_usage
 
 logging.basicConfig(level=logging.INFO)
 
@@ -124,7 +124,9 @@ async def process_one():
                     else "The experience could not complete. Please try again."
                 )
                 db.commit()
-        logging.warning("Scene job %s failed (%s)", sid, type(exc).__name__)
+        # The first sentence is always ours. What follows can be the provider's words, so it isn't logged.
+        reason = str(exc).split(". ")[0] if isinstance(exc, ProviderError) else ""
+        logging.warning("Scene job %s failed (%s) %s", sid, type(exc).__name__, reason)
     return True
 
 
@@ -145,6 +147,7 @@ async def _check_cognition(aa, bb):
 
 async def loop():
     init_db()
+    usage_log.info("%s service=worker minds=%s", describe(), "on" if minds_enabled() else "off")
     pruned = 0
     try:
         while True:
