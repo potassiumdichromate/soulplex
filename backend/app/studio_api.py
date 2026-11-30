@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .ai import ProviderError
+from .ai import ProviderError, contains_contact
 from .db import (
     CalibrationRun,
     ConsentRecord,
@@ -18,7 +18,7 @@ from .db import (
     now,
     uid,
 )
-from .security import log
+from .security import log, quota
 from .places import valid_city
 from .studio import (
     REQUIRED,
@@ -41,6 +41,7 @@ from .studio import (
     preview_lines,
     prompt_hash,
     scenario,
+    sharing_off,
     schema,
     shareable_text,
     validate_answer,
@@ -51,8 +52,8 @@ router = APIRouter(prefix="/api")
 
 
 class AnswerIn(BaseModel):
-    option_ids: list[str] = []
-    free_text: str = ""
+    option_ids: list[str] = Field(default=[], max_length=20)
+    free_text: str = Field(default="", max_length=2000)
     status: str = "answered"
     mode: str = "taps"
 
@@ -79,7 +80,7 @@ class ScopeIn(BaseModel):
 
 
 class PreviewIn(BaseModel):
-    lines: list[str] = []
+    lines: list[str] = Field(default=[], max_length=60)
 
 
 class ConsentIn(BaseModel):
@@ -96,18 +97,34 @@ class RepresentIn(BaseModel):
     note: str = ""
 
 
+def _sync(db, user):
+    """What the twin may say changed, so its Mind has to hear about it: also when something was taken back."""
+    from .mind_sync import enqueue
+
+    if user.mind_id and external_allowed(db, user):
+        enqueue(db, user.id, "sync_persona")
+
+
+async def _screen(text):
+    from . import main
+
+    if contains_contact(text):
+        raise HTTPException(422, "Keep contact details out of what your twin knows.")
+    await main.moderate(text)
+
+
 def _external_changed(db, user, allowed):
     """Turning the external provider on wakes or re-enables the Mind; turning it off disables it."""
     from .mind_sync import enqueue
 
     if allowed:
         if user.mind_id:
-            enqueue(db, user.id, "set_enabled", {"enabled": True})
+            enqueue(db, user.id, "set_enabled")
             enqueue(db, user.id, "sync_persona")
         else:
             enqueue(db, user.id, "awaken")
     elif user.mind_id:
-        enqueue(db, user.id, "set_enabled", {"enabled": False})
+        enqueue(db, user.id, "set_enabled")
 
 
 def _me(request, db, mutate=False):
@@ -204,6 +221,7 @@ def save_range(body: RangeIn, request: Request, db: Session = Depends(get_db)):
     user.age_min = body.age_min
     user.age_max = body.age_max
     user.city = body.city
+    _sync(db, user)
     log(db, user, "studio_range", body.city)
     db.commit()
     return {"age_min": user.age_min, "age_max": user.age_max, "city": user.city}
@@ -216,6 +234,8 @@ def save_answer(field_id: str, body: AnswerIn, request: Request, db: Session = D
         if not user.age_verified:
             raise HTTPException(409, "Confirm that you are 18 or older before matching questions.")
     row = _save_answer(db, user, field_id, body)
+    if field_id in ("Q01_gender", "Q01_seeking", "Q02"):
+        _sync(db, user)
     db.commit()
     return answer_view(row)
 
@@ -310,6 +330,7 @@ def fact_scope(field_id: str, body: ScopeIn, request: Request, db: Session = Dep
             linked.status = "approved"
     log(db, user, "fact_scope", field_id)
     user.memory_version += 1
+    _sync(db, user)
     db.commit()
     return answer_view(row)
 
@@ -367,15 +388,15 @@ async def run_twin(scenario_id: str, request: Request, db: Session = Depends(get
         if other.correction and other.correction_status == "approved" and other.scenario_id != scenario_id
     ]
     context = decision_context(scene, facts, corrections)
-    if row.owner_option and row.owner_option in str(context):
-        # Option ids can theoretically collide with fact text. The owner field itself must stay out.
-        pass
     if "owner_option" in context or "owner_why" in context:
         raise HTTPException(500, "The twin prompt was refused because it included the held-out answer.")
+    quota(db, "challenge:" + user.id, 30)
+    db.commit()
     try:
         choice = await independent_answer(scene, context)
     except ProviderError as exc:
         raise HTTPException(503, str(exc)) from exc
+    db.refresh(row)
     row.twin_option = choice.option_id
     row.twin_summary = choice.summary.strip()
     row.twin_locked = now()
@@ -420,13 +441,23 @@ def review_twin(scenario_id: str, body: ReviewIn, request: Request, db: Session 
 
 
 @router.post("/calibration/{scenario_id}/correction")
-def approve_correction(scenario_id: str, request: Request, db: Session = Depends(get_db)):
+async def approve_correction(scenario_id: str, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
     row = db.scalar(
         select(CalibrationRun).where(CalibrationRun.user_id == user.id, CalibrationRun.scenario_id == scenario_id)
     )
     if not row or not row.correction:
         raise HTTPException(404, "There is no correction to approve.")
+    if row.correction_status == "approved":
+        return calibration_view(row)
+    # From here on the twin is guided by this text, so it is checked like anything else it learns.
+    quota(db, "correction:" + user.id, 30)
+    text = row.correction
+    db.commit()
+    await _screen(text)
+    db.refresh(row)
+    if row.correction != text:
+        raise HTTPException(409, "This correction changed. Refresh before approving it.")
     row.correction_status = "approved"
     db.add(
         Memory(
@@ -460,6 +491,7 @@ def get_permissions(request: Request, db: Session = Depends(get_db)):
 def put_permissions(body: ConsentIn, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
     known = {purpose for purpose, _label in CONSENTS}
+    sharing_was_off = sharing_off(db, user.id)
     for purpose, value in body.grants.items():
         if purpose not in known:
             raise HTTPException(422, "Unknown permission.")
@@ -470,8 +502,17 @@ def put_permissions(body: ConsentIn, request: Request, db: Session = Depends(get
         row.granted = bool(value)
         row.notice_version = NOTICE_VERSION
         row.updated = now()
-    if body.grants.get("allow_virtual_interactions") is False:
-        user.auto_accept = False
+    off = {purpose for purpose, value in body.grants.items() if not value}
+    if off & {"allow_virtual_interactions", "allow_matching"}:
+        user.auto_accept = False if "allow_virtual_interactions" in off else user.auto_accept
+        cancel_queued(db, user.id)  # a date that was waiting must not go ahead on a permission that is gone
+    db.flush()
+    if "allow_shareable_facts" in body.grants:
+        if "allow_shareable_facts" in off and not sharing_was_off:
+            from .domain import close_shared
+
+            close_shared(db, user.id)
+        _sync(db, user)
     if "allow_external_minds" in body.grants:
         _external_changed(db, user, bool(body.grants["allow_external_minds"]))
     studio = dict(user.studio or {})
@@ -493,7 +534,11 @@ def revoke(request: Request, db: Session = Depends(get_db)):
             row.updated = now()
     user.auto_accept = False
     user.discovery = False
+    from .mind_sync import unlink_all
+
+    db.flush()
     _external_changed(db, user, False)
+    unlink_all(db, user)
     stopped = cancel_queued(db, user.id)
     close_introductions(db, user.id)
     user.memory_version += 1

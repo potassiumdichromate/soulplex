@@ -3,5 +3,8 @@
     request_body {
         max_size 8MB
     }
-    reverse_proxy api:8000
+    reverse_proxy api:8000 {
+        # overwritten here, so a visitor can't choose the address that rate limits see
+        header_up X-Real-IP {remote_host}
+    }
 }

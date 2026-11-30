@@ -1,9 +1,9 @@
-import os, hashlib, secrets, hmac, time
+import os, hashlib, secrets, hmac, ipaddress, threading, time
 from pathlib import Path
 from fastapi import HTTPException, Request
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.exc import IntegrityError
-from .db import AuthSession, User, Quota, Event
+from .db import AuthSession, AuthToken, MindTask, User, Quota, Event
 
 
 def _load_dotenv():
@@ -45,17 +45,19 @@ if os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/") not in ORIGINS + [""]:
 ORIGIN = ORIGINS[0]
 
 
+# One hash needs 64 MB, so a burst of sign-ins must queue instead of exhausting a small server's memory.
+HASH_SLOTS = threading.BoundedSemaphore(2)
+
+
+def _scrypt(password, salt, work):
+    with HASH_SLOTS:
+        return hashlib.scrypt(password.encode(), salt=salt.encode(), n=work, r=8, p=1, maxmem=128 * 1024 * 1024).hex()
+
+
 def hash_password(password):
     salt = secrets.token_hex(16)
     work = 65536
-    key = hashlib.scrypt(
-        password.encode(),
-        salt=salt.encode(),
-        n=work,
-        r=8,
-        p=1,
-        maxmem=128 * 1024 * 1024,
-    ).hex()
+    key = _scrypt(password, salt, work)
     return f"scrypt${work}${salt}${key}"
 
 
@@ -70,14 +72,7 @@ def check_password(password, encoded):
             # Existing v1 accounts are rehashed on a successful sign-in.
             salt, key = encoded.split(":")
             work = 16384
-        actual = hashlib.scrypt(
-            password.encode(),
-            salt=salt.encode(),
-            n=work,
-            r=8,
-            p=1,
-            maxmem=128 * 1024 * 1024,
-        ).hex()
+        actual = _scrypt(password, salt, work)
         return hmac.compare_digest(key, actual)
     except (ValueError, TypeError):
         return False
@@ -123,10 +118,35 @@ def authenticate(request, db, mutate=False):
     if not user or user.disabled:
         raise HTTPException(401, "Account unavailable.")
     if mutate and not hmac.compare_digest(
-        request.headers.get("X-CSRF-Token", ""), session.csrf
+        request.headers.get("X-CSRF-Token", "").encode(), session.csrf.encode()
     ):
         raise HTTPException(403, "Refresh this page before continuing.")
     return user, session
+
+
+def client_ip(request):
+    """Who is calling, for rate limits. Behind a proxy the socket address is the proxy's, the same for everyone.
+
+    TRUSTED_IP_HEADER names the header the proxy itself sets and a visitor can't forge. Render is always behind
+    Cloudflare, which overwrites CF-Connecting-IP, so it is the default there. Without a proxy no header is trusted."""
+    name = os.getenv("TRUSTED_IP_HEADER", "").strip() or ("cf-connecting-ip" if os.getenv("RENDER") else "")
+    value = request.headers.get(name, "").split(",")[-1].strip() if name else ""
+    try:
+        address = ipaddress.ip_address(value)
+    except ValueError:
+        return request.client.host if request.client else "local"
+    # One home or phone gets a whole /64 of IPv6, so that is one visitor.
+    return str(ipaddress.ip_network(f"{address}/64", strict=False)) if address.version == 6 else str(address)
+
+
+def prune(db):
+    """Expired sessions, links and old counters. They are refused already; this stops them piling up."""
+    today = int(time.time() // 86400)
+    db.execute(delete(AuthSession).where(AuthSession.expires < time.time()))
+    db.execute(delete(AuthToken).where(AuthToken.expires < time.time()))
+    for day in range(today - 40, today - 1):
+        db.execute(delete(Quota).where(Quota.key.like(f"%:{day}")))
+    db.execute(delete(MindTask).where(MindTask.status == "done", MindTask.updated < time.time() - 30 * 86400))
 
 
 def quota(db, key, limit):

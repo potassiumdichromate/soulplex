@@ -51,6 +51,7 @@ def test_a_send_is_never_repeated_after_a_server_error(fake):
 
 def test_a_send_retries_a_409_like_the_client_library(fake):
     fake.fail["/v1/messaging/message"] = [(409, {}, {"error": "busy"})]
+    fake.conversations["you-1"] = "mind-1"
     run(minds.send("you-1", "hello"))
     assert len(hits(fake, "POST", "/v1/messaging/message")) == 2
 

@@ -630,6 +630,15 @@ def external_allowed(db, user):
     return any(row.purpose == "allow_external_minds" and row.granted for row in consents_for(db, user.id))
 
 
+def sharing_off(db, user_id):
+    """They turned "share the facts I marked" off. Marking a fact is itself a yes, so only a recorded no counts."""
+    return db.scalar(
+        select(ConsentRecord.id).where(
+            ConsentRecord.user_id == user_id, ConsentRecord.purpose == "allow_shareable_facts", ConsentRecord.granted == False
+        )
+    ) is not None
+
+
 def answers_for(db, user_id):
     return db.scalars(select(StudioAnswer).where(StudioAnswer.user_id == user_id)).all()
 
@@ -737,6 +746,8 @@ def pilot_metrics(db):
 
 
 def shareable_text(db, user_id):
+    if sharing_off(db, user_id):
+        return []
     rows = db.scalars(
         select(Memory).where(Memory.user_id == user_id, Memory.status == "approved", Memory.visibility == "shareable")
     ).all()
@@ -751,7 +762,8 @@ def guidance_text(db, user_id):
             Memory.visibility.in_(("shareable", "twin")),
         )
     ).all()
-    return [{"id": row.id, "content": row.content, "disclose": row.visibility == "shareable"} for row in rows]
+    open_ = not sharing_off(db, user_id)
+    return [{"id": row.id, "content": row.content, "disclose": open_ and row.visibility == "shareable"} for row in rows]
 
 
 def report_counts(db):

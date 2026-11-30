@@ -14,7 +14,8 @@ from .db import *
 from .security import *
 from .domain import *
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
-from .studio import matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
+from .about import plain_name
+from .studio import sharing_off, matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
     bind_mind,
@@ -69,10 +70,24 @@ app = FastAPI(
     version="0.5.0",
     lifespan=lifespan,
     docs_url="/api/docs" if not PRODUCTION else None,
-    openapi_url="/api/openapi.json",
+    redoc_url="/redoc" if not PRODUCTION else None,
+    openapi_url="/api/openapi.json" if not PRODUCTION else None,
 )
 # compress text responses (JS, CSS, HTML, JSON): roughly 3x less to download on slow networks
 app.add_middleware(GZipMiddleware, minimum_size=800, compresslevel=6)
+
+
+# Bodies above the usual size, held in memory while they are read.
+BIG_BODIES = asyncio.Semaphore(3)
+
+
+def _signed_in(request):
+    with SessionLocal() as db:
+        try:
+            authenticate(request, db)
+            return True
+        except HTTPException:
+            return False
 
 
 BODY_CAPS = {"/api/transcribe": 8 * 1024 * 1024, "/api/face": 300_000, "/api/about": 16_000}
@@ -92,17 +107,31 @@ async def security_headers(request, call_next):
             return JSONResponse({"detail": "Request is too large."}, status_code=413)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         cap = BODY_CAPS.get(request.url.path, 32768)
-        chunks = []
-        size = 0
-        async for chunk in request.stream():
-            size += len(chunk)
-            if size > cap:
-                return JSONResponse(
-                    {"detail": "Request is too large."}, status_code=413
-                )
-            chunks.append(chunk)
-        request._body = b"".join(chunks)
-    response = await call_next(request)
+        # Only a member may make the server hold a large body, and only a few at a time.
+        if cap > 32768 and not await asyncio.to_thread(_signed_in, request):
+            cap = 32768
+        if int(request.headers.get("content-length", "0")) > cap:
+            return JSONResponse({"detail": "Request is too large."}, status_code=413)
+        gate = BIG_BODIES if cap > 1_000_000 else None
+        if gate and gate.locked():
+            return JSONResponse({"detail": "Busy right now. Please try again."}, status_code=503)
+        if gate:
+            await gate.acquire()
+        try:
+            chunks = []
+            size = 0
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > cap:
+                    return JSONResponse({"detail": "Request is too large."}, status_code=413)
+                chunks.append(chunk)
+            request._body = b"".join(chunks)
+            response = await call_next(request)
+        finally:
+            if gate:
+                gate.release()
+    else:
+        response = await call_next(request)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Frame-Options"] = "DENY"
@@ -273,19 +302,21 @@ def validate_profile(p):
         raise HTTPException(422, "Choose your country and a city from the list.")
     if p.age_min > p.age_max:
         raise HTTPException(422, "Minimum age must not exceed maximum age.")
-    if contains_contact(p.name):
+    if contains_contact(p.name) or plain_name(p.name) != p.name or not any(c.isalpha() for c in p.name):
         raise HTTPException(
-            422, "Use a first name or nickname without contact details."
+            422, "Use a first name or nickname: letters and spaces, without contact details or symbols."
         )
 
 
 def auth_limit(request, db, email=""):
-    ip = request.client.host if request.client else "local"
-    quota(db, "auth:" + hashlib.sha256(ip.encode()).hexdigest(), 60)
+    """Sign-in attempts. The tight limit is per visitor and address together, so a stranger guessing at someone's
+    account uses up their own tries, not that person's."""
+    ip = hashlib.sha256(client_ip(request).encode()).hexdigest()
+    quota(db, "auth:" + ip, 200)
     if email:
-        quota(
-            db, "auth-email:" + hashlib.sha256(email.lower().encode()).hexdigest(), 15
-        )
+        who = hashlib.sha256(email.lower().encode()).hexdigest()
+        quota(db, f"auth-pair:{ip}:{who}", 15)
+        quota(db, "auth-email:" + who, 200)
     db.commit()  # failed logins must still consume their quota
 
 
@@ -321,7 +352,7 @@ async def register(
     u = User(
         **data,
         email=email,
-        password=hash_password(body.password),
+        password=await asyncio.to_thread(hash_password, body.password),
         email_verified=False,
         synthetic=False,
         auto_accept=False,
@@ -334,12 +365,7 @@ async def register(
     from .faces import apply_auto_face
 
     apply_auto_face(u)
-    if minds_enabled():
-        try:
-            await bind_mind(db, u)
-        except ProviderError as exc:
-            db.rollback()
-            raise HTTPException(503, str(exc))
+    # A Mind is created later, only after this person allows Hello Minds.
     raw = issue_token(db, u, "verify")
     csrf = new_session(db, u, response)
     log(db, u, "service_consent_v1")
@@ -355,11 +381,13 @@ async def login(
     auth_limit(request, db, body.email)
     u = db.scalar(select(User).where(User.email == body.email.lower()))
     encoded = u.password if u else DUMMY_HASH
-    if not check_password(body.password, encoded) or not u or u.disabled:
+    # Off the event loop: hashing takes long enough to stall every other request.
+    if not await asyncio.to_thread(check_password, body.password, encoded) or not u or u.disabled:
         raise HTTPException(401, "Email or password is incorrect.")
     if not u.password.startswith("scrypt$65536$"):
-        u.password = hash_password(body.password)
-    await _attach_mind(db, u)
+        u.password = await asyncio.to_thread(hash_password, body.password)
+    if minds_enabled() and not u.mind_id and external_allowed(db, u):
+        enqueue_mind(db, u.id, "awaken")  # the worker does it, so signing in never waits for Hello Minds
     csrf = new_session(db, u, response)
     db.commit()
     return {"user": own_profile(u), "csrf": csrf, "mode": "live"}
@@ -388,7 +416,7 @@ def verify_email(body: AuthLink, request: Request, db: Session = Depends(get_db)
 
 
 @app.post("/api/auth/request-reset")
-def request_reset(body: EmailAddress, request: Request, db: Session = Depends(get_db)):
+def request_reset(body: EmailAddress, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     auth_limit(request, db, body.email)
     u = db.scalar(
         select(User).where(User.email == body.email.lower(), User.disabled == False)
@@ -396,15 +424,19 @@ def request_reset(body: EmailAddress, request: Request, db: Session = Depends(ge
     if u:
         raw = issue_token(db, u, "reset")
         db.commit()
-        try:
-            send_auth_email(u.email, raw, "reset")
-        except HTTPException:
-            # Do not expose whether this email is registered.
-            logging.warning("Password-reset email could not be delivered.")
+        # After the answer is sent: how long it takes must not show whether this email is registered.
+        background.add_task(_send_reset, u.email, raw)
     return {
         "ok": True,
         "message": "If that account exists, a reset link has been sent.",
     }
+
+
+def _send_reset(address, raw):
+    try:
+        send_auth_email(address, raw, "reset")
+    except HTTPException:
+        logging.warning("Password-reset email could not be delivered.")
 
 
 @app.post("/api/auth/reset-password")
@@ -419,16 +451,6 @@ def reset_password(
     log(db, u, "password_reset")
     db.commit()
     return {"ok": True}
-
-
-async def _attach_mind(db, user):
-    """Give an existing account a Mind. Sign-in still succeeds if Hello Minds is down."""
-    if not minds_enabled() or not user or user.mind_id:
-        return
-    try:
-        await bind_mind(db, user)
-    except ProviderError:
-        logging.warning("Could not awaken a Mind during sign-in")
 
 
 def _queue_sync(user):
@@ -530,6 +552,7 @@ async def set_about(
     # Saved text already passed screening. Each check is a model call on providers without a
     # moderation endpoint, so screen only what is new.
     screened = set(texts_of(u.about or {}))
+    db.commit()  # keeps the quota counted, and holds no connection while the checks run
     for t in dict.fromkeys(x for x in texts if x and x not in screened):
         await moderate(t)
     db.rollback()
@@ -538,9 +561,7 @@ async def set_about(
     # A fact the owner made private stays private when the profile is saved again.
     kept = dict(db.execute(select(Memory.source_id, Memory.visibility).where(*about_rows)).all())
     db.execute(delete(Memory).where(*about_rows))
-    learned = []
     for key, category, sentence in facts(about):
-        learned.append(f"({category}) {sentence}")
         db.add(
             Memory(
                 user_id=u.id,
@@ -561,8 +582,7 @@ async def set_about(
     log(db, u, "about_updated")
     db.commit()
     db.refresh(u)
-    if learned:
-        _queue_sync(u)
+    _queue_sync(u)  # also when everything was cleared: the Mind has to hear about that too
     return own_profile(u)
 
 
@@ -577,6 +597,8 @@ def set_face(body: FaceInput, request: Request, db: Session = Depends(get_db)):
         if body.kind == "illustrated":
             face = {"kind": "illustrated", "spec": clean_spec(body.spec)}
         elif body.kind == "photo":
+            if body.reveal == "mutual" and (not body.public or body.public == body.photo):
+                raise ValueError("A photo kept for matches needs its soft-focus copy for everyone else.")
             face = {
                 "kind": "photo",
                 "photo": clean_image(body.photo),
@@ -618,13 +640,10 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
     if not u.email_verified:
         raise HTTPException(403, "Verify your email before using the AI guide.")
-    if minds_enabled():
-        try:
-            await bind_mind(db, u)
-        except ProviderError as exc:
-            raise HTTPException(503, str(exc))
     quota(db, "chat:" + u.id, 40)
     db.commit()
+    if minds_enabled():
+        await bind_mind(db, u)
     u = me(request, db, True)
     # The Mind speaks only for people who allowed the external provider.
     use_mind = bool(minds_enabled() and u.mind_id and external_allowed(db, u))
@@ -652,10 +671,8 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
             for m in memories(db, u.id, True)[:16]
         ]
         style = style_hints(db.get(PersonalityProfile, u.id))
-        try:
-            spoken = await private_reply(u, body.message, approved, style)
-        except ProviderError as exc:
-            raise HTTPException(503, str(exc))
+        db.commit()
+        spoken = await private_reply(u, body.message, approved, style)
         if spoken:
             await moderate(spoken)
             result.reply = spoken
@@ -714,6 +731,10 @@ async def edit_memory(
             422,
             "Keep contact details out of agent memory. Use the mutual introduction contact field.",
         )
+    if body.visibility == "shareable" and sharing_off(db, u.id):
+        raise HTTPException(409, SHARING_OFF)
+    quota(db, "edit:" + u.id, 120)
+    db.commit()
     await moderate(body.content)
     db.rollback()
     u = me(request, db, True)
@@ -747,6 +768,9 @@ async def edit_memory(
     return fact_data(m)
 
 
+SHARING_OFF = "Turn on sharing the facts you marked, in your privacy settings, before a fact can be shareable."
+
+
 def _norm(text):
     import unicodedata
 
@@ -774,6 +798,8 @@ async def add_trait(
 ):
     """The owner writes a behaviour trait directly. Owner-authored, so it is approved."""
     u = me(request, db, True)
+    if body.visibility == "shareable" and sharing_off(db, u.id):
+        raise HTTPException(409, SHARING_OFF)
     quota(db, "trait:" + u.id, 60)
     db.commit()
     if contains_contact(body.content):
@@ -850,7 +876,7 @@ def eligible_partners(db, u):
         .order_by(User.created)
         .limit(300)
     ):
-        if eligible(db, u, p):
+        if p.age_verified and eligible(db, u, p):
             # traits are optional: an agent without any keeps the date light and general
             yield p, memories(db, p.id, True)
 
@@ -858,6 +884,8 @@ def eligible_partners(db, u):
 def discovery_blocker(db, u):
     if not u.email_verified:
         return "Verify your email first."
+    if not u.age_verified:
+        return "Confirm that you're 18 or older first."
     if not has_face(u):
         return "Give your twin a face: a photo or an illustration."
     if not u.discovery:
@@ -925,8 +953,16 @@ def choose_type(db, u, p, venue):
 def queue_scene(db, u, p, venue, waive=False):
     venue = choose_type(db, u, p, venue)
     waived_by = u.id if waive and p and not prefs_ok(u, p) else None
-    if not eligible(db, u, p, waived_by):
+    if not eligible(db, u, p, waived_by) or not u.age_verified or not p.age_verified:
         raise HTTPException(409, "Both people must be eligible, verified and opted in.")
+    refused = db.scalar(
+        select(Scene.id)
+        .where(Scene.a == u.id, Scene.b == p.id, Scene.status == "declined", Scene.created > time.time() - 14 * 86400)
+        .limit(1)
+    )
+    if refused:
+        # Saying no should hold for a while, or inviting again becomes a way to pester someone.
+        raise HTTPException(409, "They aren't free for a date right now. Try someone else for a while.")
     key = scene_key(u.id, p.id, venue, u.memory_version, p.memory_version)
     existing = db.scalar(select(Scene).where(Scene.dedupe_key == key))
     if existing:
@@ -978,6 +1014,8 @@ def respond(sid: str, body: Respond, request: Request, db: Session = Depends(get
     s, a, b = get_scene(db, sid, u)
     if s.b != u.id or s.status != "invited":
         raise HTTPException(409, "There's no open invitation here.")
+    if body.accept and not may_start_virtual(db, u):
+        raise HTTPException(409, "Turn on virtual dates in your permissions before accepting.")
     s.status = "queued" if body.accept else "declined"
     if not body.accept:
         s.dedupe_key = None
@@ -1028,7 +1066,7 @@ def search(
         .order_by(User.created)
         .limit(500)
     ):
-        if not cities_fit(u, p):
+        if not cities_fit(u, p) or not p.age_verified:
             continue  # they only meet people in their own city, so they aren't part of this pool
         if not base_ok(db, u, p) or not prefs_ok(p, u):
             hidden += 1  # their side (or a rule nobody can waive) says no: never shown
@@ -1106,6 +1144,8 @@ def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
         except HTTPException as exc:
             if exc.status_code == 429 and started:
                 break
+            if exc.status_code == 409:
+                continue  # this one can't be asked right now; the next may
             raise
         if new:
             started.append({"id": sid, "partner": p.name})
@@ -1152,7 +1192,7 @@ def dates(
 ):
     """Every date your agent has been on, paginated and filterable (scales to thousands)."""
     u = me(request, db)
-    limit = max(1, min(limit, 100))
+    limit, offset = max(1, min(limit, 100)), max(0, offset)
     query = select(Scene).where(or_(Scene.a == u.id, Scene.b == u.id))
     if type:
         query = query.where(Scene.venue == type)
@@ -1184,12 +1224,12 @@ def dates(
     return {"items": page, "total": total, "offset": offset, "limit": limit}
 
 
-def live_agent(u):
+def live_agent(u, shown=True):
     """What other members may see of an agent on a live date: first name and the same public face shown in Discover."""
-    if not u or not u.discovery or u.disabled:
+    if not shown or not u or not u.discovery or u.disabled:
         return {"name": "Private agent", "hue": 260, "face": None}
     return {
-        "name": u.name.split()[0],
+        "name": (u.name.split() or ["Member"])[0],
         "hue": int(hashlib.sha256(u.id.encode()).hexdigest()[:4], 16) % 360,
         "face": face_view(u.face),
         "gender": u.gender,  # so the character on the island matches the person
@@ -1217,6 +1257,8 @@ def live_dates(db, u, active):
             used.add(spot)
         a, b = db.get(User, s.a), db.get(User, s.b)
         began = s.started or s.created
+        # Someone who isn't signed in sees who is dating whom only if both said visitors may.
+        shown = bool(u) or watchable(a, b)
         out.append({
             "id": s.id,
             "type": t,
@@ -1226,8 +1268,8 @@ def live_dates(db, u, active):
             "step": min(3, int(max(0, time.time() - began) // 12)) if s.status == "running" else 0,
             "mine": bool(u) and u.id in (s.a, s.b),
             "public": watchable(a, b),
-            "a": live_agent(a),
-            "b": live_agent(b),
+            "a": live_agent(a, shown),
+            "b": live_agent(b, shown),
         })
     return out
 
@@ -1249,24 +1291,20 @@ def island_activity(db, u):
     scores = [x for x in scores if x is not None]
     shown = live_dates(db, u, active)
     # Real dates stay on top. The filler sits underneath only while agents are quiet.
-    if not active:
+    staged = not active
+    if staged:
         from .ambient import filler_dates
 
-        extra = filler_dates()
-        shown = [*shown, *extra]
-        agents = max(agents, 20)
-        today = max(today, len(extra))
-        for row in extra:
-            if row["type"] in by_type:
-                by_type[row["type"]] += 1
+        shown = [*shown, *filler_dates()]
+    # Counts are only ever of real people and real dates. "simulated" makes the apps label the filler as a demo.
     return {
         "agents": agents,
-        "active": len(active) if active else len(shown),
+        "active": len(active),
         "today": today,
         "avg_resonance": round(sum(scores) / len(scores)) if scores else None,
         "by_type": by_type,
         "live": shown,
-        "simulated": False,
+        "simulated": staged,
     }
 
 
@@ -1275,10 +1313,17 @@ def island(request: Request, db: Session = Depends(get_db)):
     return island_activity(db, me(request, db))
 
 
+_public_island = {}
+
+
 @app.get("/api/public/island")
 def public_island(db: Session = Depends(get_db)):
-    """The same view for visitors who are not signed in."""
-    return island_activity(db, None)
+    """The same view for visitors who are not signed in. Anyone can ask, so production works it out every few seconds."""
+    cached = _public_island.get("data")
+    if not PRODUCTION or not cached or time.monotonic() - _public_island["at"] > 5:
+        _public_island["data"] = cached = island_activity(db, None)
+        _public_island["at"] = time.monotonic()
+    return cached
 
 
 @app.get("/api/public/dates/{sid}")
@@ -1318,6 +1363,11 @@ def scene(sid: str, request: Request, db: Session = Depends(get_db)):
     return scene_data(db, s, u)
 
 
+def _both_accepted(db, sid):
+    parts = db.scalars(select(Participation).where(Participation.scene_id == sid)).all()
+    return len(parts) == 2 and all(p.reviewed and p.contribution and p.decision == "accept" for p in parts)
+
+
 @app.put("/api/scenes/{sid}/participation")
 async def participate(
     sid: str,
@@ -1342,7 +1392,10 @@ async def participate(
             422,
             "Share your contact only after mutual acceptance, using your profile contact field.",
         )
-    await moderate(body.contribution or "pass")
+    quota(db, "decide:" + u.id, 120)
+    db.commit()
+    if body.contribution.strip():
+        await moderate(body.contribution)
     db.rollback()
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
@@ -1353,15 +1406,19 @@ async def participate(
             Participation.scene_id == sid, Participation.user_id == u.id
         )
     )
+    was_open = _both_accepted(db, sid)
     part.reviewed = body.reviewed
     part.contribution = body.contribution
     part.decision = body.decision
     part.next_step = body.next_step
     log(db, u, "human_" + body.decision, sid)
-    parts = db.scalars(select(Participation).where(Participation.scene_id == sid)).all()
-    opened = all(p.reviewed and p.contribution and p.decision == "accept" for p in parts)
-    if opened and a.mind_id and b.mind_id and external_allowed(db, a) and external_allowed(db, b):
-        enqueue_mind(db, a.id, "link_pair", pair_payload(a, b), coalesce=False)
+    db.flush()
+    opened = _both_accepted(db, sid)
+    if a.mind_id and b.mind_id and opened != was_open:
+        if not opened:  # someone changed their mind, so the two Minds lose touch as well
+            enqueue_mind(db, a.id, "unlink_pair", pair_payload(a, b), coalesce=False)
+        elif external_allowed(db, a) and external_allowed(db, b):
+            enqueue_mind(db, a.id, "link_pair", pair_payload(a, b), coalesce=False)
     db.commit()
     return scene_data(db, s, u)
 
@@ -1532,7 +1589,8 @@ def block(target: str, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
     if target == u.id or not db.get(User, target):
         raise HTTPException(404)
-    db.add(Block(owner=u.id, target=target))
+    if not db.scalar(select(Block.id).where(Block.owner == u.id, Block.target == target).limit(1)):
+        db.add(Block(owner=u.id, target=target))
     other = db.get(User, target)
     if u.mind_id and other.mind_id:
         enqueue_mind(db, u.id, "unlink_pair", pair_payload(u, other), coalesce=False)
@@ -1578,6 +1636,26 @@ def export(request: Request, db: Session = Depends(get_db)):
             )
         ],
         **_personality_export(db, u),
+        **_private_export(db, u),
+    }
+
+
+def _private_export(db, u):
+    """The rest of what is kept about them. Other people's words and reports made by others are not theirs to export."""
+    from .db import CalibrationRun, ConsentRecord, StudioAnswer
+
+    rows = lambda cls, column: db.scalars(select(cls).where(column == u.id))
+    return {
+        "answers": [{"question": r.field_id, "options": r.option_ids, "text": r.free_text, "status": r.status} for r in rows(StudioAnswer, StudioAnswer.user_id)],
+        "permissions": [{"purpose": r.purpose, "granted": r.granted, "updated": r.updated} for r in rows(ConsentRecord, ConsentRecord.user_id)],
+        "challenges": [{"id": r.scenario_id, "yours": r.owner_option, "why": r.owner_why, "twin": r.twin_option} for r in rows(CalibrationRun, CalibrationRun.user_id)],
+        "messages_you_sent": [{"scene_id": m.scene_id, "text": m.content, "created": m.created} for m in rows(DirectMessage, DirectMessage.sender_id)],
+        "dates": [
+            {"id": s.id, "type": s.venue, "status": s.status, "created": s.created, "your_twin_said": [l.get("text", "") for l in (s.output or {}).get("dialogue", []) if l.get("speaker_id") == u.id]}
+            for s in db.scalars(select(Scene).where(or_(Scene.a == u.id, Scene.b == u.id)))
+        ],
+        "blocked": [b.target for b in rows(Block, Block.owner)],
+        "reports_you_made": [{"about": r.target, "reason": r.reason, "created": r.created} for r in rows(Report, Report.owner)],
     }
 
 
@@ -1621,12 +1699,16 @@ def delete_account(
             409,
             "Use a test registration to exercise account deletion; demo identities are shared fixtures.",
         )
+    quota(db, "delete:" + u.id, 10)
+    db.commit()
+    u = me(request, db, True)
     if not check_password(body.password, u.password):
         raise HTTPException(401, "Password is incorrect.")
     retire_mind(db, u)
     ids = list(
         db.scalars(select(Scene.id).where(or_(Scene.a == u.id, Scene.b == u.id)))
     )
+    db.execute(delete(DirectMessage).where(DirectMessage.scene_id.in_(ids)))
     db.execute(delete(Participation).where(Participation.scene_id.in_(ids)))
     db.execute(delete(Scene).where(Scene.id.in_(ids)))
     from .db import CalibrationRun, ConsentRecord, DeletionRequest, StudioAnswer
@@ -1640,7 +1722,11 @@ def delete_account(
         db.execute(delete(cls).where(cls.user_id == u.id))
     db.execute(delete(DeletionRequest).where(DeletionRequest.user_id == u.id))
     db.execute(delete(Block).where(or_(Block.owner == u.id, Block.target == u.id)))
-    db.execute(delete(Report).where(or_(Report.owner == u.id, Report.target == u.id)))
+    # Reports about this person stay, for the safety of everyone they met: deleting an account must not erase them.
+    db.execute(update(Report).where(Report.owner == u.id).values(owner="deleted"))
+    from .db import MindTask
+
+    db.execute(delete(MindTask).where(MindTask.user_id == u.id, MindTask.kind.not_in(("retire", "unlink_pair"))))
     db.execute(update(Invite).where(Invite.used_by == u.id).values(used_by="deleted"))
     db.delete(u)
     db.commit()
@@ -1659,6 +1745,7 @@ def admin(request, db, mutate=False):
 def dashboard(request: Request, db: Session = Depends(get_db)):
     admin(request, db)
     pilot = pilot_metrics(db)
+    reported = report_counts(db)
     return {
         "members": [
             {
@@ -1670,7 +1757,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
                 "disabled": u.disabled,
                 "synthetic": u.synthetic,
                 "identity_status": u.identity_status,
-                "flags": suspicious(u, report_counts(db).get(u.id, 0)),
+                "flags": suspicious(u, reported.get(u.id, 0)),
             }
             for u in db.scalars(select(User).order_by(User.created.desc()).limit(200))
         ],

@@ -59,6 +59,10 @@ class BadAnswer(ProviderError):
     """The provider answered, but not with something usable. Asking again can help."""
 
 
+class MindFailed(ProviderError):
+    """Hello Minds could not answer. The message is ours and safe to show."""
+
+
 class Flagged(ProviderError):
     """Safety screening read the text and refused it. The same text is never screened twice."""
 

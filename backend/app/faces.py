@@ -10,6 +10,8 @@ The server decides per viewer which image to send, so an unrevealed photo
 never leaves the server for someone who is not a mutual match.
 """
 
+import base64
+import binascii
 import hashlib
 import re
 
@@ -42,7 +44,18 @@ def clean_spec(spec):
 
 
 def clean_image(value):
-    if not isinstance(value, str) or len(value) > MAX_IMAGE or not DATA_URL.match(value):
+    match = DATA_URL.fullmatch(value) if isinstance(value, str) and len(value) <= MAX_IMAGE else None
+    try:
+        raw = base64.b64decode(value.split(",", 1)[1], validate=True) if match else b""
+    except (binascii.Error, ValueError):
+        raw = b""
+    # The label is the sender's word. The first bytes say what it is.
+    real = (
+        raw.startswith(b"\xff\xd8\xff") if match and match[1] == "jpeg"
+        else raw.startswith(b"\x89PNG\r\n\x1a\n") if match and match[1] == "png"
+        else raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+    )
+    if not real:
         raise ValueError("Upload a JPEG, PNG or WebP image under 90 KB after cropping.")
     return value
 

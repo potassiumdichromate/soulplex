@@ -251,7 +251,7 @@ async def _predict(db, user, run_id, context, labels):
         try:
             text = await minds.say("calib-" + run_id, user.mind_id, prompt, 120)
         except minds.MindsError as exc:
-            raise ProviderError("Your twin could not be reached on Hello Minds. " + str(exc)) from exc
+            raise ProviderError("Your twin could not be reached on Hello Minds. Please try again later.") from exc
         if not text:
             raise ProviderError("Your twin did not answer in time. Try the calibration again later.")
         return parse_predictions(text, labels), "minds"

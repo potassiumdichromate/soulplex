@@ -4,13 +4,13 @@ import asyncio, time, os, logging
 from sqlalchemy import select, update
 from .db import SessionLocal, Scene, User, init_db
 from .domain import scene_ok, stale, withdrawn, actor_data
-from .ai import describe, run_dialogue, ProviderError
+from .ai import describe, run_dialogue, MindFailed, ProviderError
 from . import minds
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
 from .mind_sync import process_outbox
-from .studio import external_allowed
+from .studio import external_allowed, may_start_virtual
 from .resonance import assess
-from .security import log
+from .security import log, prune
 from .usage import log as usage_log, area as usage_area, flush as flush_usage, prune as prune_usage
 
 logging.basicConfig(level=logging.INFO)
@@ -21,7 +21,7 @@ async def process_one():
     with SessionLocal() as db:
         db.execute(
             update(Scene)
-            .where(Scene.status == "running", Scene.started < time.time() - 1100)
+            .where(Scene.status == "running", Scene.started < time.time() - 1800)
             .values(
                 status="failed",
                 dedupe_key=None,
@@ -47,7 +47,7 @@ async def process_one():
             return True
         scene = db.get(Scene, sid)
         a, b = db.get(User, scene.a), db.get(User, scene.b)
-        if not scene_ok(db, scene, a, b) or stale(db, scene, a, b):
+        if not scene_ok(db, scene, a, b) or stale(db, scene, a, b) or not (may_start_virtual(db, a) and may_start_virtual(db, b)):
             scene.status = "failed"
             scene.dedupe_key = None
             scene.error = "Profiles changed. Start a fresh experience."
@@ -59,21 +59,30 @@ async def process_one():
                     if external_allowed(db, person):
                         await bind_mind(db, person)
                 db.commit()
-        except ProviderError as exc:
-            scene.status = "failed"
-            scene.dedupe_key = None
-            scene.error = str(exc)
-            db.commit()
-            return True
+        except MindFailed:
+            db.rollback()
+            if not _has_model():
+                scene.status = "failed"
+                scene.dedupe_key = None
+                scene.error = "Your agent could not be created on Hello Minds. Please try again later."
+                db.commit()
+                return True
         aa, bb = actor_data(db, a), actor_data(db, b)
         venue = scene.venue
         sid = scene.id
     try:
         engine_note = await _check_cognition(aa, bb)
-        output, tokens = await asyncio.wait_for(
-            run_dialogue(venue, aa, bb, sid),
-            timeout=900 if minds_enabled() else 480,
-        )
+        speaking = bool(aa.get("mind_id") and bb.get("mind_id"))
+        try:
+            output, tokens = await asyncio.wait_for(run_dialogue(venue, aa, bb, sid), timeout=900 if speaking else 480)
+        except (MindFailed, asyncio.TimeoutError) as exc:
+            if not speaking or not _has_model():
+                raise
+            # Start over with the model. Half a date spoken by one and half by the other would pretend to be neither.
+            logging.warning("Scene job %s: Hello Minds could not finish it (%s); using the model", sid, type(exc).__name__)
+            aa["mind_id"] = bb["mind_id"] = ""
+            engine_note = "Hello Minds could not finish this date, so the configured model spoke for both agents."
+            output, tokens = await asyncio.wait_for(run_dialogue(venue, aa, bb, sid), timeout=480)
         assessment, extra = await asyncio.wait_for(
             assess(aa, bb, output["dialogue"]), timeout=120
         )
@@ -130,6 +139,10 @@ async def process_one():
     return True
 
 
+def _has_model():
+    return bool(os.getenv("AI_API_KEY", "").strip() and os.getenv("AI_MODEL", "").strip())
+
+
 async def _check_cognition(aa, bb):
     """Hello Minds stops replying when a Mind runs out of Cognition. Check before the first line."""
     if not (minds_enabled() and aa.get("mind_id") and bb.get("mind_id")):
@@ -153,6 +166,12 @@ async def loop():
         while True:
             if time.time() - pruned > 3600:
                 prune_usage()
+                try:
+                    with SessionLocal() as db:
+                        prune(db)
+                        db.commit()
+                except Exception:
+                    logging.exception("Could not prune expired sessions")
                 pruned = time.time()
             busy = await process_one()
             try:

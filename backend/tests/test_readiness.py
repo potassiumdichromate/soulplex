@@ -22,6 +22,7 @@ def sign_up(client, **over):
     with SessionLocal() as db:  # the seeded men only see women aged 25-40 seeking men
         u = db.query(User).filter_by(email=NEW["email"]).one()
         u.age, u.seeking = 29, ["man"]
+        u.age_verified = True  # both apps ask this straight after sign-up
         db.commit()
     return r.json()["user"]
 

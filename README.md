@@ -61,7 +61,7 @@ Terminal 1, from the project root:
 ```bash
 python3.12 -m venv .venv
 . .venv/bin/activate
-pip install -r backend/requirements.txt
+pip install -r backend/requirements-dev.txt
 cd frontend
 npm ci --ignore-scripts
 npm run build
@@ -91,7 +91,7 @@ npm ci --ignore-scripts
 npm run build
 ```
 
-To format frontend/docs, `npm ci --ignore-scripts` at the root, then `npm run format`. Backend is formatted with Ruff (`pip install ruff`, then `ruff format backend scripts`). Python dependencies (including the regression test runner) are pinned in `backend/requirements.txt`; frontend dependencies resolve from `frontend/package-lock.json`.
+To format frontend/docs, `npm ci --ignore-scripts` at the root, then `npm run format`. Backend is formatted with Ruff (`pip install ruff`, then `ruff format backend scripts`). Python dependencies are pinned in `backend/requirements.txt`, and the test runner in `backend/requirements-dev.txt`; frontend dependencies resolve from `frontend/package-lock.json`.
 
 ## Live mode
 

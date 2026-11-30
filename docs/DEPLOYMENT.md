@@ -89,6 +89,7 @@ Features: `moderation` (safety checks), `chat` (agent interview), `date_line` (o
 | `MODERATION_API_KEY` | reuses `AI_API_KEY` | An OpenAI key. With `AI_PROVIDER=0g`, setting it moves screening back to OpenAI's moderation endpoint. |
 | `MODERATION_PROVIDER` | automatic | `openai` or `llm` to override the choice above. |
 | `STATIC_DIR` | `/app/static` in Docker | Built frontend location. |
+| `TRUSTED_IP_HEADER` | `cf-connecting-ip` on Render, none elsewhere | The header your proxy sets to the visitor's address, used only for rate limits. Set it only to one the proxy overwrites. The compose file uses `x-real-ip` from Caddy. |
 
 `DEMO_MODE` is no longer read. All Hello Minds tuning is described in [HELLO_MINDS.md](HELLO_MINDS.md).
 

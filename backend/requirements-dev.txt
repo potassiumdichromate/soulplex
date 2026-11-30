@@ -1,0 +1,6 @@
+# Tests only. Not installed in the production image.
+-r requirements.txt
+iniconfig==2.3.1
+pluggy==1.6.0
+Pygments==2.21.0
+pytest==9.0.3

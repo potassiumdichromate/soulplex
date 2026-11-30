@@ -1,8 +1,8 @@
 import asyncio, base64
 from app.worker import process_one
 
-IMG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8real-photo").decode()
-SOFT = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8soft-photo").decode()
+IMG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0real-photo").decode()
+SOFT = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0soft-photo").decode()
 
 
 def test_seed_people_have_faces(client, login):

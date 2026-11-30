@@ -5,6 +5,7 @@ x-app: &app
   env_file: .env
   environment:
     APP_ENV: production
+    TRUSTED_IP_HEADER: x-real-ip
     DATABASE_URL: postgresql+psycopg://soulplex:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/soulplex
   restart: unless-stopped
   read_only: true

@@ -6,11 +6,11 @@ Soulplex gives each consenting member a **Hello Mind** (Animoca Brands' agent pl
 
 | Area | Before | Now |
 |---|---|---|
-| Consent | Minds were awakened at registration and sign-in. No member had agreed to an external processor yet. | A Mind exists only after an explicit `allow_external_minds` grant. Revoking disables it. Deleting the account disables it and removes it from partners' circles. |
-| Teaching | Each approved fact was sent as a fire-and-forget background message. Edits and withdrawals never reached the Mind. | One compiled, hashed **persona** per person, sent through a durable outbox. Each version tells the Mind to forget earlier Soulplex facts. It is re-sent only when it changes. |
+| Consent | Minds were awakened at registration and sign-in. No member had agreed to an external processor yet. | A Mind exists only after an explicit `allow_external_minds` grant. Revoking tells it to forget this person and then disables it. Deleting the account does the same and removes it from partners' circles. Taking back a yes after a match parts the two Minds. |
+| Teaching | Each approved fact was sent as a fire-and-forget background message. Edits and withdrawals never reached the Mind. | One compiled, hashed **persona** per person, sent through a durable outbox. Each version tells the Mind to forget earlier Soulplex facts. It is re-sent only when it changes. A change made while one is being sent queues its own sync, so a withdrawal is never lost. |
 | Replies | History was polled every 2 s for up to 90 s per line. | The client listens on the SSE event stream before sending, so a fast reply is not missed. History polling remains as the fallback. |
 | Resilience | A new HTTP client per call. No retries, Retry-After or rate-limit handling. | A pooled client per event loop with bounded concurrency. Retries use jitter and honour `Retry-After`. A circuit breaker opens on repeated failures. Posts that may have reached the server are never re-sent. |
-| Credits | Not checked. A Mind with no Cognition just timed out mid-date. | Balances are checked before a date. The date falls back to `AI_MODEL`, or stops with a clear "top up Cognition" error. |
+| Credits | Not checked. A Mind with no Cognition just timed out mid-date. | Balances are checked before a date. The date falls back to `AI_MODEL`, or stops with a clear "top up Cognition" error. If a Mind stops answering, the whole date starts again with the model and says so in `engine_note`: a date is never half one and half the other. |
 | Judge | One shared judge Mind read every couple's facts, and its number replaced the whole assessment. It was parsed with a loose regex. | Off by default (`MINDS_JUDGE=0`). When on, its score must be a strict JSON integer, and it is blended 50/50 with the explained assessment. |
 | Mind names | The name included part of the internal user id. | The display name plus a random suffix. The name is checked with `GET /v1/minds/check/name` first. |
 | Circles | Linked on mutual accept by a background task that was lost on restart. | Linked through the outbox on mutual accept. Unlinked on block or account deletion. |
@@ -18,13 +18,15 @@ Soulplex gives each consenting member a **Hello Mind** (Animoca Brands' agent pl
 
 ## Wire contract
 
-The shapes come from the published source of `@animocabrands/minds-client-lib@0.1.7`. HelloMinds has not published an OpenAPI spec. The full list is in the docstring of `backend/app/minds.py`.
+The shapes come from Hello Minds' OpenAPI file (version 1.0.3, `https://build.hellominds.ai/openapi.build.json`, drawn at `/docs/api`) and the published source of `@animocabrands/minds-client-lib@0.1.7`. The full list is in the docstring of `backend/app/minds.py`. The test server in `backend/tests/minds_fake.py` refuses what that file says the real API refuses.
 
 | Detail | Value |
 |---|---|
 | Base URL | `https://api.build.hellominds.ai` |
 | Auth header | `X-Api-Key` |
 | Response envelope | None |
+| Conversation alias | `^[a-z0-9_-]+$`, at most 64 characters. A date's alias is a hash of the date and the person, because two full ids do not fit. |
+| Conversation owner | `participants[]` with `partyType` 0 for a Mind. An alias that belongs to a different Mind is refused. |
 | SSE stream | `GET /v1/messaging/events?alias=`, where each `data:` payload is a `MessageRecord` |
 | Errors | `{error: {type, message}}` or `{error: "code"}` or `{message}`, read in the same order as the client library |
 
@@ -52,8 +54,8 @@ Three behaviours differ from the client library on purpose:
 
 | Route | What it does |
 |---|---|
-| `GET /api/admin/minds` | Config, metrics (latency, retries, stream vs poll replies, timeouts, circuit state), and outbox counts with recent failures. |
-| `POST /api/admin/minds/doctor` | Checks reachability and the key. Sends no personal data. |
+| `GET /api/admin/minds` | How many finished dates the Minds spoke and how many the model did (`dates_spoken_by`), when the builder key expires, config, metrics (latency, retries, stream vs poll replies, timeouts, circuit state), and outbox counts with recent failures. |
+| `POST /api/admin/minds/doctor` | Checks reachability and the key, with a route that needs the key. Sends no personal data. |
 | `POST /api/admin/minds/tasks/{id}/retry` | Re-queues a failed task. |
 | `POST /api/admin/minds/resync` | Re-sends every persona, for example after a prompt change. |
 | `POST /api/admin/minds/breaker/reset` | Closes the circuit breaker. |
@@ -132,8 +134,8 @@ All tuning variables are listed in `.env.example`.
 
 ## Known limits
 
-* **Not tested against the live service.** The tests use a fake Hello Minds server (`backend/tests/minds_fake.py`) with a real SSE stream. No live Builder key was used.
-* **SSE format.** The stream's event format comes from reading the client library, not from published docs.
-* **Unpublished API details.** The `awaken` archetype catalogue and the API's rate limits are not published.
+* **Check it live with one command.** In the web service's Shell: `python -m app.cli minds-check`. It only reads and costs nothing. `python -m app.cli minds-check --mind <mind id>` also sends one message and waits for the reply. The tests themselves use a fake server.
+* **Members' Minds live on the builder account.** Soulplex awakens one Mind per consenting member with the builder key. Members signing in with their own Hello Minds account (Minds Connect, OAuth) is not built yet.
+* **Rate limits** of the Builder API are not published.
 * **No memory deletion.** Hello Minds has no endpoint to delete a Mind's memory. Persona versions tell the Mind to forget earlier facts, but the privacy notice should say that erasure on the provider side is "disabled and instructed to forget", not "deleted".
 * **No population norms.** OCEAN scores have none and must not be presented as percentiles or diagnoses. No frontend screens exist for the personality routes yet.

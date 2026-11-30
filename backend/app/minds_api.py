@@ -8,7 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import minds
-from .db import MindLink, MindTask, User, get_db, now
+from .db import MindLink, MindTask, Scene, User, get_db, now
 from .mind_sync import enqueue, outbox_summary
 from .security import log, quota
 from .studio import external_allowed
@@ -91,7 +91,7 @@ async def my_skills(request: Request, db: Session = Depends(get_db)):
     try:
         rows = await minds.equipped_skills(mind_id)
     except minds.MindsError as exc:
-        raise HTTPException(503, "Hello Minds could not list skills. " + str(exc)) from exc
+        raise HTTPException(503, "Hello Minds could not list skills. Please try again.") from exc
     equipped = [str(r.get("skillId") or r.get("id")) for r in rows if isinstance(r, dict)]
     return {"allowed": allowed, "equipped": [s for s in equipped if s in allowed]}
 
@@ -119,7 +119,7 @@ async def set_skills(body: SkillsIn, request: Request, db: Session = Depends(get
         if drop:
             await minds.unequip_skills(mind_id, drop)
     except minds.MindsError as exc:
-        raise HTTPException(503, "Hello Minds could not update skills. " + str(exc)) from exc
+        raise HTTPException(503, "Hello Minds could not update skills. Please try again.") from exc
     return {"equipped": sorted(wanted), "added": add, "removed": drop}
 
 
@@ -127,6 +127,9 @@ async def set_skills(body: SkillsIn, request: Request, db: Session = Depends(get
 def minds_status(request: Request, db: Session = Depends(get_db)):
     _admin(request, db)
     linked = db.scalar(select(func.count()).select_from(User).where(User.mind_id != "")) or 0
+    # Who really spoke on the dates: the members' Minds, or the fallback model.
+    written = dict(db.execute(select(Scene.model, func.count()).where(Scene.status == "completed").group_by(Scene.model)).all())
+    by_minds = written.pop("hellominds", 0)
     return {
         "enabled": minds.enabled(),
         "config": {
@@ -137,6 +140,8 @@ def minds_status(request: Request, db: Session = Depends(get_db)):
             "allowed_skills": len(minds.allowed_skills()),
         },
         "minds": linked,
+        "dates_spoken_by": {"hello_minds": by_minds, "model": sum(written.values())},
+        "key_expires": minds.key_info()["expires"],
         "metrics": minds.snapshot(),
         "outbox": outbox_summary(db),
     }

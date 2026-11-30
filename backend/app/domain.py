@@ -4,9 +4,9 @@ from sqlalchemy.orm import object_session
 from fastapi import HTTPException
 from .db import User, Memory, Block, Scene, Participation, PersonalityProfile
 from .faces import view as face_view
-from .about import violates, completion
+from .about import violates, completion, plain_name
 from .date_types import spot_for
-from .studio import cities_fit, external_allowed, guidance_text, matching_allowed, may_start_virtual, starter_done, why_click
+from .studio import cities_fit, external_allowed, guidance_text, matching_allowed, may_start_virtual, sharing_off, starter_done, why_click
 from .personality import shared_levels, style_hints
 
 
@@ -17,6 +17,8 @@ def scene_key(a, b, venue, a_version, b_version):
 
 
 def memories(db, user_id, shareable=False):
+    if shareable and sharing_off(db, user_id):
+        return []
     q = (
         select(Memory)
         .where(Memory.user_id == user_id, Memory.status == "approved")
@@ -41,10 +43,14 @@ def fact_data(m):
     }
 
 
+# What someone wants in a partner, and their habits, are for matching. They are never shown to anyone else.
+PRIVATE_ABOUT = ("dealbreakers", "studio_habits", "partner_active", "studio_dealbreakers", "partner_values", "distance")
+
+
 def public_profile(u, revealed=False):
     return {
         "face": face_view(u.face, revealed=revealed),
-        "about": {k: v for k, v in (u.about or {}).items() if k not in ("dealbreakers", "studio_habits", "partner_active")},
+        "about": {k: v for k, v in (u.about or {}).items() if k not in PRIVATE_ABOUT},
         "id": u.id,
         "hue": int(hashlib.sha256(u.id.encode()).hexdigest()[:4], 16) % 360,
         "name": u.name,
@@ -197,7 +203,7 @@ def actor_data(db, u):
     profile = db.get(PersonalityProfile, u.id)
     return {
         "id": u.id,
-        "name": u.name,
+        "name": plain_name(u.name) or "Member",
         "about": dict(u.about or {}),
         # Prompts and hand-written traits lead the conversation; vitals follow.
         "facts": [
@@ -239,6 +245,13 @@ def close_introductions(db, user_id):
     db.execute(
         update(Scene).where(or_(Scene.a == user_id, Scene.b == user_id)).values(a_version=CLOSED)
     )
+
+
+def close_shared(db, user_id):
+    """They stopped sharing their facts: every date that said one of them closes, as if each had been withdrawn."""
+    for s in db.scalars(select(Scene).where(or_(Scene.a == user_id, Scene.b == user_id), Scene.status == "completed")):
+        if any(e.get("owner_id") == user_id for e in (s.output or {}).get("evidence") or []):
+            s.a_version = CLOSED
 
 
 def withdrawn(db, output):

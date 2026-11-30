@@ -1,7 +1,8 @@
 """An in-process Hello Minds API for tests, served through httpx.MockTransport.
 
-It follows the wire shapes in app/minds.py: no envelope, newest-first history, and an SSE
-stream that emits MessageRecord JSON. Each human message gets one Mind reply.
+It refuses what the published OpenAPI file (1.0.3, build.hellominds.ai/openapi.build.json) says the real API refuses,
+and answers with only the fields that file lists: no envelope, newest-first history, participants on a conversation,
+and an SSE stream that emits MessageRecord JSON. Each human message gets one Mind reply.
 """
 
 import asyncio
@@ -9,6 +10,18 @@ import json
 import re
 
 import httpx
+
+
+ALIAS = re.compile(r"[a-z0-9_-]{1,64}")
+TYPES = {
+    "mastermind", "generalassistant", "sales", "bizz", "superiortrader", "gamedesigner", "emailmanager", "scrummaster",
+    "fitnesscoach", "personalchef", "recruiter", "football", "decision", "content", "research", "productbuilder",
+    "learningcoach", "followup", "gtm", "chiefofstaff",
+}
+
+
+def refuse(status, kind, message):
+    return httpx.Response(status, json={"error": {"type": kind, "message": message}})
 
 
 class FakeMinds:
@@ -21,6 +34,7 @@ class FakeMinds:
         self.circles = {}
         self.skills = {}
         self.credits = 500
+        self.silent = False
         self.calls = []
         self.fail = {}  # path prefix -> list of (status, headers, body) to return first
         self.counter = 0
@@ -55,10 +69,14 @@ class FakeMinds:
                 if status == "network":
                     raise httpx.ConnectError("boom", request=request)
                 return httpx.Response(status, headers=headers, json=payload)
+        if path != "/v1/minds/check/name" and not request.headers.get("x-api-key"):
+            return refuse(401, "unauthorized", "Not authenticated")
         if path == "/v1/minds/check/name":
             taken = any(m["mindName"] == request.url.params.get("name") for m in self.minds.values())
             return httpx.Response(200, json={"isAvailable": not taken})
         if path == "/v1/minds/awaken" and method == "POST":
+            if body["id"] not in TYPES or any(m["mindName"] == body["mindName"] for m in self.minds.values()):
+                return refuse(400, "validation", "Invalid id or name")
             mind_id = f"mind-{len(self.minds) + 1}"
             self.minds[mind_id] = {
                 "mindId": mind_id,
@@ -67,7 +85,7 @@ class FakeMinds:
                 "isEnabled": True,
                 "type": body["id"],
             }
-            return httpx.Response(200, json={"mindId": mind_id, "mindEmail": f"{mind_id}@hellominds.ai"})
+            return httpx.Response(201, json={"mindId": mind_id, "name": body["mindName"], "email": f"{mind_id}@hellominds.ai", "isEnabled": True})
         m = re.fullmatch(r"/v1/minds/([^/]+)(/.*)?", path)
         if m and m.group(1) in self.minds:
             mind = self.minds[m.group(1)]
@@ -91,34 +109,43 @@ class FakeMinds:
                     have.difference_update(body["ids"])
                 return httpx.Response(200, json={"results": [{"skillId": s, "changed": True} for s in body["ids"]]})
         if path == "/v1/messaging/conversation" and method == "POST":
+            if not ALIAS.fullmatch(body["alias"]):
+                return refuse(400, "validation", "Invalid alias")
             if body["alias"] in self.conversations:
-                return httpx.Response(409, json={"error": {"type": "conflict", "message": "exists"}})
+                return refuse(409, "conflict", "exists")
             self.conversations[body["alias"]] = body["mindId"]
             self.messages.setdefault(body["alias"], [])
-            return httpx.Response(200, json={"alias": body["alias"], "mindId": body["mindId"]})
-        m = re.fullmatch(r"/v1/messaging/conversations/(.+)", path)
+            return httpx.Response(200, json={"conversationId": "c-" + body["alias"], "alias": body["alias"]})
+        if path == "/v1/messaging/conversations":
+            return httpx.Response(200, json=[{"alias": a} for a in self.conversations])
+        m = re.fullmatch(r"/v1/messaging/(conversations|histories)/(.+)", path)
         if m:
-            return httpx.Response(200, json={"alias": m.group(1), "mindId": self.conversations.get(m.group(1))})
-        m = re.fullmatch(r"/v1/messaging/histories/(.+)", path)
-        if m:
-            rows = list(reversed(self.messages.get(m.group(1), [])))
+            kind, alias = m.groups()
+            if not ALIAS.fullmatch(alias):
+                return refuse(400, "validation", "Invalid alias format")
+            if alias not in self.conversations:
+                return refuse(404, "not_found", "Alias not found for this user")
+            if kind == "conversations":
+                people = [{"partyId": self.conversations[alias], "partyType": 0}, {"partyId": "steward", "partyType": 1}]
+                return httpx.Response(200, json={"conversationId": "c-" + alias, "alias": alias, "participants": people})
+            rows = list(reversed(self.messages.get(alias, [])))
             return httpx.Response(200, json=rows[: int(request.url.params.get("limit", 50))])
         if path == "/v1/messaging/message" and method == "POST":
             alias = body["alias"]
+            if alias not in self.conversations:
+                return refuse(404, "not_found", "Alias not found for this user")
             log = self.messages.setdefault(alias, [])
-            log.append({"fingerprint": self._fp(), "messageText": body["messageText"], "senderType": 1, "senderName": "You", "alias": alias})
-            log.append({
-                "fingerprint": self._fp(),
-                "messageText": self.reply_for(alias, body["messageText"]),
-                "senderType": 0,
-                "mindId": self.conversations.get(alias),
-                "alias": alias,
-            })
-            return httpx.Response(200, json={"ok": True})
+            row = {"conversationId": "c-" + alias, "status": "sent"}
+            log.append({**row, "fingerprint": self._fp(), "messageText": body["messageText"], "senderType": 1, "senderId": "steward"})
+            if not self.silent:
+                log.append({**row, "fingerprint": self._fp(), "messageText": self.reply_for(alias, body["messageText"]), "senderType": 0, "senderId": self.conversations[alias]})
+            return httpx.Response(200, json={"alias": alias})
         if path == "/v1/messaging/events":
             if not self.stream:
                 return httpx.Response(404, json={"error": "not_found"})
             alias = request.url.params.get("alias")
+            if not ALIAS.fullmatch(alias or ""):
+                return refuse(400, "validation", "Invalid alias format")
             start = len(self.messages.get(alias, []))
             return httpx.Response(200, headers={"content-type": "text/event-stream"}, content=self._events(alias, start))
         m = re.fullmatch(r"/v1/circles/([^/]+)", path)

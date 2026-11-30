@@ -164,6 +164,7 @@ def seed():
                 contact=key + "@example.invalid",
                 verified=True,
                 email_verified=True,
+                age_verified=True,
                 discovery=key != "operator",
                 synthetic=False,
                 public_dates=key != "operator",  # fictional members: anyone may watch their dates

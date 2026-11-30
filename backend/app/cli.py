@@ -8,8 +8,9 @@ from .db import init_db, SessionLocal, User, Invite
 from .security import digest
 
 p = argparse.ArgumentParser()
-p.add_argument("command", choices=["init", "promote", "invite"])
+p.add_argument("command", choices=["init", "promote", "invite", "minds-check"])
 p.add_argument("--email")
+p.add_argument("--mind", help="minds-check: also send one message to this Mind and wait for its reply (uses Cognition)")
 p.add_argument("--count", type=int, default=1)
 p.add_argument("--days", type=int, default=14)
 args = p.parse_args()
@@ -33,5 +34,9 @@ elif args.command == "invite":
             db.add(Invite(token=digest(raw), expires=time.time() + args.days * 86400))
             print(raw)
         db.commit()
+elif args.command == "minds-check":
+    from .minds_check import main
+
+    raise SystemExit(main(args.mind))
 else:
     print("Schema initialized.")

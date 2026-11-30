@@ -8,6 +8,18 @@ Answers do three jobs:
 3. Structured compatibility signals for resonance, and must-haves as hard filters.
 """
 
+import unicodedata
+
+
+def plain_name(name: str) -> str:
+    """Letters, marks and digits of any script, spaces and ' ’ . - only. A name is shown to strangers and is part of
+    the twin's prompt, so it may not hold line breaks, symbols or invisible characters."""
+    keep = "".join(
+        c if unicodedata.category(c)[0] in "LMN" or c in "'’.-\u200c\u200d" else " " if c.isspace() else "" for c in name or ""
+    )
+    return " ".join(keep.split())
+
+
 CHOICES = {
     "pronouns": ["she", "he", "they", "prefer_not"],
     "education": ["high_school", "diploma", "bachelors", "masters", "doctorate", "other"],
