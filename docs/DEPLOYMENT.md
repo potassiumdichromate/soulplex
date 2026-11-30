@@ -269,3 +269,14 @@ This list describes concrete missing operational work, not completed features:
 The health endpoint checks the API, the database and the Hello Minds circuit state, not model availability or worker liveness. Add worker heartbeat/backlog monitoring before real operations. Expired sessions are denied but need scheduled row cleanup. Quota rows are date-partitioned keys and should also be pruned under your retention policy.
 
 Back up before release. Keep previous image and compatible database backup for rollback. Stop writes and workers when restoring; reapply deletion requests made after the restored snapshot. Never promise instant deletion from backups unless implemented and tested.
+
+## Phone web app (/app)
+
+The phone-first app is built in the separate `soulplex-mobile` project with `npm run build:web`, which writes `mobile-web/` here. Commit that folder: the Dockerfile copies it, and `backend/app/mobile_web.py` serves it at `/app`.
+
+| Variable | Meaning |
+|---|---|
+| `MOBILE_WEB_REDIRECT` | `1` sends phones from the home page to `/app`. Unset: nothing changes for anyone. |
+| `MOBILE_STATIC_DIR` | Where the build is. Set by the Dockerfile. |
+
+Computers and tablets are never redirected. `/?site=full` keeps a phone on the full site and `/?site=app` undoes it.

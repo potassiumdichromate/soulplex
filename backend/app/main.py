@@ -1763,10 +1763,12 @@ def resolve(rid: str, request: Request, db: Session = Depends(get_db)):
 from .studio_api import router as studio_router
 from .personality_api import router as personality_router
 from .minds_api import router as minds_router
+from .mobile_web import router as mobile_router, phone_redirect, remember_choice
 
 app.include_router(studio_router)
 app.include_router(personality_router)
 app.include_router(minds_router)
+app.include_router(mobile_router)  # the phone web app, under /app
 
 static = Path(os.getenv("STATIC_DIR", "../frontend/dist"))
 if static.exists():
@@ -1776,8 +1778,11 @@ if static.exists():
         app.mount("/models", StaticFiles(directory=static / "models"), name="models")
 
     @app.get("/")
-    def home():
-        return FileResponse(static / "index.html")
+    def home(request: Request):
+        away = phone_redirect(request)
+        if away:
+            return away
+        return remember_choice(request, FileResponse(static / "index.html"), PRODUCTION)
 
     @app.get("/EelmAPbh_400x400.jpg")
     def logo():
