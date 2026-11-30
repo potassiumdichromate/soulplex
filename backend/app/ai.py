@@ -1,8 +1,12 @@
 """Bounded agent adapter. No tools, browsing, side effects or contact access."""
 
-import asyncio, os, json, re
+import asyncio, logging, os, json, re
+from urllib.parse import urlsplit
+
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
+
+log = logging.getLogger("soulplex.ai")
 
 CATEGORIES = [
     "backstory",
@@ -64,19 +68,67 @@ def contains_contact(text):
 transport = None
 
 
+def _env(name, default=""):
+    """A setting that is blank or only spaces counts as not set; a pasted newline is dropped."""
+    return (os.getenv(name) or "").strip() or default
+
+
+def _max_tokens():
+    try:
+        return int(_env("AI_MAX_TOKENS", "2000"))
+    except ValueError:
+        return 2000
+
+
+TRANSIENT = (429, 500, 502, 503, 504)
+# The provider never saw the request, so trying again cannot be billed twice.
+NOT_SENT = (httpx.ConnectError, httpx.ConnectTimeout)
+
+
+def _code(r):
+    """The provider's short error code. Never its message, which can quote the text or part of the key."""
+    try:
+        error = r.json().get("error")
+        code = (error.get("code") or error.get("type")) if isinstance(error, dict) else None
+    except (ValueError, AttributeError):
+        code = None
+    code = str(code or "")
+    return code if re.fullmatch(r"[A-Za-z][A-Za-z_]{0,59}", code) else "-"
+
+
+def _failed(feature, url, model, reason, code="-"):
+    """One line an operator can act on. Exception text is never logged: httpx quotes a malformed key in it."""
+    log.warning("ai_failure feature=%s host=%s model=%s reason=%s code=%s", feature, urlsplit(url).hostname, model, reason, code)
+
+
+async def _post(client, url, **kwargs):
+    """POST, trying again when the provider is briefly busy or unreachable. An empty quota is not brief."""
+    for attempt in range(3):
+        try:
+            r = await client.post(url, **kwargs)
+        except NOT_SENT:
+            if attempt == 2:
+                raise
+            await asyncio.sleep(_wait(None))
+            continue
+        if r.status_code not in TRANSIENT or attempt == 2 or _code(r) == "insufficient_quota":
+            return r
+        await asyncio.sleep(_wait(r))
+
+
 def provider():
     """openai (default) or 0g. The 0G Router is OpenAI-compatible; its gaps are handled here."""
-    value = os.getenv("AI_PROVIDER", "").strip().lower()
+    value = _env("AI_PROVIDER").lower()
     if value in ("0g", "zerog", "0g-router"):
         return "0g"
-    if not value and "0g.ai" in os.getenv("AI_BASE_URL", ""):
+    if not value and "0g.ai" in _env("AI_BASE_URL"):
         return "0g"
     return "openai"
 
 
 def base_url():
     default = "https://router-api.0g.ai/v1" if provider() == "0g" else "https://api.openai.com/v1"
-    configured = os.getenv("AI_BASE_URL", "")
+    configured = _env("AI_BASE_URL")
     # render.yaml's env group sets the OpenAI URL; it must not send 0G keys to OpenAI.
     if provider() == "0g" and "api.openai.com" in configured:
         configured = ""
@@ -84,10 +136,10 @@ def base_url():
 
 
 def _headers(key=None):
-    headers = {"Authorization": f"Bearer {key or os.environ.get('AI_API_KEY', '')}"}
+    headers = {"Authorization": f"Bearer {key or _env('AI_API_KEY')}"}
     if provider() == "0g":
         # Dating profiles are sensitive. Default to TEE-backed, zero-retention providers.
-        mode = os.getenv("AI_0G_TRUST_MODE", "private").strip().lower()
+        mode = _env("AI_0G_TRUST_MODE", "private").lower()
         if mode in ("private", "verified"):
             headers["X-0G-Provider-Trust-Mode"] = mode
     return headers
@@ -100,13 +152,15 @@ def _client(timeout):
     return httpx.AsyncClient(**options)
 
 
-# (base url, model) pairs that rejected strict json_schema. They get json_object plus validation.
+# (base url, model) pairs that rejected strict json_schema get json_object. Those that rejected
+# response_format altogether get the schema in the prompt. Every answer is validated the same way.
 _object_mode = set()
+_plain_mode = set()
 
 
 def _body(system, payload, typ, model, mode):
     schema = typ.model_json_schema()
-    if mode == "object":
+    if mode != "schema":
         system = (
             system
             + "\n\nReply with exactly one JSON object and nothing else. It must match this JSON Schema:\n"
@@ -121,13 +175,13 @@ def _body(system, payload, typ, model, mode):
     }
     if provider() == "0g":
         # The Router documents max_tokens. Thinking models spend part of it on reasoning.
-        body["max_tokens"] = int(os.getenv("AI_MAX_TOKENS", "2000"))
+        body["max_tokens"] = _max_tokens()
     else:
         body["store"] = False
         body["max_completion_tokens"] = 800
     if mode == "object":
         body["response_format"] = {"type": "json_object"}
-    else:
+    elif mode == "schema":
         body["response_format"] = {
             "type": "json_schema",
             "json_schema": {"name": typ.__name__.lower(), "strict": True, "schema": schema},
@@ -136,12 +190,15 @@ def _body(system, payload, typ, model, mode):
 
 
 def _json_text(text):
-    text = (text or "").strip()
+    # Some thinking models put their reasoning in front of the answer.
+    text = re.sub(r"^<think>.*?</think>", "", (text or "").strip(), flags=re.S).strip()
     fenced = re.fullmatch(r"```(?:json)?\s*(.*?)\s*```", text, re.S)
     return fenced.group(1) if fenced else text
 
 
 def _wait(response):
+    if response is None:
+        return 0.5
     try:
         return min(10.0, max(0.5, float(response.headers.get("retry-after", "1"))))
     except ValueError:
@@ -152,53 +209,55 @@ async def structured(system, payload, typ, model=None, feature="other"):
     """One JSON model call. feature names the spend in the usage log ("moderation", "date_line", ...)."""
     from .usage import record
 
-    if not os.getenv("AI_API_KEY") or not os.getenv("AI_MODEL"):
+    model = model or _env("AI_MODEL")
+    url = base_url() + "/chat/completions"
+    failure = "The model request failed. No simulated result was substituted."
+    if not _env("AI_API_KEY") or not _env("AI_MODEL"):
+        _failed(feature, url, model or "-", "not_set", "AI_MODEL" if _env("AI_API_KEY") else "AI_API_KEY")
         raise ProviderError("Live AI is not configured.")
-    model = model or os.environ["AI_MODEL"]
     key = (base_url(), model)
-    forced = os.getenv("AI_JSON_MODE", "").strip().lower() == "object"
-    mode = "object" if forced or key in _object_mode else "schema"
+    forced = _env("AI_JSON_MODE").lower() == "object"
+    mode = "plain" if key in _plain_mode else "object" if forced or key in _object_mode else "schema"
     try:
         async with _client(45 if provider() == "openai" else 90) as client:
-            for attempt in range(3):
-                r = await client.post(
-                    base_url() + "/chat/completions",
-                    headers=_headers(),
-                    json=_body(system, payload, typ, model, mode),
-                )
-                if r.status_code == 400 and mode == "schema" and provider() != "openai":
-                    _object_mode.add(key)
-                    mode = "object"
-                    continue
-                if r.status_code in (429, 502, 503) and attempt < 2:
-                    await asyncio.sleep(_wait(r))
-                    continue
-                break
+            while True:
+                r = await _post(client, url, headers=_headers(), json=_body(system, payload, typ, model, mode))
+                if r.status_code != 400 or mode == "plain" or provider() == "openai":
+                    break
+                mode = "object" if mode == "schema" else "plain"
             if r.status_code == 402:
                 record(feature, model, status="no_balance")
                 raise ProviderError("The AI provider balance is empty. Top up credits, then try again.")
-            if r.status_code >= 400:
+            if not r.is_success:
                 record(feature, model, status=f"http_{r.status_code}")
-            r.raise_for_status()
+                _failed(feature, url, model, f"http_{r.status_code}", _code(r))
+                raise ProviderError(failure)
+            # Remembered only once it worked: a 400 for another reason teaches nothing.
+            if mode != "schema":
+                (_object_mode if mode == "object" else _plain_mode).add(key)
             body = r.json()
             choice = body["choices"][0]
             # Billed even when the answer is unusable, such as a thinking model cut off by max_tokens.
-            usable = choice.get("finish_reason") in ("stop", None) and not choice["message"].get("refusal")
+            finish = choice.get("finish_reason")
+            usable = finish in ("stop", None) and not choice["message"].get("refusal")
             record(feature, model, body.get("usage"), "ok" if usable else "unusable")
             if not usable:
+                _failed(feature, url, model, "unusable_answer", finish if finish in ("length", "content_filter") else "-")
                 raise ProviderError(
                     "The agent could not complete this safely. Please try again."
                 )
             result = typ.model_validate_json(_json_text(choice["message"].get("content")))
             return result, (body.get("usage") or {}).get("total_tokens", 0)
-    except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError) as exc:
-        raise ProviderError(
-            "The model request failed. No simulated result was substituted."
-        ) from exc
+    except (httpx.HTTPError, httpx.InvalidURL) as exc:
+        _failed(feature, url, model, type(exc).__name__)
+        raise ProviderError(failure) from exc
+    except (KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
+        _failed(feature, url, model, "unreadable_answer")
+        raise ProviderError(failure) from exc
 
 
 class ModerationVerdict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True)  # the text "false" is not a verdict
     flagged: bool
     categories: list[str]
 
@@ -215,10 +274,10 @@ MODERATION_SYSTEM = (
 
 def moderation_mode():
     """openai uses /moderations. llm asks the configured model, for providers without that endpoint."""
-    value = os.getenv("MODERATION_PROVIDER", "").strip().lower()
+    value = _env("MODERATION_PROVIDER").lower()
     if value in ("openai", "llm"):
         return value
-    return "llm" if provider() == "0g" and not os.getenv("MODERATION_API_KEY") else "openai"
+    return "llm" if provider() == "0g" and not _env("MODERATION_API_KEY") else "openai"
 
 
 async def moderate(text):
@@ -228,7 +287,7 @@ async def moderate(text):
                 MODERATION_SYSTEM,
                 {"text": (text or "")[:6000]},
                 ModerationVerdict,
-                model=os.getenv("MODERATION_LLM_MODEL") or None,
+                model=_env("MODERATION_LLM_MODEL") or None,
                 feature="moderation",
             )
         except ProviderError as exc:
@@ -243,28 +302,32 @@ async def moderate(text):
                 "This content needs review. Please revise it or contact support."
             )
         return
-    key = os.getenv("AI_API_KEY", "")
+    unavailable = "Safety screening is unavailable. Please try again later."
+    url = _env("MODERATION_URL", "https://api.openai.com/v1/moderations")
+    model = _env("MODERATION_MODEL", "omni-moderation-latest")
+    own_key = _env("MODERATION_API_KEY")
+    key = own_key or _env("AI_API_KEY")
+    if not key or (not own_key and provider() == "0g" and urlsplit(url).hostname == "api.openai.com"):
+        # A 0G key is never sent to OpenAI.
+        _failed("moderation", url, model, "not_set", "MODERATION_API_KEY" if key else "AI_API_KEY")
+        raise ProviderError(unavailable)
     try:
         async with _client(25) as client:
-            r = await client.post(
-                os.getenv("MODERATION_URL", "https://api.openai.com/v1/moderations"),
-                headers={
-                    "Authorization": f"Bearer {os.getenv('MODERATION_API_KEY', key)}"
-                },
-                json={
-                    "model": os.getenv("MODERATION_MODEL", "omni-moderation-latest"),
-                    "input": text,
-                },
-            )
-            r.raise_for_status()
-            if r.json()["results"][0]["flagged"]:
-                raise ProviderError(
-                    "This content needs review. Please revise it or contact support."
-                )
-    except (httpx.HTTPError, KeyError, ValueError) as exc:
-        raise ProviderError(
-            "Safety screening is unavailable. Please try again later."
-        ) from exc
+            r = await _post(client, url, headers={"Authorization": f"Bearer {key}"}, json={"model": model, "input": text})
+        if not r.is_success:
+            _failed("moderation", url, model, f"http_{r.status_code}", _code(r))
+            raise ProviderError(unavailable)
+        flagged = r.json()["results"][0]["flagged"]
+        if not isinstance(flagged, bool):
+            raise ValueError("no verdict")
+    except (httpx.HTTPError, httpx.InvalidURL) as exc:
+        _failed("moderation", url, model, type(exc).__name__)
+        raise ProviderError(unavailable) from exc
+    except (KeyError, IndexError, TypeError, ValueError) as exc:
+        _failed("moderation", url, model, "unreadable_answer")
+        raise ProviderError(unavailable) from exc
+    if flagged:
+        raise ProviderError("This content needs review. Please revise it or contact support.")
 
 
 async def interview(text, history, memory, index, mind=None):

@@ -262,7 +262,7 @@ This list describes concrete missing operational work, not completed features:
 | 503 from live AI | Provider access/model compatibility/moderation config; do not switch silently to demo. |
 | "The AI provider balance is empty" | The 0G account is out of credits. Top up at pc.0g.ai, then check "AI usage" on the Operator page to see what spent them. Hello Minds says "out of Cognition" instead. |
 | "The model request failed" with 0G | `AI_API_KEY` is the `mk-` key or a placeholder, `AI_MODEL` is not in `/v1/models`, or the model cannot return JSON. |
-| "Safety screening is unavailable" | Moderation could not run. It fails closed, so every message is blocked until the model or `MODERATION_API_KEY` works. |
+| "Safety screening is unavailable" | Moderation could not run. It fails closed, so every message is blocked until it works. The log names the cause: `ai_failure feature=moderation host=... model=... reason=... code=...`. `host` is the provider it asked. `http_401` / `http_403`: wrong key for that host, or no access. `http_404` / `http_400`: the model is not offered there, or not under `AI_0G_TRUST_MODE`. `http_429 code=insufficient_quota`: no credit. `unusable_answer code=length`: raise `AI_MAX_TOKENS` or pick a model that does not think. `unreadable_answer`: the model does not return the JSON verdict. `not_set`: `code` is the missing variable. The text and the key are never logged. |
 | No candidates | Same local city and intention, reciprocal age/gender, operator approval, discovery opt-in and shareable memory on both sides. |
 | 429 | Daily pilot quota or auth throttle reached; inspect aggregate usage without logging private content. |
 
