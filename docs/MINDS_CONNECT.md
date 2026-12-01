@@ -2,7 +2,7 @@
 
 A member can link their own Hello Minds account. Soulplex then awakens one new Mind on that account, only for Soulplex, and that Mind is their twin on dates, in private chat and in calibration. Members who do not connect keep a Mind on Soulplex's builder account, as before.
 
-**Status.** Built and tested against a fake Hello Minds, on SQLite and PostgreSQL. It has never run against the real service. It is off until three settings are valid, so deploying it changes nothing by itself. There are no front-end buttons yet.
+**Status.** Built and tested against a fake Hello Minds, on SQLite and PostgreSQL. It has never run against the real service. It is off until three settings are valid, so deploying it changes nothing by itself. The web app has its screens (Settings, Hello Minds); the phone app does not yet.
 
 ## Set it up
 
@@ -72,7 +72,7 @@ Withdrawing the Hello Minds permission, "revoke everything" and deleting the acc
 
 ## Front end
 
-None of this is built. All calls are same-origin with the session cookie; every POST needs `X-CSRF-Token`. Show the section only when `available` is true.
+Built in the web app: `frontend/src/minds.ts` and `frontend/src/pages/HelloMinds.tsx`. The phone app has none of it. All calls are same-origin with the session cookie; every POST needs `X-CSRF-Token`. Show the section only when `available` is true.
 
 `GET /api/minds/connect` returns:
 

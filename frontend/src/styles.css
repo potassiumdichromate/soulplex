@@ -5596,3 +5596,26 @@ textarea::placeholder {
 /* asking for a contact at the moment it's needed */
 .contact-ask { display: grid; gap: 6px; font-size: 14.5px; color: var(--ink-2); margin: 4px 0 2px; }
 .contact-ask small { color: var(--ink-3); }
+
+/* settings: the member's own Hello Minds account */
+.minds-card { scroll-margin-top: 12px; }
+.minds-card h3 { flex-wrap: wrap; }
+.minds-card h3:focus, .minds-confirm:focus { outline: none; }
+.minds-card p + p, .minds-card .minds-list + p { margin-top: 8px; }
+.minds-card > div[role="status"] + * { margin-top: 10px; }
+.minds-list { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14.5px; line-height: 1.5; color: var(--ink-2); }
+.minds-problem { font-size: 14.5px; font-weight: 600; color: #8a3a0c; margin-top: 8px; overflow-wrap: anywhere; }
+.minds-confirm { margin-top: 12px; padding: 14px; border: 1px solid var(--line-2); border-radius: 14px; }
+.minds-card .minds-confirm h4 { margin: 0; color: var(--ink); }
+.minds-confirm .btn.danger { color: #a3173a; }
+.minds-card .btn-row + .fine { margin-top: 14px; }
+.minds-card .minds-partner { margin-top: 14px; }
+.minds-card .minds-partner .link { text-decoration: underline; }
+.minds-privacy { margin-top: 10px; }
+.minds-privacy summary { cursor: pointer; font-size: 14.5px; font-weight: 600; color: var(--ink-2); padding: 6px 0; }
+.minds-card a.btn { text-decoration: none; }
+.minds-spin { display: inline-block; vertical-align: -2px; margin-right: 6px; animation: minds-spin 1.1s linear infinite; }
+@keyframes minds-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .minds-spin { animation: none; } }
+.switch.pointed { border-color: var(--violet); box-shadow: 0 0 0 2px var(--violet); }
+.minds-card #minds-before + .fine, .minds-card #minds-again + .fine { margin-top: 8px; }

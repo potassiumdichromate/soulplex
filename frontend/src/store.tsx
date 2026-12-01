@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api, STATIC, setCsrf, type Candidate, type Experience, type Insights, type Memory, type User } from "./api";
+import { takeMindsReturn } from "./minds";
 
 type Toast = { id: number; text: string; tone: "ok" | "err" };
 
@@ -156,6 +157,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // boot
   useEffect(() => {
+    const returned = STATIC ? null : takeMindsReturn(); // back from signing in at Hello Minds
+    if (returned) notify(returned.text, returned.tone);
     (async () => {
       try {
         const h = await api("/health");
@@ -171,10 +174,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       } finally {
         const s = await api("/me").catch(() => null);
         if (s) applySession(s);
+        if (s && returned) go("settings", "minds");
         setLoading(false);
       }
     })();
-  }, [applySession, notify]);
+  }, [applySession, notify, go]);
 
   useEffect(() => {
     if (user) load().catch((e) => notify(e.message, "err"));

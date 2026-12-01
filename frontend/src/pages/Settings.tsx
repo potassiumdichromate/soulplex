@@ -5,6 +5,8 @@ import { useStore } from "../store";
 import { Panel, Head } from "./Shell";
 import { ProfileEditor } from "./ProfileEditor";
 import { CityPicker } from "../CityPicker";
+import { HelloMinds, useMinds } from "./HelloMinds";
+import { MINDS_PERMISSION } from "../minds";
 
 const GENDERS = [
   ["woman", "Women"],
@@ -34,6 +36,23 @@ export function Settings() {
   useEffect(() => {
     if (arg === "permissions" && perms.length) center.current?.scrollIntoView({ block: "start" });
   }, [arg, perms.length]);
+  const { minds, refresh: refreshMinds } = useMinds(user?.id);
+  // coming back from Hello Minds opens its section
+  const mindsShown = !!minds?.available;
+  useEffect(() => {
+    if (arg !== "minds" || !mindsShown) return;
+    document.getElementById("hello-minds")?.scrollIntoView({ block: "start" });
+  }, [arg, mindsShown]);
+  const showPermission = (id: string) => {
+    const box = document.getElementById("perm-" + id);
+    const row = box?.closest("label");
+    row?.scrollIntoView({ block: "center" });
+    row?.classList.add("pointed");
+    setTimeout(() => row?.classList.remove("pointed"), 4000);
+    box?.focus({ preventScroll: true });
+  };
+  // these three also end a connection to the member's own Hello Minds account
+  const linked = mindsShown && !!minds?.can_disconnect;
   const set = (k: string, v: unknown) => setP({ ...p, [k]: v });
   return (
     <Panel wide>
@@ -151,25 +170,41 @@ export function Settings() {
         <p className="fine">Optional uses stay off until you turn them on. Revoking stops new virtual dates.</p>
         {perms.map((c) => (
           <label key={c.id} className="switch big">
-            <input type="checkbox" checked={!!grants[c.id]} onChange={(e) => setGrants({ ...grants, [c.id]: e.target.checked })} />
+            <input
+              type="checkbox"
+              id={"perm-" + c.id}
+              checked={!!grants[c.id]}
+              onChange={(e) => setGrants({ ...grants, [c.id]: e.target.checked })}
+            />
             <i />
             <span>
               {c.label}
               {NEEDED.includes(c.id) && <small className="fine"> Needed for dates.</small>}
+              {c.id === MINDS_PERMISSION && linked && (
+                <small className="fine"> Turning this off also disconnects your Hello Minds account.</small>
+              )}
             </span>
           </label>
         ))}
+        {linked && grants[MINDS_PERMISSION] === false && (
+          <p className="minds-problem" role="status">
+            Saving now disconnects your Hello Minds account. Your Mind is told to forget and switched off, but not deleted.
+          </p>
+        )}
+        {linked && (
+          <p className="fine">Withdrawing consent also disconnects your Hello Minds account.</p>
+        )}
         <div className="btn-row">
           <button className="btn primary sm" type="button" disabled={busy} onClick={() => perform(async () => {
             const saved = await api<{ grants: Record<string, boolean> }>("/privacy/permissions", "PUT", { grants });
             setGrants(saved.grants);
-            await load();
+            await Promise.all([load(), refreshMinds()]);
           }, "Permissions saved.")}>Save permissions</button>
           <button className="btn ghost sm" type="button" disabled={busy} onClick={() => perform(async () => {
             await api("/privacy/revoke", "POST");
             const saved = await api<{ grants: Record<string, boolean> }>("/privacy/permissions");
             setGrants(saved.grants);
-            await load();
+            await Promise.all([load(), refreshMinds()]);
           }, "Future sharing and virtual dates are stopped.")}>Withdraw consent</button>
           <button className="btn ghost sm" type="button" disabled={busy} onClick={() => perform(async () => {
             const status = await api<{ identity_status: string }>("/trust/identity", "POST");
@@ -179,6 +214,8 @@ export function Settings() {
         </div>
         {editor && <ProfileEditor onClose={() => setEditor(false)} />}
       </section>
+
+      {mindsShown && <HelloMinds minds={minds!} refresh={refreshMinds} onPermission={showPermission} />}
 
       <section className="glass card">
         <h3>Invitations</h3>
@@ -286,6 +323,12 @@ export function Settings() {
       <section className="glass card danger-zone">
         <h3>Delete account</h3>
         <p className="fine">Permanently removes your profile, agent memory, chats and dates.</p>
+        {linked && (
+          <p className="fine">
+            It also disconnects Hello Minds: your Mind is told to forget and switched off, but it stays in your Hello
+            Minds account until you delete it there.
+          </p>
+        )}
         <div className="btn-row">
           <input
             type="password"

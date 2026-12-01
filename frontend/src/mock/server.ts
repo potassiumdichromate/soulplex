@@ -997,6 +997,12 @@ function route(path: string, method: string, b: Body): any {
     } else s.status = "declined";
     return sceneData(s, u);
   }
+  // the demo has no Hello Minds behind it, so its Settings section stays hidden
+  if (path === "/minds/connect" && M_ === "GET")
+    return {
+      available: false, state: "none", home: "none", needs_permission: true, can_connect: false, can_disconnect: false,
+      can_host: false, problem: "", site: "", partner_minds_allowed: false,
+    };
   if (path === "/settings" && M_ === "PUT") {
     if (b.auto_accept !== undefined) u.auto_accept = !!b.auto_accept;
     if (b.public_dates !== undefined) u.public_dates = !!b.public_dates;
