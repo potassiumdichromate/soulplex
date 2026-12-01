@@ -249,9 +249,9 @@ export function HelloMinds({
                 <b>What it is told and what it hears on dates stays in your Hello Minds account.</b> Soulplex can't
                 delete it there.
               </li>
-              {/* Who pays was not confirmed when this was written, so it must not read as a fact. */}
               <li>
-                Minds spend Cognition when they think. This Mind may use the Cognition on your Hello Minds account.
+                Minds spend Cognition when they think. <b>This Mind uses the Cognition on your Hello Minds account</b>,
+                so you pay for it, not Soulplex.
               </li>
               <li>
                 It speaks on a date only when the other person also has a Mind and allows Minds on other members'

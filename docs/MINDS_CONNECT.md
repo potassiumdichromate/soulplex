@@ -97,7 +97,7 @@ Built in the web app: `frontend/src/minds.ts` and `frontend/src/pages/HelloMinds
 | "Disconnecting…" | `state` is `disconnecting` | Poll the status |
 | Permission switch `allow_partner_minds` | In the list from `/api/onboarding/schema` (it is there only when Connect is on) | `PUT /api/privacy/permissions`. The web Settings and Studio pages list it by themselves; the phone app has its own list. |
 
-Before Connect, say: a new Mind is made on their account, it uses their Cognition (confirm this with Hello Minds first), it receives their approved facts, and what it hears on dates stays in their account. Before Disconnect, say: the Mind is told to forget and switched off, but is not deleted.
+Before Connect, say: a new Mind is made on their account, it uses their Cognition, it receives their approved facts, and what it hears on dates stays in their account. Before Disconnect, say: the Mind is told to forget and switched off, but is not deleted.
 
 Hello Minds sends the member back to `/?minds=…` or `/app/?minds=…`. Show a message and remove the word from the address:
 
@@ -128,7 +128,7 @@ The protocol was read from the published source of `@animocabrands/minds-connect
 
 1. **Whether a server may refresh tokens.** Their README says to keep login and refresh in the browser, and also describes storing tokens in a back end. Dates run later in the worker, so this design needs it.
 2. Whether every Builder API route used accepts a member's token. The OpenAPI file lists only `X-Api-Key`; the client library says either works.
-3. Who owns a Mind awakened with a member's token, and whose Cognition it spends. Assumed: the member, for both.
+3. Who owns a Mind awakened with a member's token, and whose Cognition it spends. Assumed: the member, for both. The owner of Soulplex reported from a live test on 2026-12-01 that the member's account pays the Cognition; Hello Minds has not documented it.
 4. How long tokens last, what reusing an old refresh token does, and whether revoking one ends other sign-ins of the same member.
 5. Which scope each route needs. Only `minds:list` and `messaging:send` are documented. Asking for one too few shows up as a 403.
 6. The shape of error replies. Both the OAuth form and Hello Minds' own form are understood.
