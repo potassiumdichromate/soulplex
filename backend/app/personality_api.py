@@ -33,6 +33,7 @@ from .personality import (
     trend,
 )
 from .security import log, quota
+from .minds_connect import usable_mind
 from .studio import external_allowed, guidance_text
 
 router = APIRouter(prefix="/api")
@@ -241,7 +242,7 @@ CALIBRATION_SYSTEM = (
 
 
 async def _predict(db, user, run_id, context, labels):
-    use_mind = bool(minds.enabled() and user.mind_id and external_allowed(db, user))
+    use_mind = bool(usable_mind(db, user))
     if use_mind:
         prompt = (
             CALIBRATION_SYSTEM
@@ -249,7 +250,7 @@ async def _predict(db, user, run_id, context, labels):
             + json.dumps(context, ensure_ascii=False)
         )
         try:
-            text = await minds.say("calib-" + run_id, user.mind_id, prompt, 120)
+            text = await minds.say(minds.conversation("calib", user.mind_id, run_id), user.mind_id, prompt, 120)
         except minds.MindsError as exc:
             raise ProviderError("Your twin could not be reached on Hello Minds. Please try again later.") from exc
         if not text:
@@ -289,7 +290,7 @@ async def calibrate(request: Request, db: Session = Depends(get_db)):
         )
     profile = db.get(PersonalityProfile, user.id)
     train_scores = score(training_view(responses, held))
-    use_mind = bool(minds.enabled() and user.mind_id and external_allowed(db, user))
+    use_mind = bool(usable_mind(db, user))
     # The external Mind only ever receives shareable facts. The local model may use twin-only ones.
     facts = [item["content"] for item in guidance_text(db, user.id) if item["disclose"] or not use_mind]
     shown = train_scores if profile and profile.scope != "private" else {}

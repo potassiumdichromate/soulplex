@@ -436,6 +436,6 @@ def test_upgrade_keeps_dates_that_were_already_out_of_date_closed(client, match)
         conn.execute(update(SchemaVersion).values(version=10))
     init_db()
     with engine.begin() as conn:
-        assert conn.scalar(select(SchemaVersion.version)) == SCHEMA == 11
+        assert conn.scalar(select(SchemaVersion.version)) == SCHEMA == 12
     assert client.get("/api/scenes/" + sid).json()["stale"] is True
     assert client.get("/api/scenes/" + other).json()["stale"] is False

@@ -1,6 +1,7 @@
 """Checks the Hello Minds integration against the live API: python -m app.cli minds-check [--mind ID]
 
-Without --mind it only reads, and costs nothing. It prints no key, name, address or message.
+Without --mind it only reads, and costs nothing. --email renews one connected member's sign-in (Minds Connect) and reads
+their Mind's state. It prints no key, name, address or message.
 """
 
 import asyncio
@@ -9,8 +10,50 @@ import time
 
 from sqlalchemy import func, select
 
-from . import minds
-from .db import MindTask, Scene, SessionLocal, User
+from . import minds, minds_oauth
+from .db import MindConnection, MindTask, Scene, SessionLocal, User
+from .minds_connect import live, summary
+
+
+async def _check_connect(email):
+    """Minds Connect. With an email, also renews that member's stored sign-in once and reads their Mind's state."""
+    ok = True
+
+    def line(good, what, detail=""):
+        nonlocal ok
+        ok = ok and good
+        print(("ok    " if good else "FAIL  ") + what + (f": {detail}" if detail != "" else ""))
+
+    problem = minds_oauth.problem()
+    if problem == "not configured":
+        print("      Minds Connect is not configured.")
+        return not email
+    line(not problem, "Minds Connect settings", problem)
+    if problem:
+        return False
+    print(f"      redirect URI to register: {minds_oauth.redirect_uri()}")
+    print(f"      origin to register: {minds_oauth.origin()}")
+    print(f"      scopes to allow: {' '.join(minds_oauth.SCOPES)}")
+    with SessionLocal() as db:
+        print(f"      connections: {summary(db)['connections'] or 'none'}")
+        if not email:
+            return ok
+        user = db.scalar(select(User).where(User.email == email.lower()))
+        row = live(db, user.id) if user else None
+        conn = (row.id, row.status, row.mind_id, row.version) if row else None
+    line(bool(conn and conn[1] == "active"), "that member is connected", conn[1] if conn else "no")
+    if not conn or conn[1] != "active":
+        return False
+    conn_id, _status, mind_id, version = conn
+    try:
+        await minds_oauth.access_token(conn_id, not_version=version)
+        line(True, "this server can renew the sign-in")
+        detail = await minds.get_mind(mind_id)
+        line(bool(isinstance(detail, dict) and detail.get("isEnabled")), "their Mind is on")
+        line(await minds.cognition(mind_id, max_age=0) > 0, "their Mind has Cognition")
+    except minds.MindsError as exc:
+        line(False, "Hello Minds accepts it", f"{exc.status} {exc.code}")
+    return ok
 
 
 async def _check(mind_id):
@@ -21,8 +64,8 @@ async def _check(mind_id):
         ok = ok and good
         print(("ok    " if good else "FAIL  ") + what + (f": {detail}" if detail != "" else ""))
 
-    line(minds.enabled(), "MINDS_BUILDER_API_KEY is set")
-    if not minds.enabled():
+    line(minds.builder_enabled(), "MINDS_BUILDER_API_KEY is set")
+    if not minds.builder_enabled():
         return 1
     info = minds.key_info()
     line(bool(info["human_id"]), "the key names an account")
@@ -40,11 +83,12 @@ async def _check(mind_id):
     if not result["ok"]:
         return 1
     with SessionLocal() as db:
-        linked = {m for m in db.scalars(select(User.mind_id).where(User.mind_id != ""))}
+        own = set(db.scalars(select(MindConnection.mind_id).where(MindConnection.mind_id != "")))
+        linked = {m for m in db.scalars(select(User.mind_id).where(User.mind_id != ""))} - own
         spoken = db.scalar(select(func.count()).select_from(Scene).where(Scene.status == "completed", Scene.model == "hellominds"))
         done = db.scalar(select(func.count()).select_from(Scene).where(Scene.status == "completed"))
         stuck = db.scalar(select(func.count()).select_from(MindTask).where(MindTask.status == "failed"))
-    print(f"      members with a Mind: {len(linked)}. Finished dates: {done}, spoken by Minds: {spoken}.")
+    print(f"      members with a Mind on this account: {len(linked)}. Finished dates: {done}, spoken by Minds: {spoken}.")
     line(not stuck, "no failed background tasks", stuck or "")
     try:
         account = {str(m.get("mindId")) for m in await minds.list_minds() if isinstance(m, dict)}
@@ -67,12 +111,15 @@ async def _check(mind_id):
     return 0 if ok else 1
 
 
-async def _main(mind_id):
+async def _main(mind_id, email):
     try:
-        return await _check(mind_id)
+        connect_ok = await _check_connect(email)
+        if not minds.builder_enabled() and minds_oauth.ready() and not mind_id:
+            return 0 if connect_ok else 1
+        return await _check(mind_id) or (0 if connect_ok else 1)
     finally:
         await minds.aclose()
 
 
-def main(mind_id=None):
-    return asyncio.run(_main(mind_id))
+def main(mind_id=None, email=None):
+    return asyncio.run(_main(mind_id, email))

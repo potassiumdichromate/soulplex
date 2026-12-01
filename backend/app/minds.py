@@ -1,6 +1,11 @@
 """Server-side Hello Minds integration.
 
 The builder key stays in this process. Nothing here is safe to call from the browser.
+
+Whose credential a call carries follows from the Mind it is about, in one place (`credential_for`). A Mind that Soulplex
+awakened on its own account uses the builder key. A Mind on a member's account (Minds Connect, minds_oauth.py) uses that
+member's token and never anything else: if the token is gone, the call fails.
+
 Wire shapes follow the Builder API's OpenAPI file 1.0.3 (https://build.hellominds.ai/openapi.build.json)
 and @animocabrands/minds-client-lib 0.1.7 (base https://api.build.hellominds.ai, `X-Api-Key` auth,
 JSON bodies with no response envelope). An alias is at most 64 characters of a-z, 0-9, _ and -.
@@ -27,6 +32,7 @@ before sending so that a fast reply is never missed. History polling stays as th
 
 import asyncio
 import base64
+import contextvars
 import email.utils
 import hashlib
 import json
@@ -37,7 +43,7 @@ import re
 import secrets
 import time
 import weakref
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from urllib.parse import quote
 
 import httpx
@@ -60,8 +66,16 @@ class MindsError(Exception):
         return self.status in (0, 408, 425, 429, 500, 502, 503, 504) or self.code == "circuit_open"
 
 
-def enabled():
+def builder_enabled():
+    """Soulplex can make Minds on its own account, and run the ones it made there."""
     return bool(os.getenv("MINDS_BUILDER_API_KEY", "").strip())
+
+
+def enabled():
+    """Hello Minds is in use at all: with the builder key, with members' own accounts, or both."""
+    from .minds_oauth import ready
+
+    return builder_enabled() or ready()
 
 
 def _int(name, default, low, high):
@@ -163,7 +177,7 @@ def _record_error(exc):
 def snapshot():
     data = {k: (dict(v) if isinstance(v, dict) else v) for k, v in METRICS.items()}
     data["avg_latency_ms"] = round(METRICS["latency_ms"] / METRICS["requests"]) if METRICS["requests"] else 0
-    data["circuit"] = _BREAKER.state()
+    data["circuit"] = _BREAKER.state() if _NETWORK.allow() else _NETWORK.state()
     return data
 
 
@@ -201,7 +215,116 @@ class _Breaker:
         self.opened_until = 0.0
 
 
-_BREAKER = _Breaker()
+# Not being able to reach Hello Minds is everyone's problem. An error it answers with belongs to the credential that
+# got it, so one member's broken account cannot stop the dates of all the others.
+_NETWORK = _Breaker()
+_BREAKER = _Breaker()  # the builder key's own
+_MEMBER_BREAKERS = {}
+
+
+def _breaker(cred):
+    if not cred.conn_id:
+        return _BREAKER
+    if len(_MEMBER_BREAKERS) > 1000 and cred.conn_id not in _MEMBER_BREAKERS:
+        _MEMBER_BREAKERS.clear()
+    return _MEMBER_BREAKERS.setdefault(cred.conn_id, _Breaker())
+
+
+def reset_breakers():
+    from .minds_oauth import BREAKER
+
+    for breaker in (_NETWORK, _BREAKER, BREAKER):
+        breaker.reset()
+    _MEMBER_BREAKERS.clear()
+
+
+# ---------- Whose credential a call carries ----------
+
+
+class Credential:
+    """The builder key (no connection id), or one member's own account and the one Mind Soulplex made on it."""
+
+    def __init__(self, conn_id="", mind_id="", closing=False):
+        self.conn_id = conn_id
+        self.mind_id = mind_id
+        self.closing = closing
+
+    async def headers(self, not_version=None):
+        if not self.conn_id:
+            if not builder_enabled():
+                raise MindsError("MINDS_BUILDER_API_KEY is not set.", 401, "missing_builder_api_key")
+            return {"X-Api-Key": os.environ["MINDS_BUILDER_API_KEY"].strip()}, None
+        from .minds_oauth import access_token
+
+        token, version = await access_token(self.conn_id, self.closing, not_version)
+        return {"Authorization": f"Bearer {token}"}, version
+
+    def check(self, method, path, body):
+        """A member's token opens their whole account, so this is the fence: their Soulplex Mind and nothing else."""
+        if not self.conn_id:
+            return
+        mind = quote(self.mind_id, safe="") if self.mind_id else None
+        allowed = (
+            (method == "GET" and path == "/v1/minds/check/name")
+            or (method == "POST" and path == "/v1/minds/awaken" and not mind)
+            or (mind and method in ("GET", "PATCH") and path == f"/v1/minds/{mind}")
+            or (mind and method == "GET" and path in (f"/v1/minds/{mind}/credits", f"/v1/minds/{mind}/cognition/usage-by-tool"))
+            or (mind and method == "POST" and path == "/v1/messaging/conversation" and (body or {}).get("mindId") == self.mind_id)
+            or (mind and method == "POST" and path == "/v1/messaging/message")
+            or (mind and method == "GET" and path.startswith("/v1/messaging/histories/"))
+        )
+        if not allowed:
+            raise MindsError("Soulplex does not do that on a member's own account.", 403, "not_permitted")
+
+
+BUILDER = Credential()
+_ACTING = contextvars.ContextVar("minds_credential", default=None)
+
+
+def credential_for(mind_id):
+    """The owner's credential. A Mind on a member's account never falls back to the builder key."""
+    if not mind_id:
+        return BUILDER
+    from sqlalchemy import select
+
+    from .db import MindConnection, SessionLocal
+
+    with SessionLocal() as db:
+        conn_id = db.scalar(select(MindConnection.id).where(MindConnection.mind_id == mind_id))
+    return Credential(conn_id, mind_id) if conn_id else BUILDER
+
+
+def member_owned(mind_id):
+    return bool(credential_for(mind_id).conn_id)
+
+
+def _resolve(mind_id=""):
+    acting = _ACTING.get()
+    if acting is not None and (not mind_id or mind_id == acting.mind_id):
+        return acting
+    return credential_for(mind_id)
+
+
+@contextmanager
+def acting(cred):
+    """Calls inside that name no Mind (send, history) carry this credential. Tasks started inside inherit it."""
+    token = _ACTING.set(cred)
+    try:
+        yield cred
+    finally:
+        _ACTING.reset(token)
+
+
+def acting_for(mind_id):
+    return acting(_resolve(mind_id))
+
+
+def conversation(kind, mind_id, *ids):
+    """The name of a conversation. On a member's account it includes the Mind, so a new Mind never meets an old name."""
+    if member_owned(mind_id):
+        return alias_for(kind, *ids, mind_id)
+    return alias_for(kind, *ids) if len(ids) > 1 else f"{kind}-{ids[0]}"
+
 
 
 # ---------- HTTP client (one pool per event loop) ----------
@@ -227,6 +350,7 @@ def _state():
             "calls": asyncio.Semaphore(calls),
             "streams": asyncio.Semaphore(streams),
             "locks": {},
+            "members": weakref.WeakValueDictionary(),
         }
         _loops[loop] = state
     return state
@@ -234,6 +358,9 @@ def _state():
 
 async def aclose():
     """Close this loop's pool. Call on shutdown."""
+    from .minds_oauth import finish_refreshes
+
+    await finish_refreshes()
     try:
         loop = asyncio.get_running_loop()
     except RuntimeError:
@@ -243,10 +370,16 @@ async def aclose():
         await state["client"].aclose()
 
 
-def _headers(extra=None):
-    headers = {"X-Api-Key": os.environ.get("MINDS_BUILDER_API_KEY", "").strip()}
-    headers.update(extra or {})
-    return headers
+@asynccontextmanager
+async def _slot(state, cred):
+    """One member may not hold every call slot."""
+    if not cred.conn_id:
+        async with state["calls"]:
+            yield
+        return
+    own = state["members"].setdefault(cred.conn_id, asyncio.Semaphore(2))
+    async with own, state["calls"]:
+        yield
 
 
 def _retry_after(response):
@@ -288,14 +421,17 @@ def _backoff(attempt, hint=None):
     return random.uniform(0, min(8.0, 0.4 * 2**attempt))
 
 
-async def _request(method, path, *, body=None, query=None, timeout=30, retry=None):
+async def _request(method, path, *, body=None, query=None, timeout=30, retry=None, mind=""):
     """retry: "read" (idempotent), "send" (409/429 only, like the library), or None (429 only).
 
     A request that may have reached the server is never resent unless the server said it
-    rejected it (409 on send, 429 anywhere), so a message is not posted twice.
+    rejected it (409 on send, 429 anywhere, 401 to a member's token that has just been replaced), so a
+    message is not posted twice.
     """
-    if not enabled():
-        raise MindsError("MINDS_BUILDER_API_KEY is not set.", 401, "missing_builder_api_key")
+    cred = _resolve(mind)
+    cred.check(method, path, body)
+    breaker = _breaker(cred)
+    renewed = None
     if retry is None:
         retry = "read" if method == "GET" else "none"
     state = _state()
@@ -303,18 +439,23 @@ async def _request(method, path, *, body=None, query=None, timeout=30, retry=Non
     deadline = time.monotonic() + timeout
     attempt = 0
     while True:
-        if not _BREAKER.allow():
+        if not (_NETWORK.allow() and breaker.allow()):
             exc = MindsError("Hello Minds is temporarily unavailable.", 503, "circuit_open")
             _record_error(exc)
             raise exc
+        try:
+            headers, version = await cred.headers(renewed)
+        except MindsError as exc:
+            _record_error(exc)
+            raise
         started = time.monotonic()
         response = None
         try:
-            async with state["calls"]:
+            async with _slot(state, cred):
                 response = await state["client"].request(
                     method,
                     path,
-                    headers=_headers(),
+                    headers=headers,
                     json=body,
                     params=query,
                     timeout=max(1.0, deadline - time.monotonic()),
@@ -323,7 +464,7 @@ async def _request(method, path, *, body=None, query=None, timeout=30, retry=Non
             METRICS["latency_ms"] += int((time.monotonic() - started) * 1000)
         except httpx.HTTPError as exc:
             METRICS["requests"] += 1
-            _BREAKER.failure()
+            _NETWORK.failure()
             error = MindsError("Hello Minds could not be reached.", 0, "network_error")
             # Nothing was sent if the connection never opened, so any method can retry.
             safe = isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout)) or retry == "read"
@@ -334,8 +475,9 @@ async def _request(method, path, *, body=None, query=None, timeout=30, retry=Non
                 continue
             _record_error(error)
             raise error from exc
+        _NETWORK.success()
         if response.status_code < 400:
-            _BREAKER.success()
+            breaker.success()
             if response.status_code == 204 or not response.content:
                 return {}
             try:
@@ -344,9 +486,12 @@ async def _request(method, path, *, body=None, query=None, timeout=30, retry=Non
                 raise MindsError("Hello Minds returned an unreadable response.", response.status_code, "bad_json") from exc
         error = _error(response)
         if response.status_code >= 500:
-            _BREAKER.failure()
+            breaker.failure()
         else:
-            _BREAKER.success()
+            breaker.success()
+        if response.status_code == 401 and cred.conn_id and renewed is None:
+            renewed = version  # the token may have been withdrawn early: get a newer one, once
+            continue
         retryable = (
             response.status_code == 429
             or (retry == "read" and response.status_code in (502, 503, 504))
@@ -392,7 +537,7 @@ async def name_available(name):
 
 
 async def get_mind(mind_id):
-    return await _request("GET", _path("v1", "minds", mind_id), timeout=20)
+    return await _request("GET", _path("v1", "minds", mind_id), timeout=20, mind=mind_id)
 
 
 async def awaken(name):
@@ -403,7 +548,7 @@ async def awaken(name):
         timeout=40,
     )
     mind_id, email_ = _ids(data)
-    if mind_id and not email_:
+    if mind_id and not email_ and not _resolve().conn_id:
         _, email_ = _ids(await get_mind(mind_id))
     if not mind_id:
         raise MindsError("Hello Minds awakened an agent but did not return its id.", 502, "bad_response")
@@ -429,7 +574,7 @@ async def awaken_unique(display):
 
 
 async def set_enabled(mind_id, value):
-    return await _request("PATCH", _path("v1", "minds", mind_id), body={"isEnabled": bool(value)}, timeout=20)
+    return await _request("PATCH", _path("v1", "minds", mind_id), body={"isEnabled": bool(value)}, timeout=20, mind=mind_id)
 
 
 _credit_cache = {}
@@ -440,7 +585,7 @@ async def cognition(mind_id, max_age=60):
     cached = _credit_cache.get(mind_id)
     if cached and time.monotonic() - cached[0] < max_age:
         return cached[1]
-    data = await _request("GET", _path("v1", "minds", mind_id, "credits"), timeout=15)
+    data = await _request("GET", _path("v1", "minds", mind_id, "credits"), timeout=15, mind=mind_id)
     raw = data.get("swarm") if isinstance(data, dict) else None
     value = float(raw) if isinstance(raw, (int, float)) else 0.0
     if len(_credit_cache) > 2000:
@@ -466,21 +611,22 @@ async def usage_by_tool(mind_id, interval="day"):
     if interval not in ("hour", "day", "week", "month"):
         interval = "day"
     return await _request(
-        "GET", _path("v1", "minds", mind_id, "cognition", "usage-by-tool"), query={"interval": interval}, timeout=20
+        "GET", _path("v1", "minds", mind_id, "cognition", "usage-by-tool"), query={"interval": interval}, timeout=20,
+        mind=mind_id,
     )
 
 
 async def equipped_skills(mind_id):
-    data = await _request("GET", _path("v1", "minds", mind_id, "skills"), timeout=20)
+    data = await _request("GET", _path("v1", "minds", mind_id, "skills"), timeout=20, mind=mind_id)
     return data if isinstance(data, list) else (data.get("items") or data.get("results") or []) if isinstance(data, dict) else []
 
 
 async def equip_skills(mind_id, ids):
-    return await _request("PUT", _path("v1", "minds", mind_id, "skills"), body={"ids": list(ids)}, timeout=30)
+    return await _request("PUT", _path("v1", "minds", mind_id, "skills"), body={"ids": list(ids)}, timeout=30, mind=mind_id)
 
 
 async def unequip_skills(mind_id, ids):
-    return await _request("DELETE", _path("v1", "minds", mind_id, "skills"), body={"ids": list(ids)}, timeout=30)
+    return await _request("DELETE", _path("v1", "minds", mind_id, "skills"), body={"ids": list(ids)}, timeout=30, mind=mind_id)
 
 
 def allowed_skills():
@@ -489,11 +635,11 @@ def allowed_skills():
 
 
 async def add_circle(mind_id, emails):
-    return await _request("POST", _path("v1", "circles", mind_id), body={"emails": list(emails), "isActive": True}, timeout=30)
+    return await _request("POST", _path("v1", "circles", mind_id), body={"emails": list(emails), "isActive": True}, timeout=30, mind=mind_id)
 
 
 async def remove_circle(mind_id, emails):
-    return await _request("DELETE", _path("v1", "circles", mind_id), body={"emails": list(emails)}, timeout=30)
+    return await _request("DELETE", _path("v1", "circles", mind_id), body={"emails": list(emails)}, timeout=30, mind=mind_id)
 
 
 async def doctor():
@@ -541,10 +687,15 @@ async def ensure_conversation(alias, mind_id):
     if not ALIAS.fullmatch(alias):
         raise MindsError("That conversation name is not valid.", 400, "bad_alias")
     try:
-        await _request("POST", "/v1/messaging/conversation", body={"alias": alias, "mindId": mind_id}, retry="send")
+        await _request("POST", "/v1/messaging/conversation", body={"alias": alias, "mindId": mind_id}, retry="send", mind=mind_id)
     except MindsError as exc:
         if exc.status not in (400, 409):
             raise
+        if member_owned(mind_id):
+            # The name carries this Mind's id, so if it exists it is this Mind's. Reading it back would need a scope
+            # that Soulplex does not ask for. If it was refused for another reason, the send that follows fails.
+            log.info("Conversation on a member's account already exists or was refused (%s)", exc.status)
+            return
         try:
             existing = await _request("GET", _path("v1", "messaging", "conversations", alias))
         except MindsError as missing:
@@ -613,20 +764,25 @@ def parse_sse(buffer):
     return events, buffer
 
 
-def _streaming():
+def _streaming(cred=BUILDER):
+    if cred.conn_id:
+        return False  # the stream covers a member's whole account, so Soulplex does not ask for it
     return os.getenv("MINDS_SSE", "1").strip().lower() not in ("0", "false", "no")
 
 
 async def _pump(alias, queue, connected, deadline):
     """Push this alias's events into the queue until the deadline. Errors end the pump."""
+    if _resolve().conn_id:
+        raise MindsError("Soulplex does not do that on a member's own account.", 403, "not_permitted")
     state = _state()
+    headers, _version = await BUILDER.headers()
     async with state["streams"]:
         timeout = httpx.Timeout(connect=10.0, read=max(1.0, deadline - time.monotonic()), write=10.0, pool=10.0)
         async with state["client"].stream(
             "GET",
             "/v1/messaging/events",
             params={"alias": alias},
-            headers=_headers({"Accept": "text/event-stream"}),
+            headers={**headers, "Accept": "text/event-stream"},
             timeout=timeout,
         ) as response:
             if response.status_code >= 400:
@@ -701,6 +857,12 @@ async def _await_reply(alias, text, seen, queue, stream, deadline):
 async def say(alias, mind_id, text, timeout):
     """Send one message and wait for the Mind's reply. None on timeout."""
     deadline = time.monotonic() + timeout
+    cred = _resolve(mind_id)
+    with acting(cred):
+        return await _say(cred, alias, mind_id, text, deadline)
+
+
+async def _say(cred, alias, mind_id, text, deadline):
     async with _alias_lock(alias):
         await ensure_conversation(alias, mind_id)
         seen = set()
@@ -709,7 +871,7 @@ async def say(alias, mind_id, text, timeout):
         except MindsError:
             pass
         queue, connected, stream = asyncio.Queue(), asyncio.Event(), None
-        if _streaming():
+        if _streaming(cred):
             stream = asyncio.create_task(_pump(alias, queue, connected, deadline))
             waiter = asyncio.create_task(connected.wait())
             await asyncio.wait({stream, waiter}, timeout=3, return_when=asyncio.FIRST_COMPLETED)
@@ -757,11 +919,12 @@ def keep_mind(user_id, mind_id, email_):
 
 async def bind_mind(db, user):
     """Awaken a Mind for this person if they allowed the external provider. Persona sync follows."""
-    if not enabled() or not user or user.mind_id:
+    if not builder_enabled() or not user or user.mind_id:
         return
+    from .minds_connect import may_host
     from .studio import external_allowed
 
-    if not external_allowed(db, user):
+    if not external_allowed(db, user) or not may_host(db, user.id):
         return
     user_id, name = user.id, user.name
     db.commit()  # nothing is held open while Hello Minds answers
@@ -825,7 +988,7 @@ async def private_reply(user, message, facts, style=None):
         f"Their message:\n{message}"
     )
     try:
-        return await say("you-" + user.id, user.mind_id, prompt, 75)
+        return await say(conversation("you", user.mind_id, user.id), user.mind_id, prompt, 75)
     except MindsError as exc:
         _fail("Your agent could not reply just now. Please try again.", exc)
 
@@ -836,6 +999,10 @@ async def date_line(scene_id, person, other_name, spec, stage, transcript, turn)
 
     from .ai import Flagged
 
+    if member_owned(person["mind_id"]):
+        # What this Mind reads stays on that member's own account, so it is not told who the other person is.
+        transcript = [_unnamed(line, person["name"], other_name) for line in transcript]
+        other_name = "the other person"
     prompt = (
         f"You are {safe_name(person['name'])}'s representative on a Soulplex date with {safe_name(other_name)}'s representative. "
         "Speak in the first person, in 1 to 3 sentences, as if you are sitting together. "
@@ -852,7 +1019,7 @@ async def date_line(scene_id, person, other_name, spec, stage, transcript, turn)
         + ("\n".join(transcript) if transcript else "(you speak first)")
         + f"\n\nTurn {turn}. Reply with only the spoken line."
     )
-    alias = alias_for("date", scene_id, person["id"])
+    alias = conversation("date", person["mind_id"], scene_id, person["id"])
     ask, timeout = prompt, 90
     for attempt in range(2):
         try:
@@ -874,6 +1041,19 @@ async def date_line(scene_id, person, other_name, spec, stage, transcript, turn)
                 "approved facts, with no email, phone number, or link. Reply with only the spoken line."
             ), 60
     _fail("An agent response was refused by safety screening.")
+
+
+def _unnamed(line, own_name, other_name):
+    """A transcript line without the other person's name, unless both share it."""
+    speaker = f"{other_name}’s representative: "
+    if line.startswith(speaker):
+        line = "The other person: " + line[len(speaker):]
+    plain = safe_name(other_name)
+    if plain.casefold() == safe_name(own_name).casefold():
+        return line
+    for name in sorted({other_name, plain, *(w for w in plain.split() if len(w) > 1)}, key=len, reverse=True):
+        line = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "the other person", line, flags=re.I)
+    return line
 
 
 def _score_from(text):
@@ -942,14 +1122,18 @@ FORGET = (
 
 async def forget(user_id, mind_id):
     """The strongest erase the API offers: an instruction, before the Mind is switched off."""
-    await ensure_conversation("soul-" + user_id, mind_id)
-    await send("soul-" + user_id, FORGET)
+    with acting_for(mind_id):
+        alias = conversation("soul", mind_id, user_id)
+        await ensure_conversation(alias, mind_id)
+        await send(alias, FORGET)
 
 
 async def link_pair(mind_a, email_a, mind_b, email_b):
     """After both people accept, let the two Minds into each other's circle. Raises on failure."""
-    if not enabled():
+    if not builder_enabled():
         return
+    if member_owned(mind_a) or member_owned(mind_b):
+        return  # no circle scope exists, and a circle would let its owner reach the other Mind outside Soulplex
     pairs = ((mind_a, email_b), (mind_b, email_a))
     if not all(mind and email_ for mind, email_ in pairs):
         log.warning("Skipped Mind circles because one agent has no Mind email yet.")
@@ -960,10 +1144,10 @@ async def link_pair(mind_a, email_a, mind_b, email_b):
 
 async def unlink_pair(mind_a, email_a, mind_b, email_b):
     """Undo link_pair, after a block or a deletion. A Mind that is already gone is fine."""
-    if not enabled():
+    if not builder_enabled():
         return
     for mind_id, email_ in ((mind_a, email_b), (mind_b, email_a)):
-        if not mind_id or not email_:
+        if not mind_id or not email_ or member_owned(mind_id):
             continue
         try:
             await remove_circle(mind_id, [email_])

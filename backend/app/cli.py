@@ -9,7 +9,7 @@ from .security import digest
 
 p = argparse.ArgumentParser()
 p.add_argument("command", choices=["init", "promote", "invite", "minds-check"])
-p.add_argument("--email")
+p.add_argument("--email", help="promote: the operator's account. minds-check: also test this connected member's sign-in")
 p.add_argument("--mind", help="minds-check: also send one message to this Mind and wait for its reply (uses Cognition)")
 p.add_argument("--count", type=int, default=1)
 p.add_argument("--days", type=int, default=14)
@@ -37,6 +37,6 @@ elif args.command == "invite":
 elif args.command == "minds-check":
     from .minds_check import main
 
-    raise SystemExit(main(args.mind))
+    raise SystemExit(main(args.mind, args.email))
 else:
     print("Schema initialized.")

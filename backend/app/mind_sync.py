@@ -23,8 +23,9 @@ from .db import MindLink, MindTask, PersonalityProfile, SessionLocal, User, now
 
 log = logging.getLogger("soulplex.mind_sync")
 
-KINDS = ("awaken", "sync_persona", "set_enabled", "link_pair", "unlink_pair", "retire")
+KINDS = ("awaken", "sync_persona", "set_enabled", "link_pair", "unlink_pair", "retire", "connect", "disconnect")
 MAX_ATTEMPTS = 8
+CLOSING_ATTEMPTS = 60  # a disconnect is retried for a day; then maintain() erases the tokens regardless
 STUCK_AFTER = 600
 MAX_DEFER = 300
 
@@ -37,7 +38,7 @@ def enqueue(db, user_id, kind, payload=None, coalesce=True, delay=0):
     """
     if kind not in KINDS:
         raise ValueError("Unknown Mind task.")
-    if not minds.enabled():
+    if not minds.enabled() and kind != "disconnect":  # stored tokens must go, whatever is switched off here
         return None
     key = f"{kind}:{user_id}" if coalesce else None
     if key:
@@ -97,17 +98,23 @@ def _link(db, user_id):
 async def _sync_persona(db, user):
     if not user or not user.mind_id:
         return "skipped"
-    from .studio import external_allowed
+    from .minds_connect import usable_mind
 
-    if not external_allowed(db, user):
+    if not usable_mind(db, user):
         return "skipped"
+    mind_id = user.mind_id
     text, digest = persona(db, user)
     link = _link(db, user.id)
     if link.persona_hash == digest:
         return "unchanged"
     db.commit()  # no transaction stays open while Hello Minds answers
-    await minds.ensure_conversation("soul-" + user.id, user.mind_id)
-    await minds.send("soul-" + user.id, text)
+    with minds.acting_for(mind_id):
+        alias = minds.conversation("soul", mind_id, user.id)
+        await minds.ensure_conversation(alias, mind_id)
+        await minds.send(alias, text)
+    db.refresh(user)
+    if user.mind_id != mind_id:
+        return "moved"  # another Mind speaks for them now, and it is taught by its own task
     link.persona_hash = digest
     link.persona_version += 1
     link.synced = now()
@@ -119,20 +126,31 @@ async def _forget(user_id, mind_id, attempts):
     """Ask before switching off. A Mind that is already off or gone cannot be asked, and that must not block the off switch."""
     try:
         await minds.forget(user_id, mind_id)
+        return True
     except minds.MindsError as exc:
         if exc.transient and attempts < 3:
             raise
         log.warning("Forget instruction not delivered (%s)", exc.code)
+        return False
 
 
 async def _run(db, task):
     payload, attempts = task.payload or {}, task.attempts
     user = db.get(User, task.user_id)
+    if task.kind in ("connect", "disconnect"):
+        from . import minds_connect
+
+        if task.kind == "connect":
+            return await minds_connect.run_connect(db, task, MAX_ATTEMPTS)
+        return await minds_connect.run_disconnect(db, task)
     if task.kind == "awaken":
+        from .minds_connect import may_host
         from .studio import external_allowed
 
         if not user or not external_allowed(db, user):
             return "skipped"
+        if not user.mind_id and not (minds.builder_enabled() and may_host(db, user.id)):
+            return "not hosted"
         if not user.mind_id:
             # Called directly (not bind_mind) so a transient MindsError keeps its retry semantics.
             name = user.name
@@ -153,6 +171,8 @@ async def _run(db, task):
         mind_id = user.mind_id if user else ""
         if not mind_id:
             return "skipped"
+        if minds.member_owned(mind_id):
+            return "own account"  # taking permission back disconnects it, which forgets and switches off
         # What they want now, not what they wanted when this was queued: a delayed retry must not undo a withdrawal.
         wanted = external_allowed(db, user)
         db.commit()
@@ -165,6 +185,9 @@ async def _run(db, task):
             link.persona_hash = ""  # it was told to forget, so turning it on again must teach it from scratch
         return "updated"
     if task.kind == "link_pair":
+        for side in ("mind_a", "mind_b"):
+            if not db.scalar(select(User.id).where(User.mind_id == payload[side])):
+                return "moved"  # that Mind no longer speaks for anyone
         await minds.link_pair(payload["mind_a"], payload["email_a"], payload["mind_b"], payload["email_b"])
         return "linked"
     if task.kind == "unlink_pair":
@@ -187,13 +210,12 @@ async def _run(db, task):
 def _delay(attempts, hint=None):
     if hint:
         return min(3600.0, max(hint, 5.0))
-    return min(3600.0, 30 * 2 ** (attempts - 1)) * random.uniform(0.5, 1.0)
+    return min(3600.0, 30 * 2 ** min(attempts - 1, 12)) * random.uniform(0.5, 1.0)
 
 
 async def process_outbox(limit=10):
     """Run due tasks. Returns how many were attempted."""
-    if not minds.enabled():
-        return 0
+    kinds = KINDS if minds.enabled() else ("disconnect",)
     with SessionLocal() as db:
         db.execute(
             update(MindTask)
@@ -203,7 +225,7 @@ async def process_outbox(limit=10):
         db.commit()
         ids = db.scalars(
             select(MindTask.id)
-            .where(MindTask.status == "pending", MindTask.next_at <= time.time())
+            .where(MindTask.status == "pending", MindTask.next_at <= time.time(), MindTask.kind.in_(kinds))
             .order_by(MindTask.next_at)
             .limit(limit)
         ).all()
@@ -220,6 +242,7 @@ async def process_outbox(limit=10):
             if not claimed.rowcount:
                 continue
             task = db.get(MindTask, task_id)
+            most = CLOSING_ATTEMPTS if task.kind == "disconnect" else MAX_ATTEMPTS
             try:
                 result = await _run(db, task)
                 task.status = "done"
@@ -228,7 +251,7 @@ async def process_outbox(limit=10):
                 task.payload = dict(task.payload or {}, result=result)
             except minds.MindsError as exc:
                 task.last_error = f"{exc.status or ''} {exc.code}: {exc}"[:500]
-                if exc.transient and task.attempts < MAX_ATTEMPTS:
+                if exc.transient and task.attempts < most:
                     task.status = "pending"
                     task.next_at = now() + _delay(task.attempts, exc.retry_after)
                 else:
@@ -237,7 +260,7 @@ async def process_outbox(limit=10):
                     log.warning("Mind task %s failed for good (%s)", task.kind, exc.code)
             except Exception as exc:  # A ProviderError from bind_mind, or a bug. Keep the row.
                 task.last_error = f"{type(exc).__name__}: {exc}"[:500]
-                task.status = "pending" if task.attempts < MAX_ATTEMPTS else "failed"
+                task.status = "pending" if task.attempts < most else "failed"
                 task.next_at = now() + _delay(task.attempts)
                 if task.status == "failed":
                     task.dedupe_key = None
@@ -284,6 +307,9 @@ def unlink_all(db, user):
 
 def retire(db, user):
     """Before an account row is deleted: turn the Mind off and take it out of partners' circles."""
+    from .minds_connect import forget_account
+
+    forget_account(db, user)  # a Mind on their own account goes with its connection
     if not user.mind_id:
         return
     enqueue(db, user.id, "retire", {"mind_id": user.mind_id, "known": True}, coalesce=False)

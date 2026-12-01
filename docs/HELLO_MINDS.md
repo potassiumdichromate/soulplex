@@ -23,7 +23,7 @@ The shapes come from Hello Minds' OpenAPI file (version 1.0.3, `https://build.he
 | Detail | Value |
 |---|---|
 | Base URL | `https://api.build.hellominds.ai` |
-| Auth header | `X-Api-Key` |
+| Auth header | `X-Api-Key`, or `Authorization: Bearer` for a Mind on a member's own account |
 | Response envelope | None |
 | Conversation alias | `^[a-z0-9_-]+$`, at most 64 characters. A date's alias is a hash of the date and the person, because two full ids do not fit. |
 | Conversation owner | `participants[]` with `partyType` 0 for a Mind. An alias that belongs to a different Mind is refused. |
@@ -39,9 +39,10 @@ Three behaviours differ from the client library on purpose:
 ## Components
 
 * **`backend/app/minds.py`**: the HTTP client, Mind lifecycle (awaken, enable, credits, usage, skills, circles), messaging (`say`, which streams first and then polls), and date, chat and judge prompts.
-* **`backend/app/mind_sync.py`**: persona compilation and the `mind_tasks` outbox. Task kinds are `awaken`, `sync_persona`, `set_enabled`, `link_pair`, `unlink_pair` and `retire`. A pending task coalesces per person and kind. Failures retry with exponential backoff and jitter, up to 8 attempts. A task stuck in `running` for 10 minutes is reclaimed.
+* **`backend/app/mind_sync.py`**: persona compilation and the `mind_tasks` outbox. Task kinds are `awaken`, `sync_persona`, `set_enabled`, `link_pair`, `unlink_pair`, `retire`, `connect` and `disconnect`. A pending task coalesces per person and kind. Failures retry with exponential backoff and jitter, up to 8 attempts. A task stuck in `running` for 10 minutes is reclaimed.
 * **`backend/app/worker.py`**: runs scenes, then drains the outbox on every loop.
 * **`backend/app/minds_api.py`**: member and operator routes.
+* **`backend/app/minds_oauth.py`**, **`minds_connect.py`** and **`minds_connect_api.py`**: Minds Connect. The protocol, encryption and token refresh; who owns a member's Mind; and the routes. See [MINDS_CONNECT.md](MINDS_CONNECT.md).
 
 ### Member routes
 
@@ -135,7 +136,7 @@ All tuning variables are listed in `.env.example`.
 ## Known limits
 
 * **Check it live with one command.** In the web service's Shell: `python -m app.cli minds-check`. It only reads and costs nothing. `python -m app.cli minds-check --mind <mind id>` also sends one message and waits for the reply. The tests themselves use a fake server.
-* **Members' Minds live on the builder account.** Soulplex awakens one Mind per consenting member with the builder key. Members signing in with their own Hello Minds account (Minds Connect, OAuth) is not built yet.
+* **Members' Minds live on the builder account by default.** A member can link their own Hello Minds account instead once Minds Connect is configured: see [MINDS_CONNECT.md](MINDS_CONNECT.md). It has not run against the real service, and its buttons are not built.
 * **Rate limits** of the Builder API are not published.
 * **No memory deletion.** Hello Minds has no endpoint to delete a Mind's memory. Persona versions tell the Mind to forget earlier facts, but the privacy notice should say that erasure on the provider side is "disabled and instructed to forget", not "deleted".
 * **No population norms.** OCEAN scores have none and must not be presented as percentiles or diagnoses. No frontend screens exist for the personality routes yet.

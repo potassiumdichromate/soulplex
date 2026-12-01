@@ -28,6 +28,9 @@ Use a separate domain and an empty live database. Keep secrets out of Git. **The
 |---|---|
 | `MINDS_BUILDER_API_KEY` | Builder API key from the console at build.hellominds.ai. It is shown once. Server only; never put it in the frontend. |
 | `MINDS_MIND_TYPE` | Archetype for each member's Mind. Default `mastermind`. |
+| `MINDS_OAUTH_CLIENT_ID` | Minds Connect: the public OAuth client id. Connect is off unless this and the next two are valid, on the API **and** the worker. Setup steps are in [MINDS_CONNECT.md](MINDS_CONNECT.md). |
+| `MINDS_OAUTH_REDIRECT_URI` | Minds Connect: exactly the redirect URI registered in the console, ending in `/api/minds/connect/callback`. |
+| `MINDS_TOKEN_KEYS` | Minds Connect: secret. Base64 of 32 random bytes that encrypts members' tokens. Several are allowed, comma-separated: the first encrypts, the others can still read. |
 
 ### Strongly recommended
 
@@ -83,6 +86,8 @@ Features: `moderation` (safety checks), `chat` (agent interview), `date_line` (o
 | `MINDS_BREAKER_THRESHOLD` / `MINDS_BREAKER_COOLDOWN` | `5` / `30` | Failures before the circuit opens, and seconds it stays open. |
 | `MINDS_API_BASE` | `https://api.build.hellominds.ai` | Must be https in production. |
 | `MINDS_LANGUAGE` | `en` | Language passed when a Mind is awakened. |
+| `MINDS_REFRESH_DAYS` | `3` | Minds Connect: renew a sign-in that has not been used for this long, so it does not lapse. |
+| `MINDS_AUTH_BASE` | `https://api.oauth.hellominds.ai` | Minds Connect: the sign-in service. Must be https in production. |
 | `MATCH_SCORE_MIN` | `70` | Score line for offering a connection. |
 | `TRANSCRIBE_MODEL` | empty | Turns on voice answers. Blank keeps typed chat working. |
 | `MODERATION_URL` / `MODERATION_MODEL` | OpenAI moderation | Errors fail closed. |
@@ -98,7 +103,7 @@ Features: `moderation` (safety checks), `chat` (agent interview), `date_line` (o
 `render.yaml` defines the database, the web service and the worker.
 
 1. Merge the release into `main`.
-2. **Back up the database** if one exists (Dashboard → soulplex-db → Backups). The first start migrates the schema from v8 to v9. It only adds tables, but take the backup anyway.
+2. **Back up the database** if one exists (Dashboard → soulplex-db → Backups). The first start migrates the schema to v12. From v11 it only adds two tables (Minds Connect), but take the backup anyway.
 3. First time: Dashboard → New → Blueprint → this repository. Render asks for each `sync: false` secret: `AI_API_KEY`, `AI_MODEL`, `MINDS_BUILDER_API_KEY` and the four `SMTP_*` values. The worker copies them from the web service.
 4. Existing deployment: pushing to `main` redeploys. `MINDS_JUDGE` and `MINDS_SSE` are already in the `soulplex` env group. Add other tuning (for example `MINDS_ALLOWED_SKILLS`) to that group so the API and worker both get it.
 5. Custom domain: attach it to the web service, set `APP_ORIGIN` on **both** services to every address people use, main domain first (for example `https://soulplex.xyz,https://www.soulplex.xyz`), and redeploy.
@@ -254,6 +259,7 @@ This list describes concrete missing operational work, not completed features:
 | Member never gets a Mind | They have not granted the Hello Minds permission, or the worker is not running. Check `/api/admin/minds` outbox counts. |
 | Outbox `failed` tasks grow | Read `recent_failures` in `/api/admin/minds`, fix the cause (key, credits, outage), then `POST /api/admin/minds/tasks/{id}/retry`. |
 | Circuit `open` | Hello Minds is failing repeatedly. It retries by itself after the cooldown; `POST /api/admin/minds/breaker/reset` forces it closed. |
+| A connected member's dates fall back to the model | The other person has not turned on `allow_partner_minds`, or the sign-in ended (`reconnect` in the `connect` block of `/api/admin/minds`). Check that the three Minds Connect settings are the same on both services, then run `python -m app.cli minds-check --email <member>`. |
 | Dates fall back to the model | A Mind is below `MINDS_MIN_COGNITION`. Top it up in the Builder console. |
 | Accepting works, then the date fails | The worker writes dates, so nothing shows in the browser's network list. Compare the `ai_config ... service=web` and `service=worker` lines logged at start: every value must match, since each service has its own settings. Then read `ai_failure` and `Scene job ... failed` in the **soulplex-worker** log. |
 | Verify mail does not arrive | Confirm SMTP TLS/auth, sender domain and spam placement; a signed-in member can resend verification in My choices. |

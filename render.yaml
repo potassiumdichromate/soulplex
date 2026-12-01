@@ -46,6 +46,9 @@ envVarGroups:
         value: "0"
       - key: MINDS_SSE
         value: "1"
+      # Minds Connect. Must match the redirect URI registered in the Hello Minds console exactly.
+      - key: MINDS_OAUTH_REDIRECT_URI
+        value: https://soulplex.xyz/api/minds/connect/callback
       - key: MATCH_SCORE_MIN
         value: "70"
       - key: SMTP_PORT
@@ -73,6 +76,12 @@ services:
         sync: false
       - key: MINDS_BUILDER_API_KEY
         sync: false
+      # Minds Connect: the public OAuth client id. Set it here before syncing, because the worker copies it.
+      - key: MINDS_OAUTH_CLIENT_ID
+        sync: false
+      # Encrypts members' Hello Minds tokens. Render makes it once; never change it without keeping the old one (see docs).
+      - key: MINDS_TOKEN_KEYS
+        generateValue: true
       - key: SMTP_HOST
         sync: false
       - key: SMTP_FROM
@@ -111,6 +120,16 @@ services:
           name: soulplex
           type: web
           envVarKey: MINDS_BUILDER_API_KEY
+      - key: MINDS_OAUTH_CLIENT_ID
+        fromService:
+          name: soulplex
+          type: web
+          envVarKey: MINDS_OAUTH_CLIENT_ID
+      - key: MINDS_TOKEN_KEYS
+        fromService:
+          name: soulplex
+          type: web
+          envVarKey: MINDS_TOKEN_KEYS
       - key: SMTP_HOST
         fromService:
           name: soulplex

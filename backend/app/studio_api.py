@@ -116,8 +116,14 @@ async def _screen(text):
 def _external_changed(db, user, allowed):
     """Turning the external provider on wakes or re-enables the Mind; turning it off disables it."""
     from .mind_sync import enqueue
+    from .minds_connect import begin_disconnect, live
 
+    row = live(db, user.id)
+    if row and not allowed:
+        begin_disconnect(db, user, row)  # their own account: forget, switch off, and give the sign-in back
     if allowed:
+        if row:
+            return  # already connected; nothing to make on Soulplex's account
         if user.mind_id:
             enqueue(db, user.id, "set_enabled")
             enqueue(db, user.id, "sync_persona")

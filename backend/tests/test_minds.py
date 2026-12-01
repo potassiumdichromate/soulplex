@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 import app.minds as minds
-from app.db import MindLink, MindTask, SessionLocal, User
+from app.db import Base, MindConnection, MindLink, MindTask, SessionLocal, User, engine
 from app.mind_sync import persona, process_outbox, retire
 from minds_fake import FakeMinds
 
@@ -19,7 +19,8 @@ def fake(monkeypatch):
     monkeypatch.setenv("MINDS_SYNC_DELAY", "0")
     monkeypatch.setattr(minds, "transport", server.transport())
     monkeypatch.setattr(minds, "_backoff", lambda attempt, hint=None: 0)
-    minds._BREAKER.reset()
+    Base.metadata.create_all(engine, tables=[MindConnection.__table__])  # whose Mind it is comes from here
+    minds.reset_breakers()
     minds._credit_cache.clear()
     for key in ("replies_stream", "replies_poll", "reply_timeouts", "retries", "stream_failures"):
         minds.METRICS[key] = 0

@@ -390,6 +390,52 @@ class MindTask(Base):
     updated: Mapped[float] = mapped_column(Float, default=now)
 
 
+class MindConnection(Base):
+    """A member's own Hello Minds account (Minds Connect), and the one Mind Soulplex awakened on it.
+
+    pending: signed in, its Mind is being made. active: that Mind is the member's twin. reconnect: the sign-in ended.
+    closing: the worker is telling the Mind to forget and revoking the tokens. closed: no tokens are left; the row only
+    remembers which Mind was Soulplex's, so connecting the same account again uses it instead of making another."""
+
+    __tablename__ = "mind_connections"
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
+    user_id: Mapped[str] = mapped_column(String, index=True)
+    status: Mapped[str] = mapped_column(String, default="pending", index=True)
+    mind_id: Mapped[str] = mapped_column(String, default="", index=True)
+    account_hash: Mapped[str] = mapped_column(String(64), default="")
+    # Held while the row is not closed: one connection per member, and one member per Hello Minds account.
+    user_slot: Mapped[str | None] = mapped_column(String, unique=True, nullable=True)
+    account_slot: Mapped[str | None] = mapped_column(String(64), unique=True, nullable=True)
+    scopes: Mapped[str] = mapped_column(Text, default="")
+    # Encrypted with MINDS_TOKEN_KEYS and bound to this row.
+    access_enc: Mapped[str] = mapped_column(Text, default="")
+    refresh_enc: Mapped[str] = mapped_column(Text, default="")
+    access_expires: Mapped[float] = mapped_column(Float, default=0)
+    refreshed: Mapped[float] = mapped_column(Float, default=0)
+    # A refresh token works once, so a refresh holds the lease and saves only on the version it read.
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    lease_id: Mapped[str] = mapped_column(String(32), default="")
+    lease_until: Mapped[float] = mapped_column(Float, default=0)
+    closing_since: Mapped[float] = mapped_column(Float, default=0)
+    # After a disconnect: may Soulplex make a Mind on its own account again? Only if the member chose it.
+    hosted: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_error: Mapped[str] = mapped_column(String(60), default="")
+    created: Mapped[float] = mapped_column(Float, default=now)
+    updated: Mapped[float] = mapped_column(Float, default=now)
+
+
+class MindOAuthFlow(Base):
+    """One sign-in at Hello Minds that is under way. Used once, tied to the exact Soulplex session that started it."""
+
+    __tablename__ = "mind_oauth_flows"
+    state: Mapped[str] = mapped_column(String(64), primary_key=True)  # a digest; the state itself is not kept
+    user_id: Mapped[str] = mapped_column(String, index=True)
+    session: Mapped[str] = mapped_column(String)
+    verifier_enc: Mapped[str] = mapped_column(Text)
+    return_to: Mapped[str] = mapped_column(String(10), default="web")
+    expires: Mapped[float] = mapped_column(Float)
+
+
 class AiUsage(Base):
     """One model call: which feature made it, what started it, and the tokens the provider billed."""
 
@@ -406,7 +452,7 @@ class AiUsage(Base):
     total_tokens: Mapped[int] = mapped_column(Integer, default=0)
 
 
-SCHEMA = 11
+SCHEMA = 12
 
 
 class SchemaVersion(Base):
@@ -454,6 +500,11 @@ def init_db():
         if version == 10:
             _close_outdated_dates(conn)
             version = 11
+        if version == 11:
+            # v11 -> v12: Minds Connect. Two new tables; nothing existing is altered.
+            Base.metadata.create_all(conn, tables=[MindConnection.__table__, MindOAuthFlow.__table__])
+            conn.execute(update(SchemaVersion).values(version=12))
+            version = 12
         if version != SCHEMA:
             raise RuntimeError(f"Unsupported schema version {version!r}; expected {SCHEMA}.")
 

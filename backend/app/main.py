@@ -23,6 +23,7 @@ from .minds import (
     match_line,
 )
 from . import minds as minds_client
+from .minds_connect import may_host, usable_mind
 from .mind_sync import enqueue as enqueue_mind, pair_payload, retire as retire_mind
 from .studio import cities_fit, external_allowed, reach
 from .places import valid_city
@@ -37,7 +38,7 @@ async def lifespan(app):
         raise RuntimeError("Production requires HTTPS for every APP_ORIGIN.")
     if PRODUCTION and not os.getenv("AI_API_KEY"):
         raise RuntimeError("AI_API_KEY is required for safety screening.")
-    if PRODUCTION and not os.getenv("AI_MODEL") and not minds_enabled():
+    if PRODUCTION and not os.getenv("AI_MODEL") and not minds_client.builder_enabled():
         raise RuntimeError(
             "Set AI_MODEL, or MINDS_BUILDER_API_KEY so Minds write the dates."
         )
@@ -50,7 +51,7 @@ async def lifespan(app):
             "Production requires SMTP_HOST and SMTP_FROM for email verification and recovery."
         )
     if not PRODUCTION and (
-        not os.getenv("AI_API_KEY") or (not os.getenv("AI_MODEL") and not minds_enabled())
+        not os.getenv("AI_API_KEY") or (not os.getenv("AI_MODEL") and not minds_client.builder_enabled())
     ):
         logging.warning(
             "Local start without AI_API_KEY and AI_MODEL or MINDS_BUILDER_API_KEY. "
@@ -386,7 +387,7 @@ async def login(
         raise HTTPException(401, "Email or password is incorrect.")
     if not u.password.startswith("scrypt$65536$"):
         u.password = await asyncio.to_thread(hash_password, body.password)
-    if minds_enabled() and not u.mind_id and external_allowed(db, u):
+    if minds_enabled() and not u.mind_id and external_allowed(db, u) and may_host(db, u.id):
         enqueue_mind(db, u.id, "awaken")  # the worker does it, so signing in never waits for Hello Minds
     csrf = new_session(db, u, response)
     db.commit()
@@ -646,7 +647,7 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
         await bind_mind(db, u)
     u = me(request, db, True)
     # The Mind speaks only for people who allowed the external provider.
-    use_mind = bool(minds_enabled() and u.mind_id and external_allowed(db, u))
+    use_mind = bool(usable_mind(db, u))
     # Without a model, the interview keeps exact quotes and needs no inference.
     quote_only = use_mind or (minds_enabled() and not os.getenv("AI_MODEL"))
     if quote_only:
@@ -1683,6 +1684,10 @@ def _personality_export(db, u):
             ],
         },
         "hello_minds": {"mind_id": u.mind_id, "mind_email": u.mind_email} if u.mind_id else None,
+        "hello_minds_connections": [
+            {"status": c.status, "mind_id": c.mind_id, "permissions": c.scopes, "created": c.created}
+            for c in db.scalars(select(MindConnection).where(MindConnection.user_id == u.id))
+        ],
     }
 
 
@@ -1726,7 +1731,7 @@ def delete_account(
     db.execute(update(Report).where(Report.owner == u.id).values(owner="deleted"))
     from .db import MindTask
 
-    db.execute(delete(MindTask).where(MindTask.user_id == u.id, MindTask.kind.not_in(("retire", "unlink_pair"))))
+    db.execute(delete(MindTask).where(MindTask.user_id == u.id, MindTask.kind.not_in(("retire", "unlink_pair", "disconnect"))))
     db.execute(update(Invite).where(Invite.used_by == u.id).values(used_by="deleted"))
     db.delete(u)
     db.commit()
@@ -1851,11 +1856,13 @@ def resolve(rid: str, request: Request, db: Session = Depends(get_db)):
 from .studio_api import router as studio_router
 from .personality_api import router as personality_router
 from .minds_api import router as minds_router
+from .minds_connect_api import router as connect_router
 from .mobile_web import router as mobile_router, phone_redirect, remember_choice
 
 app.include_router(studio_router)
 app.include_router(personality_router)
 app.include_router(minds_router)
+app.include_router(connect_router)
 app.include_router(mobile_router)  # the phone web app, under /app
 
 static = Path(os.getenv("STATIC_DIR", "../frontend/dist"))

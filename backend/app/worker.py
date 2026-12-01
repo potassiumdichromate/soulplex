@@ -5,7 +5,7 @@ from sqlalchemy import select, update
 from .db import SessionLocal, Scene, User, init_db
 from .domain import scene_ok, stale, withdrawn, actor_data
 from .ai import describe, run_dialogue, MindFailed, ProviderError
-from . import minds
+from . import minds, minds_connect
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
 from .mind_sync import process_outbox
 from .studio import external_allowed, may_start_virtual
@@ -68,10 +68,11 @@ async def process_one():
                 db.commit()
                 return True
         aa, bb = actor_data(db, a), actor_data(db, b)
+        held_back = minds_connect.hold_back(db, a, b, aa, bb)
         venue = scene.venue
         sid = scene.id
     try:
-        engine_note = await _check_cognition(aa, bb)
+        engine_note = held_back or await _check_cognition(aa, bb)
         speaking = bool(aa.get("mind_id") and bb.get("mind_id"))
         try:
             output, tokens = await asyncio.wait_for(run_dialogue(venue, aa, bb, sid), timeout=900 if speaking else 480)
@@ -161,7 +162,7 @@ async def _check_cognition(aa, bb):
 async def loop():
     init_db()
     usage_log.info("%s service=worker minds=%s", describe(), "on" if minds_enabled() else "off")
-    pruned = 0
+    pruned = upkeep = 0
     try:
         while True:
             if time.time() - pruned > 3600:
@@ -173,6 +174,12 @@ async def loop():
                 except Exception:
                     logging.exception("Could not prune expired sessions")
                 pruned = time.time()
+            if time.time() - upkeep > 600:
+                upkeep = time.time()
+                try:
+                    await minds_connect.maintain()
+                except Exception:
+                    logging.exception("Minds Connect upkeep failed")
             busy = await process_one()
             try:
                 usage_area.set("worker: hello minds")

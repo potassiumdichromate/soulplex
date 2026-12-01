@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from . import minds
 from .db import MindLink, MindTask, Scene, User, get_db, now
 from .mind_sync import enqueue, outbox_summary
+from .minds_connect import summary as connect_summary
 from .security import log, quota
 from .studio import external_allowed
 
@@ -84,7 +85,7 @@ async def my_skills(request: Request, db: Session = Depends(get_db)):
     """Skills the operator allows, and which of them this Mind carries."""
     user = _me(request, db)
     allowed = minds.allowed_skills()
-    if not minds.enabled() or not user.mind_id or not allowed:
+    if not minds.builder_enabled() or not user.mind_id or not allowed or minds.member_owned(user.mind_id):
         return {"allowed": [], "equipped": []}
     mind_id = user.mind_id
     db.rollback()
@@ -103,6 +104,8 @@ async def set_skills(body: SkillsIn, request: Request, db: Session = Depends(get
     allowed = set(minds.allowed_skills())
     if not minds.enabled() or not user.mind_id or not external_allowed(db, user):
         raise HTTPException(409, "Your agent needs Hello Minds turned on first.")
+    if minds.member_owned(user.mind_id):
+        raise HTTPException(409, "Your Mind is on your own Hello Minds account. Choose its skills there.")
     wanted = set(body.ids)
     if not wanted <= allowed:
         raise HTTPException(422, "That skill is not offered on Soulplex.")
@@ -142,6 +145,7 @@ def minds_status(request: Request, db: Session = Depends(get_db)):
         "minds": linked,
         "dates_spoken_by": {"hello_minds": by_minds, "model": sum(written.values())},
         "key_expires": minds.key_info()["expires"],
+        "connect": connect_summary(db),
         "metrics": minds.snapshot(),
         "outbox": outbox_summary(db),
     }
@@ -151,7 +155,7 @@ def minds_status(request: Request, db: Session = Depends(get_db)):
 async def minds_doctor(request: Request, db: Session = Depends(get_db)):
     _admin(request, db, True)
     db.rollback()
-    if not minds.enabled():
+    if not minds.builder_enabled():
         return {"ok": False, "code": "missing_builder_api_key"}
     return await minds.doctor()
 
@@ -190,5 +194,5 @@ def resync(request: Request, db: Session = Depends(get_db)):
 @router.post("/admin/minds/breaker/reset")
 def reset_breaker(request: Request, db: Session = Depends(get_db)):
     _admin(request, db, True)
-    minds._BREAKER.reset()
+    minds.reset_breakers()
     return {"circuit": minds._BREAKER.state()}

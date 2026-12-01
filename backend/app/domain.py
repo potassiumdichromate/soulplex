@@ -4,9 +4,10 @@ from sqlalchemy.orm import object_session
 from fastapi import HTTPException
 from .db import User, Memory, Block, Scene, Participation, PersonalityProfile
 from .faces import view as face_view
+from .minds_connect import usable_mind
 from .about import violates, completion, plain_name
 from .date_types import spot_for
-from .studio import cities_fit, external_allowed, guidance_text, matching_allowed, may_start_virtual, sharing_off, starter_done, why_click
+from .studio import cities_fit, guidance_text, matching_allowed, may_start_virtual, sharing_off, starter_done, why_click
 from .personality import shared_levels, style_hints
 
 
@@ -215,7 +216,7 @@ def actor_data(db, u):
                 else 1,
             )[:16]
         ],
-        "mind_id": (u.mind_id or "") if external_allowed(db, u) else "",
+        "mind_id": usable_mind(db, u),
         "guidance": [item["content"] for item in guidance_text(db, u.id) if not item["disclose"]],
         # Tone guidance from the owner's own IPIP answers, and levels only if they opted into matching.
         "style": style_hints(profile),

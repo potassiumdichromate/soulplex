@@ -208,6 +208,7 @@ CONSENTS = [
     ("allow_shareable_facts", "Share only the individual facts I mark as shareable with matched twins."),
     ("allow_episode_memory", "Remember my twin's simulated experiences to improve future virtual interactions."),
     ("allow_external_minds", "Allow approved, minimal information to be processed by the external Minds provider."),
+    ("allow_partner_minds", "Let a Mind on the other person's own Hello Minds account hear what my twin says on our date. Soulplex cannot delete it there later."),
     ("allow_research_feedback", "Use my optional feedback for product-evaluation research."),
 ]
 SCOPES = ("private", "twin", "shareable")
@@ -292,7 +293,8 @@ def schema():
             {"id": i, "title": title, "prompt": prompt, "options": _opts(options)}
             for i, title, prompt, options in UNSEEN
         ],
-        "consents": [{"id": i, "label": label, "default": False} for i, label in CONSENTS],
+        # The question about other people's own accounts makes sense only where members can connect one.
+        "consents": [{"id": i, "label": label, "default": False} for i, label in CONSENTS if i != "allow_partner_minds" or _connect_ready()],
         "scopes": list(SCOPES),
     }
 
@@ -598,6 +600,12 @@ def why_click(own_facts, their_facts, lines):
     }
 
 
+def _connect_ready():
+    from .minds_oauth import ready
+
+    return ready()
+
+
 def consents_for(db, user_id):
     return db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == user_id)).all()
 
@@ -628,6 +636,11 @@ def matching_allowed(db, user):
 def external_allowed(db, user):
     """An external processor needs an explicit yes. Having no consent rows is not a yes."""
     return any(row.purpose == "allow_external_minds" and row.granted for row in consents_for(db, user.id))
+
+
+def partner_minds_allowed(db, user):
+    """Their twin's lines may reach a Mind on the other member's own account. Only an explicit yes counts."""
+    return any(row.purpose == "allow_partner_minds" and row.granted for row in consents_for(db, user.id))
 
 
 def sharing_off(db, user_id):
