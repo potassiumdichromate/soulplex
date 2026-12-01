@@ -2,7 +2,7 @@
 
 A member can link their own Hello Minds account. Soulplex then awakens one new Mind on that account, only for Soulplex, and that Mind is their twin on dates, in private chat and in calibration. Members who do not connect keep a Mind on Soulplex's builder account, as before.
 
-**Status.** Built and tested against a fake Hello Minds, on SQLite and PostgreSQL. It has never run against the real service. It is off until three settings are valid, so deploying it changes nothing by itself. The web app has its screens (Settings, Hello Minds); the phone app does not yet.
+**Status.** Built and tested against a fake Hello Minds, on SQLite and PostgreSQL. It has never run against the real service. It is off until three settings are valid, so deploying it changes nothing by itself. The web app has its screens under Settings, Hello Minds; the phone app under My Twin, Mind.
 
 ## Set it up
 
@@ -72,7 +72,7 @@ Withdrawing the Hello Minds permission, "revoke everything" and deleting the acc
 
 ## Front end
 
-Built in the web app: `frontend/src/minds.ts` and `frontend/src/pages/HelloMinds.tsx`. The phone app has none of it. All calls are same-origin with the session cookie; every POST needs `X-CSRF-Token`. Show the section only when `available` is true.
+Built in the web app: `frontend/src/minds.ts` and `frontend/src/pages/HelloMinds.tsx`. Built in the phone app (soulplex-mobile, served from `mobile-web`): `src/ui/connect.tsx`. Change the wording in both together. All calls are same-origin with the session cookie; every POST needs `X-CSRF-Token`. Show the section only when `available` is true.
 
 `GET /api/minds/connect` returns:
 
@@ -95,7 +95,7 @@ Built in the web app: `frontend/src/minds.ts` and `frontend/src/pages/HelloMinds
 | **Let Soulplex host my Mind** | `can_host` | `POST /api/minds/connect/host` |
 | "Setting up your Mind…" | `state` is `connecting` | Poll the status every few seconds |
 | "Disconnecting…" | `state` is `disconnecting` | Poll the status |
-| Permission switch `allow_partner_minds` | In the list from `/api/onboarding/schema` (it is there only when Connect is on) | `PUT /api/privacy/permissions`. The web Settings and Studio pages list it by themselves; the phone app has its own list. |
+| Permission switch `allow_partner_minds` | In the list from `/api/onboarding/schema` (it is there only when Connect is on) | `PUT /api/privacy/permissions`. The web Settings and Studio pages list it by themselves; the phone app shows it under Privacy when the schema lists it. |
 
 Before Connect, say: a new Mind is made on their account, it uses their Cognition, it receives their approved facts, and what it hears on dates stays in their account. Before Disconnect, say: the Mind is told to forget and switched off, but is not deleted.
 
