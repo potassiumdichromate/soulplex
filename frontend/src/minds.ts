@@ -19,6 +19,19 @@ export type MindsStatus = {
 export const MINDS_PERMISSION = "allow_external_minds";
 export const PARTNER_PERMISSION = "allow_partner_minds";
 
+/** Read by the Permission Center and by "Teach your twin". */
+export const ENDS_CONNECTION =
+  "Saving now disconnects your Hello Minds account. Your Mind is told to forget and switched off, but not deleted.";
+export const ENDS_MIND = "Saving now turns Hello Minds off. Your Mind is told to forget and switched off, but not deleted.";
+
+/**
+ * Only the permissions the member changed here. A page that has been open for a while must not write back old values:
+ * they may have turned one on from their phone since, and turning off Hello Minds also disconnects their account.
+ */
+export function changedGrants(before: Record<string, boolean>, now: Record<string, boolean>) {
+  return Object.fromEntries(Object.entries(now).filter(([id, on]) => on !== !!before[id]));
+}
+
 export const CONNECTED_MESSAGE = "Connected. We're waking your Mind.";
 
 /** Hello Minds sends the member back with one of these words. Anything else is dropped without a message. */

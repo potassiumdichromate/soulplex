@@ -461,7 +461,7 @@ def _queue_sync(user):
     persona at the end instead of one per step. Dates and chat read facts from the database, not
     from the persona, so the wait never makes them use stale facts.
     """
-    if not minds_enabled() or not user or not user.mind_id:
+    if not user or not user.mind_id:
         return
     with SessionLocal() as db:
         enqueue_mind(db, user.id, "sync_persona", delay=float(os.getenv("MINDS_SYNC_DELAY", "60")))

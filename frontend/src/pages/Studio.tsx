@@ -5,6 +5,7 @@ import { CityPicker } from "../CityPicker";
 import { countryOf } from "../places";
 import { useStore } from "../store";
 import { Wisp } from "../ui";
+import { changedGrants, ENDS_CONNECTION, ENDS_MIND, MINDS_PERMISSION, PARTNER_PERMISSION, type MindsStatus } from "../minds";
 
 type Option = { id: string; label: string; icon?: string };
 type Field = {
@@ -86,6 +87,9 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
   const [preview, setPreview] = useState<string[]>([]);
   const [keep, setKeep] = useState<Record<string, boolean>>({});
   const [grants, setGrants] = useState<Record<string, boolean>>({});
+  // the permissions as the server had them when this opened
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const [linked, setLinked] = useState(false);
   const [ready, setReady] = useState("");
   const [fidelity, setFidelity] = useState("");
 
@@ -97,6 +101,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
       for (const a of state.answers as Answer[]) map[a.field_id] = a;
       setAnswers(map);
       setGrants(state.consents || {});
+      setSaved(state.consents || {});
       if (state.fidelity?.label) setFidelity(state.fidelity.label);
       const resume = STEPS.indexOf(state.studio?.step);
       if (resume > 0) setStep(resume);
@@ -142,12 +147,23 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
 
   useEffect(() => {
     if (id === "preview" && !preview.length) loadPreview();
+    // fresh each time the permissions come up: the account may have been connected since this opened
+    if (id === "permissions") api<MindsStatus>("/minds/connect").then((m) => setLinked(m.available && m.can_disconnect)).catch(() => {});
   }, [id]);
 
 
   const finishPermissions = () =>
     perform(async () => {
-      await api("/privacy/permissions", "PUT", { grants });
+      // Every choice shown here that was never answered is answered now, also the ones left off. Anything answered
+      // before is sent only if it was changed here. Hello Minds is sent only if it was touched: an unanswered "no"
+      // from an old page must not end what they set up on their phone.
+      const unanswered = Object.fromEntries(
+        (schema?.consents ?? [])
+          .filter((c) => !(c.id in saved) && c.id !== MINDS_PERMISSION && c.id !== PARTNER_PERMISSION)
+          .map((c) => [c.id, !!grants[c.id]]),
+      );
+      await api("/privacy/permissions", "PUT", { grants: { ...unanswered, ...changedGrants(saved, grants) } });
+      setSaved({ ...saved, ...grants });
       const auth = await api<{ readiness: string; fidelity: { label: string } }>("/twin/authorize", "POST");
       setReady(auth.readiness);
       setFidelity(auth.fidelity.label);
@@ -305,8 +321,9 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                       <button key={scope} type="button" className={(a.permission_scope || "private") === scope ? "on" : ""} onClick={() => perform(async () => {
                         const grantsNow = grants.allow_shareable_facts ? grants : { ...grants, allow_shareable_facts: scope === "shareable" };
                         if (scope === "shareable" && !grants.allow_shareable_facts) {
-                          await api("/privacy/permissions", "PUT", { grants: { ...grantsNow, allow_shareable_facts: true } });
+                          await api("/privacy/permissions", "PUT", { grants: { allow_shareable_facts: true } });
                           setGrants({ ...grantsNow, allow_shareable_facts: true });
+                          setSaved({ ...saved, allow_shareable_facts: true });
                         }
                         const row = await api<Answer>("/onboarding/facts/" + a.field_id, "PUT", { field_id: a.field_id, permission_scope: scope });
                         setAnswers((prev) => ({ ...prev, [a.field_id]: row }));
@@ -327,9 +344,15 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                   <span>
                     {c.label}
                     {["allow_matching", "allow_virtual_interactions"].includes(c.id) && <small className="fine"> Needed for dates.</small>}
+                    {c.id === MINDS_PERMISSION && linked && (
+                      <small className="fine"> Turning this off also disconnects your Hello Minds account.</small>
+                    )}
                   </span>
                 </label>
               ))}
+              {saved[MINDS_PERMISSION] && !grants[MINDS_PERMISSION] && (
+                <p className="minds-problem" role="status">{linked ? ENDS_CONNECTION : ENDS_MIND}</p>
+              )}
               <button className="btn primary" disabled={busy} onClick={finishPermissions}>Save and finish</button>
             </div>
           )}

@@ -151,12 +151,13 @@ async def _check_cognition(aa, bb):
     short = await minds.short_of_cognition([aa["mind_id"], bb["mind_id"]])
     if not short:
         return ""
-    if os.getenv("AI_API_KEY") and os.getenv("AI_MODEL"):
+    if _has_model():
         aa["mind_id"] = bb["mind_id"] = ""
         return "A Hello Mind was out of Cognition, so the configured model spoke for both agents."
-    raise ProviderError(
-        "An agent has run out of Cognition on Hello Minds. Top it up, then start the date again."
-    )
+    # Both members read this, and most can't add Cognition: their Mind is on Soulplex's account. Nor does either
+    # need to know whose Mind it was.
+    logging.warning("mind_failure code=out_of_cognition minds=%s and no model to fall back on", len(short))
+    raise ProviderError("A Mind on this date is out of Cognition, so the date couldn't happen. Please try again later.")
 
 
 async def loop():

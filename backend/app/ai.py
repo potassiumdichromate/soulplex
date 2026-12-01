@@ -55,6 +55,14 @@ class ProviderError(Exception):
     pass
 
 
+# What a member is told when Soulplex's own credit has run out. The log tells the operator what really happened.
+BUSY = "Soulplex can't do this right now. Please try again later."
+
+
+class OutOfBalance(ProviderError):
+    """Soulplex's balance with the AI provider is empty."""
+
+
 class BadAnswer(ProviderError):
     """The provider answered, but not with something usable. Asking again can help."""
 
@@ -241,7 +249,8 @@ async def structured(system, payload, typ, model=None, feature="other"):
                 mode = "object" if mode == "schema" else "plain"
             if r.status_code == 402:
                 record(feature, model, status="no_balance")
-                raise ProviderError("The AI provider balance is empty. Top up credits, then try again.")
+                _failed(feature, url, model, "no_balance", _code(r))
+                raise OutOfBalance(BUSY)
             if not r.is_success:
                 record(feature, model, status=f"http_{r.status_code}")
                 _failed(feature, url, model, f"http_{r.status_code}", _code(r))
@@ -308,9 +317,9 @@ async def moderate(text):
                 verdict, _tokens = await ask()
             except BadAnswer:
                 verdict, _tokens = await ask()  # no verdict yet, so this is not a second opinion
+        except OutOfBalance:
+            raise
         except ProviderError as exc:
-            if "balance is empty" in str(exc):
-                raise
             # Fail closed, like the dedicated endpoint.
             raise ProviderError(
                 "Safety screening is unavailable. Please try again later."

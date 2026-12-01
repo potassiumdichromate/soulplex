@@ -6,7 +6,7 @@ import { Panel, Head } from "./Shell";
 import { ProfileEditor } from "./ProfileEditor";
 import { CityPicker } from "../CityPicker";
 import { HelloMinds, useMinds } from "./HelloMinds";
-import { MINDS_PERMISSION } from "../minds";
+import { changedGrants, ENDS_CONNECTION, ENDS_MIND, MINDS_PERMISSION } from "../minds";
 
 const GENDERS = [
   ["woman", "Women"],
@@ -26,9 +26,16 @@ export function Settings() {
   const [editor, setEditor] = useState(false);
   const [perms, setPerms] = useState<{ id: string; label: string }[]>([]);
   const [grants, setGrants] = useState<Record<string, boolean>>({});
+  // what the server last said, so that only real changes are sent back
+  const [saved, setSaved] = useState<Record<string, boolean>>({});
+  const loadGrants = () =>
+    api<{ grants: Record<string, boolean> }>("/privacy/permissions").then((p) => {
+      setGrants(p.grants);
+      setSaved(p.grants);
+    });
   useEffect(() => {
     api<{ consents: { id: string; label: string }[] }>("/onboarding/schema").then((s) => setPerms(s.consents)).catch(() => {});
-    api<{ grants: Record<string, boolean> }>("/privacy/permissions").then((p) => setGrants(p.grants)).catch(() => {});
+    loadGrants().catch(() => {});
   }, [user?.id]);
   useEffect(() => setP({ ...user! }), [user]);
   // "Allow virtual dates" on the checklist links straight to the permissions
@@ -186,25 +193,20 @@ export function Settings() {
             </span>
           </label>
         ))}
-        {linked && grants[MINDS_PERMISSION] === false && (
-          <p className="minds-problem" role="status">
-            Saving now disconnects your Hello Minds account. Your Mind is told to forget and switched off, but not deleted.
-          </p>
+        {saved[MINDS_PERMISSION] && !grants[MINDS_PERMISSION] && (
+          <p className="minds-problem" role="status">{linked ? ENDS_CONNECTION : ENDS_MIND}</p>
         )}
         {linked && (
           <p className="fine">Withdrawing consent also disconnects your Hello Minds account.</p>
         )}
         <div className="btn-row">
           <button className="btn primary sm" type="button" disabled={busy} onClick={() => perform(async () => {
-            const saved = await api<{ grants: Record<string, boolean> }>("/privacy/permissions", "PUT", { grants });
-            setGrants(saved.grants);
-            await Promise.all([load(), refreshMinds()]);
+            await api("/privacy/permissions", "PUT", { grants: changedGrants(saved, grants) });
+            await Promise.all([loadGrants(), load(), refreshMinds()]);
           }, "Permissions saved.")}>Save permissions</button>
           <button className="btn ghost sm" type="button" disabled={busy} onClick={() => perform(async () => {
             await api("/privacy/revoke", "POST");
-            const saved = await api<{ grants: Record<string, boolean> }>("/privacy/permissions");
-            setGrants(saved.grants);
-            await Promise.all([load(), refreshMinds()]);
+            await Promise.all([loadGrants(), load(), refreshMinds()]);
           }, "Future sharing and virtual dates are stopped.")}>Withdraw consent</button>
           <button className="btn ghost sm" type="button" disabled={busy} onClick={() => perform(async () => {
             const status = await api<{ identity_status: string }>("/trust/identity", "POST");

@@ -59,7 +59,7 @@ What changes with 0G:
 - **Base URL.** `https://router-api.0g.ai/v1` is used automatically. An OpenAI `AI_BASE_URL` left in the Render env group is ignored, so 0G keys are never sent to OpenAI.
 - **Moderation.** 0G has no moderation endpoint, so safety screening asks your model to classify each message and still fails closed. A dedicated moderation model is stronger: if you also have an OpenAI key, set `MODERATION_API_KEY` to it and screening goes back to OpenAI's free moderation endpoint while everything else stays on 0G.
 - **Cost.** Every screened message is one extra model call, and a date is 8 lines plus a reflection. Use a small model for `MODERATION_LLM_MODEL`.
-- **Errors.** An empty 0G balance shows "The AI provider balance is empty". Rate limits (429) are retried using `Retry-After`.
+- **Errors.** An empty 0G balance is logged as `reason=no_balance`, and members see "Soulplex can't do this right now". Rate limits (429) are retried using `Retry-After`.
 
 Test with your chosen model before going live: send a chat message, run one date and one calibration, and confirm no "model request failed" errors appear in the logs.
 
@@ -268,7 +268,8 @@ This list describes concrete missing operational work, not completed features:
 | 409 after editing memory | Intended stale/version guard. Reload and create a fresh scene. |
 | 409 on calibration | The member needs at least 4 answered statements per trait; the full 50 work best. |
 | 503 from live AI | Provider access/model compatibility/moderation config; do not switch silently to demo. |
-| "The AI provider balance is empty" | The 0G account is out of credits. Top up at pc.0g.ai, then check "AI usage" on the Operator page to see what spent them. Hello Minds says "out of Cognition" instead. |
+| "Soulplex can't do this right now" | The 0G account is out of credits. The log says `ai_failure ... reason=no_balance`. Top up at pc.0g.ai, then check "AI usage" on the Operator page to see what spent them. Members are never asked to top up. |
+| "A Mind on this date is out of Cognition" | Only when there is no `AI_MODEL` to fall back on. The log says `mind_failure code=out_of_cognition`. Add Cognition in the Builder console, unless that member connected their own account. |
 | "The model request failed" with 0G | `AI_API_KEY` is the `mk-` key or a placeholder, `AI_MODEL` is not in `/v1/models`, or the model cannot return JSON. |
 | "Safety screening is unavailable" | Moderation could not run. It fails closed, so every message is blocked until it works. The log names the cause: `ai_failure feature=moderation host=... model=... reason=... code=...`. `host` is the provider it asked. `no_provider_for_trust_mode`: that model has no host for `AI_0G_TRUST_MODE`; `GET https://router-api.0g.ai/v1/providers` lists each model's `trust_mode`. `http_401` / `http_403`: wrong key for that host, or no access. `http_404` / `http_400`: the model is not offered there, or not under `AI_0G_TRUST_MODE`. `http_429 code=insufficient_quota`: no credit. `unusable_answer code=length`: raise `AI_MAX_TOKENS` or pick a model that does not think. `unreadable_answer`: the model does not return the JSON verdict. `not_set`: `code` is the missing variable. The text and the key are never logged. |
 | No candidates | Same local city and intention, reciprocal age/gender, operator approval, discovery opt-in and shareable memory on both sides. |

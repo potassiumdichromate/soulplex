@@ -30,6 +30,12 @@ STUCK_AFTER = 600
 MAX_DEFER = 300
 
 
+# These take something back, or bring a Mind up to date. If Hello Minds isn't configured right now they wait for it:
+# dropping one would leave a Mind switched on, or knowing something its person withdrew. Anything that would make or
+# connect something new is dropped instead, because it may no longer be wanted by then.
+KEPT = ("disconnect", "set_enabled", "sync_persona", "unlink_pair", "retire")
+
+
 def enqueue(db, user_id, kind, payload=None, coalesce=True, delay=0):
     """Add a task in the caller's transaction. Pending tasks of one kind per person coalesce.
 
@@ -38,7 +44,7 @@ def enqueue(db, user_id, kind, payload=None, coalesce=True, delay=0):
     """
     if kind not in KINDS:
         raise ValueError("Unknown Mind task.")
-    if not minds.enabled() and kind != "disconnect":  # stored tokens must go, whatever is switched off here
+    if not minds.enabled() and kind not in KEPT:
         return None
     key = f"{kind}:{user_id}" if coalesce else None
     if key:
@@ -183,6 +189,8 @@ async def _run(db, task):
         link.enabled = wanted
         if not wanted:
             link.persona_hash = ""  # it was told to forget, so turning it on again must teach it from scratch
+        else:
+            enqueue(db, task.user_id, "sync_persona")  # nothing is sent if it already knows everything
         return "updated"
     if task.kind == "link_pair":
         for side in ("mind_a", "mind_b"):

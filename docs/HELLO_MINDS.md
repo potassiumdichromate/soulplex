@@ -39,7 +39,7 @@ Three behaviours differ from the client library on purpose:
 ## Components
 
 * **`backend/app/minds.py`**: the HTTP client, Mind lifecycle (awaken, enable, credits, usage, skills, circles), messaging (`say`, which streams first and then polls), and date, chat and judge prompts.
-* **`backend/app/mind_sync.py`**: persona compilation and the `mind_tasks` outbox. Task kinds are `awaken`, `sync_persona`, `set_enabled`, `link_pair`, `unlink_pair`, `retire`, `connect` and `disconnect`. A pending task coalesces per person and kind. Failures retry with exponential backoff and jitter, up to 8 attempts. A task stuck in `running` for 10 minutes is reclaimed.
+* **`backend/app/mind_sync.py`**: persona compilation and the `mind_tasks` outbox. Task kinds are `awaken`, `sync_persona`, `set_enabled`, `link_pair`, `unlink_pair`, `retire`, `connect` and `disconnect`. A pending task coalesces per person and kind. Failures retry with exponential backoff and jitter, up to 8 attempts. A task stuck in `running` for 10 minutes is reclaimed. Tasks that take something back or update a persona are kept while no builder key is set, and run when it returns.
 * **`backend/app/worker.py`**: runs scenes, then drains the outbox on every loop.
 * **`backend/app/minds_api.py`**: member and operator routes.
 * **`backend/app/minds_oauth.py`**, **`minds_connect.py`** and **`minds_connect_api.py`**: Minds Connect. The protocol, encryption and token refresh; who owns a member's Mind; and the routes. See [MINDS_CONNECT.md](MINDS_CONNECT.md).

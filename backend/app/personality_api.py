@@ -96,7 +96,7 @@ def recompute(db, user):
 
 
 def _sync(db, user):
-    if minds.enabled() and user.mind_id and external_allowed(db, user):
+    if user.mind_id and external_allowed(db, user):
         from .mind_sync import enqueue
 
         enqueue(db, user.id, "sync_persona")

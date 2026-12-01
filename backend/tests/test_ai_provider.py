@@ -95,7 +95,7 @@ def test_rate_limits_retry_and_an_empty_balance_is_explained(wire, zero_g):
     queue += [httpx.Response(429, headers={"Retry-After": "1"}, json={}), reply('{"option_id": "c"}')]
     assert run(ai.structured("sys", {}, Pick))[0].option_id == "c"
     queue += [httpx.Response(402, json={"error": {"code": "insufficient_balance"}})]
-    with pytest.raises(ai.ProviderError, match="balance is empty"):
+    with pytest.raises(ai.OutOfBalance):
         run(ai.structured("sys", {}, Pick))
 
 
