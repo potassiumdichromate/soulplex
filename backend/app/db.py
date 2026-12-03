@@ -15,6 +15,7 @@ from sqlalchemy import (
     select,
     update,
     text,
+    func,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
@@ -186,6 +187,12 @@ class Scene(Base):
     )
     # Set when the inviter chose "meet anyway" past their own age range / must-haves.
     waived_by: Mapped[str | None] = mapped_column(String, nullable=True)
+    # Consent step one: when both owners chose to share their limited profiles. Once set it stays set,
+    # because a profile someone has seen can't be unseen.
+    revealed: Mapped[float] = mapped_column(Float, default=0)
+    # Consent step two, kept apart from the AI date's own status: "" (not opened), "open" or "closed".
+    # A correction makes the recap outdated but never closes an open chat; blocking or withdrawing does.
+    chat: Mapped[str] = mapped_column(String, default="")
 
 
 class Participation(Base):
@@ -199,6 +206,7 @@ class Participation(Base):
     decision: Mapped[str] = mapped_column(String, default="pending")
     next_step: Mapped[str] = mapped_column(String, default="video")
     feedback: Mapped[dict] = mapped_column(JSON, default=dict)
+    chat_ok: Mapped[bool] = mapped_column(Boolean, default=False)  # chose "Start a private chat"
 
 
 class Block(Base):
@@ -452,7 +460,7 @@ class AiUsage(Base):
     total_tokens: Mapped[int] = mapped_column(Integer, default=0)
 
 
-SCHEMA = 12
+SCHEMA = 13
 
 
 class SchemaVersion(Base):
@@ -505,8 +513,39 @@ def init_db():
             Base.metadata.create_all(conn, tables=[MindConnection.__table__, MindOAuthFlow.__table__])
             conn.execute(update(SchemaVersion).values(version=12))
             version = 12
+        if version == 12:
+            _add_consent_steps(conn)
+            version = 13
         if version != SCHEMA:
             raise RuntimeError(f"Unsupported schema version {version!r}; expected {SCHEMA}.")
+
+
+def _add_consent_steps(conn):
+    """v12 -> v13: two consent steps. Sharing limited profiles comes first; a private chat opens only after both
+    then choose it. Dates where both had already said yes count as revealed (those profiles were seen), but each
+    person chooses the chat again."""
+    false = "FALSE" if conn.dialect.name == "postgresql" else "0"
+    # After a rollback to v12 and forward again the columns are already there, so add only what's missing.
+    have = {(t, c["name"]) for t in ("scenes", "participations") for c in inspect(conn).get_columns(t)}
+    for table, column, kind in (
+        ("scenes", "revealed", "FLOAT NOT NULL DEFAULT 0"),
+        ("scenes", "chat", "VARCHAR NOT NULL DEFAULT ''"),
+        ("participations", "chat_ok", f"BOOLEAN NOT NULL DEFAULT {false}"),
+    ):
+        if (table, column) not in have:
+            conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {kind}"))
+    accepted = (
+        select(Participation.scene_id)
+        .where(Participation.decision == "accept")
+        .group_by(Participation.scene_id)
+        .having(func.count() == 2)
+    )
+    conn.execute(
+        update(Scene)
+        .where(Scene.id.in_(accepted), Scene.status == "completed", Scene.a_version != -1, Scene.revealed == 0)
+        .values(revealed=time.time())
+    )
+    conn.execute(update(SchemaVersion).values(version=13))
 
 
 def _close_outdated_dates(conn):

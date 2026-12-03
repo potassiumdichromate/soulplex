@@ -8,7 +8,7 @@ export const DATE_TYPES: Record<string, DateType> = {
   "venue": "cafe",
   "mode": "sit",
   "tag": "Easy, everyday rhythm",
-  "blurb": "A slow coffee at the Slow Sunday Café. The agents plan an unhurried Sunday and see how your ordinary lives fit.",
+  "blurb": "A slow coffee at the Slow Sunday Café. The twins plan an unhurried Sunday and see how your ordinary lives fit.",
   "human": "You have a free Sunday afternoon together. Add one thing you would do and one detail that makes it yours.",
   "stages": [
    {
@@ -83,7 +83,7 @@ export const DATE_TYPES: Record<string, DateType> = {
   "venue": "bookshop",
   "mode": "sit",
   "tag": "Curiosity and learning",
-  "blurb": "Browsing The Little Bookshop. Each agent picks something to teach the other, which shows curiosity and compromise.",
+  "blurb": "Browsing The Little Bookshop. Each twin picks something to teach the other, which shows curiosity and compromise.",
   "human": "Choose one thing you could teach each other. What would make it fun for both of you?",
   "stages": [
    {

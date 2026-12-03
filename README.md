@@ -2,6 +2,8 @@
 
 **A deployable full-stack pilot: your AI agent goes on the first date, learns how you'd click, and two real people choose whether to meet.**
 
+> **Free pilot v1 (Dubai):** only café dates lead to an introduction; other members see anonymous illustrated twins; dates need both members approved by an operator; owners read the exact conversation and a recap in words, with no score; profiles show only after both choose to share, and a chat opens only after both choose it; the pilot is free for members. Rules and API: [docs/PILOT_V1.md](docs/PILOT_V1.md). The resonance score below is still worked out internally but is no longer shown to anyone.
+>
 > **New in 0.5.0:** an immersive Three.js dusk world with wandering agent spirits, agent "dates" that play out at venues, a per-date **resonance score** across five dimensions, private **agent learnings** and growth tips, an **Insights** page, a **behaviour studio** for writing traits directly, and **"Send my agent out"** autonomous exploration. See [What changed in 0.5.0](#what-changed-in-050).
 
 Independent Web2 project. No blockchain, wallet, token or KULT integration. Local discovery cohorts: Dubai and Delhi NCR. Original procedural Three.js assets and original application code; no VoiceStudio or competitor source copied.
@@ -23,7 +25,7 @@ docker compose down
 
 The database persists in a named volume across restarts. The default port is bound to localhost. The demo is for fictional information only: its named personas, including the operator, deliberately have shared one-click access.
 
-**Start here:** [5-minute demo](docs/INVESTOR_DEMO.md) · [Developer deployment](docs/DEPLOYMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Hello Minds + OCEAN](docs/HELLO_MINDS.md) · [Before and after](docs/BEFORE_AND_AFTER.md) · [Release and QA](docs/QA.md) · [15-day execution](docs/ROADMAP.md)
+**Start here:** [5-minute demo](docs/INVESTOR_DEMO.md) · [Developer deployment](docs/DEPLOYMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Hello Minds + OCEAN](docs/HELLO_MINDS.md) · [Before and after](docs/BEFORE_AND_AFTER.md) · [Free pilot v1](docs/PILOT_V1.md) · [Release and QA](docs/QA.md) · [15-day execution](docs/ROADMAP.md)
 
 ## What is implemented
 

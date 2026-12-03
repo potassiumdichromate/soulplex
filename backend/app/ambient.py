@@ -25,13 +25,9 @@ PAIRS = [
 
 
 def _agent(name: str, gender: str):
+    """Shown the same way as a real twin on the island: anonymous and illustrated, with no gender."""
     hue = int(hashlib.sha256(name.encode()).hexdigest()[:4], 16) % 360
-    return {
-        "name": name,
-        "hue": hue,
-        "face": {"kind": "illustrated", "spec": spec_for(gender, "ambient:" + name)},
-        "gender": gender,
-    }
+    return {"name": "Twin", "hue": hue, "face": {"kind": "illustrated", "spec": spec_for("", "ambient:" + name)}}
 
 
 def filler_dates(now=None):
@@ -51,9 +47,6 @@ def filler_dates(now=None):
             "ambient": True,
             "a": _agent(a, ag),
             "b": _agent(b, bg),
-            "lines": [
-                {"side": "a", "speaker": a + "'s agent", "text": line_a, "stage": step, "mood": "relaxed"},
-                {"side": "b", "speaker": b + "'s agent", "text": line_b, "stage": step, "mood": "warming up"},
-            ],
+            "lines": [],  # like real dates, what twins say isn't shown to anyone else
         })
     return out

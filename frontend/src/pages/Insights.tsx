@@ -1,9 +1,9 @@
 import { useEffect } from "react";
-import { Lightbulb, Eye, Sparkles, Compass, TrendingUp, Plus, Heart, ShieldCheck } from "lucide-react";
+import { Lightbulb, Eye, Sparkles, Compass, TrendingUp, Plus, Heart, ShieldCheck, MessageCircle } from "lucide-react";
 import { CATEGORIES, DIM_LABEL, VENUES } from "../api";
 import { useStore } from "../store";
 import { Panel, Head } from "./Shell";
-import { Radar, Meter, Wisp, Empty } from "../ui";
+import { Meter, Wisp, Empty, timeAgo } from "../ui";
 import { ExploreButton } from "./Home";
 
 export function Insights() {
@@ -26,17 +26,17 @@ export function Insights() {
           </div>
         </div>
         <div className="glass kpi">
-          <span className="big">{d.average ?? "-"}{d.average != null && <small>%</small>}</span>
+          <span className="big">{d.dates.length}</span>
           <div>
-            <strong>Average connection</strong>
-            <small>across {d.dates.length} date{d.dates.length === 1 ? "" : "s"}</small>
+            <strong>Dates your twin went on</strong>
+            <small>{d.discussed.length ? `covering ${d.discussed.length} part${d.discussed.length === 1 ? "" : "s"} of life` : "nothing covered yet"}</small>
           </div>
         </div>
         <div className="glass kpi">
           <span className="big">{d.funnel.mutual}</span>
           <div>
-            <strong>Mutual introductions</strong>
-            <small>{d.funnel.accepted} you wanted to meet</small>
+            <strong>Profiles you both shared</strong>
+            <small>you chose to share on {d.funnel.accepted}</small>
           </div>
         </div>
       </div>
@@ -55,17 +55,24 @@ export function Insights() {
         <div className="ins-grid">
           <section className="glass card">
             <h3>
-              <TrendingUp size={16} /> Where you may connect
+              <MessageCircle size={16} /> What your twin talked about
             </h3>
-            <Radar values={d.dimensions} />
+            {d.discussed.length ? (
+              <div className="chips">
+                {d.discussed.map((x) => (
+                  <span key={x} className={"chip" + (d.strengths.includes(x) ? " mint" : "")}>
+                    {d.strengths.includes(x) && "✓ "}
+                    {DIM_LABEL[x] ?? x}
+                  </span>
+                ))}
+              </div>
+            ) : (
+              <p className="fine">Not enough shared yet to cover a part of life. Teach your twin a little more.</p>
+            )}
             {d.strengths.length > 0 && (
-              <p className="fine center">
-                Strongest on <b>{d.strengths.map((x) => DIM_LABEL[x]).join(" & ")}</b>
-                {d.best_venue && (
-                  <>
-                    {" "}· best dates at <b>{VENUES[d.best_venue].name}</b>
-                  </>
-                )}
+              <p className="fine">
+                The most common ground so far: <b>{d.strengths.map((x) => DIM_LABEL[x] ?? x).join(" & ")}</b>. A pointer for
+                conversations, not a verdict.
               </p>
             )}
           </section>
@@ -80,13 +87,13 @@ export function Insights() {
               ))}
             </ol>
             <button className="btn ghost sm" onClick={() => go("agent")}>
-              <Plus size={14} /> Teach my agent
+              <Plus size={14} /> Teach my twin
             </button>
           </section>
 
           <section className="glass card">
             <h3>
-              <Eye size={16} /> What your agent discovered about others
+              <Eye size={16} /> What your twin learned on its dates
             </h3>
             <ul className="learned-list">
               {d.learned.map((l, i) => (
@@ -130,24 +137,27 @@ export function Insights() {
             <h3>
               <Heart size={16} /> Every date, at a glance
             </h3>
-            <div className="timeline">
-              {[...d.dates].reverse().map((x) => (
-                <button key={x.id} className="tl" onClick={() => go("dates", x.id)} title={`${x.partner}: ${x.score}%`}>
-                  <span className="bar" style={{ height: x.score + "%", "--h": x.hue } as React.CSSProperties}>
-                    <b>{x.score}</b>
-                  </span>
-                  <Wisp hue={x.hue} size={28} face={x.face} seed={x.partner_id ?? x.partner} />
-                  <small>{x.partner}</small>
-                </button>
+            <ul className="learned-list">
+              {d.dates.map((x) => (
+                <li key={x.id}>
+                  <button className="link" onClick={() => go("dates", x.id)}>
+                    <Wisp hue={x.hue} size={22} face={x.face} seed={x.partner_id ?? x.partner} /> {VENUES[x.venue]?.icon}{" "}
+                    {VENUES[x.venue]?.name ?? x.venue} with {x.partner}
+                  </button>{" "}
+                  <small className="fine">
+                    {timeAgo(x.created)}
+                    {x.stale && " · out of date"}
+                  </small>
+                </li>
               ))}
-            </div>
+            </ul>
           </section>
         </div>
       )}
 
       <section className="glass card coverage-card">
         <h3>
-          <ShieldCheck size={16} /> How completely your agent can represent you
+          <ShieldCheck size={16} /> How completely your twin can represent you
         </h3>
         <div className="cov-bars">
           {CATEGORIES.map((c) => {
@@ -165,7 +175,7 @@ export function Insights() {
         </div>
         {d.feedback.responses > 0 && (
           <p className="fine">
-            After real meetings, {d.feedback.represented_accurately} of {d.feedback.responses} said your agent
+            After real meetings, {d.feedback.represented_accurately} of {d.feedback.responses} said your twin
             represented you accurately.
           </p>
         )}

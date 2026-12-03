@@ -31,17 +31,18 @@ def test_photo_is_hidden_until_mutual(client, login):
     arjun_id = r.json()["id"]
     login("maya")
     c = next(x for x in client.get("/api/candidates").json()["candidates"] if x["id"] == arjun_id)
-    assert c["face"] == {"kind": "photo", "image": SOFT, "locked": True}
-    sid = client.post("/api/scenes", json={"partner_id": arjun_id}).json()["id"]
+    assert c["face"]["kind"] == "illustrated" and IMG not in str(c) and SOFT not in str(c)  # a drawn twin, not even the soft photo
+    sid = client.post("/api/scenes", json={"partner_id": arjun_id, "venue": "cafe"}).json()["id"]
     asyncio.run(process_one())
-    assert client.get("/api/scenes/" + sid).json()["partner"]["face"]["image"] == SOFT
+    before = client.get("/api/scenes/" + sid).json()["partner"]
+    assert before["anonymous"] and before["face"]["kind"] == "illustrated" and IMG not in str(before)
     body = {"reviewed": True, "contribution": "Coffee and a walk?", "decision": "accept", "next_step": "video"}
     assert client.put(f"/api/scenes/{sid}/participation", json=body).status_code == 200
     login("arjun")
     assert client.put(f"/api/scenes/{sid}/participation", json=body).status_code == 200
     login("maya")
     s = client.get("/api/scenes/" + sid).json()
-    assert s["mutual"] and s["partner"]["face"] == {"kind": "photo", "image": IMG, "locked": False}
+    assert s["revealed"] and s["partner"]["face"] == {"kind": "photo", "image": IMG, "locked": False}
 
 
 def test_photo_rejects_non_images(client, login):

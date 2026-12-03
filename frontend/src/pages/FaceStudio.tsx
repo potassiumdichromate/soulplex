@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Upload, Shuffle, Save, Lock, Globe2, ImageIcon, Palette, Trash2 } from "lucide-react";
+import { Upload, Shuffle, Save, Lock, ImageIcon, Palette, Trash2 } from "lucide-react";
 import { api } from "../api";
 import { useStore } from "../store";
 import { Wisp } from "../ui";
@@ -201,7 +201,8 @@ export function FaceStudio() {
   const [mode, setMode] = useState<"illustrated" | "photo">(current?.kind === "photo" ? "photo" : "illustrated");
   const [spec, setSpec] = useState<FaceSpec>(() => ({ ...defaultSpec(u.id, u.gender), ...(current?.kind === "illustrated" ? current.spec : {}) }));
   const [photo, setPhoto] = useState<{ photo: string; public: string; style: PhotoStyle } | null>(null);
-  const [reveal, setReveal] = useState<"mutual" | "everyone">(current?.reveal ?? "mutual");
+  // In the pilot a real photo shows only to someone you both chose to share with. Everyone else sees an illustrated twin.
+  const reveal = "mutual";
   const [mine, setMine] = useState(false);
 
   const draft = useMemo(() => {
@@ -210,12 +211,7 @@ export function FaceStudio() {
     if (current?.kind === "photo") return current;
     return null;
   }, [mode, spec, photo, current]);
-  const othersSee =
-    draft?.kind === "photo" && reveal === "mutual"
-      ? { kind: "photo" as const, image: draft.public, locked: true }
-      : draft?.kind === "photo"
-        ? { kind: "photo" as const, image: draft.photo }
-        : draft;
+  const othersSee = draft?.kind === "photo" ? null : draft;
 
   const save = () =>
     perform(async () => {
@@ -242,15 +238,8 @@ export function FaceStudio() {
           <div className="others-see">
             <Wisp hue={u.hue} size={46} face={othersSee as any} seed={u.id} />
             <span>
-              {reveal === "mutual" ? (
-                <>
-                  <b>Others see this</b> until you're a mutual match.
-                </>
-              ) : (
-                <>
-                  <b>Everyone in discovery</b> sees your photo.
-                </>
-              )}
+              <b>Other members see an illustrated twin.</b> Your photo shows only after a café date where you both
+              chose to share your profiles.
             </span>
           </div>
         )}
@@ -276,25 +265,10 @@ export function FaceStudio() {
         ) : (
           <>
             <PhotoEditor hue={u.hue} onChange={(v) => setPhoto(v as any)} />
-            <fieldset className="reveal">
-              <legend>Who sees your real photo?</legend>
-              <label className={"reveal-opt" + (reveal === "mutual" ? " on" : "")}>
-                <input type="radio" name="reveal" checked={reveal === "mutual"} onChange={() => setReveal("mutual")} />
-                <Lock size={16} />
-                <span>
-                  <b>Only mutual matches</b> (recommended)
-                  <small>Everyone else sees a soft-focus version. Your agent's personality does the first introduction.</small>
-                </span>
-              </label>
-              <label className={"reveal-opt" + (reveal === "everyone" ? " on" : "")}>
-                <input type="radio" name="reveal" checked={reveal === "everyone"} onChange={() => setReveal("everyone")} />
-                <Globe2 size={16} />
-                <span>
-                  <b>Everyone in discovery</b>
-                  <small>Like a classic matrimonial profile photo.</small>
-                </span>
-              </label>
-            </fieldset>
+            <p className="fine">
+              <Lock size={13} /> Who sees your real photo: only someone you both chose to share your limited profiles with,
+              after a café date. Everyone else sees an illustrated twin.
+            </p>
             {photo && (
               <label className="check">
                 <input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} />

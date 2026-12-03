@@ -96,6 +96,22 @@ function standing(m: MindsStatus): { tag: string; tone: string; text: string } {
   };
 }
 
+/**
+ * During the free pilot the server reports `available: false` (Minds Connect would spend the member's own Cognition).
+ * The section below stays in the code for when an operator turns it on; until then members see this.
+ */
+export const PILOT_UNAVAILABLE =
+  "Connecting your own Hello Minds account isn't available in the free pilot. Your twin's dates run on Soulplex, at no cost to you.";
+
+export function MindsPilotNote() {
+  return (
+    <section className="glass card" id="hello-minds">
+      <h3>Hello Minds</h3>
+      <p className="fine">{PILOT_UNAVAILABLE}</p>
+    </section>
+  );
+}
+
 export function HelloMinds({
   minds: m,
   refresh,

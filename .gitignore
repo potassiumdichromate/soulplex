@@ -10,3 +10,7 @@ __pycache__/
 *.tsbuildinfo
 .DS_Store
 frontend/dist-static/
+
+# Session hand-over files: never part of the source
+.claude-transfer/
+.claude/

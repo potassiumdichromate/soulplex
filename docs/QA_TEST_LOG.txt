@@ -1,0 +1,300 @@
+Soulplex free pilot v1: final test log, 3 December 2026
+See docs/QA.md for what each run covers and what was not verified.
+
+====================================================================================================
+Backend, whole suite, SQLite (pytest -n 6)
+====================================================================================================
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 94%]
+.......................                                                  [100%]
+============================== warnings summary ===============================
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+  <venv>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+455 passed, 7 warnings in 525.80s (0:08:45)
+
+====================================================================================================
+Backend, whole suite, PostgreSQL 16 (pytest -n 6)
+====================================================================================================
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 79%]
+........................................................................ [ 94%]
+.......................                                                  [100%]
+============================== warnings summary ===============================
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+..\..\..\..\ee661f76-9c84-492b-8cda-62d43470ede7\scratchpad\venv\Lib\site-packages\fastapi\testclient.py:1
+  <venv>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+455 passed, 7 warnings in 519.87s (0:08:39)
+
+====================================================================================================
+Real server over HTTP: three members, café date, both consent steps, chat, correction, withdrawal
+====================================================================================================
+PASS Aanya's Discover shows Rishav as Twin Violet Maple, no age or gender
+PASS Discover card face is illustrated
+PASS Aanya's Discover: no real names (none leaked)
+PASS Noor's island feed: no real names (none leaked)
+PASS Noor's island: 10 live dates, each 'Twin' with no gender
+PASS Public island: no real names (none leaked)
+PASS Rishav's invitation shows Twin Olive Juniper, not Aanya
+PASS Rishav accepts the invitation (200 )
+PASS Rishav accepts the invitation (200 )
+PASS Both dates finished: {'9d827f9b-89de-4a74-889b-4626c4a07693': 'completed', '8b7cab36-ce1f-45b7-8922-a50937849567': 'completed'}
+PASS Café date: introducible, step one open, nothing revealed, no chat
+PASS Before consent the partner is Twin Violet Maple
+PASS No contact field in the date response
+PASS Aanya sees the exact 8-line conversation, speakers 'Your twin' and the alias
+PASS Qualitative recap: shared, perspective, notes per part of life, confidence in words
+PASS Aanya's date: no numerical scores
+PASS Aanya's date before consent: no real names (none leaked)
+PASS Aanya's date list: no numerical scores
+PASS Aanya's insights: no numerical scores
+PASS Noor can't open Aanya and Rishav's date
+PASS Public date view refused (404)
+PASS Walk date: step one refused (409)
+PASS Aanya: Share my limited profile
+PASS One yes: still anonymous
+PASS Rishav can't see Aanya's answer before choosing
+PASS Chat can't be chosen before the reveal (409)
+PASS Rishav: Share my limited profile
+PASS Both yes: Aanya sees Rishav's name and age
+PASS Chat ready; no email or contact in the response
+PASS Messages closed before step two
+PASS Aanya: Start a private chat
+PASS Rishav sees 'waiting'
+PASS Rishav: Start a private chat
+PASS Chat open
+PASS Aanya sends a message
+PASS Rishav receives it
+NOTE A phone number typed into an open chat is accepted (200): the chat screens abuse, not contact details, as before
+PASS Noor's island after the reveal: no real names (none leaked)
+PASS Noor's Discover after the reveal: no real names (none leaked)
+PASS Aanya rewords a shared fact (200 )
+PASS Recap outdated, chat still open
+PASS Messages still work after the correction
+PASS Rishav withdraws
+PASS Chat closed and profile hidden again
+PASS Messages refused after withdrawal
+PASS Minds Connect: available false
+
+ALL PASSED
+
+====================================================================================================
+Database upgrade rehearsal, schema 12 -> 13 -> rollback -> 13 (SQLite)
+====================================================================================================
+1 old code creates it: (0, '12 19 people 3 dates')
+2 new code upgrades it: (0, "schema 13 people 19 facts 278 dates [('completed', 1, 'revealed', ''), ('completed', 0, 0.0, ''), ('invited', 1, 0.0, '')]")
+3 starting again is harmless: (0, "schema 13 people 19 facts 278 dates [('completed', 1, 'revealed', ''), ('completed', 0, 0.0, ''), ('invited', 1, 0.0, '')]")
+4 old code on the new schema: ; expected {SCHEMA}.")
+RuntimeError: Unsupported schema version 13; expected 12.
+5 way back, one statement: (0, 'set to 12')
+6 old code runs again: (0, "schema 12 people 19 facts 278 dates [('completed', 1, None, None), ('completed', 0, None, None), ('invited', 1, None, None)]")
+7 and forward again: (0, "schema 13 people 19 facts 278 dates [('completed', 1, 'revealed', ''), ('completed', 0, 0.0, ''), ('invited', 1, 0.0, '')]")
+
+====================================================================================================
+Phone app: TypeScript and rule tests
+====================================================================================================
+tsc: exit 0
+
+> soulplex-mobile@1.0.0 test
+> node --test --experimental-strip-types tests/*.test.ts
+
+TAP version 13
+# (node:12268) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:12268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of <desktop>/Soulplexv2/soulplex-mobile/tests/logic.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to <desktop>/Soulplexv2\\soulplex-mobile\\package.json.
+# Subtest: a date moves through its states
+ok 1 - a date moves through its states
+  ---
+  duration_ms: 3.025
+  type: 'test'
+  ...
+# Subtest: only café dates can lead to an introduction
+ok 2 - only café dates can lead to an introduction
+  ---
+  duration_ms: 0.4597
+  type: 'test'
+  ...
+# Subtest: the chat has its own state, and older servers are read safely
+ok 3 - the chat has its own state, and older servers are read safely
+  ---
+  duration_ms: 0.3213
+  type: 'test'
+  ...
+# Subtest: an outdated recap cancels pending steps, but never an open chat
+ok 4 - an outdated recap cancels pending steps, but never an open chat
+  ---
+  duration_ms: 0.2589
+  type: 'test'
+  ...
+# Subtest: the other person's answer never changes what I see before I answer
+ok 5 - the other person's answer never changes what I see before I answer
+  ---
+  duration_ms: 0.2007
+  type: 'test'
+  ...
+# Subtest: three groups and history
+ok 6 - three groups and history
+  ---
+  duration_ms: 2.2275
+  type: 'test'
+  ...
+# Subtest: tapping a date leads to the step it is at
+ok 7 - tapping a date leads to the step it is at
+  ---
+  duration_ms: 0.3605
+  type: 'test'
+  ...
+# Subtest: sharing three things is encouraged, never required to date
+ok 8 - sharing three things is encouraged, never required to date
+  ---
+  duration_ms: 0.4267
+  type: 'test'
+  ...
+# Subtest: everything the server requires blocks a date
+ok 9 - everything the server requires blocks a date
+  ---
+  duration_ms: 0.9088
+  type: 'test'
+  ...
+# Subtest: the context pill says the single most useful thing
+ok 10 - the context pill says the single most useful thing
+  ---
+  duration_ms: 2.0202
+  type: 'test'
+  ...
+# Subtest: eight lines, two per step, each with what it was based on
+ok 11 - eight lines, two per step, each with what it was based on
+  ---
+  duration_ms: 3.4993
+  type: 'test'
+  ...
+# Subtest: only the introduction is reworded; nobody's own words are
+ok 12 - only the introduction is reworded; nobody's own words are
+  ---
+  duration_ms: 1.413
+  type: 'test'
+  ...
+# Subtest: a date is called Hello Minds only when the server says Hello Minds spoke it
+ok 13 - a date is called Hello Minds only when the server says Hello Minds spoke it
+  ---
+  duration_ms: 0.9215
+  type: 'test'
+  ...
+# Subtest: the server's note is shown, in our words for a twin, and demo dates always say Demo
+ok 14 - the server's note is shown, in our words for a twin, and demo dates always say Demo
+  ---
+  duration_ms: 0.4865
+  type: 'test'
+  ...
+# Subtest: a Mind's state comes from the server and is never guessed
+ok 15 - a Mind's state comes from the server and is never guessed
+  ---
+  duration_ms: 0.3383
+  type: 'test'
+  ...
+# Subtest: a failed date gives the server's reason, with a fallback when there is none
+ok 16 - a failed date gives the server's reason, with a fallback when there is none
+  ---
+  duration_ms: 0.1656
+  type: 'test'
+  ...
+# Subtest: clips only stand in for a man and a woman; the speaker picks the clip
+ok 17 - clips only stand in for a man and a woman; the speaker picks the clip
+  ---
+  duration_ms: 0.1899
+  type: 'test'
+  ...
+# Subtest: step one: a line of your own is optional, and never carries contact details
+ok 18 - step one: a line of your own is optional, and never carries contact details
+  ---
+  duration_ms: 0.8496
+  type: 'test'
+  ...
+# Subtest: what may I mention: first-person sentences, never habits or who they want to meet
+ok 19 - what may I mention: first-person sentences, never habits or who they want to meet
+  ---
+  duration_ms: 0.7503
+  type: 'test'
+  ...
+# Subtest: their own words are used as they are, and empty ones are left out
+ok 20 - their own words are used as they are, and empty ones are left out
+  ---
+  duration_ms: 0.3641
+  type: 'test'
+  ...
+# Subtest: nobody is ever drawn without their hijab or turban, and nobody is given one
+ok 21 - nobody is ever drawn without their hijab or turban, and nobody is given one
+  ---
+  duration_ms: 11.0094
+  type: 'test'
+  ...
+# Subtest: a locked photo stays locked, and every starting look is one the server accepts
+ok 22 - a locked photo stays locked, and every starting look is one the server accepts
+  ---
+  duration_ms: 1.0164
+  type: 'test'
+  ...
+# Subtest: minds connect: after a disconnect nobody is told a Mind is waking
+ok 23 - minds connect: after a disconnect nobody is told a Mind is waking
+  ---
+  duration_ms: 0.4918
+  type: 'test'
+  ...
+# Subtest: minds connect: who speaks is said for every state
+ok 24 - minds connect: who speaks is said for every state
+  ---
+  duration_ms: 0.5612
+  type: 'test'
+  ...
+# Subtest: minds connect: only the words the server sends have a message
+ok 25 - minds connect: only the words the server sends have a message
+  ---
+  duration_ms: 0.3188
+  type: 'test'
+  ...
+1..25
+# tests 25
+# suites 0
+# pass 25
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 437.3517
+
+====================================================================================================
+Website: TypeScript
+====================================================================================================
+website tsc -b: exit 0
+

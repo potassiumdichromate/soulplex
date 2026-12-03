@@ -1,11 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { ArrowLeft, ChevronRight, Eye, Lock, MapPin, RotateCcw, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { api, VENUES, MODE_LABEL, type IslandActivity, type LiveDate, type PublicDate } from "../api";
-import { Typing } from "../ui";
+import { VENUES, MODE_LABEL, type IslandActivity, type LiveDate } from "../api";
 import { useStore } from "../store";
 import { Wisp } from "../ui";
-import { placeOf, stepTitle } from "../islandFeed";
-import { withWorld } from "../world/WorldCanvas";
+import { placeOf, stepTitle, pairName } from "../islandFeed";
 
 const ago = (t: number) => {
   const s = Math.max(0, Date.now() / 1000 - t);
@@ -23,75 +21,6 @@ function Steps({ l }: { l: LiveDate }) {
   );
 }
 
-
-/** The agents' conversation, as it happens. Only for dates both members let anyone watch. */
-export function LiveTalk({ l }: { l: LiveDate }) {
-  const [d, setD] = useState<PublicDate | null>(null);
-  const [err, setErr] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (l.lines?.length) {
-      setD({ id: l.id, type: l.type, status: l.status, a: l.a, b: l.b, lines: l.lines });
-      setErr(false);
-      return;
-    }
-    let alive = true;
-    const load = () =>
-      api<PublicDate>("/public/dates/" + l.id)
-        .then((x) => alive && (setD(x), setErr(false)))
-        .catch(() => alive && setErr(true));
-    load();
-    const id = setInterval(load, 3000);
-    return () => {
-      alive = false;
-      clearInterval(id);
-    };
-  }, [l.id]);
-  const n = d?.lines.length ?? 0;
-  useEffect(() => {
-    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
-    // the newest line also floats over its speaker's head on the island
-    const last = d?.lines[n - 1];
-    if (last) withWorld((w) => w.say(l.id, last.side === "a" ? "a" : "b", last.text));
-  }, [n]);
-  if (err && !d) return <p className="fine">This conversation isn't available right now.</p>;
-  const t = VENUES[l.type];
-  let lastStage = -1;
-  return (
-    <div className="talk" ref={box}>
-      {d?.lines.map((x, i) => {
-        const head = x.stage !== lastStage;
-        lastStage = x.stage;
-        const who = x.side === "a" ? l.a : l.b;
-        return (
-          <div key={i}>
-            {head && (
-              <div className="talk-stage">
-                {t.stages[x.stage]?.icon} Step {x.stage + 1} · {t.stages[x.stage]?.title}
-              </div>
-            )}
-            <div className={"talk-line " + x.side}>
-              <Wisp hue={who.hue} size={24} face={who.face} seed={l.id + ":" + x.side} gender={who.gender} />
-              <div>
-                <small>
-                  {x.speaker}
-                  {x.mood && <> · {x.mood}</>}
-                </small>
-                <p>{x.text}</p>
-              </div>
-            </div>
-          </div>
-        );
-      })}
-      {d && d.status !== "completed" && (
-        <div className="talk-typing">
-          <Typing /> <small>{n ? "the agents are still talking…" : "the agents are just sitting down…"}</small>
-        </div>
-      )}
-      {d?.status === "completed" && <p className="fine">The date is over. What happens next is up to {l.a.name} and {l.b.name}.</p>}
-    </div>
-  );
-}
 
 /** Island tiles: which islands are busy, how many of their 2-3 spots are taken. */
 export function IslandGrid({ d, island, onIsland }: { d: IslandActivity | null; island: string | null; onIsland: (id: string | null) => void }) {
@@ -142,7 +71,7 @@ export function IslandCard({ id, d, selected, onSelect, onClose }: { id: string;
                 <MapPin size={13} />
                 <span>
                   <b>{name}</b>
-                  <small>{l ? `${l.a.name} & ${l.b.name} · ${stepTitle(l)}` : "Free right now"}</small>
+                  <small>{l ? `${pairName(l)} · ${stepTitle(l)}` : "Free right now"}</small>
                 </span>
                 {l && <Eye size={14} />}
               </button>
@@ -153,11 +82,11 @@ export function IslandCard({ id, d, selected, onSelect, onClose }: { id: string;
       {waiting > 0 && <p className="fine">{waiting} more {waiting === 1 ? "date is" : "dates are"} waiting for a free spot.</p>}
       {user ? (
         <button className="btn ghost sm" onClick={() => go("discover", id)}>
-          Send my agent to {t.island} <ChevronRight size={14} />
+          Send my twin to {t.island} <ChevronRight size={14} />
         </button>
       ) : (
         <button className="btn ghost sm" onClick={() => askAuth("register")}>
-          <Lock size={13} /> Sign up to send your agent here
+          <Lock size={13} /> Sign up to send your twin here
         </button>
       )}
     </div>
@@ -193,7 +122,7 @@ export function LiveDates({
         <h3>
           {d.simulated ? "Watch demo dates" : "Public dates"}
         </h3>
-        <span className="tag" title={d.simulated ? "Fictional twins in a staged demo. No real member is shown." : "Shown only when both people agreed to public viewing."}>
+        <span className="tag" title={d.simulated ? "Fictional twins in a staged demo. No real member is shown." : "Anonymous twins. Shown only when both people agreed to public viewing."}>
           {d.simulated ? "Fictional demo" : "Both people agreed"}
         </span>
       </div>
@@ -207,11 +136,8 @@ export function LiveDates({
           <small>twins around</small>
         </div>
         <div>
-          <b>
-            {d.avg_resonance ?? "-"}
-            {d.avg_resonance != null && "%"}
-          </b>
-          <small title="A conversation aid. It does not decide who can meet.">guidance, not a decision</small>
+          <b>{d.today.toLocaleString()}</b>
+          <small>dates today</small>
         </div>
       </div>
       {island && onIsland && (
@@ -228,12 +154,12 @@ export function LiveDates({
             <div key={l.id} className={"live-row" + (on ? " on" : "") + (l.mine ? " mine" : "")} style={{ "--c": t.color } as React.CSSProperties}>
               <button className="live-main" onClick={() => onSelect(on ? null : l.id)} disabled={l.spot == null}>
                 <span className="pair">
-                  <Wisp hue={l.a.hue} size={30} face={l.a.face} seed={l.id + ":a"} gender={l.a.gender} />
-                  <Wisp hue={l.b.hue} size={30} face={l.b.face} seed={l.id + ":b"} gender={l.b.gender} />
+                  <Wisp hue={l.a.hue} size={30} face={l.a.face} seed={l.id + ":a"} />
+                  <Wisp hue={l.b.hue} size={30} face={l.b.face} seed={l.id + ":b"} />
                 </span>
                 <span className="live-text">
                   <strong>
-                    {l.a.name} &amp; {l.b.name}
+                    {pairName(l)}
                     {l.mine ? <em className="you"> · your twin</em> : l.ambient || d.simulated ? <em className="demo-badge">Demo</em> : l.public ? <em className="public-badge">Public</em> : null}
                   </strong>
                   <small>
@@ -243,7 +169,7 @@ export function LiveDates({
                 </span>
                 <span className="live-end">
                   <small>{ago(l.started)}</small>
-                  {l.spot != null && (l.public ? <Eye size={14} aria-label="Watch" /> : <Lock size={13} aria-label="Conversation private" />)}
+                  {l.spot != null && <Lock size={13} aria-label="Conversation private" />}
                 </span>
               </button>
               {on && sel && (
@@ -256,16 +182,12 @@ export function LiveDates({
                       </li>
                     ))}
                   </ol>
-                  {l.public ? (
-                    <LiveTalk l={l} />
-                  ) : (
-                    <p className="fine">
-                      <Lock size={12} />{" "}
-                      {l.mine
-                        ? "Everyone else on the island steps aside so you can watch your twin. Open the full review to read the conversation."
-                        : `Only ${l.a.name} and ${l.b.name} are shown on ${t.island} now. They keep their conversation private.`}
-                    </p>
-                  )}
+                  <p className="fine">
+                    <Lock size={12} />{" "}
+                    {l.mine
+                      ? "Everyone else on the island steps aside so you can watch your twin. Open the full review to read the conversation."
+                      : `${l.status === "queued" ? "On the way to" : "On"} ${t.island}: ${stepTitle(l)}. What the twins say stays with their owners.`}
+                  </p>
                   <div className="btn-row">
                     {l.mine && (
                       <button className="btn primary sm" onClick={() => go("dates", l.id)}>
@@ -282,7 +204,7 @@ export function LiveDates({
           );
         })}
       </div>
-      <p className="fine">Tap a date to fly to its spot and read the agents talking. Each place hosts at most 2-3 dates, and only two are drawn at once.</p>
+      <p className="fine">Tap a date to fly to its spot and watch the twins. What they say stays with their owners. Each place hosts at most 2-3 dates, and only two are drawn at once.</p>
     </div>
   );
 }

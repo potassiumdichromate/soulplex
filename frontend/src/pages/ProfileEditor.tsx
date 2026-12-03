@@ -344,10 +344,10 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
                   </small>
                 </div>
                 <label>
-                  Private contact for mutual matches
+                  Private contact (optional)
                   <input id="w-contact" placeholder="Phone, email or Instagram" maxLength={160} value={p.contact} onChange={(e) => setP({ ...p, contact: e.target.value })} />
                   <small>
-                    <ShieldCheck size={12} /> Never shown to agents. Revealed only when you both say yes.
+                    <ShieldCheck size={12} /> Kept private. Never given to twins or sent to another member.
                   </small>
                 </label>
                 <label className="switch big">

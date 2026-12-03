@@ -5619,3 +5619,18 @@ textarea::placeholder {
 @media (prefers-reduced-motion: reduce) { .minds-spin { animation: none; } }
 .switch.pointed { border-color: var(--violet); box-shadow: 0 0 0 2px var(--violet); }
 .minds-card #minds-before + .fine, .minds-card #minds-again + .fine { margin-top: 8px; }
+/* free pilot: the two consent steps, the revealed profile and the private chat */
+.share-step, .chat-step, .twins-only, .closed-note { display: grid; gap: 10px; }
+.share-step h3, .twins-only h3, .closed-note h3 { font-size: 20px; font-family: var(--display); font-weight: 500; }
+.share-step p svg, .chat-step p svg { vertical-align: -2px; color: var(--mint, currentColor); }
+.unseen-note { display: flex; gap: 6px; align-items: center; font-size: 13.5px; color: var(--ink-2); margin: 0; }
+.revealed-profile { display: grid; gap: 10px; padding: 14px; border-radius: 16px; background: rgba(255, 251, 255, 0.78); border: 1px solid var(--line); }
+.revealed-profile .person-top { display: flex; gap: 14px; align-items: center; }
+.revealed-profile h3 { font-size: 20px; }
+.revealed-profile .person-top span { font-size: 14px; color: var(--ink-3); }
+.private-chat { display: grid; gap: 10px; }
+.private-chat h4 { display: flex; gap: 6px; align-items: center; font-size: 15px; }
+.private-chat .chat { min-height: 90px; }
+.confirm-box { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255, 126, 126, 0.4); background: rgba(255, 126, 126, 0.07); font-size: 14px; }
+.withdraw-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.blocked-note { margin-top: 6px; }

@@ -1,4 +1,4 @@
-"""Visitors can watch dates without signing in, but only where both members allow it."""
+"""Visitors can watch twins on dates without signing in, only where both members allow it, and never hear them."""
 from fastapi.testclient import TestClient
 from app.main import app
 from tests.test_date_types import drain
@@ -26,13 +26,13 @@ def test_visitors_see_live_dates_without_signing_in(client, login):
         assert v.get("/api/public/dates/" + sid).json()["lines"] == []  # still in progress
 
 
-def test_visitors_can_read_a_finished_date_when_both_allow_it(client, login):
+def test_visitors_see_a_finished_date_but_never_what_was_said(client, login):
     sid = start_date(client, login)
     drain()
     with visitor() as v:
         d = v.get("/api/public/dates/" + sid).json()
-        assert d["status"] == "completed" and len(d["lines"]) == 8
-        assert {l["side"] for l in d["lines"]} == {"a", "b"}
+        assert d["status"] == "completed" and d["lines"] == [] and d["private"]
+        assert d["a"]["name"] == d["b"]["name"] == "Twin"
         flat = str(d)
         assert "fact_ids" not in flat and "speaker_id" not in flat and "@" not in flat and "assessment" not in flat
 

@@ -137,3 +137,46 @@ def summary(db, days=7):
         "by_area": rows(AiUsage.area, AiUsage.feature)[:25],
         "by_model": rows(AiUsage.model),
     }
+
+
+# ---------- The free pilot's daily allowance ----------
+# Soulplex pays for every model call in the pilot, so the platform as a whole has a daily token allowance.
+# AI_DAILY_TOKEN_LIMIT sets it (0 turns the check off). Each process adds what it has used but not yet written down.
+
+DEFAULT_DAILY_TOKENS = 2_000_000
+_spent = {"day": -1, "stored": 0, "at": 0.0}
+
+
+def daily_limit():
+    import os
+
+    raw = os.getenv("AI_DAILY_TOKEN_LIMIT", "").strip()
+    try:
+        return max(0, int(raw)) if raw else DEFAULT_DAILY_TOKENS
+    except ValueError:
+        return DEFAULT_DAILY_TOKENS
+
+
+def _day_start():
+    return int(time.time() // 86400) * 86400
+
+
+def spent_today(max_age=20):
+    day = _day_start()
+    if _spent["day"] != day or time.monotonic() - _spent["at"] > max_age:
+        try:
+            with SessionLocal() as db:
+                _spent["stored"] = int(
+                    db.scalar(select(func.sum(AiUsage.total_tokens)).where(AiUsage.created >= day)) or 0
+                )
+        except Exception:
+            log.warning("Could not read today's AI usage", exc_info=True)
+        _spent["day"], _spent["at"] = day, time.monotonic()
+    with _lock:
+        waiting = sum(r["total_tokens"] for r in _pending if r["created"] >= day)
+    return _spent["stored"] + waiting
+
+
+def over_allowance():
+    limit = daily_limit()
+    return bool(limit) and spent_today() >= limit

@@ -72,39 +72,55 @@ export type Memory = {
   version: number;
   updated: number;
 };
-export type Candidate = {
+/**
+ * Another member as you see them. Before both owners share (`anonymous: true`) this is an illustrated twin:
+ * `name` is its alias ("Twin Cedar"), and there is no age, gender, real photo or About. After both share
+ * (`anonymous: false`) it is the limited profile: real name, age, city, intention, public About and photo.
+ */
+export type Partner = {
   id: string;
+  anonymous?: boolean;
+  alias?: string;
   hue: number;
   face: FaceView;
-  about: About;
   name: string;
-  age: number;
   city: string;
   intent: string;
   synthetic: boolean;
+  age?: number;
+  about?: About;
+  gender?: string;
+};
+/** A Discover or search card: always an anonymous twin. */
+export type Candidate = Partner & {
   preview: string[];
   traits: number;
   common: string[];
   reason: string;
   outside?: string[];
-  gender?: string;
 };
-export type Dimension = { name: string; score: number; note: string; known: boolean };
+/** A part of life the twins talked about, in words. There is no number. */
+export type Dimension = { name: string; note: string; known: boolean };
+/** The owner's recap of a date, in words only. */
 export type Assessment = {
-  score: number;
-  confidence: "low" | "medium" | "high";
-  method: string;
-  dimensions: Dimension[];
+  summary?: string;
+  confidence?: "low" | "medium" | "high";
+  method?: string;
+  dimensions?: Dimension[];
   shared: string[];
-  explore: string[];
-  perspective: {
+  explore?: string[];
+  perspective?: {
     learned_about_partner: string[];
     noticed_about_you: string[];
     growth: string;
   } | null;
 };
+/** "none": no chat yet. "ready": profiles shown, nobody chose. "waiting": one chose. "open": both chose. "closed": for good. */
+export type ChatState = "none" | "ready" | "waiting" | "open" | "closed";
+export type DirectMessage = { id: string; mine: boolean; text: string; created: number };
 export type Line = { speaker_id: string; speaker: string; text: string; fact_ids: string[]; stage?: number; mood?: string };
-export type LiveAgent = { name: string; hue: number; face?: FaceView | null; gender?: string };
+/** An anonymous twin on the island: never a real name, photo or gender. */
+export type LiveAgent = { name: string; hue: number; face?: FaceView | null };
 /** A date happening right now somewhere on the islands (conversations are never included). */
 export type LiveDate = {
   id: string;
@@ -114,27 +130,26 @@ export type LiveDate = {
   started: number;
   step: number;
   mine: boolean;
-  public?: boolean; // both members let visitors watch, including the conversation
+  public?: boolean; // both members let visitors watch where the date is up to (never the conversation)
   /** Display-only island activity. It sits under real dates and is not an account. */
   ambient?: boolean;
-  lines?: { side: "a" | "b"; speaker: string; text: string; stage: number; mood: string }[];
   a: LiveAgent;
   b: LiveAgent;
 };
-/** A date anyone may watch (GET /public/dates/:id). */
+/** A date anyone may watch (GET /public/dates/:id): the twins and where it is up to. What they say stays private. */
 export type PublicDate = {
   id: string;
   type: string;
   status: string;
   a: LiveAgent;
   b: LiveAgent;
-  lines: { side: "a" | "b"; speaker: string; text: string; stage: number; mood: string }[];
+  lines: never[];
+  private?: boolean;
 };
 export type IslandActivity = {
   agents: number;
   active: number;
   today: number;
-  avg_resonance: number | null;
   by_type: Record<string, number>;
   live: LiveDate[];
   simulated: boolean;
@@ -147,9 +162,13 @@ export type Experience = {
   status: string;
   incoming: boolean;
   waived: boolean;
+  /** A correction made the recap out of date (same as `outdated`). */
   stale: boolean;
+  outdated?: boolean;
+  /** A café date: only these can lead to an introduction. */
+  introducible?: boolean;
   created: number;
-  partner: Candidate;
+  partner: Partner;
   output: {
     dialogue?: Line[];
     question?: string;
@@ -166,11 +185,16 @@ export type Experience = {
     decision: string;
     next_step: string;
     feedback: Record<string, unknown>;
+    chat?: boolean;
   };
-  other: { contribution: string; decision: string; next_step: string };
+  /** Their decision stays "pending" until you've made yours. `chat` shows only after the reveal. */
+  other: { contribution: string; decision: string; next_step: string; chat?: boolean };
+  /** Both shared their limited profiles and nobody has withdrawn since. */
+  revealed?: boolean;
+  /** Older name for `revealed`. */
   mutual: boolean;
-  contact: string | null;
-  /** A completed date can move to a human introduction. The guidance score does not decide this. */
+  chat?: ChatState;
+  /** Step one can still be taken now. */
   can_connect?: boolean;
   match_line?: number | null;
   click?: {
@@ -179,22 +203,22 @@ export type Experience = {
     shared: { yours: string; theirs: string; words: string[] }[];
     differences: { yours: string; theirs: string }[];
     moments: string[];
-  };
+  } | null;
   mind_ready?: boolean;
 };
 export type Insights = {
   knowledge: number;
   coverage: Record<string, number>;
   traits: { approved: number; shareable: number };
-  dates: { id: string; partner: string; hue: number; face?: FaceView; partner_id?: string; venue: string; score: number; created: number; stale: boolean }[];
-  average: number | null;
-  dimensions: Record<string, number>;
+  dates: { id: string; partner: string; hue: number; face?: FaceView; partner_id?: string; venue: string; created: number; stale: boolean }[];
+  /** The parts of life the twins covered, in words. */
+  discussed: string[];
   strengths: string[];
   shared_themes: [string, number][];
   explore: string[];
   growth: string[];
   learned: { partner: string; text: string }[];
-  best_venue: string | null;
+  best_venue?: string | null;
   funnel: { dates: number; accepted: number; mutual: number };
   feedback: { responses: number; represented_accurately: number };
 };

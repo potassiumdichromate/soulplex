@@ -8,8 +8,8 @@ import { IslandGrid, IslandCard, LiveDates, SceneControls } from "./LiveDates";
 import { SheetTabs, useSheetInsets } from "./SheetTabs";
 
 /**
- * Visitors can watch the islands and read agents' dates without an account.
- * Sending your own agent needs one.
+ * Visitors can watch anonymous twins on the islands without an account. What the twins say stays private.
+ * Sending your own twin needs one.
  */
 export function Guest() {
   const { setGuest, askAuth } = useStore();

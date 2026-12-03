@@ -1,4 +1,4 @@
-"""Date readiness: a verified email and a chosen face are all a member needs."""
+"""Date readiness: a verified email, a chosen face, the two permissions and, in the pilot, an operator's approval."""
 
 from app.db import SessionLocal, User
 
@@ -52,6 +52,13 @@ def test_new_member_is_blocked_until_email_and_face(client):
     assert r["blocked"] and "face" in r["reason"].lower()  # the automatic placeholder doesn't count
 
 
+def approve():
+    """An operator approves the new member for the pilot."""
+    with SessionLocal() as db:
+        db.query(User).filter_by(email=NEW["email"]).one().verified = True
+        db.commit()
+
+
 def allow_dates(client):
     r = client.put("/api/privacy/permissions", json={"grants": {"allow_matching": True, "allow_virtual_interactions": True}})
     assert r.status_code == 200, r.text
@@ -70,13 +77,17 @@ def test_dates_need_an_explicit_opt_in(client):
     assert started.status_code in (400, 403, 409) or not started.json().get("started")
 
 
-def test_email_face_and_opt_in_are_enough_no_traits_or_operator_check(client):
+def test_email_face_opt_in_and_approval_are_enough_no_traits(client):
     sign_up(client)
     verify_email()
     me = pick_face(client)
     assert me["discovery"] is True  # switched on automatically once ready
-    assert me["verified"] is False  # no operator check needed
+    assert me["verified"] is False
     allow_dates(client)
+    r = client.get("/api/candidates").json()
+    assert r["blocked"] and "approves" in r["reason"], r  # the pilot's operator approval comes last
+    assert client.post("/api/agent/explore", json={"count": 1}).status_code == 409
+    approve()
     r = client.get("/api/candidates").json()
     assert not r["blocked"], r
     assert r["candidates"], "should see seeded members without having taught any traits"

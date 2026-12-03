@@ -29,6 +29,12 @@ KEY = base64.b64encode(b"k" * 32).decode()
 OTHER_KEY = base64.b64encode(b"o" * 32).decode()
 
 
+@pytest.fixture(autouse=True)
+def member_paid(monkeypatch):
+    """These tests are about Connect itself, which the free pilot keeps off (see test_pilot.py)."""
+    monkeypatch.setenv("MINDS_MEMBER_PAID", "1")
+
+
 @pytest.fixture()
 def linked(client, login, fake, monkeypatch):  # noqa: F811
     """Connect is configured and Maya, who allowed Hello Minds, is signed in."""
@@ -1170,7 +1176,7 @@ def test_the_live_check_renews_and_reads_and_prints_no_secret(client, linked, ca
 
 
 def test_the_upgrade_adds_two_tables_and_changes_nothing_else(client):
-    from app.db import Base, SchemaVersion
+    from app.db import SCHEMA, Base, SchemaVersion
 
     with engine.begin() as conn:
         before = {t: [c["name"] for c in inspect(conn).get_columns(t)] for t in inspect(conn).get_table_names()}
@@ -1181,7 +1187,7 @@ def test_the_upgrade_adds_two_tables_and_changes_nothing_else(client):
     init_db()
     with engine.begin() as conn:
         after = {t: [c["name"] for c in inspect(conn).get_columns(t)] for t in inspect(conn).get_table_names()}
-        assert after == before and conn.scalar(select(SchemaVersion.version)) == 12
+        assert after == before and conn.scalar(select(SchemaVersion.version)) == SCHEMA
 
 
 def test_the_settings_reach_both_services():

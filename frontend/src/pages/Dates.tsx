@@ -7,20 +7,21 @@ import {
   RefreshCw,
   Flag,
   Ban,
-  Video,
   Coffee,
   Check,
   Lightbulb,
   Eye,
   Compass,
-  PartyPopper,
   UserRound,
   Search,
+  MessageCircle,
+  Lock,
+  Send,
 } from "lucide-react";
-import { api, VENUES, DIM_LABEL, MODE_LABEL, type Experience } from "../api";
+import { api, VENUES, DIM_LABEL, MODE_LABEL, type Experience, type DirectMessage } from "../api";
 import { useStore } from "../store";
 import { Panel, Head } from "./Shell";
-import { Wisp, Ring, Meter, Empty, Typing, timeAgo } from "../ui";
+import { Wisp, Empty, Typing, timeAgo } from "../ui";
 import { ExploreButton } from "./Home";
 import { withWorld } from "../world/WorldCanvas";
 import { useIslandActivity, placeOf } from "../islandFeed";
@@ -45,9 +46,21 @@ const STATUS_TABS: [string, string][] = [
   ["invited", "Invitations"],
   ["running", "Live now"],
   ["waiting", "Your turn"],
-  ["mutual", "Mutual"],
+  ["mutual", "Profiles shared"],
+  ["chat", "Chats"],
   ["completed", "Finished"],
 ];
+
+/** The words every consent step repeats. */
+const UNSEEN = "A profile the other person has seen can't be unseen, even if you withdraw later.";
+
+/** Before both share, the other twin goes by its alias. After, it is "Sara's twin". */
+const twinName = (s: Experience) => (s.partner.anonymous === false ? s.partner.name + "'s twin" : s.partner.name);
+/** The person behind the other twin: unnamed until both share. */
+const personName = (s: Experience) => (s.partner.anonymous === false ? s.partner.name : "the other person");
+const isRevealed = (s: Experience) => !!(s.revealed ?? s.mutual);
+/** Step one is waiting for this member's choice. */
+const yourTurn = (s: Experience) => s.status === "completed" && !s.stale && !!s.can_connect && s.mine.decision === "pending";
 
 type Page = { items: Experience[]; total: number; offset: number; limit: number };
 
@@ -103,16 +116,22 @@ function DateRow({ s }: { s: Experience }) {
           </span>
         ) : s.status === "failed" ? (
           <span className="tag warn">Didn't happen</span>
+        ) : s.chat === "open" ? (
+          <span className="tag love">
+            <MessageCircle size={12} /> Chat open
+          </span>
         ) : s.stale ? (
           <span className="tag">Outdated</span>
-        ) : s.mutual ? (
+        ) : isRevealed(s) ? (
           <span className="tag love">
-            <Heart size={12} /> Mutual
+            <Heart size={12} /> Profiles shared
           </span>
-        ) : a ? (
-          <span className="score big">{a.score}%</span>
+        ) : s.chat === "closed" ? (
+          <span className="tag">Closed</span>
+        ) : a?.shared?.length ? (
+          <span className="tag">✓ {a.shared[0]}</span>
         ) : null}
-        {s.status === "completed" && !s.stale && !s.mutual && s.mine.decision === "pending" && <small className="your-turn-dot">Your turn</small>}
+        {yourTurn(s) && <small className="your-turn-dot">Your turn</small>}
       </span>
     </button>
   );
@@ -145,7 +164,6 @@ function DateList() {
   const island = useIslandActivity();
   const [status, setStatus] = useState("");
   const [type, setType] = useState("");
-  const [sort, setSort] = useState("new");
   const [q, setQ] = useState("");
   const [page, setPage] = useState<Page | null>(null);
   const [failed, setFailed] = useState(false);
@@ -155,10 +173,10 @@ function DateList() {
   const PAGE = 20;
 
   const fetchPage = (offset: number) =>
-    api<Page>("/dates?" + new URLSearchParams({ q, status, type, sort, offset: String(offset), limit: String(PAGE) }).toString());
+    api<Page>("/dates?" + new URLSearchParams({ q, status, type, offset: String(offset), limit: String(PAGE) }).toString());
 
   // first page: refresh when filters change or when any date changes state
-  const signature = scenes.map((s) => s.id + s.status + s.mine.decision).join("|");
+  const signature = scenes.map((s) => s.id + s.status + s.mine.decision + isRevealed(s) + s.chat).join("|");
   useEffect(() => {
     const t = setTimeout(() => {
       fetchPage(0)
@@ -170,13 +188,14 @@ function DateList() {
         .catch(() => setFailed(true));
     }, 200);
     return () => clearTimeout(t);
-  }, [q, status, type, sort, signature, retry]);
+  }, [q, status, type, signature, retry]);
 
   const counts = {
     live: scenes.filter((s) => s.status === "running" || s.status === "queued").length,
-    turn: scenes.filter((s) => s.status === "completed" && !s.stale && !s.mutual && s.mine.decision === "pending").length,
+    turn: scenes.filter(yourTurn).length,
     invites: scenes.filter((s) => s.incoming && s.status === "invited").length,
-    mutual: scenes.filter((s) => s.mutual).length,
+    revealed: scenes.filter(isRevealed).length,
+    chats: scenes.filter((s) => s.chat === "open").length,
   };
 
   return (
@@ -214,15 +233,19 @@ function DateList() {
           <span>invitations</span>
         </button>
         <button className={status === "mutual" ? "on" : ""} onClick={() => setStatus("mutual")}>
-          <b>{counts.mutual}</b>
-          <span>mutual</span>
+          <b>{counts.revealed}</b>
+          <span>profiles shared</span>
+        </button>
+        <button className={status === "chat" ? "on" : ""} onClick={() => setStatus("chat")}>
+          <b>{counts.chats}</b>
+          <span>open chats</span>
         </button>
       </div>
 
       <div className="dtools">
         <div className="searchbar">
           <Search size={17} />
-          <input id="dates-q" placeholder="Search by name…" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input id="dates-q" aria-label="Search by twin or name" placeholder="Search by twin or name…" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         <select id="dates-type" aria-label="Date type" value={type} onChange={(e) => setType(e.target.value)}>
           <option value="">All date types</option>
@@ -231,10 +254,6 @@ function DateList() {
               {t.icon} {t.name}
             </option>
           ))}
-        </select>
-        <select id="dates-sort" aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="new">Newest first</option>
-          <option value="score">Best connection</option>
         </select>
       </div>
       <CoachCard trigger="pre_introduction" />
@@ -317,9 +336,7 @@ function Process({ s, stage, lines }: { s: Experience; stage: number; lines: { s
       : s.status === "running"
         ? "💬 In conversation"
         : stage >= 4
-          ? s.output.assessment
-            ? `🏠 Back home · ${s.output.assessment.score}% resonance`
-            : "🏠 Back home"
+          ? "🏠 Back home"
           : last(id)
             ? `${MOOD_ICON[last(id)!] ?? "🙂"} ${last(id)}`
             : t.mode === "walk"
@@ -350,14 +367,14 @@ function Process({ s, stage, lines }: { s: Experience; stage: number; lines: { s
         <div>
           <Wisp hue={user!.hue} size={30} self face={user!.face} seed={user!.id} />
           <span>
-            <b>Your agent</b>
+            <b>Your twin</b>
             <small>{state(user!.id)}</small>
           </span>
         </div>
         <div>
           <Wisp hue={s.partner.hue} size={30} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
           <span>
-            <b>{s.partner.name}'s agent</b>
+            <b>{twinName(s)}</b>
             <small>{state(s.partner.id)}</small>
           </span>
         </div>
@@ -366,9 +383,19 @@ function Process({ s, stage, lines }: { s: Experience; stage: number; lines: { s
   );
 }
 
-function Resonance({ s }: { s: Experience }) {
+const COVERED: Record<string, string> = {
+  high: "Your twins had plenty to go on.",
+  medium: "Your twins had some things to go on.",
+  low: "Your twins had little to go on yet, so read this lightly.",
+};
+
+/** The recap, in words only: what came up, what to explore, and your own twin's view. */
+function Recap({ s }: { s: Experience }) {
   const a = s.output.assessment!;
   const click = s.click;
+  const dims = a.dimensions ?? [];
+  const explore = a.explore ?? [];
+  const summary = a.summary || s.output.summary;
   return (
     <section className="resonance reveal">
       {click && (
@@ -388,13 +415,11 @@ function Resonance({ s }: { s: Experience }) {
         </div>
       )}
       <div className="res-top">
-        <Ring value={a.score} size={96} label="guidance" sub="not a decision" />
         <div>
           <h3>How the conversation went</h3>
+          {summary && <p>{summary}</p>}
           <p className="fine">
-            Based only on what you both chose to share.{" "}
-            {a.method !== "model" && "Scored with transparent keyword matching (demo). "}A conversation aid, not a
-            verdict.
+            Based only on what you both chose to share. {a.confidence && COVERED[a.confidence]} A conversation aid, not a verdict.
           </p>
           {a.shared.length > 0 && (
             <div className="chips">
@@ -407,23 +432,24 @@ function Resonance({ s }: { s: Experience }) {
           )}
         </div>
       </div>
-      <div className="dims">
-        {a.dimensions.map((d, i) => (
-          <div key={d.name} className={"dim" + (d.known ? "" : " unknown")} style={{ animationDelay: i * 90 + "ms" }}>
-            <div className="dim-head">
-              <span>{DIM_LABEL[d.name]}</span>
-              <b>{d.known ? d.score + "%" : "-"}</b>
+      {dims.length > 0 && (
+        <div className="dims">
+          {dims.map((d, i) => (
+            <div key={d.name} className={"dim" + (d.known ? "" : " unknown")} style={{ animationDelay: i * 90 + "ms" }}>
+              <div className="dim-head">
+                <span>{DIM_LABEL[d.name] ?? d.name}</span>
+                {!d.known && <small>not covered yet</small>}
+              </div>
+              <small>{d.note}</small>
             </div>
-            <Meter value={d.known ? d.score : 50} tone={d.known ? "grad" : "gold"} />
-            <small>{d.note}</small>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
       {a.perspective && (
         <div className="learned">
           <div className="learn-card">
             <h4>
-              <Eye size={15} /> What your agent learned about {s.partner.name}
+              <Eye size={15} /> What your twin learned about {twinName(s)}
             </h4>
             <ul>
               {a.perspective.learned_about_partner.map((x) => (
@@ -449,151 +475,387 @@ function Resonance({ s }: { s: Experience }) {
           </div>
         </div>
       )}
-      {a.explore.length > 0 && (
+      {explore.length > 0 && (
         <div className="explore">
           <h4>
             <Compass size={15} /> Worth talking about in person
           </h4>
           <ul>
-            {a.explore.map((x) => (
+            {explore.map((x) => (
               <li key={x}>{x}</li>
             ))}
           </ul>
         </div>
       )}
       <p className="private-note">
-        🔒 These reflections are private to you. {s.partner.name} sees their own agent's perspective.
+        🔒 This recap is private to you. The other person sees their own twin's view.
       </p>
     </section>
   );
 }
 
-function YourTurn({ s }: { s: Experience }) {
-  const { perform, busy, loadScenes, user, setUser, go } = useStore();
-  const [contact, setContact] = useState("");
-  const needsContact = !user!.contact;
-  const [words, setWords] = useState(s.mine.contribution);
-  const [next, setNext] = useState(s.mine.next_step);
-  const [reportOpen, setReportOpen] = useState(false);
-  const [blockAsk, setBlockAsk] = useState(false);
-  const [report, setReport] = useState("");
+/** The limited profile, shown only after both chose to share. */
+function RevealedProfile({ s }: { s: Experience }) {
+  const [open, setOpen] = useState(false);
+  const p = s.partner;
+  const v = vitals(p.about).slice(0, 5);
+  const prompt = p.about?.prompts?.[0];
+  return (
+    <div className="revealed-profile reveal">
+      <div className="person-top" style={{ "--h": p.hue } as React.CSSProperties}>
+        <Wisp hue={p.hue} size={76} name={p.name} face={p.face} seed={p.id} gender={p.gender} />
+        <div>
+          <h3>
+            {p.name}
+            {p.age ? `, ${p.age}` : ""}
+          </h3>
+          <span>
+            {p.city} · looking for {p.intent}
+          </span>
+        </div>
+      </div>
+      {v.length > 0 && (
+        <div className="vitals">
+          {v.map((x) => (
+            <span key={x.text}>
+              {x.icon} {x.text}
+            </span>
+          ))}
+        </div>
+      )}
+      {prompt && (
+        <div className="prompt-card small">
+          <small>{PROMPTS[prompt.id]}</small>
+          <p>{prompt.answer}</p>
+        </div>
+      )}
+      <button className="link" onClick={() => setOpen(true)}>
+        <UserRound size={13} /> View {p.name}'s profile
+      </button>
+      {open && <ProfileSheet c={p} onClose={() => setOpen(false)} />}
+    </div>
+  );
+}
+
+/** The private chat. It works only while `chat` is "open". */
+function ChatBox({ s }: { s: Experience }) {
+  const { perform, busy } = useStore();
+  const [list, setList] = useState<DirectMessage[] | null>(null);
+  const [text, setText] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let alive = true;
+    const load = () =>
+      api<DirectMessage[]>("/scenes/" + s.id + "/messages")
+        .then((x) => alive && setList(x))
+        .catch(() => alive && setList((l) => l ?? []));
+    load();
+    const id = setInterval(load, 4000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
+  }, [s.id]);
+  const n = list?.length ?? 0;
+  useEffect(() => {
+    box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
+  }, [n]);
+  const send = () =>
+    perform(async () => {
+      const m = await api<DirectMessage>("/scenes/" + s.id + "/messages", "POST", { text: text.trim() });
+      setList((l) => [...(l ?? []), m]);
+      setText("");
+    });
+  return (
+    <div className="private-chat">
+      <h4>
+        <MessageCircle size={15} /> Private chat with {s.partner.name}
+      </h4>
+      <div className="chat" ref={box} aria-live="polite">
+        {!list ? (
+          <p className="fine">Opening the chat…</p>
+        ) : !list.length ? (
+          <p className="fine">No messages yet. Say hello.</p>
+        ) : (
+          list.map((m) => (
+            <div key={m.id} className={"bubble " + (m.mine ? "user" : "assistant")}>
+              {m.text}
+            </div>
+          ))
+        )}
+      </div>
+      <div className="composer">
+        <textarea
+          aria-label={"Message to " + s.partner.name}
+          placeholder="Write a message…"
+          maxLength={2000}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey && text.trim() && !busy) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        <div className="composer-row">
+          <small className="fine">Messages are moderated. Meet somewhere public the first time.</small>
+          <button className="btn primary sm" disabled={busy || !text.trim()} onClick={send}>
+            <Send size={14} /> Send
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** "Withdraw", with a confirm that repeats what can't be undone. */
+function Withdraw({ s, label = "Withdraw" }: { s: Experience; label?: string }) {
+  const { perform, busy, loadScenes } = useStore();
+  const [ask, setAsk] = useState(false);
+  return ask ? (
+    <div className="confirm-box" role="alertdialog" aria-label="Withdraw from this introduction">
+      <p>
+        <b>Withdraw?</b> {isRevealed(s) ? "Your profiles stop showing to each other and any chat closes for good." : "Your choice to share is cancelled."}{" "}
+        {UNSEEN}
+      </p>
+      <div className="decide">
+        <button
+          className="btn danger sm"
+          disabled={busy}
+          onClick={() =>
+            perform(async () => {
+              await api("/scenes/" + s.id + "/withdraw", "POST");
+              await loadScenes();
+              setAsk(false);
+            }, "Withdrawn. Nothing more is shared from this date.")
+          }
+        >
+          Withdraw
+        </button>
+        <button className="btn ghost sm" onClick={() => setAsk(false)}>
+          Keep it
+        </button>
+      </div>
+    </div>
+  ) : (
+    <button className="link" onClick={() => setAsk(true)}>
+      {label}
+    </button>
+  );
+}
+
+function AfterMeeting({ s }: { s: Experience }) {
+  const { perform, busy, loadScenes } = useStore();
   const fb = s.mine.feedback || {};
   const [met, setMet] = useState(Boolean(fb.met));
   const [accurate, setAccurate] = useState(Boolean(fb.represented_accurately));
   const [again, setAgain] = useState(fb.wants_second_date === true ? "yes" : fb.wants_second_date === false ? "no" : "unknown");
-  const decide = (decision: string) =>
+  return (
+    <details className="feedback">
+      <summary>After you meet: help your twin learn (private)</summary>
+      <label className="check">
+        <input type="checkbox" checked={met} onChange={(e) => setMet(e.target.checked)} /> We met
+      </label>
+      <label className="check">
+        <input type="checkbox" checked={accurate} onChange={(e) => setAccurate(e.target.checked)} /> My twin represented me accurately
+      </label>
+      <label>
+        Would you like another date?
+        <select value={again} onChange={(e) => setAgain(e.target.value)}>
+          <option value="unknown">Not sure / prefer not to say</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </label>
+      <button
+        className="btn ghost sm"
+        disabled={busy}
+        onClick={() =>
+          perform(async () => {
+            await api("/scenes/" + s.id + "/feedback", "POST", {
+              met,
+              represented_accurately: accurate,
+              wants_second_date: again === "unknown" ? null : again === "yes",
+            });
+            await loadScenes();
+          }, "Private feedback saved. Your twin will use it to calibrate.")
+        }
+      >
+        Save feedback
+      </button>
+    </details>
+  );
+}
+
+/** Step two: after seeing each other's profiles, each chooses "Start a private chat". */
+function ChatStep({ s }: { s: Experience }) {
+  const { perform, busy, loadScenes } = useStore();
+  const choose = (start: boolean) =>
     perform(
       async () => {
-        if (decision === "accept" && needsContact) setUser(await api("/settings", "PUT", { contact: contact.trim() }));
-        await api("/scenes/" + s.id + "/participation", "PUT", { reviewed: true, contribution: words, decision, next_step: next });
+        await api("/scenes/" + s.id + "/chat", "POST", { start });
+        await loadScenes();
+      },
+      // If they've already chosen it, the store announces the open chat instead.
+      start ? (s.other.chat ? "" : "Saved. The chat opens if they choose it too.") : "Taken back. Nothing was opened.",
+    );
+  if (s.chat === "open") return <ChatBox s={s} />;
+  if (s.stale) return <p className="fine">Something shared on this date changed, so a chat can't start from it.</p>;
+  return (
+    <div className="chat-step">
+      {s.mine.chat ? (
+        <>
+          <p>
+            <Check size={14} /> You chose to start a private chat. <b>Waiting for them to choose too.</b>
+          </p>
+          <div className="decide">
+            <button className="btn ghost sm" disabled={busy} onClick={() => choose(false)}>
+              Take it back
+            </button>
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="fine">
+            {s.other.chat ? `${s.partner.name} chose to start a private chat. ` : ""}
+            The chat opens only when you both choose it.
+          </p>
+          <div className="decide">
+            <button className="btn primary" disabled={busy} onClick={() => choose(true)}>
+              <MessageCircle size={16} /> Start a private chat
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Step one: share the limited profile if they agree too, or pass. */
+function ShareStep({ s }: { s: Experience }) {
+  const { perform, busy, loadScenes } = useStore();
+  const [words, setWords] = useState(s.mine.contribution);
+  const decide = (decision: "accept" | "pass" | "pending") =>
+    perform(
+      async () => {
+        await api("/scenes/" + s.id + "/participation", "PUT", {
+          reviewed: true,
+          contribution: words.trim(),
+          decision,
+          next_step: s.mine.next_step === "public_cafe" ? "public_cafe" : "video",
+        });
         await loadScenes();
       },
       decision === "accept"
-        ? "Saved. Contacts unlock only if " + s.partner.name + " says yes too."
+        ? "Saved. Your profile shows only if they choose to share too."
         : decision === "pass"
-          ? "Got it. Your agent will remember what didn't fit."
-          : "Your words are saved.",
+          ? "Got it. Nothing was shared."
+          : "Your note is saved.",
     );
+  if (s.mine.decision === "accept")
+    return (
+      <div className="share-step">
+        <p>
+          <Check size={14} /> You chose to share your limited profile.{" "}
+          {s.other.decision === "pass" ? <b>They chose not to share this time.</b> : <b>Waiting for them to choose too.</b>}
+        </p>
+        <p className="fine">{UNSEEN}</p>
+        <Withdraw s={s} label="Cancel my choice" />
+      </div>
+    );
+  if (s.mine.decision === "pass")
+    return <p className="fine">You passed on this one. Nothing about you was shared.</p>;
+  if (!s.can_connect) return null;
+  return (
+    <div className="share-step">
+      <h3>Want to meet the person behind this twin?</h3>
+      <p className="fine">
+        If you both choose to share, each of you sees the other's photo, first name, age, city, intention and public
+        About details. Nothing else, and never contact details.
+      </p>
+      {s.output.question && <p className="fine">{s.output.question}</p>}
+      <textarea
+        aria-label="A note for them (optional)"
+        placeholder="Optional: a note in your own words. They see it after they've made their own choice. No contact details."
+        value={words}
+        maxLength={800}
+        onChange={(e) => setWords(e.target.value)}
+      />
+      {s.other.contribution && (
+        <div className="their-words">
+          <Wisp hue={s.partner.hue} size={22} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
+          <span>
+            <b>They wrote:</b> {s.other.contribution}
+          </span>
+        </div>
+      )}
+      <div className="decide">
+        <button className="btn primary" disabled={busy} onClick={() => decide("accept")}>
+          <Heart size={16} /> Share my limited profile if they agree too
+        </button>
+        <button className="btn ghost" disabled={busy} onClick={() => decide("pass")}>
+          Not for me
+        </button>
+        {words.trim() !== s.mine.contribution.trim() && (
+          <button className="btn ghost" disabled={busy} onClick={() => decide("pending")}>
+            Save note
+          </button>
+        )}
+      </div>
+      <p className="unseen-note">
+        <Lock size={13} /> {UNSEEN}
+      </p>
+    </div>
+  );
+}
+
+/** Everything after the conversation: consent steps (café dates only), feedback and safety. */
+function NextSteps({ s }: { s: Experience }) {
+  const { perform, busy, loadScenes, go } = useStore();
+  const [reportOpen, setReportOpen] = useState(false);
+  const [blockAsk, setBlockAsk] = useState(false);
+  const [report, setReport] = useState("");
+  const revealed = isRevealed(s);
   return (
     <section className="your-turn">
-      {s.mutual ? (
-        <div className="mutual reveal">
-          <PartyPopper size={28} />
-          <h3>It's mutual! 💞</h3>
-          <p>
-            You and {s.partner.name} both want to meet. Next step: <b>{s.other.next_step === "public_cafe" ? "a public café" : "a short video call"}</b>.
+      {s.chat === "closed" ? (
+        <div className="closed-note">
+          <h3>This chat is closed</h3>
+          <p className="fine">
+            Someone withdrew, blocked or stopped sharing, so the profiles no longer show and the chat can't reopen.
           </p>
-          <div className="contact">
-            <span>{s.partner.name}'s contact</span>
-            <strong>{s.contact}</strong>
+        </div>
+      ) : revealed || s.chat === "open" ? (
+        <>
+          <h3>{s.chat === "open" ? "You're talking" : "You both shared your profiles"}</h3>
+          {revealed && <RevealedProfile s={s} />}
+          <ChatStep s={s} />
+          <AfterMeeting s={s} />
+          <div className="withdraw-row">
+            <Withdraw s={s} />
+            <small className="fine">Withdraw at any time: the profiles stop showing and the chat closes.</small>
           </div>
-          <p className="fine">Arrange the meeting yourselves. Meet in public and tell a friend where you'll be.</p>
-          <details className="feedback">
-            <summary>After you meet: help your agent learn (private)</summary>
-            <label className="check">
-              <input type="checkbox" checked={met} onChange={(e) => setMet(e.target.checked)} /> We met
-            </label>
-            <label className="check">
-              <input type="checkbox" checked={accurate} onChange={(e) => setAccurate(e.target.checked)} /> My agent represented me accurately
-            </label>
-            <label>
-              Would you like another date?
-              <select value={again} onChange={(e) => setAgain(e.target.value)}>
-                <option value="unknown">Not sure / prefer not to say</option>
-                <option value="yes">Yes</option>
-                <option value="no">No</option>
-              </select>
-            </label>
-            <button
-              className="btn ghost sm"
-              disabled={busy}
-              onClick={() =>
-                perform(async () => {
-                  await api("/scenes/" + s.id + "/feedback", "POST", {
-                    met,
-                    represented_accurately: accurate,
-                    wants_second_date: again === "unknown" ? null : again === "yes",
-                  });
-                  await loadScenes();
-                }, "Private feedback saved. Your agent will use it to calibrate.")
-              }
-            >
-              Save feedback
-            </button>
-          </details>
+        </>
+      ) : s.stale ? null : !s.introducible ? (
+        <div className="twins-only">
+          <h3>This date stays between the twins</h3>
+          <p className="fine">
+            Only café dates (Coffee Date and Board Game Café) can lead to an introduction. Nobody's profile is shared
+            from this one.
+          </p>
         </div>
       ) : (
+        <ShareStep s={s} />
+      )}
+      {!s.stale && (
         <>
-          <h3>Your turn</h3>
-          <p className="fine">{s.output.question}</p>
-          <textarea
-            aria-label="Your contribution"
-            placeholder="Add something in your own words. It's shared only with them, never your contact."
-            value={words}
-            maxLength={800}
-            onChange={(e) => setWords(e.target.value)}
-          />
-          {s.other.contribution && (
-            <div className="their-words">
-              <Wisp hue={s.partner.hue} size={22} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
-              <span>
-                <b>{s.partner.name} wrote:</b> {s.other.contribution}
-              </span>
-            </div>
-          )}
-          <div className="next-step">
-            <span>If it's mutual, I'd like:</span>
-            <button className={next === "video" ? "on" : ""} onClick={() => setNext("video")}>
-              <Video size={14} /> Video call
-            </button>
-            <button className={next === "public_cafe" ? "on" : ""} onClick={() => setNext("public_cafe")}>
-              <Coffee size={14} /> Public café
-            </button>
-          </div>
-          {needsContact && (
-            <label className="contact-ask">
-              How can {s.partner.name} reach you if it's mutual?
-              <input maxLength={160} autoComplete="off" placeholder="Phone, email or Instagram" value={contact} onChange={(e) => setContact(e.target.value)} />
-              <small>🔒 Private. {s.partner.name} sees it only if you both say yes. You can change it in Settings.</small>
-            </label>
-          )}
-          <div className="decide">
-              <button className="btn primary" disabled={busy || words.trim().length < 5 || (needsContact && contact.trim().length < 3)} onClick={() => decide("accept")}>
-                <Heart size={16} /> I'd like to meet
-              </button>
-            <button className="btn ghost" disabled={busy} onClick={() => decide("pending")}>
-              Save words
-            </button>
-            <button className="btn ghost" disabled={busy} onClick={() => decide("pass")}>
-              Not for me
-            </button>
-          </div>
           <div className="studio-review">
             <p className="eyebrow">Did your twin sound like you?</p>
             <div className="w-chips">
               {(["yes", "somewhat", "no"] as const).map((rating) => (
                 <button key={rating} type="button" onClick={() => perform(async () => {
-                  await api("/scenes/" + s.id + "/representation", "POST", { rating, note: words });
+                  await api("/scenes/" + s.id + "/representation", "POST", { rating, note: s.mine.contribution });
                 }, rating === "yes" ? "Saved. Nothing new was invented from this." : "Saved as feedback. A correction stays private until you approve it.")}>
                   {rating === "yes" ? "Yes" : rating === "somewhat" ? "Somewhat" : "Not like me"}
                 </button>
@@ -601,12 +863,6 @@ function YourTurn({ s }: { s: Experience }) {
             </div>
           </div>
           <CoachCard trigger="post_date" />
-          {s.mine.decision !== "pending" && (
-            <p className="fine">
-              You chose <b>{s.mine.decision === "accept" ? "to meet" : "to pass"}</b>.{" "}
-              {s.mine.decision === "accept" && (s.other.decision === "pending" ? `Waiting for ${s.partner.name}…` : "")}
-            </p>
-          )}
         </>
       )}
       <div className="safety">
@@ -615,7 +871,7 @@ function YourTurn({ s }: { s: Experience }) {
         </button>
         {blockAsk ? (
           <span className="confirm-inline">
-            Block {s.partner.name}? Their introductions and contact access close.
+            Block {s.partner.name}? Any chat between you closes and your twins won't meet again.
             <button
               className="btn danger sm"
               onClick={() =>
@@ -667,63 +923,38 @@ function YourTurn({ s }: { s: Experience }) {
 
 function Invitation({ s }: { s: Experience }) {
   const { perform, busy, loadScenes } = useStore();
-  const [open, setOpen] = useState(false);
   const v = VENUES[s.venue];
-  const prompt = s.partner.about?.prompts?.[0];
   const respond = (accept: boolean) =>
     perform(
       async () => {
         await api("/scenes/" + s.id + "/respond", "POST", { accept });
         await loadScenes();
       },
-      accept ? `Accepted. Your agent is heading to ${v.name}.` : "Declined. Nothing was shared.",
+      accept ? `Accepted. Your twin is heading to ${v.name}.` : "Declined. Nothing was shared.",
     );
   return (
     <section className="invite reveal">
       <div className="invite-card">
         <span className="invite-stamp">💌 Invitation</span>
         <h3>
-          {s.partner.name}'s agent would like to take yours to {v.icon} {v.name}
+          {s.partner.name} would like to take your twin to {v.icon} {v.name}
         </h3>
         <p className="fine">{v.blurb}</p>
-        {s.partner.common?.length > 0 && (
-          <div className="common">
-            <Sparkles size={13} />
-            {s.partner.common.map((x) => (
-              <span key={x}>{x}</span>
-            ))}
-          </div>
-        )}
-        {vitals(s.partner.about).length > 0 && (
-          <div className="vitals">
-            {vitals(s.partner.about)
-              .slice(0, 5)
-              .map((x) => (
-                <span key={x.text}>
-                  {x.icon} {x.text}
-                </span>
-              ))}
-          </div>
-        )}
-        {prompt && (
-          <div className="prompt-card small">
-            <small>{PROMPTS[prompt.id]}</small>
-            <p>{prompt.answer}</p>
-          </div>
-        )}
-        <button className="link" onClick={() => setOpen(true)}>
-          <UserRound size={13} /> View {s.partner.name}'s full profile
-        </button>
-        {open && <ProfileSheet c={s.partner} onClose={() => setOpen(false)} />}
+        <p className="fine">
+          {s.partner.city} · looking for {s.partner.intent}
+        </p>
         <div className="decide">
           <button className="btn primary" disabled={busy} onClick={() => respond(true)}>
-            <Check size={16} /> Accept, let my agent go
+            <Check size={16} /> Accept, let my twin go
           </button>
           <button className="btn ghost" disabled={busy} onClick={() => respond(false)}>
             No thanks
           </button>
         </div>
-        <p className="fine">Your agent only shares traits you marked shareable. Your contact stays private unless you both say yes later.</p>
+        <p className="fine">
+          Your twin only shares what you marked shareable. Your name, photo and age stay private unless you both choose
+          to share after a café date.
+        </p>
       </div>
     </section>
   );
@@ -781,7 +1012,7 @@ function DateDetail({ s }: { s: Experience }) {
   }, [shown, s.id, going]);
   useEffect(() => {
     const phase = s.status === "queued" ? "walking" : done ? "done" : "talking";
-    withWorld((w) => w.updateDatePhase(phase, s.output.assessment?.score));
+    withWorld((w) => w.updateDatePhase(phase));
   }, [s.status, done]);
 
   const v = VENUES[s.venue];
@@ -803,10 +1034,12 @@ function DateDetail({ s }: { s: Experience }) {
             {s.waived && !s.incoming && " · outside your usual filters"}
           </span>
           <h2>
-            {user!.name}'s agent &amp; {s.partner.name}'s agent
+            Your twin &amp; {twinName(s)}
           </h2>
           <small>
-            {s.partner.age} · {s.partner.city} · {s.partner.intent}
+            {s.partner.anonymous === false && s.partner.age ? `${s.partner.age} · ` : ""}
+            {s.partner.city} · {s.partner.intent}
+            {s.partner.anonymous !== false && " · an anonymous twin"}
           </small>
         </div>
       </header>
@@ -826,23 +1059,29 @@ function DateDetail({ s }: { s: Experience }) {
             <Wisp hue={user!.hue} size={30} self face={user!.face} seed={user!.id} />
             <Wisp hue={s.partner.hue} size={30} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
           </div>
-          <h3>Invitation sent to {s.partner.name}</h3>
-          <p className="fine">{s.partner.name} reviews invitations personally. Your agents meet as soon as they accept.</p>
+          <h3>Invitation sent to {twinName(s)}</h3>
+          <p className="fine">Their owner reviews invitations personally. Your twins meet as soon as they accept.</p>
         </div>
       ) : s.status === "declined" ? (
-        <Empty icon={<Coffee />} title={s.incoming ? "You declined this invitation" : `${s.partner.name} declined this time`}>
-          <p>{s.incoming ? "Nothing was shared, and your agent didn't go." : "That's okay. Your agent will keep exploring."}</p>
+        <Empty icon={<Coffee />} title={s.incoming ? "You declined this invitation" : "They declined this time"}>
+          <p>{s.incoming ? "Nothing was shared, and your twin didn't go." : "That's okay. Your twin will keep exploring."}</p>
           <button className="btn ghost" onClick={() => go("discover")}>
             Find someone else
           </button>
         </Empty>
       ) : s.stale ? (
-        <Empty icon={<RefreshCw />} title="This date is out of date">
-          <p>Something shared on this date was changed or made private, so the conversation is hidden and can't unlock contact.</p>
-          <button className="btn ghost" onClick={() => go("discover")}>
-            Start a fresh date
-          </button>
-        </Empty>
+        <>
+          <Empty icon={<RefreshCw />} title="This recap is out of date">
+            <p>
+              Something shared on this date changed or was made private, so the conversation and recap are hidden. Any step
+              that wasn't finished is cancelled.{s.chat === "open" ? " Your open chat still works." : ""}
+            </p>
+            <button className="btn ghost" onClick={() => go("discover")}>
+              Start a fresh date
+            </button>
+          </Empty>
+          {(s.chat === "open" || isRevealed(s) || s.chat === "closed") && <NextSteps s={s} />}
+        </>
       ) : s.status === "failed" ? (
         <Empty icon={<RefreshCw />} title="This date didn't happen">
           <p>{s.error || "Something went wrong."}</p>
@@ -856,7 +1095,7 @@ function DateDetail({ s }: { s: Experience }) {
             <Wisp hue={user!.hue} size={30} self face={user!.face} seed={user!.id} />
             <Wisp hue={s.partner.hue} size={30} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
           </div>
-          <h3>{s.status === "queued" ? "Your agents are walking over…" : "They're deep in conversation…"}</h3>
+          <h3>{s.status === "queued" ? "Your twins are walking over…" : "They're deep in conversation…"}</h3>
           <p className="fine">{v.blurb}</p>
           <Typing />
         </div>
@@ -879,7 +1118,7 @@ function DateDetail({ s }: { s: Experience }) {
                   <Wisp hue={mine ? user!.hue : s.partner.hue} size={30} self={mine} face={mine ? user!.face : s.partner.face} seed={mine ? user!.id : s.partner.id} gender={mine ? user!.gender : s.partner.gender} />
                   <div>
                     <small>
-                      {mine ? "Your agent" : s.partner.name + "'s agent"}
+                      {mine ? "Your twin" : l.speaker || twinName(s)}
                       {l.mood && <em className="mood"> · {MOOD_ICON[l.mood] ?? ""} {l.mood}</em>}
                     </small>
                     <p>{l.text}</p>
@@ -900,21 +1139,21 @@ function DateDetail({ s }: { s: Experience }) {
           </div>
           {shown < lines.length && (
             <button className="btn ghost sm skip" onClick={() => setShown(lines.length)}>
-              <FastForward size={14} /> Skip to the reflection
+              <FastForward size={14} /> Skip to the recap
             </button>
           )}
           {done && <CoachCard trigger="cafe_bill" />}
-          {done && s.output.assessment && <Resonance s={s} />}
-          {done && <YourTurn s={s} />}
+          {done && s.output.assessment && <Recap s={s} />}
+          {done && <NextSteps s={s} />}
           {done && s.output.evidence && (
             <details className="evidence">
               <summary>
-                <Check size={13} /> Every agent line is grounded in approved traits
+                <Check size={13} /> Every twin line is grounded in approved traits
               </summary>
               <ul>
                 {s.output.evidence.map((e) => (
                   <li key={e.id}>
-                    <b>{e.owner_id === user!.id ? "You" : s.partner.name}:</b> {e.content}
+                    <b>{e.owner_id === user!.id ? "You" : twinName(s)}:</b> {e.content}
                   </li>
                 ))}
               </ul>

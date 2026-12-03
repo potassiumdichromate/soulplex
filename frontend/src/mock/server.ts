@@ -23,22 +23,29 @@ type Scene = {
   output: any; model: string; error: string; tokens: number; created: number; runAt: number; doneAt: number; waived_by?: string | null;
   /** a finished, reviewed date from the agent's history: it stays readable after profiles change */
   history?: boolean;
+  /** when both shared their limited profiles (step one) */
+  revealed?: number;
+  /** the private chat (step two): "open" once both chose it, "closed" for good */
+  chat?: "open" | "closed";
 };
 type Part = {
   scene_id: Id; user_id: Id; reviewed: boolean; contribution: string; decision: string; next_step: string;
   feedback: Record<string, unknown>; decideAt?: number;
+  /** chose "Start a private chat"; a fictional person chooses it at chatAt */
+  chat_ok?: boolean; chatAt?: number;
 };
+type DM = { id: Id; scene_id: Id; sender_id: Id; content: string; created: number };
 type DB = {
   v: number; users: User[]; memories: Mem[]; messages: Msg[]; scenes: Scene[]; parts: Part[];
   blocks: { owner: Id; target: Id }[]; reports: { id: Id; owner: Id; target: Id; reason: string; status: string }[];
-  session: Id | null; quotas: Record<string, number>;
+  session: Id | null; quotas: Record<string, number>; dms: DM[];
 };
 
 import { DEMO_ABOUT } from "./demoAbout";
 import { FULL_TYPES, B_LINES } from "./dateTypesFull";
 import { aboutFacts, violates, signals, completion } from "../aboutLogic";
 
-const KEY = "soulplex-live-demo-v8";
+const KEY = "soulplex-live-demo-v9";
 const STEP: Record<string, number> = { marriage: 0, relationship: 1, dating: 2 };
 const INTENTS: Record<string, string> = { leila: "marriage", omar: "marriage", priya: "marriage", aditi: "marriage", karan: "marriage", daniel: "dating", sara: "dating" };
 
@@ -64,6 +71,13 @@ const QUESTIONS: [string, string][] = [
   ["communication", "Are you more of a texter or a caller? And what makes a conversation fun for you?"],
   ["future", "What are you hoping to find here? Something serious, or seeing where it goes?"],
   ["boundaries", "Any preferences about the person you meet? Like whether they drink or smoke. \"Doesn't matter\" is a fine answer too."],
+];
+/** A fictional person's replies in a demo private chat. */
+const DM_REPLIES = [
+  "Hi! I read our twins' conversation. It was lovely.",
+  "Ha, my twin was right about that. What's your favourite café around here?",
+  "That sounds good. Maybe a slow coffee one weekend?",
+  "I'd like that. Let's keep chatting here for now.",
 ];
 const NODS = ["Love that!", "Nice, that helps.", "Got it.", "Ooh, good one.", "That's lovely.", "Noted!", "Perfect."];
 const CONTACT = /\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|https?:\/\/|(?:\+?\d[\s().-]*){8,}/i;
@@ -322,7 +336,7 @@ function cleanAbout(b: any) {
 }
 
 function seed(): DB {
-  const db: DB = { v: 7, users: [], memories: [], messages: [], scenes: [], parts: [], blocks: [], reports: [], session: null, quotas: {} };
+  const db: DB = { v: 8, users: [], memories: [], messages: [], scenes: [], parts: [], blocks: [], reports: [], session: null, quotas: {}, dms: [] };
   let t = now() - 86400 * 30;
   for (const [key, name, age, city, gender, seeking, facts] of PEOPLE) {
     const u: User = {
@@ -348,7 +362,7 @@ function load(): DB {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const d = JSON.parse(raw);
-      if (d.v === 7) return d;
+      if (d.v === 8) return d;
     }
   } catch {
     /* storage unavailable: run in memory */
@@ -379,7 +393,38 @@ const memories = (uid_: Id, shareable = false) =>
     .filter((m) => m.user_id === uid_ && m.status === "approved" && (!shareable || m.visibility === "shareable"))
     .sort((x, y) => y.updated - x.updated);
 const factData = (m: Mem) => ({ ...m });
-const publicProfile = (u: User, revealed = false) => ({ face: faceView(u.face, false, revealed), about: (({ dealbreakers, ...rest }) => rest)(u.about ?? {}), id: u.id, hue: hue(u.id), name: u.name, age: u.age, city: u.city, intent: u.intent, synthetic: u.synthetic, gender: u.gender });
+const TWIN_NAMES = [
+  "Amber", "Basil", "Cedar", "Coral", "Dune", "Ember", "Fern", "Flint", "Harbor", "Indigo", "Juniper", "Kestrel",
+  "Linden", "Maple", "Meadow", "Moss", "Nova", "Opal", "Pebble", "Quill", "Rain", "Reed", "Sable", "Saffron",
+  "Sage", "Slate", "Sparrow", "Tide", "Willow", "Wren",
+];
+/** The stable name a twin goes by before its owner shares their profile. It says nothing about the person. */
+const twinAlias = (id: Id) => "Twin " + TWIN_NAMES[hashStr("twin:" + id) % TWIN_NAMES.length];
+/** An illustrated twin: a chosen illustration or cast face is kept; a photo is never sent. */
+const twinFace = (u: User) =>
+  u.face?.kind === "cast" ? { kind: "cast", id: u.face.id } : u.face?.kind === "illustrated" ? { kind: "illustrated", spec: { ...(u.face.spec ?? {}) } } : { kind: "illustrated", spec: {} };
+/** What another member sees before both owners share: no name, real face, age or gender. */
+const anonymousProfile = (u: User) => ({
+  id: u.id, anonymous: true, name: twinAlias(u.id), alias: twinAlias(u.id), hue: hue(u.id), face: twinFace(u), city: u.city, intent: u.intent, synthetic: u.synthetic,
+});
+/** The limited profile: shown to the other person only after both chose to share it. */
+const publicProfile = (u: User, revealed = false) => ({ face: faceView(u.face, false, revealed), about: (({ dealbreakers, ...rest }) => rest)(u.about ?? {}), id: u.id, anonymous: false, alias: twinAlias(u.id), hue: hue(u.id), name: u.name, age: u.age, city: u.city, intent: u.intent, synthetic: u.synthetic, gender: u.gender });
+/** Only café dates (Coffee Date, Board Game Café) can lead to an introduction. */
+const introducible = (s: Scene) => FULL_TYPES[resolveType(s.venue)]?.venue === "cafe";
+const escapeRe = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** Replace the other person's real name with their twin's alias, as the server does before both share. */
+function unnameText(t: string, name: string, alias: string) {
+  for (const w of name.split(/\s+/).filter((x) => x.length > 1)) {
+    t = t.replace(new RegExp(`(?<![\\w])${escapeRe(w)}(?:'s|’s) (?:agent|twin|representative)(?![\\w])`, "gi"), alias);
+    t = t.replace(new RegExp(`(?<![\\w])${escapeRe(w)}(?![\\w])`, "gi"), alias);
+  }
+  return t;
+}
+const unname = (x: any, name: string, alias: string): any =>
+  typeof x === "string" ? unnameText(x, name, alias)
+    : Array.isArray(x) ? x.map((v) => unname(v, name, alias))
+      : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, unname(v, name, alias)]))
+        : x;
 const ownProfile = (u: User) => ({
   ...publicProfile(u),
   face: faceView(u.face, true),
@@ -403,7 +448,7 @@ const sceneOk = (s: Scene) => eligible(user(s.a), user(s.b), s.waived_by);
 const MUST: Record<string, string> = { smoking: "doesn't smoke", drinking: "doesn't drink", family_plans: "agrees on children", diet: "is vegetarian", religion: "shares your religion" };
 function outsideReasons(a: User, b: User) {
   const out: string[] = [];
-  if (!(a.age_min <= b.age && b.age <= a.age_max)) out.push(`${b.age} is outside your ${a.age_min}–${a.age_max} age range`);
+  if (!(a.age_min <= b.age && b.age <= a.age_max)) out.push(`Outside your ${a.age_min}–${a.age_max} age range`); // never their exact age
   for (const d of a.about?.dealbreakers ?? []) if (violates({ ...a.about, dealbreakers: [d] }, b.about ?? {})) out.push("Your must-have: " + MUST[d]);
   return out;
 }
@@ -431,7 +476,7 @@ const HISTORY: [string, string, number, string, string, string][] = [
   ["omar", "walk", 26, "pass", "pass", "Thank you, this was kind. We want different paces of life, so I'll pass."],
   ["vikram", "garden", 19, "pass", "accept", "He was lovely, but our plans for the next few years don't line up."],
   ["daniel", "gallery", 12, "accept", "pass", "I'd like to meet. Maybe a gallery morning, then coffee?"],
-  ["karan", "bookshop", 5, "accept", "accept", "Yes! Let's swap favourite books over a slow coffee."],
+  ["karan", "cafe", 5, "accept", "accept", "Yes! Let's swap favourite books over a slow coffee."],
 ];
 function ensureHistory() {
   const d = db as DB & { hist?: number };
@@ -495,7 +540,24 @@ function tick() {
       p.next_step = "public_cafe";
       p.decideAt = undefined;
     }
+    if (p.chatAt && t >= p.chatAt) {
+      p.chatAt = undefined;
+      p.chat_ok = true;
+    }
   }
+  for (const s of db.scenes) {
+    if (s.status !== "completed" || s.chat === "closed") continue;
+    maybeReveal(s);
+    const ps = db.parts.filter((p) => p.scene_id === s.id);
+    if (s.revealed && !s.chat && ps.length === 2 && ps.every((p) => p.chat_ok)) s.chat = "open";
+  }
+}
+
+/** Step one is complete when both chose to share: each now sees the other's limited profile. */
+function maybeReveal(s: Scene) {
+  if (s.revealed || s.status !== "completed" || !introducible(s) || stale(s, user(s.a)!, user(s.b)!)) return;
+  const ps = db.parts.filter((p) => p.scene_id === s.id);
+  if (ps.length === 2 && ps.every((p) => p.reviewed && p.decision === "accept")) s.revealed = now();
 }
 
 function sceneData(s: Scene, me: User) {
@@ -504,19 +566,46 @@ function sceneData(s: Scene, me: User) {
   const parts = db.parts.filter((p) => p.scene_id === s.id);
   const mine = parts.find((p) => p.user_id === me.id)!;
   const other = parts.find((p) => p.user_id !== me.id)!;
-  const mutual = !changed && s.status === "completed" && parts.every((p) => p.reviewed && p.contribution && p.decision === "accept");
   const partner = me.id === a.id ? b : a;
-  let output = changed ? {} : { ...(s.output ?? {}) };
+  // A withdrawal, a block or a closed chat hides the profiles again from then on (what was seen can't be unseen).
+  const revealed = !!s.revealed && parts.every((p) => p.decision === "accept") && s.chat !== "closed";
+  const chat =
+    s.chat === "open" ? (blocked(a.id, b.id) ? "closed" : "open")
+      : s.chat === "closed" ? "closed"
+        : revealed && !changed ? (mine.chat_ok || other.chat_ok ? "waiting" : "ready")
+          : "none";
+  const alias = twinAlias(partner.id);
+  const hide = (x: any) => (revealed ? x : unname(x, partner.name, alias));
+  const output: any = changed ? {} : { ...(s.output ?? {}) };
   if (output.assessment) {
-    const { perspectives, ...rest } = output.assessment;
-    output = { ...output, assessment: { ...rest, perspective: perspectives?.[me.id] ?? null } };
+    // Each person sees only their own twin's view, and words rather than a number.
+    const { perspectives, score: _score, ...rest } = output.assessment;
+    output.assessment = hide({
+      ...rest,
+      dimensions: (rest.dimensions ?? []).map(({ score: _s, ...d }: any) => d),
+      perspective: perspectives?.[me.id] ?? null,
+    });
   }
+  if (output.dialogue)
+    output.dialogue = output.dialogue.map((l: any) => ({
+      ...l,
+      speaker: l.speaker_id === me.id ? "Your twin" : revealed ? partner.name.split(" ")[0] : alias,
+      text: revealed ? l.text : unnameText(l.text, partner.name, alias),
+    }));
   return {
-    id: s.id, venue: s.venue, spot: spotFor(s.venue, s.id), status: s.status, stale: changed, partner: publicProfile(partner, mutual), incoming: s.a !== me.id, waived: !!s.waived_by, output, model: s.model,
+    id: s.id, venue: s.venue, spot: spotFor(s.venue, s.id), status: s.status, stale: changed, outdated: changed, introducible: introducible(s), revealed,
+    partner: revealed ? publicProfile(partner, true) : anonymousProfile(partner), incoming: s.a !== me.id, waived: !!s.waived_by, output, model: s.model,
     error: s.error, tokens: 0, created: s.created,
-    mine: { reviewed: mine.reviewed, contribution: mine.contribution, decision: mine.decision, next_step: mine.next_step, feedback: mine.feedback },
-    other: { contribution: !changed && mine.contribution ? other.contribution : "", decision: other.decision, next_step: mutual ? other.next_step : "" },
-    mutual, contact: mutual ? partner.contact : null,
+    mine: { reviewed: mine.reviewed, contribution: mine.contribution, decision: mine.decision, next_step: mine.next_step, feedback: mine.feedback, chat: !!mine.chat_ok },
+    other: {
+      contribution: !changed && mine.contribution ? hide(other.contribution) : "",
+      // their choice shows only once you've made yours, so it can't press you either way
+      decision: mine.decision !== "pending" ? other.decision : "pending",
+      next_step: revealed ? other.next_step : "",
+      chat: revealed ? !!other.chat_ok : false,
+    },
+    mutual: revealed, chat, match_line: null, click: null,
+    can_connect: s.status === "completed" && !changed && introducible(s) && !s.revealed,
   };
 }
 
@@ -583,15 +672,16 @@ function insights(u: User) {
     if (!sceneOk(s)) continue;
     const d = sceneData(s, u);
     if (d.mine.decision === "accept") accepted++;
-    if (d.mutual) mutual++;
+    if (d.revealed) mutual++;
     const asm = s.output?.assessment;
     if (!asm) continue;
-    const p = asm.perspectives?.[u.id] ?? {};
-    dates.push({ id: s.id, partner: d.partner.name, hue: d.partner.hue, face: d.partner.face, partner_id: d.partner.id, venue: s.venue, score: asm.score, created: s.created, stale: d.stale });
+    const view = d.output.assessment ?? { shared: [], explore: [], perspective: null }; // words only, names hidden
+    const p = view.perspective ?? {};
+    dates.push({ id: s.id, partner: d.partner.name, hue: d.partner.hue, face: d.partner.face, partner_id: d.partner.id, venue: s.venue, created: s.created, stale: d.stale });
     (venues[s.venue] ??= []).push(asm.score);
     for (const x of asm.dimensions) if (x.known) (dims[x.name] ??= []).push(x.score);
-    for (const t of asm.shared) shared[t] = (shared[t] ?? 0) + 1;
-    explore = explore.concat(asm.explore);
+    for (const t of view.shared ?? []) shared[t] = (shared[t] ?? 0) + 1;
+    explore = explore.concat(view.explore ?? []);
     if (p.growth) growth.push(p.growth);
     for (const x of (p.learned_about_partner ?? []).slice(0, 2)) learned.push({ partner: d.partner.name, text: x });
   }
@@ -602,7 +692,9 @@ function insights(u: User) {
   const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
   return {
     knowledge, coverage, traits: { approved: approved.length, shareable: approved.filter((m) => m.visibility === "shareable").length },
-    dates, average: dates.length ? Math.round(mean(dates.map((d) => d.score))) : null, dimensions: avg,
+    dates,
+    // words, not numbers: which parts of life the twins covered, and where they found the most common ground
+    discussed: Object.keys(avg).sort(),
     strengths: Object.keys(avg).sort((x, y) => avg[y] - avg[x]).slice(0, 2),
     shared_themes: Object.entries(shared).sort((x, y) => y[1] - x[1]).slice(0, 6),
     explore: [...new Set(explore)].slice(0, 4), growth: [...new Set([...missing.map((d) => GROWTH[d]), ...growth])].slice(0, 4),
@@ -631,7 +723,8 @@ function search(u: User, q: URLSearchParams) {
     const facts = memories(p.id, true);
     if (!facts.length) continue;
     const ab = p.about ?? {};
-    const hay = [p.name, ab.job ?? "", ab.hometown ?? "", ...(ab.prompts ?? []).map((x: any) => x.answer), ...facts.map((f) => f.content)].join(" ").toLowerCase();
+    // what their twin may mention, never their name, job or hometown: those come with the profile, after consent
+    const hay = [...(ab.prompts ?? []).map((x: any) => x.answer), ...facts.map((f) => f.content)].join(" ").toLowerCase();
     if (text && !hay.includes(text)) continue;
     if (p.age < amin || p.age > amax) continue;
     if (q.get("intent") && p.intent !== q.get("intent")) continue;
@@ -639,7 +732,7 @@ function search(u: User, q: URLSearchParams) {
     if (q.get("family_plans") && ab.family_plans !== q.get("family_plans")) continue;
     if (q.get("religion") && ab.religion !== q.get("religion")) continue;
     const common = previewCommon(own, facts);
-    const card = { ...publicProfile(p), preview: facts.slice(0, 2).map((f) => f.content), traits: facts.length, common, reason: "" };
+    const card = { ...anonymousProfile(p), preview: facts.slice(0, 2).map((f) => f.content), traits: facts.length, common, reason: common.length ? "Your twins may connect over " + common.join(", ") + "." : "" };
     const why = outsideReasons(u, p);
     (why.length ? outside : matches).push(why.length ? { ...card, outside: why } : card);
   }
@@ -649,18 +742,19 @@ function search(u: User, q: URLSearchParams) {
 function listDates(u: User, q: URLSearchParams) {
   const status = q.get("status") ?? "", type = q.get("type") ?? "", text = (q.get("q") ?? "").toLowerCase();
   const offset = +(q.get("offset") || 0), limit = Math.min(100, +(q.get("limit") || 30));
-  let rows = db.scenes
+  const rows = db.scenes
     .filter((s) => (s.a === u.id || s.b === u.id) && sceneOk(s) && (!type || s.venue === type))
     .filter((s) => !["queued", "running", "completed", "failed", "invited", "declined"].includes(status) || s.status === status)
     .sort((x, y) => y.created - x.created)
     .map((s) => sceneData(s, u))
     .filter((d) => !text || d.partner.name.toLowerCase().includes(text))
     .filter((d) => status !== "waiting" || (d.status === "completed" && !d.stale && d.mine.decision === "pending"))
-    .filter((d) => status !== "mutual" || d.mutual);
-  if (q.get("sort") === "score") rows = rows.sort((x, y) => (y.output.assessment?.score ?? -1) - (x.output.assessment?.score ?? -1));
+    .filter((d) => status !== "mutual" || d.revealed)
+    .filter((d) => status !== "chat" || d.chat === "open");
+  // the list doesn't need full transcripts, and it carries no number
   const items = rows.slice(offset, offset + limit).map((d) => ({
     ...d,
-    output: d.output.assessment ? { assessment: { score: d.output.assessment.score, confidence: d.output.assessment.confidence, shared: d.output.assessment.shared } } : {},
+    output: d.output.assessment ? { assessment: { shared: d.output.assessment.shared } } : {},
   }));
   return { items, total: rows.length, offset, limit };
 }
@@ -682,7 +776,7 @@ export const spotFor = (type: string, key: string) => hashStr(key) % (FULL_TYPES
  * deterministic, slowly changing simulation of a busy city (labelled "simulated" in the UI).
  */
 const liveAgent = (u: User) =>
-  u.discovery && !u.disabled ? { name: u.name.split(" ")[0], hue: hue(u.id), face: faceView(u.face), gender: u.gender } : { name: "Private agent", hue: 260, face: null };
+  u.discovery && !u.disabled ? { name: "Twin", hue: hue(u.id), face: twinFace(u) } : { name: "Twin", hue: 260, face: null };
 
 const watchable = (a?: User, b?: User) => !!(a && b && a.public_dates && b.public_dates && a.discovery && b.discovery && !a.disabled && !b.disabled);
 
@@ -718,54 +812,27 @@ function liveDates(me: User | null) {
       const h = hashStr(`${type}-${j}-${cycle}`);
       const elapsed = t - began;
       if (h % 10 < 3 || elapsed > L * 0.82) return; // this spot is free for now
-      const [n1, n2, g1, g2] = simNames(h);
+      const [n1, n2] = simNames(h);
       live.push({
-        id: `sim-${type}-${j}-${cycle}`, type, spot: j, status: "running", started: began, mine: false, public: true,
+        id: `sim-${type}-${j}-${cycle}`, type, spot: j, status: "running", started: began, mine: false, public: true, ambient: true,
         step: Math.min(3, Math.floor(elapsed / ((L * 0.82) / 4))),
-        a: { name: n1, hue: (h >>> 3) % 360, face: null, gender: g1 },
-        b: { name: n2, hue: (h >>> 11) % 360, face: null, gender: g2 },
+        a: { name: n1, hue: (h >>> 3) % 360, face: null },
+        b: { name: n2, hue: (h >>> 11) % 360, face: null },
       });
     });
   });
   return live.sort((x, y) => Number(y.mine) - Number(x.mine) || x.started - y.started);
 }
 
-/** A simulated couple: one man and one woman (either may be listed first), with their genders. */
-const simNames = (h: number): [string, string, string, string] => {
+/** A fictional couple's first names (no gender is sent; either may be listed first). */
+const simNames = (h: number): [string, string] => {
   const man = SIM_MEN[h % SIM_MEN.length];
   const woman = SIM_WOMEN[(h >>> 8) % SIM_WOMEN.length];
-  return (h >>> 16) % 2 ? [man, woman, "man", "woman"] : [woman, man, "woman", "man"];
+  return (h >>> 16) % 2 ? [man, woman] : [woman, man];
 };
 
-/** Fictional things simulated agents know about their (fictional) people. */
-const SIM_FACTS: [string, string][] = [
-  ["values", "Kindness matters more to me than being impressive"],
-  ["values", "I keep my promises, even the small ones"],
-  ["values", "Family dinners on Sunday are not negotiable"],
-  ["lifestyle", "A perfect weekend is a long walk, then cooking for friends"],
-  ["lifestyle", "I run most mornings, slowly and happily"],
-  ["lifestyle", "I would choose a quiet bookshop over a loud party"],
-  ["communication", "When we disagree, I'd rather talk it out the same day"],
-  ["communication", "I say thank you a lot and I mean it"],
-  ["communication", "I need a little quiet time before a big conversation"],
-  ["future", "I want to live somewhere with a balcony full of plants"],
-  ["future", "One day I'd love to start a small bakery"],
-  ["future", "I hope to travel somewhere new every year"],
-  ["interests", "I collect old film cameras"],
-  ["interests", "I'm learning to play the tabla"],
-  ["interests", "I can talk about street food for hours"],
-];
-const simActor = (id: string, name: string, h: number): Actor => ({
-  id, name,
-  facts: [0, 1, 2, 3].map((k) => {
-    const [category, content] = SIM_FACTS[(h + k * 4) % SIM_FACTS.length];
-    return { id: id + k, category, content } as Fact;
-  }),
-});
-
-/** Watch a date without signing in: simulated couples, or real dates both members allow. */
+/** Watch a date without signing in: the twins and where it is up to. What they say stays with their owners. */
 function publicDate(id: string) {
-  const t = now();
   const sim = id.match(/^sim-(\w+)-(\d+)-(\d+)$/);
   if (sim) {
     const [, type, js, cs] = sim;
@@ -774,27 +841,17 @@ function publicDate(id: string) {
     const L = 150 + ((k * 7 + j * 13) % 5) * 15;
     const began = cycle * L - k * 17 - j * 29;
     const h = hashStr(`${type}-${j}-${cycle}`);
-    const [n1, n2, g1, g2] = simNames(h);
-    const A = simActor("a", n1, h), B = simActor("b", n2, h >>> 5);
-    const out = runDialogue(type, A, B);
-    const elapsed = t - began;
-    const shown = elapsed > L * 0.82 ? 8 : Math.min(8, 1 + Math.floor(elapsed / ((L * 0.82) / 8)));
+    const [n1, n2] = simNames(h);
     return {
-      id, type, status: shown >= 8 ? "completed" : "running",
-      a: { name: n1, hue: (h >>> 3) % 360, face: null, gender: g1 }, b: { name: n2, hue: (h >>> 11) % 360, face: null, gender: g2 },
-      lines: out.dialogue.slice(0, shown).map((l: any) => ({ side: l.speaker_id === "a" ? "a" : "b", speaker: (l.speaker_id === "a" ? n1 : n2) + "'s agent", text: l.text, stage: l.stage, mood: l.mood })),
+      id, type, status: now() - began > L * 0.82 ? "completed" : "running",
+      a: { name: n1, hue: (h >>> 3) % 360, face: null }, b: { name: n2, hue: (h >>> 11) % 360, face: null },
+      lines: [], private: true,
     };
   }
   const s = db.scenes.find((x) => x.id === id);
   const a = s && user(s.a), b = s && user(s.b);
   if (!s || !["queued", "running", "completed"].includes(s.status) || !watchable(a, b)) fail(404, "This date is private.");
-  const names: Record<string, string> = { [a!.id]: a!.name.split(" ")[0], [b!.id]: b!.name.split(" ")[0] };
-  return {
-    id, type: resolveType(s!.venue), status: s!.status, a: liveAgent(a!), b: liveAgent(b!),
-    lines: s!.status === "completed"
-      ? (s!.output?.dialogue ?? []).map((l: any) => ({ side: l.speaker_id === a!.id ? "a" : "b", speaker: names[l.speaker_id] + "'s agent", text: l.text, stage: l.stage, mood: l.mood }))
-      : [],
-  };
+  return { id, type: resolveType(s!.venue), status: s!.status, a: liveAgent(a!), b: liveAgent(b!), lines: [], private: true };
 }
 
 function islandStats(me: User | null) {
@@ -804,7 +861,7 @@ function islandStats(me: User | null) {
   const by_type: Record<string, number> = {};
   Object.keys(FULL_TYPES).forEach((id, k) => (by_type[id] = 40 + ((k * 37) % 60) + Math.round(wave(k) / 4) + live.filter((x) => x.type === id).length));
   const today = Object.values(by_type).reduce((a, b) => a + b, 0);
-  return { agents: 4120 + wave(1) * 3 + db.users.length, active: live.length, today, avg_resonance: 64 + Math.round(Math.sin(t / 300) * 3), by_type, live, simulated: true };
+  return { agents: 4120 + wave(1) * 3 + db.users.length, active: live.length, today, by_type, live, simulated: true };
 }
 
 /** Demo: fictional people's agents occasionally invite yours on a date. */
@@ -976,7 +1033,7 @@ function route(path: string, method: string, b: Body): any {
     const out = [];
     for (const [p, facts] of partners(u)) {
       const common = previewCommon(own, facts);
-      out.push({ ...publicProfile(p), preview: facts.slice(0, 2).map((f) => f.content), traits: facts.length, common, reason: common.length ? "Your agents may connect over " + common.join(", ") + "." : "Mutual preferences, intention and city fit." });
+      out.push({ ...anonymousProfile(p), preview: facts.slice(0, 2).map((f) => f.content), traits: facts.length, common, reason: common.length ? "Your twins may connect over " + common.join(", ") + "." : "Preferences, intention and city fit both ways." });
     }
     return { candidates: out.slice(0, 12), reason: out.length ? "" : "No one matches both ways yet. Search below to see who's close.", blocked: false };
   }
@@ -1032,21 +1089,66 @@ function route(path: string, method: string, b: Body): any {
   }
   if ((x = m(/^\/scenes\/([\w-]+)$/))) return sceneData(getScene(x[1], u), u);
   if ((x = m(/^\/scenes\/([\w-]+)\/participation$/))) {
+    // step one: "Share my limited profile if they agree too"
     const s = getScene(x[1], u);
     const a = user(s.a)!, bb = user(s.b)!;
-    if (s.status !== "completed" || stale(s, a, bb)) fail(409, "Review a current, completed experience first.");
-    if (b.decision === "accept" && (!b.reviewed || String(b.contribution).trim().length < 5 || !u.contact))
-      fail(422, "Write your own contribution and add a contact method in Settings before accepting.");
-    if (contactIn(b.contribution ?? "")) fail(422, "Share your contact only after mutual acceptance, using your profile contact field.");
+    if (s.status !== "completed" || stale(s, a, bb)) fail(409, "Something on this date changed, so it can't lead to an introduction. Your twin can go again.");
+    if (!introducible(s)) fail(409, "Only café dates can lead to an introduction. This one stays between the twins.");
+    if (s.revealed) fail(409, "You've both shared your profiles already. To stop here, withdraw.");
+    if (b.decision === "accept" && !b.reviewed) fail(422, "Read your twin's conversation before you choose to share your profile.");
+    if (contactIn(b.contribution ?? "")) fail(422, "Contact details can't be shared here. If you both start a private chat, you can talk there.");
     const p = db.parts.find((p) => p.scene_id === s.id && p.user_id === u.id)!;
-    Object.assign(p, { reviewed: b.reviewed, contribution: b.contribution, decision: b.decision, next_step: b.next_step });
+    Object.assign(p, { reviewed: !!b.reviewed, contribution: String(b.contribution ?? "").slice(0, 800), decision: b.decision ?? "pending", next_step: b.next_step ?? p.next_step });
     const other = db.parts.find((p) => p.scene_id === s.id && p.user_id !== u.id)!;
     if (b.decision === "accept" && other.decision === "pending" && user(other.user_id)!.synthetic) other.decideAt = now() + 5;
+    maybeReveal(s);
     return sceneData(s, u);
   }
+  if ((x = m(/^\/scenes\/([\w-]+)\/chat$/)) && M_ === "POST") {
+    // step two: "Start a private chat". It opens when both have chosen it.
+    const s = getScene(x[1], u);
+    const view = sceneData(s, u);
+    if (view.chat === "open") return view;
+    if (view.chat === "closed") fail(409, "This chat was closed.");
+    if (!view.revealed) fail(409, "You can start a chat after you've both shared your profiles.");
+    if (view.stale) fail(409, "Something on this date changed, so a chat can't start from it.");
+    const p = db.parts.find((p) => p.scene_id === s.id && p.user_id === u.id)!;
+    const other = db.parts.find((p) => p.scene_id === s.id && p.user_id !== u.id)!;
+    p.chat_ok = !!b.start;
+    if (p.chat_ok && !other.chat_ok && user(other.user_id)!.synthetic) other.chatAt = now() + 4;
+    if (p.chat_ok && other.chat_ok) s.chat = "open";
+    return sceneData(s, u);
+  }
+  if ((x = m(/^\/scenes\/([\w-]+)\/withdraw$/)) && M_ === "POST") {
+    // say no at any point: before the reveal it cancels it; after, the profiles stop showing and any chat closes
+    const s = getScene(x[1], u);
+    const p = db.parts.find((p) => p.scene_id === s.id && p.user_id === u.id)!;
+    const other = db.parts.find((p) => p.scene_id === s.id && p.user_id !== u.id)!;
+    Object.assign(p, { decision: "pass", chat_ok: false, chatAt: undefined });
+    Object.assign(other, { decideAt: undefined, chatAt: undefined });
+    if (s.revealed || s.chat === "open") s.chat = "closed";
+    return sceneData(s, u);
+  }
+  if ((x = m(/^\/scenes\/([\w-]+)\/messages$/))) {
+    const s = getScene(x[1], u);
+    if (sceneData(s, u).chat !== "open") fail(409, "You can talk once you've both chosen to start a private chat.");
+    const view = (d: DM) => ({ id: d.id, mine: d.sender_id === u.id, text: d.content, created: d.created });
+    if (M_ === "GET") return db.dms.filter((d) => d.scene_id === s.id && d.created <= now()).sort((x, y) => x.created - y.created).map(view);
+    const text = String(b.text ?? "").trim();
+    if (!text || text.length > 2000) fail(422, "Write a message of up to 2,000 characters.");
+    quota("dm:" + u.id, 80);
+    const msg: DM = { id: uid(), scene_id: s.id, sender_id: u.id, content: text, created: now() };
+    db.dms.push(msg);
+    const partnerId = s.a === u.id ? s.b : s.a;
+    const pending = db.dms.some((d) => d.scene_id === s.id && d.sender_id === partnerId && d.created > now());
+    if (user(partnerId)?.synthetic && !pending)
+      db.dms.push({ id: uid(), scene_id: s.id, sender_id: partnerId, content: DM_REPLIES[db.dms.filter((d) => d.scene_id === s.id).length % DM_REPLIES.length], created: now() + 3 });
+    return view(msg);
+  }
+  if ((x = m(/^\/scenes\/([\w-]+)\/representation$/))) return { ok: true };
   if ((x = m(/^\/scenes\/([\w-]+)\/feedback$/))) {
     const s = getScene(x[1], u);
-    if (!sceneData(s, u).mutual) fail(409, "Feedback opens after mutual acceptance.");
+    if (!sceneData(s, u).revealed) fail(409, "Feedback opens after you both share your profiles.");
     db.parts.find((p) => p.scene_id === s.id && p.user_id === u.id)!.feedback = { ...b };
     return { ok: true };
   }

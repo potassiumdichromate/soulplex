@@ -993,7 +993,7 @@ async def private_reply(user, message, facts, style=None):
         _fail("Your agent could not reply just now. Please try again.", exc)
 
 
-async def date_line(scene_id, person, other_name, spec, stage, transcript, turn):
+async def date_line(scene_id, person, other_name, spec, stage, transcript, turn, other_real=""):
     """One spoken line from this person's Mind, using only their approved facts."""
     from .ai import contains_contact, moderate
 
@@ -1002,6 +1002,8 @@ async def date_line(scene_id, person, other_name, spec, stage, transcript, turn)
     if member_owned(person["mind_id"]):
         # What this Mind reads stays on that member's own account, so it is not told who the other person is.
         transcript = [_unnamed(line, person["name"], other_name) for line in transcript]
+        if other_real:  # a Mind may say its own person's name, or it may be in a fact
+            transcript = [_unnamed(line, person.get("real_name") or person["name"], other_real) for line in transcript]
         other_name = "the other person"
     prompt = (
         f"You are {safe_name(person['name'])}'s representative on a Soulplex date with {safe_name(other_name)}'s representative. "
@@ -1045,9 +1047,9 @@ async def date_line(scene_id, person, other_name, spec, stage, transcript, turn)
 
 def _unnamed(line, own_name, other_name):
     """A transcript line without the other person's name, unless both share it."""
-    speaker = f"{other_name}’s representative: "
-    if line.startswith(speaker):
-        line = "The other person: " + line[len(speaker):]
+    for speaker in (f"{other_name}’s twin: ", f"{other_name}’s representative: "):
+        if line.startswith(speaker):
+            line = "The other person: " + line[len(speaker):]
     plain = safe_name(other_name)
     if plain.casefold() == safe_name(own_name).casefold():
         return line

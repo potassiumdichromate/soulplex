@@ -5,19 +5,20 @@ import { withWorld } from "./world/WorldCanvas";
 
 /*
  * One shared poll of /api/island. It keeps the 3D islands populated on every page
- * and feeds the "Live on the islands" lists.
+ * and feeds the "Live on the islands" lists. Every twin there is anonymous: no name, photo, gender or words.
  */
 let data: IslandActivity | null = null;
 const subs = new Set<(d: IslandActivity | null) => void>();
 let timer: ReturnType<typeof setInterval> | null = null;
 let source = "/island";
 
+/** Twins on the island carry no gender: the look comes from their illustrated face, or from the seed and colour. */
 const agentInfo = (x: LiveAgent, seed: string) => ({
   id: seed,
   name: x.name,
   hue: x.hue,
-  face: headUrl(x.face ?? undefined, seed, x.hue, x.gender),
-  ...bodyColors(x.face ?? undefined, seed, x.hue, x.gender),
+  face: headUrl(x.face ?? undefined, seed, x.hue),
+  ...bodyColors(x.face ?? undefined, seed, x.hue),
 });
 
 async function refresh() {
@@ -65,3 +66,6 @@ export function placeOf(type: string, spot?: number | null) {
 }
 
 export const stepTitle = (l: LiveDate) => (l.status === "queued" ? "Arriving" : VENUES[l.type]?.stages[Math.min(3, l.step)]?.title ?? "");
+
+/** "Two twins", or the fictional demo names. Real members are never named on the island. */
+export const pairName = (l: LiveDate) => (l.a.name === l.b.name ? "Two twins" : `${l.a.name} & ${l.b.name}`);

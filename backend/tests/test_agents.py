@@ -1,6 +1,7 @@
 import asyncio
 from app.worker import process_one
 from app.resonance import heuristic, finalize
+from app.db import Scene, SessionLocal
 
 
 def drain():
@@ -15,7 +16,9 @@ def test_assessment_is_scored_and_perspective_is_private(client, login):
     drain()
     s = client.get("/api/scenes/" + sid).json()
     a = s["output"]["assessment"]
-    assert 0 <= a["score"] <= 100
+    assert "score" not in a and not [d for d in a["dimensions"] if "score" in d]  # members get words, never a number
+    with SessionLocal() as db:
+        assert 0 <= db.get(Scene, sid).output["assessment"]["score"] <= 100  # kept for operators only
     assert [d["name"] for d in a["dimensions"]] == [
         "values",
         "lifestyle",
@@ -69,17 +72,17 @@ def test_explore_queues_dates_once_per_memory_version(client, login):
 def test_insights_aggregate_learnings(client, login):
     login("maya")
     empty = client.get("/api/insights").json()
-    assert empty["dates"] == [] and empty["average"] is None
+    assert empty["dates"] == [] and "average" not in empty  # words, not numbers
     assert 0 < empty["knowledge"] <= 100
     client.post("/api/agent/explore", json={"count": 2})
     drain()
     data = client.get("/api/insights").json()
     assert len(data["dates"]) == 2
-    assert data["average"] is not None
+    assert not any("score" in d for d in data["dates"])
     assert data["growth"]
     assert data["learned"]
     # Structured profile answers make the future dimension measurable.
-    assert "future" in data["dimensions"]
+    assert "future" in data["discussed"]
 
 
 def test_thin_profiles_cannot_look_like_perfect_matches():

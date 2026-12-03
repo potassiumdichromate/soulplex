@@ -7,7 +7,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
-from sqlalchemy import select, delete, or_, func, update
+from sqlalchemy import select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .db import *
@@ -549,7 +549,7 @@ async def set_about(
 
     texts = texts_of(about)
     if any(contains_contact(t) for t in texts):
-        raise HTTPException(422, "Keep contact details out of your profile. Use the private contact field.")
+        raise HTTPException(422, "Keep contact details out of your profile. If you both start a private chat, you can talk there.")
     # Saved text already passed screening. Each check is a model call on providers without a
     # moderation endpoint, so screen only what is new.
     screened = set(texts_of(u.about or {}))
@@ -730,7 +730,7 @@ async def edit_memory(
     if body.visibility == "shareable" and contains_contact(body.content):
         raise HTTPException(
             422,
-            "Keep contact details out of agent memory. Use the mutual introduction contact field.",
+            "Keep contact details out of what your twin knows. If you both start a private chat, you can talk there.",
         )
     if body.visibility == "shareable" and sharing_off(db, u.id):
         raise HTTPException(409, SHARING_OFF)
@@ -806,7 +806,7 @@ async def add_trait(
     if contains_contact(body.content):
         raise HTTPException(
             422,
-            "Keep contact details out of agent memory. Use the mutual introduction contact field.",
+            "Keep contact details out of what your twin knows. If you both start a private chat, you can talk there.",
         )
     await moderate(body.content)
     db.rollback()
@@ -893,6 +893,9 @@ def discovery_blocker(db, u):
         return "Turn on discovery in Settings so other twins can meet yours."
     if not matching_allowed(db, u) or not may_start_virtual(db, u):
         return "Allow matching and virtual dates in Settings first. Every permission starts off until you turn it on."
+    if not u.verified:
+        # Last, so a member finishes their own steps while they wait.
+        return "The Soulplex team approves each pilot member before their twin can date. We'll let you know."
     return ""
 
 
@@ -919,7 +922,7 @@ def candidates(request: Request, db: Session = Depends(get_db)):
         common = preview_resonance(own, facts)
         result.append(
             {
-                **public_profile(p),
+                **anonymous_profile(p),
                 "preview": [m.content for m in facts[:2]],
                 "traits": len(facts),
                 "common": common,
@@ -1074,7 +1077,8 @@ def search(
             continue
         facts = memories(db, p.id, True)
         ab = p.about or {}
-        text = " ".join([p.name, ab.get("job", ""), ab.get("hometown", "")] + [x["answer"] for x in ab.get("prompts", [])] + [m.content for m in facts]).lower()
+        # What their twin may mention, never their name, job or hometown: those come with the profile, after consent.
+        text = " ".join([x["answer"] for x in ab.get("prompts", [])] + [m.content for m in facts]).lower()
         if q and q not in text:
             continue
         if not age_min <= p.age <= age_max or (intent and p.intent != intent):
@@ -1087,7 +1091,7 @@ def search(
             continue
         common = preview_resonance(own, facts)
         card = {
-            **public_profile(p),
+            **anonymous_profile(p),
             "preview": [m.content for m in facts[:2]],
             "traits": len(facts),
             "common": common,
@@ -1207,18 +1211,18 @@ def dates(
         d = scene_data(db, s, u)
         if q and q not in d["partner"]["name"].lower():
             continue
-        if status == "waiting" and not (d["status"] == "completed" and not d["stale"] and d["mine"]["decision"] == "pending"):
+        if status == "waiting" and not (d["can_connect"] and d["mine"]["decision"] == "pending"):
             continue
-        if status == "mutual" and not d["mutual"]:
+        if status == "mutual" and not d["revealed"]:
+            continue
+        if status == "chat" and d["chat"] != "open":
             continue
         rows.append(d)
-    if sort == "score":
-        rows.sort(key=lambda d: -((d["output"].get("assessment") or {}).get("score") or -1))
     total = len(rows)
     page = rows[offset : offset + limit]
     for d in page:  # the list doesn't need full transcripts
-        d["output"] = {k: v for k, v in d["output"].items() if k in ("assessment",)} | (
-            {"assessment": {k: v for k, v in d["output"]["assessment"].items() if k in ("score", "confidence", "shared")}}
+        d["output"] = (
+            {"assessment": {k: v for k, v in d["output"]["assessment"].items() if k in ("shared",)}}
             if d["output"].get("assessment")
             else {}
         )
@@ -1226,15 +1230,11 @@ def dates(
 
 
 def live_agent(u, shown=True):
-    """What other members may see of an agent on a live date: first name and the same public face shown in Discover."""
+    """What anyone else sees of a twin on the island: an anonymous illustrated twin. Never a name, real face or
+    gender."""
     if not shown or not u or not u.discovery or u.disabled:
-        return {"name": "Private agent", "hue": 260, "face": None}
-    return {
-        "name": (u.name.split() or ["Member"])[0],
-        "hue": int(hashlib.sha256(u.id.encode()).hexdigest()[:4], 16) % 360,
-        "face": face_view(u.face),
-        "gender": u.gender,  # so the character on the island matches the person
-    }
+        return {"name": "Twin", "hue": 260, "face": None}
+    return {"name": "Twin", "hue": hue(u), "face": twin_face(u)}
 
 
 def watchable(a, b):
@@ -1282,14 +1282,12 @@ def island_activity(db, u):
     day = time.time() - 86400
     active = db.scalars(select(Scene).where(Scene.status.in_(["queued", "running"]))).all()
     today = db.scalar(select(func.count()).select_from(Scene).where(Scene.created >= day)) or 0
-    done_today = db.scalars(select(Scene).where(Scene.status == "completed", Scene.created >= day)).all()
+    done_today = db.scalars(select(Scene.venue).where(Scene.status == "completed", Scene.created >= day)).all()
     by_type = {k: 0 for k in DATE_TYPES}
-    for s in active + done_today:
-        if s.venue in by_type:
-            by_type[s.venue] += 1
+    for venue in [s.venue for s in active] + list(done_today):
+        if venue in by_type:
+            by_type[venue] += 1
     agents = db.scalar(select(func.count()).select_from(User).where(User.discovery == True, User.disabled == False)) or 0
-    scores = [(s.output or {}).get("assessment", {}).get("score") for s in done_today]
-    scores = [x for x in scores if x is not None]
     shown = live_dates(db, u, active)
     # Real dates stay on top. The filler sits underneath only while agents are quiet.
     staged = not active
@@ -1302,7 +1300,6 @@ def island_activity(db, u):
         "agents": agents,
         "active": len(active),
         "today": today,
-        "avg_resonance": round(sum(scores) / len(scores)) if scores else None,
         "by_type": by_type,
         "live": shown,
         "simulated": staged,
@@ -1336,24 +1333,15 @@ def public_date(sid: str, db: Session = Depends(get_db)):
     a, b = (db.get(User, s.a), db.get(User, s.b)) if s else (None, None)
     if not s or s.status not in ("queued", "running", "completed") or not watchable(a, b):
         raise HTTPException(404, "This date is private.")
-    lines = []
-    if s.status == "completed" and not stale(db, s, a, b):
-        names = {a.id: a.name.split()[0], b.id: b.name.split()[0]}
-        for l in (s.output or {}).get("dialogue", []):
-            lines.append({
-                "side": "a" if l.get("speaker_id") == a.id else "b",
-                "speaker": names.get(l.get("speaker_id"), "Agent") + "'s agent",
-                "text": l.get("text", ""),
-                "stage": l.get("stage", 0),
-                "mood": l.get("mood", ""),
-            })
+    # Watchers see two anonymous twins and where the date is up to. What the twins say stays with their owners.
     return {
         "id": s.id,
         "type": resolve(s.venue),
         "status": s.status,
         "a": live_agent(a),
         "b": live_agent(b),
-        "lines": lines,
+        "lines": [],
+        "private": True,
     }
 
 
@@ -1366,7 +1354,7 @@ def scene(sid: str, request: Request, db: Session = Depends(get_db)):
 
 def _both_accepted(db, sid):
     parts = db.scalars(select(Participation).where(Participation.scene_id == sid)).all()
-    return len(parts) == 2 and all(p.reviewed and p.contribution and p.decision == "accept" for p in parts)
+    return len(parts) == 2 and all(p.reviewed and p.decision == "accept" for p in parts)
 
 
 @app.put("/api/scenes/{sid}/participation")
@@ -1379,19 +1367,13 @@ async def participate(
 ):
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
-    if s.status != "completed" or stale(db, s, a, b):
-        raise HTTPException(409, "Review a current, completed experience first.")
-    if body.decision == "accept" and (
-        not body.reviewed or len(body.contribution.strip()) < 5 or not u.contact
-    ):
-        raise HTTPException(
-            422,
-            "Review the scene, write your own contribution and add a contact method in your profile before accepting.",
-        )
+    _may_decide(db, s, a, b)
+    if body.decision == "accept" and not body.reviewed:
+        raise HTTPException(422, "Read your twin's conversation before you choose to share your profile.")
     if contains_contact(body.contribution):
         raise HTTPException(
             422,
-            "Share your contact only after mutual acceptance, using your profile contact field.",
+            "Contact details can't be shared here. If you both start a private chat, you can talk there.",
         )
     quota(db, "decide:" + u.id, 120)
     db.commit()
@@ -1400,26 +1382,80 @@ async def participate(
     db.rollback()
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
-    if s.status != "completed" or stale(db, s, a, b):
-        raise HTTPException(409, "The experience changed while saving. Please refresh.")
-    part = db.scalar(
-        select(Participation).where(
-            Participation.scene_id == sid, Participation.user_id == u.id
-        )
-    )
-    was_open = _both_accepted(db, sid)
+    _may_decide(db, s, a, b)
+    part = _part(db, sid, u.id)
     part.reviewed = body.reviewed
     part.contribution = body.contribution
     part.decision = body.decision
     part.next_step = body.next_step
     log(db, u, "human_" + body.decision, sid)
     db.flush()
-    opened = _both_accepted(db, sid)
-    if a.mind_id and b.mind_id and opened != was_open:
-        if not opened:  # someone changed their mind, so the two Minds lose touch as well
-            enqueue_mind(db, a.id, "unlink_pair", pair_payload(a, b), coalesce=False)
-        elif external_allowed(db, a) and external_allowed(db, b):
+    if _both_accepted(db, sid) and not stale(db, s, a, b):
+        s.revealed = time.time()  # both said yes: each now sees the other's limited profile
+        log(db, u, "profiles_revealed", sid)
+    db.commit()
+    return scene_data(db, s, u)
+
+
+def _part(db, sid, user_id):
+    return db.scalar(select(Participation).where(Participation.scene_id == sid, Participation.user_id == user_id))
+
+
+def _may_decide(db, s, a, b):
+    if s.status != "completed" or stale(db, s, a, b):
+        raise HTTPException(409, "Something on this date changed, so it can't lead to an introduction. Your twin can go again.")
+    if not introducible(s):
+        raise HTTPException(409, "Only café dates can lead to an introduction. This one stays between the twins.")
+    if s.revealed:
+        raise HTTPException(409, "You've both shared your profiles already. To stop here, withdraw.")
+
+
+class ChatChoice(Strict):
+    start: bool
+
+
+@app.post("/api/scenes/{sid}/chat")
+def choose_chat(sid: str, body: ChatChoice, request: Request, db: Session = Depends(get_db)):
+    """Step two: after seeing each other's profiles, each chooses "Start a private chat". It opens when both have."""
+    u = me(request, db, True)
+    s, a, b = get_scene(db, sid, u)
+    view = scene_data(db, s, u)
+    if view["chat"] == "open":
+        return view
+    if view["chat"] == "closed":
+        raise HTTPException(409, "This chat was closed.")
+    if not view["revealed"]:
+        raise HTTPException(409, "You can start a chat after you've both shared your profiles.")
+    if view["stale"]:
+        raise HTTPException(409, "Something on this date changed, so a chat can't start from it.")
+    _part(db, sid, u.id).chat_ok = body.start
+    log(db, u, "chat_" + ("requested" if body.start else "unrequested"), sid)
+    db.flush()
+    parts = db.scalars(select(Participation).where(Participation.scene_id == sid)).all()
+    if len(parts) == 2 and all(p.chat_ok for p in parts):
+        s.chat = "open"
+        log(db, u, "chat_opened", sid)
+        if a.mind_id and b.mind_id and external_allowed(db, a) and external_allowed(db, b):
             enqueue_mind(db, a.id, "link_pair", pair_payload(a, b), coalesce=False)
+    db.commit()
+    return scene_data(db, s, u)
+
+
+@app.post("/api/scenes/{sid}/withdraw")
+def withdraw(sid: str, request: Request, db: Session = Depends(get_db)):
+    """Say no, at any point. Before a reveal it cancels it; after, the profiles stop showing and any chat closes.
+    A profile the other person already saw can't be unseen."""
+    u = me(request, db, True)
+    s, a, b = get_scene(db, sid, u)
+    part = _part(db, sid, u.id)
+    part.decision = "pass"
+    part.chat_ok = False
+    was_open = s.chat == "open"
+    if s.revealed or was_open:
+        s.chat = "closed"
+    if was_open and a.mind_id and b.mind_id:
+        enqueue_mind(db, a.id, "unlink_pair", pair_payload(a, b), coalesce=False)
+    log(db, u, "introduction_withdrawn", sid)
     db.commit()
     return scene_data(db, s, u)
 
@@ -1440,8 +1476,8 @@ def _direct_rows(db, sid, user_id):
 def direct_history(sid: str, request: Request, db: Session = Depends(get_db)):
     u = me(request, db)
     s, a, b = get_scene(db, sid, u)
-    if not scene_data(db, s, u)["mutual"]:
-        raise HTTPException(409, "You can talk after you both accept.")
+    if not chat_open(db, s, a, b):
+        raise HTTPException(409, "You can talk once you've both chosen to start a private chat.")
     return _direct_rows(db, sid, u.id)
 
 
@@ -1451,16 +1487,16 @@ async def direct_send(
 ):
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
-    if not scene_data(db, s, u)["mutual"]:
-        raise HTTPException(409, "You can talk after you both accept.")
+    if not chat_open(db, s, a, b):
+        raise HTTPException(409, "You can talk once you've both chosen to start a private chat.")
     quota(db, "dm:" + u.id, 80)
     db.commit()
     await moderate(body.text)
     db.rollback()
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
-    if not scene_data(db, s, u)["mutual"]:
-        raise HTTPException(409, "You can talk after you both accept.")
+    if not chat_open(db, s, a, b):
+        raise HTTPException(409, "This chat is closed.")
     message = DirectMessage(scene_id=sid, sender_id=u.id, content=body.text.strip())
     db.add(message)
     log(db, u, "direct_message", sid)
@@ -1517,7 +1553,7 @@ def insights(request: Request, db: Session = Depends(get_db)):
         data = scene_data(db, sc, u)
         if data["mine"]["decision"] == "accept":
             accepted += 1
-        mutual += data["mutual"]
+        mutual += data["revealed"]
         asm = (sc.output or {}).get("assessment")
         if not asm:
             continue
@@ -1530,7 +1566,6 @@ def insights(request: Request, db: Session = Depends(get_db)):
                 "face": data["partner"]["face"],
                 "partner_id": data["partner"]["id"],
                 "venue": sc.venue,
-                "score": asm["score"],
                 "created": sc.created,
                 "stale": data["stale"],
             }
@@ -1565,8 +1600,8 @@ def insights(request: Request, db: Session = Depends(get_db)):
         "coverage": coverage,
         "traits": {"approved": len(approved), "shareable": len(shareable)},
         "dates": dates,
-        "average": round(sum(d["score"] for d in dates) / len(dates)) if dates else None,
-        "dimensions": avg,
+        # Words, not numbers: which parts of life the twins covered, and where they found the most common ground.
+        "discussed": sorted(avg),
         "strengths": strengths,
         "shared_themes": sorted(shared.items(), key=lambda x: -x[1])[:6],
         "explore": list(dict.fromkeys(explore_))[:4],
@@ -1592,6 +1627,7 @@ def block(target: str, request: Request, db: Session = Depends(get_db)):
         raise HTTPException(404)
     if not db.scalar(select(Block.id).where(Block.owner == u.id, Block.target == target).limit(1)):
         db.add(Block(owner=u.id, target=target))
+    close_chats(db, or_(and_(Scene.a == u.id, Scene.b == target), and_(Scene.a == target, Scene.b == u.id)))
     other = db.get(User, target)
     if u.mind_id and other.mind_id:
         enqueue_mind(db, u.id, "unlink_pair", pair_payload(u, other), coalesce=False)

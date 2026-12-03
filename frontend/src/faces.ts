@@ -287,7 +287,7 @@ export function stylize(base: HTMLCanvasElement, style: PhotoStyle, hue: number)
   return c;
 }
 
-/** What strangers see until a mutual match: soft focus, duotone, no detail. */
+/** A soft-focus, duotone version of a photo (no detail). */
 export function softFocus(base: HTMLCanvasElement, hue: number) {
   return stylize(softened(base, 22), "dreamy", hue);
 }

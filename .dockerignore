@@ -9,3 +9,5 @@
 backend/tests
 .venv
 **/.ruff_cache
+.claude
+.claude-transfer

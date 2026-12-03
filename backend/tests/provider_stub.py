@@ -64,7 +64,7 @@ async def run_dialogue(venue, a, b, scene_id=""):
         lines.append(
             {
                 "speaker_id": actor["id"],
-                "speaker": actor["name"] + "’s representative",
+                "speaker": actor["name"] + "’s twin",
                 "text": _line(i, type_id, actor, other, fact, nxt)[:1200],
                 "fact_ids": [fact["id"]] if fact else [],
                 "stage": i // 2,

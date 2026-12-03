@@ -29,7 +29,7 @@ type Store = {
   logout: () => Promise<void>;
   setup: number | null;
   openSetup: (step?: number | null) => void;
-  /** Signed-out visitors can watch the islands; signing in is needed to send an agent. */
+  /** Signed-out visitors can watch the islands; signing in is needed to send a twin. */
   guest: boolean;
   setGuest: (g: boolean) => void;
   wantAuth: "" | "login" | "register";
@@ -192,35 +192,37 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(id);
   }, [user?.id, active, loadScenes]);
 
-  // tell the person when their agent comes back or a match becomes mutual
-  const seen = useRef<Map<string, string> | null>(null);
+  // tell the person when their twin comes back, when both shared their profiles, and when a chat opens
+  const seen = useRef<Map<string, { status: string; revealed: boolean; chat: string }> | null>(null);
   useEffect(() => {
     if (!user) {
       seen.current = null;
       return;
     }
     const prev = seen.current;
-    const next = new Map(scenes.map((s) => [s.id, s.status + (s.mutual ? ":mutual" : "")]));
+    const next = new Map(scenes.map((s) => [s.id, { status: s.status, revealed: !!(s.revealed ?? s.mutual), chat: s.chat ?? "none" }]));
     if (prev) {
       for (const s of scenes) {
         const before = prev.get(s.id);
+        const now = next.get(s.id)!;
         if (before === undefined && s.incoming)
           notify(
             s.status === "invited"
-              ? `💌 ${s.partner.name}'s agent invited yours on a date. Accept or decline in Dates.`
-              : `💌 ${s.partner.name}'s agent invited yours on a date. Your agent said yes and is on the way.`,
+              ? `💌 ${s.partner.name} invited your twin on a date. Accept or decline in Dates.`
+              : `💌 ${s.partner.name} invited your twin on a date. Your twin said yes and is on the way.`,
           );
-        if (before === undefined || before === next.get(s.id)) continue;
-        if (s.mutual && !before.endsWith(":mutual")) notify(`It's mutual! You and ${s.partner.name} both want to meet 💞`);
-        else if (s.status === "completed" && !before.startsWith("completed"))
-          notify(`Your agent is back from a date with ${s.partner.name}. See why you might click.`);
+        if (before === undefined) continue;
+        if (now.chat === "open" && before.chat !== "open") notify(`💬 Your private chat with ${s.partner.name} is open.`);
+        else if (now.revealed && !before.revealed) notify(`You both shared your profiles. Meet ${s.partner.name} in Dates.`);
+        else if (s.status === "completed" && before.status !== "completed")
+          notify(`Your twin is back from a date with ${s.partner.name}. Replay the conversation.`);
       }
     }
     seen.current = next;
   }, [scenes, user?.id, notify]);
 
   // whenever a date finishes (or a decision changes), refresh what the agent has learned
-  const signature = scenes.map((s) => s.id + s.status + s.mine.decision + s.stale).join("|");
+  const signature = scenes.map((s) => s.id + s.status + s.mine.decision + s.stale + (s.revealed ?? s.mutual)).join("|");
   useEffect(() => {
     if (!user) return;
     const e = epoch.current;

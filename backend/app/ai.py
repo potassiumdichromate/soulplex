@@ -71,6 +71,22 @@ class MindFailed(ProviderError):
     """Hello Minds could not answer. The message is ours and safe to show."""
 
 
+class OverAllowance(ProviderError):
+    """The free pilot's daily AI allowance is used up. Soulplex pays for the pilot, so nothing is charged to anyone."""
+
+
+ALLOWANCE = "Soulplex has used today's free pilot allowance. Please try again tomorrow."
+
+
+def check_allowance(feature):
+    """Before a paid call. Safety screening is never skipped: it fails closed with the rest."""
+    from .usage import over_allowance
+
+    if over_allowance():
+        logging.getLogger("soulplex.ai").warning("ai_failure feature=%s reason=over_daily_allowance", feature)
+        raise OverAllowance(ALLOWANCE)
+
+
 class Flagged(ProviderError):
     """Safety screening read the text and refused it. The same text is never screened twice."""
 
@@ -237,6 +253,7 @@ async def structured(system, payload, typ, model=None, feature="other"):
     if not _env("AI_API_KEY") or not _env("AI_MODEL"):
         _failed(feature, url, model or "-", "not_set", "AI_MODEL" if _env("AI_API_KEY") else "AI_API_KEY")
         raise ProviderError("Live AI is not configured.")
+    check_allowance(feature)
     key = (base_url(), model)
     forced = _env("AI_JSON_MODE").lower() == "object"
     mode = "plain" if key in _plain_mode else "object" if forced or key in _object_mode else "schema"
@@ -484,6 +501,7 @@ async def run_dialogue(venue, a, b, scene_id=""):
                 stage,
                 transcript,
                 i + 1,
+                other_real=other.get("real_name", ""),
             )
             turn = Turn(text=text, fact_ids=cited(text, facts))
         else:
@@ -492,7 +510,7 @@ async def run_dialogue(venue, a, b, scene_id=""):
         lines.append(
             {
                 "speaker_id": actor["id"],
-                "speaker": actor["name"] + "’s representative",
+                "speaker": actor["name"] + "’s twin",
                 "text": turn.text[:1200],
                 "fact_ids": turn.fact_ids,
                 "stage": i // 2,
@@ -527,6 +545,7 @@ async def transcribe_audio(audio: bytes, mime: str):
     if mime not in extensions:
         raise ProviderError("Unsupported audio format. Please use text instead.")
     try:
+        check_allowance("transcribe")
         async with _client(60) as client:
             r = await client.post(
                 base_url() + "/audio/transcriptions",

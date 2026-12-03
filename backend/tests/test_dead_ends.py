@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from app.db import Memory, Participation, Scene, SessionLocal, User
-from test_readiness import NEW, allow_dates, pick_face, sign_up, verify_email
+from test_readiness import NEW, allow_dates, approve, pick_face, sign_up, verify_email
 
 STARTER = [
     ("Q01_gender", "woman"), ("A01_vibe", "calm"), ("S02", "travel"), ("A03_weekend", "outdoors"), ("A04_life", "family"),
@@ -37,6 +37,7 @@ def ready(client):
     verify_email()
     pick_face(client)
     allow_dates(client)
+    approve()
 
 
 def profile_body(client):
@@ -66,9 +67,14 @@ async def process():
 
 
 def accept_both(sid):
+    """Both shared their profiles and both chose a private chat."""
+    import time
+
     with SessionLocal() as db:
         for p in db.scalars(select(Participation).where(Participation.scene_id == sid)):
-            p.reviewed, p.contribution, p.decision = True, "A quiet coffee sounds lovely.", "accept"
+            p.reviewed, p.contribution, p.decision, p.chat_ok = True, "A quiet coffee sounds lovely.", "accept", True
+        s = db.get(Scene, sid)
+        s.revealed, s.chat = time.time(), "open"
         db.commit()
 
 
@@ -156,16 +162,19 @@ def test_profile_says_whether_dates_are_allowed(client):
 # 4. contact -----------------------------------------------------------------------------------
 
 
-def test_contact_can_be_added_while_accepting(client):
+def test_sharing_a_profile_needs_no_contact_and_never_sends_one(client):
     ready(client)
     teach(client, "I like slow mornings and long walks.", "shareable")
     sid = run_date(client)
+    with SessionLocal() as db:
+        db.get(Scene, sid).venue = "cafe"  # only café dates lead to an introduction
+        db.commit()
     body = {"reviewed": True, "contribution": "A quiet coffee sounds lovely.", "decision": "accept", "next_step": "video"}
-    assert client.put(f"/api/scenes/{sid}/participation", json=body).status_code == 422
-    r = client.put("/api/settings", json={"contact": "  @nia  "})
-    assert r.status_code == 200 and r.json()["contact"] == "@nia"
     r = client.put(f"/api/scenes/{sid}/participation", json=body)
     assert r.status_code == 200, r.text
+    assert "contact" not in r.json()
+    r = client.put("/api/settings", json={"contact": "  @nia  "})
+    assert r.status_code == 200 and r.json()["contact"] == "@nia"
     assert client.put("/api/settings", json={"contact": "x" * 161}).status_code == 422
     assert client.put("/api/settings", json={"auto_accept": False}).json()["contact"] == "@nia"
 
@@ -192,13 +201,13 @@ def match(client):
     seeded_contact()
     accept_both(sid)
     s = client.get("/api/scenes/" + sid).json()
-    assert s["mutual"] and s["contact"] and not s["stale"], s
+    assert s["revealed"] and s["chat"] == "open" and not s["stale"], s
     return sid, fact
 
 
 def is_open(client, sid):
     s = client.get("/api/scenes/" + sid).json()
-    return bool(s["mutual"] and s["contact"] and not s["stale"])
+    return bool(s["revealed"] and s["chat"] == "open" and not s["stale"])
 
 
 def test_new_facts_and_private_edits_keep_a_match(client, match):
@@ -234,7 +243,7 @@ def test_partners_new_fact_keeps_a_match(client, match):
 
 
 @pytest.mark.parametrize("how", ["private", "edit", "delete"])
-def test_withdrawing_something_that_was_shared_still_closes_it(client, match, how):
+def test_withdrawing_something_that_was_shared_outdates_the_recap_but_not_the_chat(client, match, how):
     sid, fact = match
     if how == "delete":
         assert client.delete("/api/memories/" + fact["id"]).status_code == 200
@@ -246,8 +255,9 @@ def test_withdrawing_something_that_was_shared_still_closes_it(client, match, ho
         })
         assert r.status_code == 200, r.text
     s = client.get("/api/scenes/" + sid).json()
-    assert s["stale"] and not s["mutual"] and s["contact"] is None and s["output"] == {}
-    assert client.get(f"/api/scenes/{sid}/messages").status_code == 409
+    assert s["stale"] and s["outdated"] and "contact" not in s and s["output"] == {}
+    assert s["chat"] == "open"  # an opened chat has its own state: a correction doesn't close it
+    assert client.get(f"/api/scenes/{sid}/messages").status_code == 200
 
 
 def test_withdrawn_consent_stays_closed_after_opting_back_in(client, match):
@@ -257,7 +267,7 @@ def test_withdrawn_consent_stays_closed_after_opting_back_in(client, match):
     allow_dates(client)
     client.put("/api/profile", json={**profile_body(client), "discovery": True})
     s = client.get("/api/scenes/" + sid).json()
-    assert s["stale"] and s["contact"] is None and s["output"] == {}
+    assert s["stale"] and "contact" not in s and s["output"] == {} and s["chat"] == "closed"
 
 
 def test_a_suspension_stays_closed_but_verifying_does_not_close(client, match):
@@ -275,7 +285,7 @@ def test_a_suspension_stays_closed_but_verifying_does_not_close(client, match):
     operator(verified=True, disabled=True)
     operator(verified=True, disabled=False)
     s = client.get("/api/scenes/" + sid).json()
-    assert s["stale"] and s["contact"] is None
+    assert s["stale"] and "contact" not in s and s["chat"] == "closed"
 
 
 def test_answering_a_question_while_a_date_waits_does_not_cancel_it(client):
@@ -436,6 +446,6 @@ def test_upgrade_keeps_dates_that_were_already_out_of_date_closed(client, match)
         conn.execute(update(SchemaVersion).values(version=10))
     init_db()
     with engine.begin() as conn:
-        assert conn.scalar(select(SchemaVersion.version)) == SCHEMA == 12
+        assert conn.scalar(select(SchemaVersion.version)) == SCHEMA == 13
     assert client.get("/api/scenes/" + sid).json()["stale"] is True
     assert client.get("/api/scenes/" + other).json()["stale"] is False

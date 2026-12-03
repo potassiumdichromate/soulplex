@@ -299,14 +299,19 @@ def test_taking_back_a_yes_also_parts_the_two_minds(client, login, fake):
         db.commit()
         sid = date(db, maya, arjun, output={"dialogue": [], "evidence": []})
     body = {"reviewed": True, "contribution": "A slow coffee sounds lovely.", "decision": "accept"}
-    for name in ("maya", "arjun", "arjun"):
+    for name in ("maya", "arjun"):
         login(name)
         assert client.put(f"/api/scenes/{sid}/participation", json=body).status_code == 200
+    with SessionLocal() as db:
+        assert not [t for t in db.scalars(select(MindTask)) if t.kind.endswith("link_pair")]  # sharing profiles isn't a chat
+    for name in ("maya", "arjun", "arjun"):
+        login(name)
+        assert client.post(f"/api/scenes/{sid}/chat", json={"start": True}).status_code == 200
     login("maya")
-    assert client.put(f"/api/scenes/{sid}/participation", json={**body, "decision": "pass"}).status_code == 200
+    assert client.post(f"/api/scenes/{sid}/withdraw").status_code == 200
     with SessionLocal() as db:
         kinds = [t.kind for t in db.scalars(select(MindTask).order_by(MindTask.created)) if t.kind.endswith("link_pair")]
-    assert kinds == ["link_pair", "unlink_pair"]  # saving the same answer twice links once
+    assert kinds == ["link_pair", "unlink_pair"]  # the Minds meet when the chat opens (once), and part when it closes
 
 
 def test_signing_in_never_waits_for_hello_minds(client, login, fake):
@@ -378,11 +383,12 @@ def test_visitors_see_who_is_on_a_date_only_with_both_permissions(client, login)
         maya.public_dates = False
         sid = date(db, maya, arjun, "running", started=time.time())
     row = lambda: next(x for x in client.get("/api/public/island").json()["live"] if x["id"] == sid)
-    assert row()["a"]["name"] == row()["b"]["name"] == "Private agent" and row()["a"]["face"] is None
+    assert row()["a"]["name"] == row()["b"]["name"] == "Twin" and row()["a"]["face"] is None
     with SessionLocal() as db:
         person(db, "maya").public_dates = True
         db.commit()
-    assert row()["a"]["name"] == "Maya"
+    # Even then visitors see an anonymous illustrated twin: no name, real face or gender.
+    assert row()["a"]["name"] == "Twin" and row()["a"]["face"]["kind"] != "photo" and "gender" not in row()["a"]
 
 
 def test_a_photo_for_matches_needs_a_separate_soft_copy(client, login):

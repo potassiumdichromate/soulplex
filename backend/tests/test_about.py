@@ -1,6 +1,8 @@
 import asyncio
 from app.about import clean, facts, violates, signals
 from app.worker import process_one
+from sqlalchemy import select
+from app.db import SessionLocal, User
 
 ABOUT = {
     "pronouns": "she", "height_cm": 166, "job": "a nurse", "languages": ["English", "Hindi"],
@@ -43,12 +45,14 @@ def test_about_endpoint_generates_traits_and_filters(client, login):
     assert r.json()["about"]["diet"] == "vegetarian" and r.json()["about_complete"] > 50
     mem = client.get("/api/memories").json()
     assert any(m["source_id"] == "about:diet" and m["status"] == "approved" for m in mem)
-    names = [c["name"] for c in client.get("/api/candidates").json()["candidates"]]
-    assert "Daniel" not in names  # Daniel smokes sometimes
+    with SessionLocal() as db:
+        daniel = db.scalar(select(User.id).where(User.name == "Daniel"))
+    ids = lambda: [c["id"] for c in client.get("/api/candidates").json()["candidates"]]  # cards are anonymous twins
+    assert daniel not in ids()  # Daniel smokes sometimes
     # Saving again replaces, not duplicates, the generated traits.
     client.put("/api/about", json=ABOUT)
     assert sum(m["source_id"] == "about:diet" for m in client.get("/api/memories").json()) == 1
-    assert "Daniel" in [c["name"] for c in client.get("/api/candidates").json()["candidates"]]
+    assert daniel in ids()
     assert client.put("/api/about", json={"job": "call me 0501234567 now"}).status_code == 422
 
 
@@ -89,8 +93,10 @@ def test_step_by_step_saves_screen_only_new_text(client, login, monkeypatch):
 def test_profile_signals_reach_resonance(client, login):
     login("maya")
     client.put("/api/about", json={**ABOUT, "family_plans": "want"})
-    karan = next(c for c in client.get("/api/candidates").json()["candidates"] if c["name"] == "Karan")
-    assert karan["about"]["diet"] == "vegetarian" and "dealbreakers" not in karan["about"]
+    with SessionLocal() as db:
+        karan_id = db.scalar(select(User.id).where(User.name == "Karan"))
+    karan = next(c for c in client.get("/api/candidates").json()["candidates"] if c["id"] == karan_id)
+    assert karan["anonymous"] and "about" not in karan and "dealbreakers" not in str(karan)  # About comes after consent
     sid = client.post("/api/scenes", json={"partner_id": karan["id"]}).json()["id"]
     asyncio.run(process_one())
     a = client.get("/api/scenes/" + sid).json()["output"]["assessment"]

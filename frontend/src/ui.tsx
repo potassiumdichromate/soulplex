@@ -41,7 +41,7 @@ export function Wisp({
       style={{ "--h": hue, width: size, height: size } as React.CSSProperties}
       aria-label={name ? name + "'s agent" : undefined}
       role={name ? "img" : undefined}
-      title={locked ? "Photo revealed after a mutual match" : undefined}
+      title={locked ? "Photo shown only after you both share" : undefined}
     >
       <i />
       <img src={url} alt="" draggable={false} />

@@ -28,6 +28,7 @@ Use a separate domain and an empty live database. Keep secrets out of Git. **The
 |---|---|
 | `MINDS_BUILDER_API_KEY` | Builder API key from the console at build.hellominds.ai. It is shown once. Server only; never put it in the frontend. |
 | `MINDS_MIND_TYPE` | Archetype for each member's Mind. Default `mastermind`. |
+| `MINDS_MEMBER_PAID` | Unset during the free pilot, which keeps Minds Connect off: a Mind on a member's own account spends their Cognition. Set `1` on the API **and** the worker to allow it after the pilot. |
 | `MINDS_OAUTH_CLIENT_ID` | Minds Connect: the public OAuth client id. Connect is off unless this and the next two are valid, on the API **and** the worker. Setup steps are in [MINDS_CONNECT.md](MINDS_CONNECT.md). |
 | `MINDS_OAUTH_REDIRECT_URI` | Minds Connect: exactly the redirect URI registered in the console, ending in `/api/minds/connect/callback`. |
 | `MINDS_TOKEN_KEYS` | Minds Connect: secret. Base64 of 32 random bytes that encrypts members' tokens. Several are allowed, comma-separated: the first encrypts, the others can still read. |
@@ -52,6 +53,7 @@ The 0G Router is OpenAI-compatible, so one switch moves chat, dates, reflections
 | `AI_0G_TRUST_MODE` | Default `private` (TEE, end-to-end encrypted, zero data retention). Use `verified` if your model is not offered privately; `standard` allows community hosts and is not recommended for dating data. |
 | `MODERATION_LLM_MODEL` | Optional cheaper/faster model for safety checks. Defaults to `AI_MODEL`. |
 | `AI_MAX_TOKENS` | Default `2000`. Raise for thinking models, which spend tokens on reasoning first. |
+| `AI_DAILY_TOKEN_LIMIT` | Free pilot: Soulplex's daily allowance of model tokens across both services. Default `2000000`; `0` turns it off. When it's used up, calls fail with "Soulplex has used today's free pilot allowance" and the log says `reason=over_daily_allowance`. Safety screening fails closed with the rest. Set the same value on the API **and** the worker. |
 | `AI_JSON_MODE` | Leave empty. The app tries strict JSON schema and, if the Router refuses it, switches to JSON mode plus server-side validation by itself. Set `object` to skip the first attempt. |
 
 What changes with 0G:

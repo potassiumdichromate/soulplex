@@ -21,7 +21,10 @@ REG = {
 
 
 def names(client):
-    return [c["name"] for c in client.get("/api/candidates").json()["candidates"]]
+    """Real first names of everyone in Discover. Cards are anonymous twins, so the names come from the database."""
+    ids = names_ids(client)
+    with SessionLocal() as db:
+        return [db.get(User, i).name for i in ids]
 
 
 def names_ids(client):
@@ -160,10 +163,10 @@ def test_private_proposals_owner_isolation_and_versions(client, login):
     assert client.patch("/api/memories/" + m["id"], json=edit).status_code == 422
 
 
-def test_mutual_human_contributions_required(client, login):
+def test_mutual_sharing_never_reveals_contact_details(client, login):
     sid, maya, partner = create_scene(client, login)
     r = client.get("/api/scenes/" + sid).json()
-    assert r["contact"] is None and len(r["output"]["dialogue"]) == 8
+    assert "contact" not in r and len(r["output"]["dialogue"]) == 8
     assert (
         client.put(
             "/api/scenes/" + sid + "/participation",
@@ -171,17 +174,18 @@ def test_mutual_human_contributions_required(client, login):
         ).status_code
         == 422
     )
-    assert contribute(client, sid).json()["contact"] is None
+    assert not contribute(client, sid).json()["revealed"]
     login("arjun")
     r = client.get("/api/scenes/" + sid).json()
-    assert r["other"]["contribution"] == "" and r["contact"] is None
+    assert r["other"]["contribution"] == "" and not r["revealed"]
     r = contribute(client, sid)
     assert r.status_code == 200, r.text
-    assert r.json()["mutual"] and r.json()["contact"] == "maya@example.invalid"
+    assert r.json()["revealed"] and "contact" not in r.json()
+    assert "maya@example.invalid" not in r.text
     login("maya")
-    assert client.get("/api/scenes/" + sid).json()["contact"] == "arjun@example.invalid"
-    contribute(client, sid, "pass")
-    assert client.get("/api/scenes/" + sid).json()["contact"] is None
+    d = client.get("/api/scenes/" + sid)
+    assert d.json()["revealed"] and "arjun@example.invalid" not in d.text
+    assert client.post(f"/api/scenes/{sid}/withdraw").json()["partner"]["anonymous"]
 
 
 def test_memory_changes_revoke_existing_introduction(client, login):
@@ -203,10 +207,10 @@ def test_memory_changes_revoke_existing_introduction(client, login):
         == 200
     )
     r = client.get("/api/scenes/" + sid).json()
-    assert r["stale"] and r["contact"] is None and r["output"] == {}
+    assert r["stale"] and "contact" not in r and r["output"] == {}
     assert contribute(client, sid).status_code == 409
     login("maya")
-    assert client.get("/api/scenes/" + sid).json()["contact"] is None
+    assert client.get("/api/scenes/" + sid).json()["outdated"]
 
 
 def test_block_revokes_contact_and_discovery(client, login):

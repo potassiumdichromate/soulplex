@@ -20,25 +20,31 @@ def set_user(name, **kw):
 def test_search_shows_outside_my_filters_but_never_against_theirs(client, login):
     login("maya")
     set_user("Maya", age_min=30, age_max=32)  # Maya narrows her own range
+    with SessionLocal() as db:
+        real = {u.id: u.name for u in db.scalars(select(User))}  # cards carry an alias, so look the people up
     r = client.get("/api/search").json()
-    names = {c["name"] for c in r["matches"]}
-    outside = {c["name"]: c["outside"] for c in r["outside"]}
+    names = {real[c["id"]] for c in r["matches"]}
+    outside = {real[c["id"]]: c["outside"] for c in r["outside"]}
     assert "Arjun" in names  # 31 fits
-    assert "Karan" in outside and "33" in outside["Karan"][0]
+    assert "Karan" in outside and "30–32" in outside["Karan"][0] and "33" not in str(outside["Karan"])  # never their age
+    assert not {c["name"] for c in r["matches"] + r["outside"]} & set(real.values())
     # Someone whose own range excludes Maya is never shown, only counted.
     set_user("Omar", age_min=31)
     r = client.get("/api/search").json()
-    shown = {c["name"] for c in r["matches"] + r["outside"]}
+    shown = {real[c["id"]] for c in r["matches"] + r["outside"]}
     assert "Omar" not in shown and r["hidden"] >= 1
     # Text search narrows the list.
     r = client.get("/api/search", params={"q": "photography"}).json()
-    assert {c["name"] for c in r["matches"] + r["outside"]} <= {"Arjun", "Omar", "Rahul", "Ananya", "Sara"}
+    with SessionLocal() as db:
+        found = {db.get(User, c["id"]).name for c in r["matches"] + r["outside"]}
+    assert found <= {"Arjun", "Omar", "Rahul", "Ananya", "Sara"}
 
 
 def test_meet_anyway_waives_only_my_filters(client, login):
     login("maya")
     set_user("Maya", age_min=30, age_max=32)
-    karan = next(c for c in client.get("/api/search").json()["outside"] if c["name"] == "Karan")
+    karan_id = SessionLocal().scalar(select(User.id).where(User.name == "Karan"))
+    karan = next(c for c in client.get("/api/search").json()["outside"] if c["id"] == karan_id)
     assert client.post("/api/scenes", json={"partner_id": karan["id"]}).status_code == 409
     r = client.post("/api/scenes", json={"partner_id": karan["id"], "waive": True})
     assert r.status_code == 200, r.text
@@ -61,7 +67,7 @@ def test_invitation_waits_for_acceptance_when_auto_accept_is_off(client, login):
     assert client.post(f"/api/scenes/{sid}/respond", json={"accept": True}).status_code == 409  # not the invitee
     login("maya")
     s = client.get("/api/scenes/" + sid).json()
-    assert s["incoming"] and s["status"] == "invited" and s["partner"]["name"] == "Arjun"
+    assert s["incoming"] and s["status"] == "invited" and s["partner"]["anonymous"] and "Arjun" not in str(s)
     assert client.post(f"/api/scenes/{sid}/respond", json={"accept": True}).json()["status"] == "queued"
     drain()
     assert client.get("/api/scenes/" + sid).json()["status"] == "completed"

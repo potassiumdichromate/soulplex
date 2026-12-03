@@ -1,12 +1,14 @@
 import hashlib
+import re
+import time
 from sqlalchemy import select, update, or_, and_
 from sqlalchemy.orm import object_session
 from fastapi import HTTPException
 from .db import User, Memory, Block, Scene, Participation, PersonalityProfile
-from .faces import view as face_view
+from .faces import view as face_view, spec_for
 from .minds_connect import usable_mind
 from .about import violates, completion, plain_name
-from .date_types import spot_for
+from .date_types import ALIASES, DATE_TYPES, spot_for
 from .studio import cities_fit, guidance_text, matching_allowed, may_start_virtual, sharing_off, starter_done, why_click
 from .personality import shared_levels, style_hints
 
@@ -48,12 +50,70 @@ def fact_data(m):
 PRIVATE_ABOUT = ("dealbreakers", "studio_habits", "partner_active", "studio_dealbreakers", "partner_values", "distance")
 
 
+TWIN_NAMES = (
+    "Aspen", "Basil", "Cedar", "Cove", "Dune", "Ember", "Fern", "Flint", "Harbor", "Indigo", "Juniper", "Kestrel",
+    "Linden", "Maple", "Meadow", "Moss", "Nova", "Opal", "Pebble", "Quill", "Rain", "Reed", "Sable", "Saffron",
+    "Sage", "Slate", "Sparrow", "Tide", "Willow", "Wren",
+)
+
+
+def hue(u):
+    return int(hashlib.sha256(u.id.encode()).hexdigest()[:4], 16) % 360
+
+
+TWIN_COLOURS = (
+    "Amber", "Azure", "Blue", "Bronze", "Copper", "Coral", "Golden", "Green", "Grey", "Indigo", "Ivory", "Jade",
+    "Lilac", "Olive", "Pearl", "Plum", "Rose", "Ruby", "Rust", "Sand", "Silver", "Teal", "Violet", "White",
+)
+
+
+def pseudonym(u):
+    """What a member is called before they share their profile, such as "Blue Cedar": stable, says nothing about the
+    person, and one of 720, so two rarely share one. Their twin is "Twin Blue Cedar"."""
+    n = int(hashlib.sha256(("twin:" + u.id).encode()).hexdigest(), 16)
+    return f"{TWIN_COLOURS[(n // len(TWIN_NAMES)) % len(TWIN_COLOURS)]} {TWIN_NAMES[n % len(TWIN_NAMES)]}"
+
+
+def twin_alias(u):
+    return "Twin " + pseudonym(u)
+
+
+def twin_face(u):
+    """An illustrated twin. Someone who chose an illustration keeps it; a photo is never sent, and in its place
+    goes a drawing that doesn't follow the person's gender."""
+    face = (u.face if u else None) or {}
+    if face.get("kind") == "cast":
+        return {"kind": "cast", "id": face.get("id", "")}
+    if face.get("kind") == "illustrated" and not face.get("auto"):
+        return {"kind": "illustrated", "spec": dict(face.get("spec") or {})}
+    return {"kind": "illustrated", "spec": spec_for("", u.id)}
+
+
+def anonymous_profile(u):
+    """What another member sees before both owners agree to share: an illustrated twin, never a name, real face,
+    age or gender."""
+    return {
+        "id": u.id,
+        "anonymous": True,
+        "name": twin_alias(u),
+        "alias": twin_alias(u),
+        "hue": hue(u),
+        "face": twin_face(u),
+        "city": u.city,
+        "intent": u.intent,
+        "synthetic": u.synthetic,
+    }
+
+
 def public_profile(u, revealed=False):
+    """The limited profile: shown to the other person only after both chose to share it."""
     return {
         "face": face_view(u.face, revealed=revealed),
         "about": {k: v for k, v in (u.about or {}).items() if k not in PRIVATE_ABOUT},
         "id": u.id,
-        "hue": int(hashlib.sha256(u.id.encode()).hexdigest()[:4], 16) % 360,
+        "anonymous": False,
+        "alias": twin_alias(u),
+        "hue": hue(u),
         "name": u.name,
         "age": u.age,
         "city": u.city,
@@ -141,8 +201,8 @@ def auto_discovery(u):
 
 
 def base_ok(db, a, b):
-    """Rules nobody can waive: active, email verified, has a face, adult, opted in, same city, orientation both ways,
-    compatible intentions, not blocked."""
+    """Rules nobody can waive: active, email verified, has a face, adult (declared), approved by an operator for the
+    pilot, opted in, same city, orientation both ways, compatible intentions, not blocked."""
     return bool(
         a
         and b
@@ -157,6 +217,10 @@ def base_ok(db, a, b):
         and has_face(b)
         and a.age >= 18
         and b.age >= 18
+        and a.age_verified
+        and b.age_verified
+        and a.verified
+        and b.verified
         and cities_fit(a, b)
         and matching_allowed(db, a)
         and matching_allowed(db, b)
@@ -194,7 +258,7 @@ def outside_reasons(a, b):
 
     out = []
     if not a.age_min <= b.age <= a.age_max:
-        out.append(f"{b.age} is outside your {a.age_min}–{a.age_max} age range")
+        out.append(f"Outside your {a.age_min}–{a.age_max} age range")  # never their exact age
     for d in violations(a.about or {}, b.about or {}):
         out.append("Your must-have: " + MUST_LABEL[d])
     return out
@@ -204,7 +268,8 @@ def actor_data(db, u):
     profile = db.get(PersonalityProfile, u.id)
     return {
         "id": u.id,
-        "name": plain_name(u.name) or "Member",
+        "name": pseudonym(u),  # "I'm Blue Cedar's twin": the real name reaches the other side only after consent
+        "real_name": u.name,  # never put in a prompt: only for removing it from what a member's own Mind reads
         "about": dict(u.about or {}),
         # Prompts and hand-written traits lead the conversation; vitals follow.
         "facts": [
@@ -228,24 +293,44 @@ def actor_data(db, u):
     }
 
 
+def chat_open(db, s, a, b):
+    """An opened chat has its own life: a correction or a change of settings doesn't close it. Blocking, withdrawing,
+    revoking consent or a suspension does."""
+    return bool(
+        s.chat == "open" and a and b and not a.disabled and not b.disabled and not blocked(db, a.id, b.id)
+    )
+
+
 def get_scene(db, sid, user):
     s = db.get(Scene, sid)
     if not s or user.id not in (s.a, s.b):
         raise HTTPException(404, "Experience not found.")
     a, b = db.get(User, s.a), db.get(User, s.b)
-    if not scene_ok(db, s, a, b):
+    if not scene_ok(db, s, a, b) and not chat_open(db, s, a, b):
         raise HTTPException(404, "This introduction is no longer available.")
     return s, a, b
+
+
+def introducible(s):
+    """Only café dates can lead to a human introduction. Every other date stays between the twins."""
+    t = DATE_TYPES.get(ALIASES.get(s.venue, s.venue))
+    return bool(t and t["venue"] == "cafe")
 
 
 CLOSED = -1
 
 
 def close_introductions(db, user_id):
-    """Withdrawn consent or a suspension closes earlier introductions for good, even if the person comes back."""
-    db.execute(
-        update(Scene).where(or_(Scene.a == user_id, Scene.b == user_id)).values(a_version=CLOSED)
-    )
+    """Withdrawn consent or a suspension closes earlier introductions for good, even if the person comes back.
+    Their chats close too."""
+    mine = or_(Scene.a == user_id, Scene.b == user_id)
+    db.execute(update(Scene).where(mine).values(a_version=CLOSED))
+    close_chats(db, mine)
+
+
+def close_chats(db, where):
+    """Close every chat, open or still to be agreed, on the dates that match."""
+    db.execute(update(Scene).where(where, or_(Scene.chat == "open", Scene.revealed > 0)).values(chat="closed"))
 
 
 def close_shared(db, user_id):
@@ -285,6 +370,47 @@ def stale(db, s, a, b):
     return withdrawn(db, output)
 
 
+NUMBERS = ("score", "judge_score", "nudge", "score_0_100")
+
+
+def recap(assessment, user_id):
+    """The owner's qualitative recap: what was shared, what to explore, their own twin's view. No numbers."""
+
+    def clean(value):
+        if isinstance(value, dict):
+            return {k: clean(v) for k, v in value.items() if k not in NUMBERS}
+        if isinstance(value, list):
+            return [clean(v) for v in value]
+        return value
+
+    full = assessment or {}
+    out = clean({k: v for k, v in full.items() if k != "perspectives"})
+    out["perspective"] = clean((full.get("perspectives") or {}).get(user_id))
+    return out
+
+
+def _unname(text, names, alias):
+    for name in names:
+        if len(name) > 1:
+            text = re.sub(r"(?<![\w])" + re.escape(name) + r"(?![\w])", alias, text, flags=re.I)
+    return text
+
+
+def private_transcript(dialogue, user, partner, revealed):
+    """The owner sees their twin's exact conversation. Before both share, the other owner's real name is replaced
+    by their twin's name wherever it appears (older dates were held under real names)."""
+    alias = twin_alias(partner)
+    names = [] if revealed else [w for w in (partner.name or "").split() if w]
+    out = []
+    for line in dialogue or []:
+        line = dict(line)
+        mine = line.get("speaker_id") == user.id
+        line["speaker"] = "Your twin" if mine else (partner.name.split()[0] if revealed and partner.name else alias)
+        line["text"] = _unname(line.get("text", ""), names, pseudonym(partner))
+        out.append(line)
+    return out
+
+
 def scene_data(db, s, user):
     a, b = db.get(User, s.a), db.get(User, s.b)
     changed = stale(db, s, a, b)
@@ -293,27 +419,35 @@ def scene_data(db, s, user):
     ).all()
     mine = next(p for p in parts if p.user_id == user.id)
     other = next(p for p in parts if p.user_id != user.id)
-    mutual = (
-        not changed
-        and s.status == "completed"
-        and all(p.reviewed and p.contribution and p.decision == "accept" for p in parts)
-    )
     partner = b if user.id == a.id else a
+    both_share = all(p.decision == "accept" for p in parts)
+    # Step one: both chose to share their limited profiles. A withdrawal, a block or a closed chat hides them again
+    # from then on (what was seen can't be unseen).
+    revealed = bool(s.revealed) and both_share and s.chat != "closed"
+    if s.chat == "open":
+        chat = "open" if chat_open(db, s, a, b) else "closed"
+    elif s.chat == "closed":
+        chat = "closed"
+    elif revealed and not changed:
+        chat = "waiting" if (mine.chat_ok or other.chat_ok) else "ready"
+    else:
+        chat = "none"
     output = {} if changed else dict(s.output or {})
     if output.get("assessment"):
-        # Each person only sees their own agent's private perspective.
-        full = output["assessment"]
-        output["assessment"] = {
-            **{k: v for k, v in full.items() if k != "perspectives"},
-            "perspective": full.get("perspectives", {}).get(user.id),
-        }
+        # Each person only sees their own twin's view, and words rather than a score.
+        output["assessment"] = recap(output["assessment"], user.id)
+    if output.get("dialogue"):
+        output["dialogue"] = private_transcript(output["dialogue"], user, partner, revealed)
     return {
         "id": s.id,
         "venue": s.venue,
         "spot": spot_for(s.venue, s.id),
         "status": s.status,
         "stale": changed,
-        "partner": public_profile(partner, revealed=mutual),
+        "outdated": changed,  # a correction made the recap out of date
+        "introducible": introducible(s),
+        "revealed": revealed,
+        "partner": public_profile(partner, revealed=True) if revealed else anonymous_profile(partner),
         "incoming": s.a != user.id,
         "waived": bool(s.waived_by),
         "output": output,
@@ -327,18 +461,21 @@ def scene_data(db, s, user):
             "decision": mine.decision,
             "next_step": mine.next_step,
             "feedback": mine.feedback,
+            "chat": mine.chat_ok,
         },
         "other": {
             "contribution": other.contribution
             if not changed and mine.contribution
             else "",
-            "decision": other.decision,
-            "next_step": other.next_step if mutual else "",
+            # Their choice shows only once you've made yours, so it can't press you either way.
+            "decision": other.decision if mine.decision != "pending" else "pending",
+            "next_step": other.next_step if revealed else "",
+            "chat": other.chat_ok if revealed else False,
         },
-        "mutual": mutual,
-        "contact": partner.contact if mutual else None,
+        "mutual": revealed,
+        "chat": chat,
         "match_line": None,
-        "can_connect": s.status == "completed" and not changed,
+        "can_connect": s.status == "completed" and not changed and introducible(s) and not s.revealed,
         "click": why_click(
             [m.content for m in memories(db, user.id, True)],
             [m.content for m in memories(db, partner.id, True)],

@@ -130,8 +130,8 @@ export function Landing() {
           whether to meet.
         </p>
         <p className="lead">
-          Answer a few quick questions and your twin knows the basics. It only says what you approve, nothing is
-          shared without your yes, and contact details unlock only when both people accept.
+          Answer a few quick questions and your twin knows the basics. It only says what you approve, and other members
+          see an anonymous twin. After a café date, your name and photo show only if you both choose to share.
         </p>
         <div className="hero-cta">
           <button className="btn primary lg" onClick={() => setSheet("register")}>
@@ -154,7 +154,7 @@ export function Landing() {
           </div>
           <div>
             <strong>0</strong>
-            <span>contact details shared until you both say yes</span>
+            <span>names or photos shown until you both choose to share</span>
           </div>
         </div>
       </section>
@@ -256,8 +256,8 @@ export function Landing() {
           </article>
           <article className="glass step">
             <Lock />
-            <h3>No contact until mutual yes</h3>
-            <p>Twins cannot exchange contact details. Yours is revealed only after both people accept.</p>
+            <h3>Anonymous until you both share</h3>
+            <p>Twins never exchange contact details. Your profile shows only if you both choose to share it, and a chat opens only if you both start it.</p>
           </article>
           <article className="glass step">
             <ShieldCheck />

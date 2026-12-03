@@ -43,10 +43,10 @@ def test_auto_and_explicit_types_and_listing(client, login):
     assert page["total"] == 2 and len(page["items"]) == 1
     assert "dialogue" not in page["items"][0]["output"]  # list rows stay light
     assert client.get("/api/dates", params={"type": "sunset"}).json()["total"] == 1
-    assert client.get("/api/dates", params={"status": "waiting"}).json()["total"] == 2
-    best = client.get("/api/dates", params={"sort": "score"}).json()["items"]
-    scores = [d["output"]["assessment"]["score"] for d in best]
-    assert scores == sorted(scores, reverse=True)
+    expected = sum(1 for s in (s1, s2) if s["introducible"])  # only café dates wait for a decision
+    assert client.get("/api/dates", params={"status": "waiting"}).json()["total"] == expected
+    listed = client.get("/api/dates", params={"sort": "score"}).json()["items"]  # no longer sorts by a number
+    assert len(listed) == 2 and not any("score" in str(d["output"]) for d in listed)
 
 
 def test_island_live_dates_show_spots_but_never_conversations(client, login):
@@ -57,7 +57,8 @@ def test_island_live_dates_show_spots_but_never_conversations(client, login):
     assert data["active"] == 1 and data["by_type"]["walk"] == 1 and data["agents"] > 5
     (live,) = data["live"]
     assert live["type"] == "walk" and live["spot"] in (0, 1) and live["mine"] is True
-    assert {live["a"]["name"], live["b"]["name"]} == {"Maya", cands[0]["name"].split()[0]}
+    assert live["a"]["name"] == live["b"]["name"] == "Twin"  # even my own date shows no names on the island
+    assert "gender" not in str(live) and "photo" not in str(live)
     flat = str(data)
     assert "dialogue" not in flat and "contact" not in flat and "@" not in flat
     assert client.get("/api/scenes/" + r["id"]).json()["spot"] == live["spot"]

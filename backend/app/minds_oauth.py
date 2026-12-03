@@ -90,6 +90,12 @@ def _keys():
 CALLBACK = "/api/minds/connect/callback"
 
 
+def member_paid():
+    """A Mind on a member's own Hello Minds account spends that member's Cognition. The pilot is free for members,
+    so Connect stays off unless an operator sets MINDS_MEMBER_PAID=1 after the pilot."""
+    return os.getenv("MINDS_MEMBER_PAID", "").strip() == "1"
+
+
 def problem():
     """Why Connect is off, in words an operator can act on, or "" when it is on. Never contains a value."""
     if not client_id() and not redirect_uri() and not os.getenv("MINDS_TOKEN_KEYS", "").strip():
@@ -109,6 +115,8 @@ def problem():
             return "MINDS_TOKEN_KEYS is not set"
     except ValueError:
         return "MINDS_TOKEN_KEYS must be base64 of 32 bytes (several are separated by commas)"
+    if not member_paid():
+        return "off for the free pilot: set MINDS_MEMBER_PAID=1 to let members' own accounts pay"
     return ""
 
 

@@ -5,7 +5,7 @@ import { useStore } from "../store";
 import { Panel, Head } from "./Shell";
 import { ProfileEditor } from "./ProfileEditor";
 import { CityPicker } from "../CityPicker";
-import { HelloMinds, useMinds } from "./HelloMinds";
+import { HelloMinds, MindsPilotNote, useMinds } from "./HelloMinds";
 import { changedGrants, ENDS_CONNECTION, ENDS_MIND, MINDS_PERMISSION } from "../minds";
 
 const GENDERS = [
@@ -150,14 +150,14 @@ export function Settings() {
           </label>
         </div>
         <label>
-          Private contact for mutual introductions
+          Private contact (optional)
           <input
             maxLength={160}
             placeholder="e.g. phone, email or Instagram handle"
             value={p.contact}
             onChange={(e) => set("contact", e.target.value)}
           />
-          <small>Never given to agents. Revealed only after you both accept.</small>
+          <small>Kept private. Never given to twins and never sent to another member. Share it yourself in a private chat if you want to.</small>
         </label>
         <label className="switch big">
           <input type="checkbox" checked={p.discovery} onChange={(e) => set("discovery", e.target.checked)} />
@@ -217,7 +217,11 @@ export function Settings() {
         {editor && <ProfileEditor onClose={() => setEditor(false)} />}
       </section>
 
-      {mindsShown && <HelloMinds minds={minds!} refresh={refreshMinds} onPermission={showPermission} />}
+      {mindsShown ? (
+        <HelloMinds minds={minds!} refresh={refreshMinds} onPermission={showPermission} />
+      ) : (
+        minds && <MindsPilotNote />
+      )}
 
       <section className="glass card">
         <h3>Invitations</h3>
@@ -258,9 +262,8 @@ export function Settings() {
             <b>Let anyone watch my agent's dates</b>
             <small className="fine">
               {" "}
-              Visitors, even without an account, can see your first name, your public face, where the date is and what the
-              agents say. It is shown only when the other person allows it too. Your contact details and match scores are
-              never shown.
+              Visitors, even without an account, can see two anonymous twins and where the date is up to. It is shown only
+              when the other person allows it too. Your name, photo and what the twins say are never shown.
             </small>
           </span>
         </label>

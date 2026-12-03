@@ -138,7 +138,7 @@ export function Essentials({ compact = false }: { compact?: boolean }) {
 }
 
 export function Home() {
-  const { user, scenes, go, candidates } = useStore();
+  const { user, scenes, go, candidates, blocker } = useStore();
   const nextStep = useEssentials().find((e) => !e.done);
   const d = useIslandActivity();
   const [island, setIsland] = useState<string | null>(null);
@@ -230,6 +230,7 @@ export function Home() {
             </div>
           </div>
           <Essentials compact />
+          {blocker && <p className="fine blocked-note" role="status">{blocker}</p>}
           <div className="agent-actions">
             {nextStep ? (
               <>
@@ -258,9 +259,9 @@ export function Home() {
                 <Wisp hue={s.partner.hue} size={36} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
                 <span className="feed-text">
                   <strong>
-                    {s.partner.name}'s agent · {VENUES[s.venue]?.name}
+                    {s.partner.name} · {VENUES[s.venue]?.name}
                   </strong>
-                  <small>Tap to see their profile and accept or decline</small>
+                  <small>Tap to accept or decline</small>
                 </span>
               </button>
             ))}
@@ -290,7 +291,7 @@ export function Home() {
           </div>
           {!feed.length && (
             <div className="feed-empty">
-              <p>No dates yet. {candidates.length ? `${candidates.length} agents nearby are open to meeting yours.` : ""}</p>
+              <p>No dates yet. {candidates.length ? `${candidates.length} twins nearby are open to meeting yours.` : ""}</p>
               <ExploreButton />
             </div>
           )}
@@ -323,17 +324,25 @@ export function Home() {
                           ? "In conversation"
                           : s.status === "failed"
                             ? s.error || "Didn't happen"
-                            : s.mutual
-                              ? "You both said yes 💞"
-                              : s.mine.decision === "pending"
-                                ? "Replay & decide · " + timeAgo(s.created)
-                                : "You chose " + s.mine.decision}
+                            : s.chat === "open"
+                              ? "Private chat open"
+                              : (s.revealed ?? s.mutual)
+                                ? "You both shared your profiles"
+                                : s.chat === "closed"
+                                  ? "Closed"
+                                  : s.can_connect && s.mine.decision === "pending"
+                                    ? "Replay & decide · " + timeAgo(s.created)
+                                    : s.mine.decision === "accept"
+                                      ? "You chose to share · waiting for them"
+                                      : s.mine.decision === "pass"
+                                        ? "You passed"
+                                        : "Replay the conversation · " + timeAgo(s.created)}
                   </small>
                 </span>
                 {s.status === "running" || s.status === "queued" ? (
                   <Typing />
-                ) : a && !s.stale ? (
-                  <span className="score">{a.score}%</span>
+                ) : a?.shared?.length && !s.stale ? (
+                  <span className="tag">✓ {a.shared[0]}</span>
                 ) : null}
               </button>
             );
