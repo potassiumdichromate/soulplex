@@ -14,3 +14,7 @@ frontend/dist-static/
 # Session hand-over files: never part of the source
 .claude-transfer/
 .claude/
+
+# Local tool output: never part of the source
+.playwright-cli/
+*.log

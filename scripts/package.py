@@ -1,86 +1,65 @@
 """Create a versioned handoff ZIP and verify its source manifest.
 
-The ZIP holds this repository and the phone app's source: every file git tracks in soulplex-mobile, except the
-full-size original art in design/. Set SOULPLEX_MOBILE if the phone app isn't at ../../Soulplexv2/soulplex-mobile.
+    python scripts/package.py /path/outside/the/project/Soulplex_v1_0_0.zip
+
+The ZIP holds exactly what is committed: this repository at HEAD and the phone app's source at its HEAD (without the
+full-size original art in design/). Untracked files, local edits and Windows line endings never get in. It refuses to
+build when either repository has uncommitted changes, or when SOURCE_MANIFEST.sha256 doesn't match the commits.
 """
 
 import hashlib
-import os
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parents[1]
-MOBILE = Path(os.getenv("SOULPLEX_MOBILE", ROOT.parents[1] / "Soulplexv2" / "soulplex-mobile")).resolve()
-EXCLUDED_DIRS = {
-    ".git",
-    ".venv",
-    "node_modules",
-    "__pycache__",
-    ".pytest_cache",
-    ".ruff_cache",
-    ".claude",
-    ".claude-transfer",
-}
-EXCLUDED_NAMES = {".env", "SOURCE_MANIFEST.sha256", ".DS_Store"}
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from manifest import MOBILE, NAME, ROOT, check, collect, phone_available, read_manifest  # noqa: E402
 
 
-def included(path):
-    rel = path.relative_to(ROOT)
-    return (
-        path.is_file()
-        and not any(part in EXCLUDED_DIRS for part in rel.parts)
-        and path.name not in EXCLUDED_NAMES
-        and not path.name.endswith(
-            (".db", ".db-shm", ".db-wal", ".tsbuildinfo", ".pyc")
-        )
-    )
+def dirty(repo):
+    changed = subprocess.run(
+        ["git", "-C", str(repo), "status", "--porcelain", "--untracked-files=no"], capture_output=True, text=True, check=True
+    ).stdout
+    return [line[3:] for line in changed.splitlines()]
 
 
-def phone_source():
-    """The phone app's source, under soulplex-mobile/. A release without it is refused."""
-    if not (MOBILE / "package.json").is_file():
-        raise SystemExit(f"The phone app's source isn't at {MOBILE}. Set SOULPLEX_MOBILE.")
-    listed = subprocess.run(
-        ["git", "-C", str(MOBILE), "ls-files", "-z"], capture_output=True, check=True
-    ).stdout.decode().split("\0")
-    return [
-        (MOBILE / rel, "soulplex-mobile/" + rel)
-        for rel in sorted(filter(None, listed))
-        if not rel.startswith("design/")
-        and not any(part in EXCLUDED_DIRS for part in Path(rel).parts)
-        and Path(rel).name not in EXCLUDED_NAMES
-        and (MOBILE / rel).is_file()
-    ]
+def head(repo):
+    return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
 
 
 def main():
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python scripts/package.py /path/to/Soulplex_vX_Y.zip")
+        raise SystemExit(__doc__)
     output = Path(sys.argv[1]).resolve()
     if output.is_relative_to(ROOT):
         raise SystemExit("Write the ZIP outside the project folder.")
-    files = [
-        (p, p.relative_to(ROOT).as_posix())
-        for p in sorted(ROOT.rglob("*"), key=lambda p: p.relative_to(ROOT).as_posix())
-        if included(p)
-    ] + phone_source()
-    manifest = "".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {rel}\n" for p, rel in files)
-    (ROOT / "SOURCE_MANIFEST.sha256").write_text(manifest, newline="\n")
-    with zipfile.ZipFile(
-        output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9
-    ) as archive:
-        for p, rel in files + [(ROOT / "SOURCE_MANIFEST.sha256", "SOURCE_MANIFEST.sha256")]:
-            archive.write(p, f"{ROOT.name}/{rel}")
+    if not phone_available():
+        raise SystemExit(f"The phone app's source isn't at {MOBILE}. Set SOULPLEX_MOBILE.")
+    for repo in (ROOT, MOBILE):
+        if dirty(repo):
+            raise SystemExit(f"{repo.name} has uncommitted changes: {', '.join(dirty(repo)[:5])}. Commit them first.")
+    problems = check()
+    if problems:
+        raise SystemExit(f"{NAME} doesn't match the commits: {problems[0]}. Run `python scripts/manifest.py write`.")
+    files = collect()
+    manifest = subprocess.run(["git", "-C", str(ROOT), "show", f"HEAD:{NAME}"], capture_output=True, check=True).stdout
+    commits = {"soulplex": head(ROOT), "soulplex-mobile": head(MOBILE)}
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for rel, data in files:
+            archive.writestr(f"{ROOT.name}/{rel}", data)
+        archive.writestr(f"{ROOT.name}/{NAME}", manifest)
+        archive.writestr(f"{ROOT.name}/COMMITS.txt", "".join(f"{k} {v}\n" for k, v in commits.items()))
+    expected = read_manifest(manifest.decode())
     with zipfile.ZipFile(output) as archive:
-        for line in manifest.splitlines():
-            expected, rel = line.split("  ", 1)
-            actual = hashlib.sha256(archive.read(f"{ROOT.name}/{rel}")).hexdigest()
-            if expected != actual:
+        names = {n[len(ROOT.name) + 1 :] for n in archive.namelist()} - {NAME, "COMMITS.txt"}
+        if names != set(expected):
+            raise RuntimeError(f"The ZIP and the manifest list different files: {sorted(names ^ set(expected))[:5]}")
+        for rel, digest in expected.items():
+            if hashlib.sha256(archive.read(f"{ROOT.name}/{rel}")).hexdigest() != digest:
                 raise RuntimeError(f"Manifest mismatch: {rel}")
-    print(f"PASS: {output.name}, {len(files)} checksums verified")
+    print(f"PASS: {output.name}, {len(expected)} checksums verified")
+    print("".join(f"  {k} {v}\n" for k, v in commits.items()), end="")
 
 
 if __name__ == "__main__":

@@ -235,3 +235,10 @@ Agents now choose between 10 date types, each defined once in `backend/app/date_
 - Tests: `backend/tests/test_agents.py` covers assessment privacy, trait writing, explore de-duplication, insights and the thin-profile guard.
 
 **Honesty notes.** "Learning" means memory plus reflection, stored per date and aggregated. No model weights are trained. Resonance is not a validated predictor of relationship outcomes. It is grounded only in what both people chose to share, and the UI says so.
+
+## Releasing
+
+Every commit carries `SOURCE_MANIFEST.sha256`, a SHA-256 of each committed file here and in the phone app, and CI
+fails when it doesn't match. Stage your change, then run `python scripts/manifest.py write`, `git add
+SOURCE_MANIFEST.sha256`, and commit them together. `python scripts/package.py <zip outside the project>` builds the
+handoff ZIP from the commits only, and refuses if anything is uncommitted or the manifest is stale.
