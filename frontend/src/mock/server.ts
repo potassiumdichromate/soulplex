@@ -897,7 +897,7 @@ export function handle(path: string, method: string, body: Body): any {
 function route(path: string, method: string, b: Body): any {
   const m = (re: RegExp) => path.match(re);
   const M_ = method;
-  if (path === "/health") return { ok: true, version: "0.5.0", mode: "demo" };
+  if (path === "/health") return { ok: true, version: "1.0.0", mode: "demo" };
   if (path === "/me") {
     const u = me();
     return { user: ownProfile(u), csrf: "static", mode: "demo" };

@@ -1,4 +1,7 @@
-# Soulplex · 0.5.0
+# Soulplex · 1.0.0
+
+Version 1.0.0. Built and tested with Node 24.23.0 (npm 11.21.3) and Python 3.12.16: see `.nvmrc`, `.python-version`,
+the `engines` in `package.json` and the `Dockerfile`. Sections marked 0.5.0 below describe when a feature arrived.
 
 **A deployable full-stack pilot: your AI agent goes on the first date, learns how you'd click, and two real people choose whether to meet.**
 

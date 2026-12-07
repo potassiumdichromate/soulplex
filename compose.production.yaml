@@ -1,7 +1,7 @@
 name: soulplex-live
 x-app: &app
   build: .
-  image: soulplex:0.5.0
+  image: soulplex:1.0.0
   env_file: .env
   environment:
     APP_ENV: production
@@ -14,7 +14,7 @@ x-app: &app
   cap_drop: [ALL]
 services:
   db:
-    image: postgres:17-bookworm
+    image: postgres:17.12-bookworm
     environment:
       POSTGRES_DB: soulplex
       POSTGRES_USER: soulplex
@@ -42,7 +42,7 @@ services:
     depends_on:
       api: {condition: service_healthy}
   edge:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine
     environment:
       DOMAIN: ${DOMAIN:?Set DOMAIN}
     ports: ["80:80", "443:443"]

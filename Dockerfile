@@ -1,11 +1,11 @@
-FROM node:24-bookworm-slim AS web
+FROM node:24.23.0-bookworm-slim AS web
 WORKDIR /web
 COPY frontend/package*.json ./
 RUN npm ci --ignore-scripts
 COPY frontend/ ./
 RUN npm run build
 
-FROM python:3.12-slim AS runtime
+FROM python:3.12.16-slim-bookworm AS runtime
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 STATIC_DIR=/app/static MOBILE_STATIC_DIR=/app/mobile-web
 WORKDIR /app
 COPY backend/requirements.txt ./

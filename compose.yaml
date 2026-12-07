@@ -1,7 +1,7 @@
 name: soulplex
 x-app: &app
   build: .
-  image: soulplex:0.4.0
+  image: soulplex:1.0.0
   environment: &environment
     APP_ENV: development
     APP_ORIGIN: http://localhost:8000

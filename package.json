@@ -3,7 +3,9 @@
     "prettier": "^3.9.10"
   },
   "name": "soulplex-dev-tools",
-  "version": "0.5.0",
+  "version": "1.0.0",
+  "packageManager": "npm@11.21.3",
+  "engines": { "node": ">=24.23.0 <25", "npm": ">=11.21.3" },
   "private": true,
   "scripts": {
     "format": "prettier --write \"frontend/src/**/*.{ts,tsx,css}\" \"docs/*.md\" README.md"

@@ -11,6 +11,7 @@ from sqlalchemy import select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from .db import *
+from .version import VERSION
 from .security import *
 from .domain import *
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
@@ -68,7 +69,7 @@ async def lifespan(app):
 
 app = FastAPI(
     title="Soulplex pilot API",
-    version="0.5.0",
+    version=VERSION,
     lifespan=lifespan,
     docs_url="/api/docs" if not PRODUCTION else None,
     redoc_url="/redoc" if not PRODUCTION else None,
@@ -326,7 +327,7 @@ def health(db: Session = Depends(get_db)):
     db.execute(select(1))
     return {
         "ok": True,
-        "version": "0.5.0",
+        "version": VERSION,
         "mode": "live",
         "minds": minds_enabled(),
         "minds_circuit": minds_client.snapshot()["circuit"]["state"] if minds_enabled() else None,
