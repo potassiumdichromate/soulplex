@@ -434,6 +434,7 @@ function PilotNumbers({ r }: { r: any }) {
     ["Introductions", String(r.introductions.both_shared_profiles), `${r.introductions.someone_said_yes} café dates with a yes · ${pct(r.introductions.rate_both_shared)} both shared`],
     ["Chats", `${r.chat.chat_opened} opened`, `${pct(r.chat.rate_opened)} of introductions · ${pct(r.chat.rate_both_wrote)} where both wrote`],
     ["Active members", String(r.active_members.last_7_days), `${r.active_members.today} today · ${r.active_members.last_30_days} in 30 days`],
+    ...(r.ai_cost.minds_dates_today ? [["Hello Minds dates today", `${r.ai_cost.minds_dates_today.used} of ${r.ai_cost.minds_dates_today.limit || "no limit"}`, "on Soulplex's account; the model speaks once they're used up"] as [string, string, string]] : []),
     ["AI cost", `${r.ai_cost.tokens.toLocaleString()} tokens`, r.ai_cost.tokens_per_completed_date ? `${r.ai_cost.tokens_per_completed_date.toLocaleString()} per completed date` : "no completed dates yet"],
   ];
   return (

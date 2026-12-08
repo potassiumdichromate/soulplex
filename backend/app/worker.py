@@ -74,6 +74,7 @@ async def process_one():
         sid = scene.id
     try:
         engine_note = held_back or await _check_cognition(aa, bb)
+        engine_note = _within_minds_allowance(aa, bb) or engine_note
         speaking = bool(aa.get("mind_id") and bb.get("mind_id"))
         try:
             output, tokens = await asyncio.wait_for(run_dialogue(venue, aa, bb, sid), timeout=900 if speaking else 480)
@@ -148,6 +149,24 @@ async def process_one():
 
 def _has_model():
     return bool(os.getenv("AI_API_KEY", "").strip() and os.getenv("AI_MODEL", "").strip())
+
+
+def _within_minds_allowance(aa, bb):
+    """A date Hello Minds speak on Soulplex's account takes one from today's allowance. When it's used up, the model
+    speaks for both, or the date waits for tomorrow if there is none."""
+    from .usage import take_minds_date
+
+    if not (aa.get("mind_id") and bb.get("mind_id")):
+        return ""
+    if all(minds.member_owned(data["mind_id"]) for data in (aa, bb)):
+        return ""  # both Minds are on the members' own accounts
+    if take_minds_date():
+        return ""
+    alerts.note("minds_over_daily_allowance", "dates spoken by Hello Minds today")
+    if not _has_model():
+        raise ProviderError("Soulplex has used today's free pilot allowance for Hello Minds dates. Please try again tomorrow.")
+    aa["mind_id"] = bb["mind_id"] = ""
+    return "Today's Hello Minds allowance was used up, so the configured model spoke for both agents."
 
 
 async def _check_cognition(aa, bb):

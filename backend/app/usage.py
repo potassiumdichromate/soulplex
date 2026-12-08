@@ -184,8 +184,71 @@ def require_limit():
     if _production():
         try:
             configured_limit()
+            configured_minds_limit()
         except BudgetSetting as exc:
             raise RuntimeError(str(exc)) from None
+
+
+# Dates that Hello Minds speak on Soulplex's own Builder account cost Cognition, which the token count above doesn't
+# see. They have their own daily allowance, a number of dates, counted the same way. A date counts when at least one
+# of its two Minds is Soulplex's. MINDS_DAILY_DATE_LIMIT sets it; 0 turns it off outside production only.
+
+DEFAULT_MINDS_DATES = 100
+MAX_MINDS_DATES = 100_000
+MINDS_BUDGET = "minds_dates"
+
+
+def configured_minds_limit():
+    import os
+
+    raw = os.getenv("MINDS_DAILY_DATE_LIMIT", "").strip()
+    if not raw:
+        return DEFAULT_MINDS_DATES
+    try:
+        value = int(raw)
+    except ValueError:
+        raise BudgetSetting("MINDS_DAILY_DATE_LIMIT must be a whole number of dates.") from None
+    if value < 0 or value > MAX_MINDS_DATES:
+        raise BudgetSetting(f"MINDS_DAILY_DATE_LIMIT must be between 1 and {MAX_MINDS_DATES:,}.")
+    if value == 0 and _production():
+        raise BudgetSetting("MINDS_DAILY_DATE_LIMIT=0 (no limit) is not allowed in production.")
+    return value
+
+
+def take_minds_date():
+    """Take one Hello Minds date from today's allowance. False when it's used up. Raises if the count can't be
+    read or written, so a date never goes ahead uncounted."""
+    from .db import Quota
+    from sqlalchemy import update
+    from sqlalchemy.exc import IntegrityError
+
+    try:
+        limit = configured_minds_limit()
+    except BudgetSetting:
+        log.warning("minds_budget setting=invalid fallback=%d", DEFAULT_MINDS_DATES)
+        limit = DEFAULT_MINDS_DATES
+    key = f"{MINDS_BUDGET}:{int(time.time() // 86400)}"
+    with SessionLocal() as db:
+        if not db.get(Quota, key):
+            try:
+                db.add(Quota(key=key, count=0))
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+        changed = update(Quota).where(Quota.key == key).values(count=Quota.count + 1)
+        if limit:
+            changed = changed.where(Quota.count + 1 <= limit)
+        taken = db.execute(changed).rowcount
+        db.commit()
+    return bool(taken)
+
+
+def minds_dates_today():
+    from .db import Quota
+
+    with SessionLocal() as db:
+        row = db.get(Quota, f"{MINDS_BUDGET}:{int(time.time() // 86400)}")
+        return row.count if row else 0
 
 
 def daily_limit():

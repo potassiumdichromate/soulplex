@@ -140,8 +140,19 @@ def report(db, days=30):
             "tokens_per_completed_date": round(tokens / len(completed)) if completed else None,
             "refused_for_balance": usage["refused_for_balance"],
             "by_feature": [{k: r[k] for k in ("feature", "calls", "total_tokens")} for r in usage["by_feature"]],
+            "minds_dates_today": _minds_today(),
         },
     }
+
+
+def _minds_today():
+    from .usage import BudgetSetting, DEFAULT_MINDS_DATES, configured_minds_limit, minds_dates_today
+
+    try:
+        limit = configured_minds_limit()
+    except BudgetSetting:
+        limit = DEFAULT_MINDS_DATES
+    return {"used": minds_dates_today(), "limit": limit}
 
 
 def active_members(db):

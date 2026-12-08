@@ -26,7 +26,7 @@ LATE_AFTER = 180  # six missed beats
 # Some faults need a person at once (the money ran out, the setup is wrong). Others only matter when they repeat.
 AT_ONCE = {
     "ai_no_balance", "ai_over_daily_allowance", "ai_budget_unavailable", "ai_no_provider_for_trust_mode", "ai_not_set",
-    "worker_late", "worker_crashed", "admin_code_guessing",
+    "worker_late", "worker_crashed", "admin_code_guessing", "minds_over_daily_allowance",
 }
 REPEATS = 5  # ... within
 WINDOW = 600  # seconds
