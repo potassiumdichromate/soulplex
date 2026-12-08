@@ -87,9 +87,15 @@ def hold_allowance(feature, tokens):
         held = reserve(tokens)
     except Exception:
         logging.getLogger("soulplex.ai").warning("ai_failure feature=%s reason=budget_unavailable", feature, exc_info=True)
+        from .alerts import note
+
+        note("ai_budget_unavailable", f"feature={feature}")
         raise ProviderError("AI is unavailable for a moment. Please try again shortly.") from None
     if not held:
         logging.getLogger("soulplex.ai").warning("ai_failure feature=%s reason=over_daily_allowance", feature)
+        from .alerts import note
+
+        note("ai_over_daily_allowance", f"feature={feature}")
         raise OverAllowance(ALLOWANCE)
     return held
 
@@ -150,6 +156,9 @@ def _code(r):
 def _failed(feature, url, model, reason, code="-"):
     """One line an operator can act on. Exception text is never logged: httpx quotes a malformed key in it."""
     log.warning("ai_failure feature=%s host=%s model=%s reason=%s code=%s", feature, urlsplit(url).hostname, model, reason, code)
+    from .alerts import note
+
+    note("ai_" + reason, f"feature={feature} code={code}")
 
 
 async def _post(client, url, **kwargs):

@@ -225,6 +225,8 @@ await (await fetch('/api/admin/minds/doctor', {method:'POST', headers:{'X-CSRF-T
 
 ### Ongoing operation
 
+- **Is the worker running?** The worker writes a heartbeat every 30 seconds. `/api/health` shows `"worker": "ok"`, `"late"` (no beat for 3 minutes) or `"never"`. Point an uptime monitor at `/api/health/worker`: it answers 503 unless the worker is keeping up.
+- **Alerts.** Set `ALERT_WEBHOOK_URL` (https; a Slack or Discord incoming webhook works) on both services. An operator hears at once when the worker is late or crashes, when the AI provider says the money ran out, or when the daily token allowance is reached; and when dates or AI calls keep failing (5 in 10 minutes). The same alert comes at most every `ALERT_EVERY_MINUTES` (30). Alerts name what broke and how often, never a member. Without the address they still go to the log as `alert kind=...`.
 - Each Mind has its own Cognition balance on Hello Minds. Watch balances in the Builder console. A low balance sends that member's dates to `AI_MODEL`, or stops them if no model is configured.
 - Members who registered before this release have no Hello Minds consent recorded, so their agents stay off Hello Minds until they turn the permission on.
 - Hello Minds has no memory-delete endpoint. The privacy notice should say a departing member's Mind is disabled and told to forget, not deleted.

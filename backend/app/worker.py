@@ -8,6 +8,7 @@ from .ai import describe, run_dialogue, MindFailed, ProviderError
 from . import minds, minds_connect
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
 from .mind_sync import process_outbox
+from . import alerts
 from .studio import external_allowed, may_start_virtual
 from .resonance import assess
 from .security import log, prune
@@ -141,6 +142,7 @@ async def process_one():
         # The first sentence is always ours. What follows can be the provider's words, so it isn't logged.
         reason = str(exc).split(". ")[0] if isinstance(exc, ProviderError) else ""
         logging.warning("Scene job %s failed (%s) %s", sid, type(exc).__name__, reason)
+        alerts.note("date_failed", type(exc).__name__)  # the kind of error only: no member, no words
     return True
 
 
@@ -170,9 +172,16 @@ async def loop():
     require_limit()
     init_db()
     usage_log.info("%s service=worker minds=%s", describe(), "on" if minds_enabled() else "off")
-    pruned = upkeep = 0
+    pruned = upkeep = beaten = 0
+    jobs = 0
     try:
         while True:
+            if time.time() - beaten >= alerts.BEAT_EVERY:
+                try:
+                    alerts.beat(jobs=jobs)
+                    beaten = time.time()
+                except Exception:
+                    logging.exception("Could not write the worker heartbeat")
             if time.time() - pruned > 3600:
                 prune_usage()
                 try:
@@ -189,6 +198,7 @@ async def loop():
                 except Exception:
                     logging.exception("Minds Connect upkeep failed")
             busy = await process_one()
+            jobs += bool(busy)
             try:
                 usage_area.set("worker: hello minds")
                 if await process_outbox():
@@ -198,10 +208,14 @@ async def loop():
             flush_usage()
             if not busy:
                 await asyncio.sleep(1)
+    except Exception as exc:
+        alerts.alert("worker_crashed", type(exc).__name__, wait=True)
+        raise
     finally:
         flush_usage()
         await minds.aclose()
 
 
 if __name__ == "__main__":
+    os.environ.setdefault("SOULPLEX_SERVICE", "worker")  # names the service in its alerts
     asyncio.run(loop())

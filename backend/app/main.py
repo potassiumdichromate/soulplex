@@ -16,7 +16,7 @@ from .security import *
 from .domain import *
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .about import plain_name
-from . import handles
+from . import alerts, handles
 from .studio import sharing_off, matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
@@ -66,8 +66,10 @@ async def lifespan(app):
     handles.load()
     usage_log.info("%s service=web minds=%s", describe(), "on" if minds_enabled() else "off")
     flusher = asyncio.create_task(flush_usage_forever())
+    watcher = asyncio.create_task(alerts.watch_worker())
     yield
     flusher.cancel()
+    watcher.cancel()
     flush_usage()
     await minds_client.aclose()
 
@@ -338,7 +340,15 @@ def health(db: Session = Depends(get_db)):
         "minds_circuit": minds_client.snapshot()["circuit"]["state"] if minds_enabled() else None,
         "match_line": match_line(),
         "venues": VENUES,
+        "worker": alerts.worker_status(db)["state"],
     }
+
+
+@app.get("/api/health/worker")
+def worker_health(db: Session = Depends(get_db)):
+    """For an uptime monitor: 200 while the worker beats, 503 when it is late or has never run."""
+    status = alerts.worker_status(db)
+    return JSONResponse(status, status_code=200 if status["state"] == "ok" else 503)
 
 
 @app.post("/api/auth/register")
