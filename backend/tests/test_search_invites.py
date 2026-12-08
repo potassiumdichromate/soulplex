@@ -2,6 +2,7 @@ import asyncio
 from sqlalchemy import select
 from app.db import SessionLocal, User
 from app.worker import process_one
+from ids import seen, uid
 
 
 def drain():
@@ -21,7 +22,8 @@ def test_search_shows_outside_my_filters_but_never_against_theirs(client, login)
     login("maya")
     set_user("Maya", age_min=30, age_max=32)  # Maya narrows her own range
     with SessionLocal() as db:
-        real = {u.id: u.name for u in db.scalars(select(User))}  # cards carry an alias, so look the people up
+        maya = db.scalar(select(User.id).where(User.name == "Maya"))
+        real = {seen(maya, u.id): u.name for u in db.scalars(select(User))}  # cards carry an alias and Maya's own ids
     r = client.get("/api/search").json()
     names = {real[c["id"]] for c in r["matches"]}
     outside = {real[c["id"]]: c["outside"] for c in r["outside"]}
@@ -35,15 +37,14 @@ def test_search_shows_outside_my_filters_but_never_against_theirs(client, login)
     assert "Omar" not in shown and r["hidden"] >= 1
     # Text search narrows the list.
     r = client.get("/api/search", params={"q": "photography"}).json()
-    with SessionLocal() as db:
-        found = {db.get(User, c["id"]).name for c in r["matches"] + r["outside"]}
+    found = {real[c["id"]] for c in r["matches"] + r["outside"]}
     assert found <= {"Arjun", "Omar", "Rahul", "Ananya", "Sara"}
 
 
 def test_meet_anyway_waives_only_my_filters(client, login):
     login("maya")
     set_user("Maya", age_min=30, age_max=32)
-    karan_id = SessionLocal().scalar(select(User.id).where(User.name == "Karan"))
+    karan_id = seen(uid("maya"), SessionLocal().scalar(select(User.id).where(User.name == "Karan")))
     karan = next(c for c in client.get("/api/search").json()["outside"] if c["id"] == karan_id)
     assert client.post("/api/scenes", json={"partner_id": karan["id"]}).status_code == 409
     r = client.post("/api/scenes", json={"partner_id": karan["id"], "waive": True})
@@ -53,7 +54,7 @@ def test_meet_anyway_waives_only_my_filters(client, login):
     assert s["status"] == "completed" and s["waived"] is True and not s["incoming"]
     # Waiving never overrides the other person's preferences.
     set_user("Omar", age_min=31)
-    omar_id = SessionLocal().scalar(select(User.id).where(User.name == "Omar"))
+    omar_id = seen(uid("maya"), SessionLocal().scalar(select(User.id).where(User.name == "Omar")))
     assert client.post("/api/scenes", json={"partner_id": omar_id, "waive": True}).status_code == 409
 
 
@@ -61,7 +62,7 @@ def test_invitation_waits_for_acceptance_when_auto_accept_is_off(client, login):
     maya = login("maya")
     assert client.put("/api/settings", json={"auto_accept": False}).json()["auto_accept"] is False
     login("arjun")
-    sid = client.post("/api/scenes", json={"partner_id": maya["id"], "venue": "cafe"}).json()["id"]
+    sid = client.post("/api/scenes", json={"partner_id": seen(uid("arjun"), maya["id"]), "venue": "cafe"}).json()["id"]
     drain()
     assert client.get("/api/scenes/" + sid).json()["status"] == "invited"
     assert client.post(f"/api/scenes/{sid}/respond", json={"accept": True}).status_code == 409  # not the invitee
@@ -77,7 +78,7 @@ def test_declined_invitation_never_runs(client, login):
     maya = login("maya")
     client.put("/api/settings", json={"auto_accept": False})
     login("arjun")
-    sid = client.post("/api/scenes", json={"partner_id": maya["id"]}).json()["id"]
+    sid = client.post("/api/scenes", json={"partner_id": seen(uid("arjun"), maya["id"])}).json()["id"]
     login("maya")
     assert client.post(f"/api/scenes/{sid}/respond", json={"accept": False}).json()["status"] == "declined"
     drain()

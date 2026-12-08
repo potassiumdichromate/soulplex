@@ -12,6 +12,7 @@ from sqlalchemy import select
 from app.main import app
 from app.db import AiUsage, Memory, Scene, SessionLocal, User
 from app.worker import process_one
+from ids import seen
 
 
 def uid(key):
@@ -26,7 +27,7 @@ def drain():
 
 def date(client, login, venue="cafe", a="maya", b="arjun"):
     login(a)
-    r = client.post("/api/scenes", json={"partner_id": uid(b), "venue": venue})
+    r = client.post("/api/scenes", json={"partner_id": seen(uid(a), uid(b)), "venue": venue})
     assert r.status_code == 200, r.text
     sid = r.json()["id"]
     drain()
@@ -110,7 +111,7 @@ def correct(client, login, key="arjun"):
 def test_a_third_member_sees_only_anonymous_twins(client, login):
     done = date(client, login)  # Maya and Arjun, finished
     login("maya")
-    waiting = client.post("/api/scenes", json={"partner_id": uid("karan"), "venue": "walk"}).json()["id"]
+    waiting = client.post("/api/scenes", json={"partner_id": seen(uid("maya"), uid("karan")), "venue": "walk"}).json()["id"]
     login("sara")  # signed in, but on neither date
 
     island = client.get("/api/island").json()
@@ -127,7 +128,7 @@ def test_a_third_member_sees_only_anonymous_twins(client, login):
     assert client.get("/api/scenes/" + done).status_code == 404
 
     cards = client.get("/api/candidates").json()["candidates"]
-    assert uid("arjun") in {c["id"] for c in cards}
+    assert seen(uid("sara"), uid("arjun")) in {c["id"] for c in cards}
     for c in cards:
         assert c["anonymous"] and c["name"].startswith("Twin ")
     private(cards)
@@ -218,8 +219,8 @@ def test_both_need_operator_approval_and_an_adult_declaration(client, login, fie
         setattr(db.get(User, uid("arjun")), field, False)
         db.commit()
     login("maya")
-    assert uid("arjun") not in {c["id"] for c in client.get("/api/candidates").json()["candidates"]}
-    assert client.post("/api/scenes", json={"partner_id": uid("arjun"), "venue": "cafe"}).status_code == 409
+    assert seen(uid("maya"), uid("arjun")) not in {c["id"] for c in client.get("/api/candidates").json()["candidates"]}
+    assert client.post("/api/scenes", json={"partner_id": seen(uid("maya"), uid("arjun")), "venue": "cafe"}).status_code == 409
     login("arjun")
     blocked = client.get("/api/candidates").json()
     assert blocked["blocked"] and blocked["reason"]
@@ -228,7 +229,7 @@ def test_both_need_operator_approval_and_an_adult_declaration(client, login, fie
 
 def test_a_date_already_queued_does_not_run_once_approval_is_taken_away(client, login):
     login("maya")
-    sid = client.post("/api/scenes", json={"partner_id": uid("arjun"), "venue": "cafe"}).json()["id"]
+    sid = client.post("/api/scenes", json={"partner_id": seen(uid("maya"), uid("arjun")), "venue": "cafe"}).json()["id"]
     with SessionLocal() as db:
         db.get(User, uid("arjun")).verified = False
         db.commit()
@@ -317,7 +318,7 @@ def test_a_correction_cancels_a_pending_chat(client, login):
 def test_blocking_closes_the_chat(client, login):
     sid = date(client, login)
     open_chat(client, login, sid)
-    assert client.post("/api/blocks/" + uid("arjun")).status_code == 200
+    assert client.post("/api/blocks/" + seen(uid("maya"), uid("arjun"))).status_code == 200
     assert client.get("/api/scenes/" + sid).status_code == 404
     assert say(client, sid).status_code == 404
     login("arjun")

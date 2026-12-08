@@ -16,6 +16,7 @@ from .security import *
 from .domain import *
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .about import plain_name
+from . import handles
 from .studio import sharing_off, matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
@@ -59,6 +60,7 @@ async def lifespan(app):
             "The site will load. Dates and safety screening wait until those are set."
         )
     init_db()
+    handles.load()
     usage_log.info("%s service=web minds=%s", describe(), "on" if minds_enabled() else "off")
     flusher = asyncio.create_task(flush_usage_forever())
     yield
@@ -923,7 +925,7 @@ def candidates(request: Request, db: Session = Depends(get_db)):
         common = preview_resonance(own, facts)
         result.append(
             {
-                **anonymous_profile(p),
+                **anonymous_profile(p, u.id),
                 "preview": [m.content for m in facts[:2]],
                 "traits": len(facts),
                 "common": common,
@@ -1008,7 +1010,8 @@ def queue_scene(db, u, p, venue, waive=False):
 @app.post("/api/scenes")
 def start_scene(body: StartScene, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
-    sid, _ = queue_scene(db, u, db.get(User, body.partner_id), body.venue, body.waive)
+    partner = handles.resolve(u.id, body.partner_id)
+    sid, _ = queue_scene(db, u, db.get(User, partner) if partner else None, body.venue, body.waive)
     return {"id": sid}
 
 
@@ -1092,7 +1095,7 @@ def search(
             continue
         common = preview_resonance(own, facts)
         card = {
-            **anonymous_profile(p),
+            **anonymous_profile(p, u.id),
             "preview": [m.content for m in facts[:2]],
             "traits": len(facts),
             "common": common,
@@ -1154,7 +1157,7 @@ def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
                 continue  # this one can't be asked right now; the next may
             raise
         if new:
-            started.append({"id": sid, "partner": p.name})
+            started.append({"id": sid, "partner": twin_alias(p)})  # never their real name before both share
     return {
         "started": started,
         "message": (
@@ -1624,7 +1627,8 @@ def insights(request: Request, db: Session = Depends(get_db)):
 @app.post("/api/blocks/{target}")
 def block(target: str, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
-    if target == u.id or not db.get(User, target):
+    target = handles.resolve(u.id, target)
+    if not target or target == u.id or not db.get(User, target):
         raise HTTPException(404)
     if not db.scalar(select(Block.id).where(Block.owner == u.id, Block.target == target).limit(1)):
         db.add(Block(owner=u.id, target=target))
@@ -1641,9 +1645,10 @@ def block(target: str, request: Request, db: Session = Depends(get_db)):
 def report(body: ReportInput, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
     quota(db, "report:" + u.id, 10)
-    if not db.get(User, body.target_id) or body.target_id == u.id:
+    target = handles.resolve(u.id, body.target_id)
+    if not target or target == u.id or not db.get(User, target):
         raise HTTPException(404)
-    db.add(Report(owner=u.id, target=body.target_id, reason=body.reason))
+    db.add(Report(owner=u.id, target=target, reason=body.reason))
     log(db, u, "report")
     db.commit()
     return {"ok": True}
@@ -1692,8 +1697,8 @@ def _private_export(db, u):
             {"id": s.id, "type": s.venue, "status": s.status, "created": s.created, "your_twin_said": [l.get("text", "") for l in (s.output or {}).get("dialogue", []) if l.get("speaker_id") == u.id]}
             for s in db.scalars(select(Scene).where(or_(Scene.a == u.id, Scene.b == u.id)))
         ],
-        "blocked": [b.target for b in rows(Block, Block.owner)],
-        "reports_you_made": [{"about": r.target, "reason": r.reason, "created": r.created} for r in rows(Report, Report.owner)],
+        "blocked": [handles.seen_by(u.id, b.target) for b in rows(Block, Block.owner)],
+        "reports_you_made": [{"about": handles.seen_by(u.id, r.target), "reason": r.reason, "created": r.created} for r in rows(Report, Report.owner)],
     }
 
 

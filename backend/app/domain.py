@@ -11,6 +11,7 @@ from .about import violates, completion, plain_name
 from .date_types import ALIASES, DATE_TYPES, spot_for
 from .studio import cities_fit, guidance_text, matching_allowed, may_start_virtual, sharing_off, starter_done, why_click
 from .personality import shared_levels, style_hints
+from .handles import seen_by
 
 
 def scene_key(a, b, venue, a_version, b_version):
@@ -89,11 +90,11 @@ def twin_face(u):
     return {"kind": "illustrated", "spec": spec_for("", u.id)}
 
 
-def anonymous_profile(u):
+def anonymous_profile(u, viewer_id):
     """What another member sees before both owners agree to share: an illustrated twin, never a name, real face,
-    age or gender."""
+    age or gender. The id is the one this viewer alone sees for them."""
     return {
-        "id": u.id,
+        "id": seen_by(viewer_id, u.id),
         "anonymous": True,
         "name": twin_alias(u),
         "alias": twin_alias(u),
@@ -105,12 +106,13 @@ def anonymous_profile(u):
     }
 
 
-def public_profile(u, revealed=False):
-    """The limited profile: shown to the other person only after both chose to share it."""
+def public_profile(u, revealed=False, viewer_id=None):
+    """The limited profile: shown to the other person only after both chose to share it, under the id that viewer
+    sees for them. Without a viewer it is the member's own."""
     return {
         "face": face_view(u.face, revealed=revealed),
         "about": {k: v for k, v in (u.about or {}).items() if k not in PRIVATE_ABOUT},
-        "id": u.id,
+        "id": seen_by(viewer_id, u.id) if viewer_id else u.id,
         "anonymous": False,
         "alias": twin_alias(u),
         "hue": hue(u),
@@ -405,9 +407,24 @@ def private_transcript(dialogue, user, partner, revealed):
     for line in dialogue or []:
         line = dict(line)
         mine = line.get("speaker_id") == user.id
+        line["speaker_id"] = user.id if mine else seen_by(user.id, partner.id)
+        line["fact_ids"] = [f if mine else seen_by(user.id, f, "fact") for f in line.get("fact_ids") or []]
         line["speaker"] = "Your twin" if mine else (partner.name.split()[0] if revealed and partner.name else alias)
         line["text"] = _unname(line.get("text", ""), names, pseudonym(partner))
         out.append(line)
+    return out
+
+
+def shared_facts(evidence, user):
+    """What each twin said it knew, with the other person's ids made for this viewer."""
+    out = []
+    for e in evidence:
+        mine = e.get("owner_id") == user.id
+        out.append({
+            "id": e.get("id") if mine else seen_by(user.id, e.get("id"), "fact"),
+            "owner_id": user.id if mine else seen_by(user.id, e.get("owner_id")),
+            "content": e.get("content", ""),
+        })
     return out
 
 
@@ -438,6 +455,8 @@ def scene_data(db, s, user):
         output["assessment"] = recap(output["assessment"], user.id)
     if output.get("dialogue"):
         output["dialogue"] = private_transcript(output["dialogue"], user, partner, revealed)
+    if output.get("evidence"):
+        output["evidence"] = shared_facts(output["evidence"], user)
     return {
         "id": s.id,
         "venue": s.venue,
@@ -447,7 +466,7 @@ def scene_data(db, s, user):
         "outdated": changed,  # a correction made the recap out of date
         "introducible": introducible(s),
         "revealed": revealed,
-        "partner": public_profile(partner, revealed=True) if revealed else anonymous_profile(partner),
+        "partner": public_profile(partner, True, user.id) if revealed else anonymous_profile(partner, user.id),
         "incoming": s.a != user.id,
         "waived": bool(s.waived_by),
         "output": output,

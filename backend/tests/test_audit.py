@@ -20,6 +20,7 @@ from app.db import ConsentRecord, DirectMessage, Memory, MindLink, MindTask, Par
 from app.domain import actor_data, public_profile
 from app.mind_sync import enqueue, persona, process_outbox
 from test_minds import fake, hits, run  # noqa: F401  (fake is a fixture)
+from ids import seen
 
 REAL_DIALOGUE = ai.run_dialogue
 JPEG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0one").decode()
@@ -543,7 +544,7 @@ def test_a_large_upload_needs_a_member(client, login):
 
 def test_a_no_to_an_invitation_holds_for_a_while(client, login):
     with SessionLocal() as db:
-        arjun = person(db, "arjun").id
+        arjun = seen(person(db, "maya").id, person(db, "arjun").id)
         date(db, person(db, "maya"), person(db, "arjun"), "declined")
     login("maya")
     assert client.post("/api/scenes", json={"partner_id": arjun, "venue": "walk"}).status_code == 409
@@ -574,7 +575,7 @@ def test_old_sessions_counters_and_links_are_cleared(client, login):
 def test_only_people_who_confirmed_their_age_can_be_matched(client, login):
     with SessionLocal() as db:
         arjun = person(db, "arjun")
-        arjun.age_verified, other = False, arjun.id
+        arjun.age_verified, other = False, seen(person(db, "maya").id, arjun.id)
         db.commit()
     login("maya")
     assert other not in client.get("/api/candidates").text + client.get("/api/search").text
@@ -631,7 +632,7 @@ def test_blocking_twice_is_one_block(client, login):
 
     login("maya")
     with SessionLocal() as db:
-        other = person(db, "arjun").id
+        other = seen(person(db, "maya").id, person(db, "arjun").id)
     assert [client.post(f"/api/blocks/{other}").status_code for _ in range(2)] == [200, 200]
     with SessionLocal() as db:
         assert len(db.scalars(select(Block)).all()) == 1

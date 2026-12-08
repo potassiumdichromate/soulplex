@@ -3,6 +3,7 @@ from app.about import clean, facts, violates, signals
 from app.worker import process_one
 from sqlalchemy import select
 from app.db import SessionLocal, User
+from ids import seen, uid
 
 ABOUT = {
     "pronouns": "she", "height_cm": 166, "job": "a nurse", "languages": ["English", "Hindi"],
@@ -46,7 +47,7 @@ def test_about_endpoint_generates_traits_and_filters(client, login):
     mem = client.get("/api/memories").json()
     assert any(m["source_id"] == "about:diet" and m["status"] == "approved" for m in mem)
     with SessionLocal() as db:
-        daniel = db.scalar(select(User.id).where(User.name == "Daniel"))
+        daniel = seen(uid("maya"), db.scalar(select(User.id).where(User.name == "Daniel")))
     ids = lambda: [c["id"] for c in client.get("/api/candidates").json()["candidates"]]  # cards are anonymous twins
     assert daniel not in ids()  # Daniel smokes sometimes
     # Saving again replaces, not duplicates, the generated traits.
@@ -94,7 +95,7 @@ def test_profile_signals_reach_resonance(client, login):
     login("maya")
     client.put("/api/about", json={**ABOUT, "family_plans": "want"})
     with SessionLocal() as db:
-        karan_id = db.scalar(select(User.id).where(User.name == "Karan"))
+        karan_id = seen(uid("maya"), db.scalar(select(User.id).where(User.name == "Karan")))
     karan = next(c for c in client.get("/api/candidates").json()["candidates"] if c["id"] == karan_id)
     assert karan["anonymous"] and "about" not in karan and "dealbreakers" not in str(karan)  # About comes after consent
     sid = client.post("/api/scenes", json={"partner_id": karan["id"]}).json()["id"]

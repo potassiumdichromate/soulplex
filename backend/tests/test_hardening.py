@@ -11,6 +11,7 @@ from app.db import SessionLocal, User, Scene, Participation, Quota
 from app.security import check_password, hash_password
 from app.worker import process_one
 from test_flows import REG
+from ids import real, uid
 
 
 def live_for_test(monkeypatch):
@@ -178,14 +179,14 @@ def test_unique_scene_snapshot_and_failed_retry(client, login):
             db.commit()
         db.rollback()
     with SessionLocal() as db:
-        partner_user = db.get(User, partner["id"])
+        partner_user = db.get(User, real(uid("maya"), partner["id"]))
         partner_user.discovery = False
         db.commit()
     asyncio.run(process_one())
     with SessionLocal() as db:
         assert db.get(Scene, first).status == "failed"
         assert db.get(Scene, first).dedupe_key is None
-        db.get(User, partner["id"]).discovery = True
+        db.get(User, real(uid("maya"), partner["id"])).discovery = True
         db.commit()
     second = client.post("/api/scenes", json={"partner_id": partner["id"]}).json()["id"]
     assert second != first

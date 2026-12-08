@@ -1,5 +1,6 @@
 import asyncio, base64
 from app.worker import process_one
+from ids import seen, uid
 
 IMG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0real-photo").decode()
 SOFT = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0soft-photo").decode()
@@ -28,7 +29,7 @@ def test_photo_is_hidden_until_mutual(client, login):
         json={"kind": "photo", "photo": IMG, "public": SOFT, "style": "dreamy", "reveal": "mutual"},
     )
     assert r.status_code == 200 and r.json()["face"]["photo"] == IMG
-    arjun_id = r.json()["id"]
+    arjun_id = seen(uid("maya"), r.json()["id"])
     login("maya")
     c = next(x for x in client.get("/api/candidates").json()["candidates"] if x["id"] == arjun_id)
     assert c["face"]["kind"] == "illustrated" and IMG not in str(c) and SOFT not in str(c)  # a drawn twin, not even the soft photo

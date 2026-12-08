@@ -2,6 +2,7 @@ import asyncio
 from sqlalchemy import select
 from app.db import SessionLocal, User, Memory, Scene, Message, AuthSession
 from app.worker import process_one
+from ids import real, seen, uid
 
 REG = {
     "name": "Sam",
@@ -23,8 +24,9 @@ REG = {
 def names(client):
     """Real first names of everyone in Discover. Cards are anonymous twins, so the names come from the database."""
     ids = names_ids(client)
+    viewer = client.get("/api/me").json()["user"]["id"]
     with SessionLocal() as db:
-        return [db.get(User, i).name for i in ids]
+        return [db.get(User, real(viewer, i)).name for i in ids]
 
 
 def names_ids(client):
@@ -218,9 +220,10 @@ def test_block_revokes_contact_and_discovery(client, login):
     contribute(client, sid)
     login("arjun")
     contribute(client, sid)
-    assert client.post("/api/blocks/" + maya["id"]).status_code == 200
+    maya_seen = seen(uid("arjun"), maya["id"])
+    assert client.post("/api/blocks/" + maya_seen).status_code == 200
     assert client.get("/api/scenes/" + sid).status_code == 404
-    assert maya["id"] not in names_ids(client)
+    assert maya_seen not in names_ids(client)
     login("maya")
     assert client.get("/api/scenes/" + sid).status_code == 404
 
@@ -230,7 +233,7 @@ def test_worker_rechecks_consent_before_running(client, login):
     p = client.get("/api/candidates").json()["candidates"][0]
     sid = client.post("/api/scenes", json={"partner_id": p["id"]}).json()["id"]
     with SessionLocal() as db:
-        u = db.get(User, p["id"])
+        u = db.get(User, real(uid("maya"), p["id"]))
         u.discovery = False
         db.commit()
     asyncio.run(process_one())
