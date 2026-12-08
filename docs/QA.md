@@ -1,5 +1,55 @@
 # Quality and verification record
 
+## Beta hardening · 8 December 2026
+
+The client's list before outside users: close the security, privacy and AI-spending gaps; all tests on PostgreSQL 17;
+backups, monitoring and privacy checked; the full journey proven live. This section records what was done and tested
+here, and what only a live run can prove. The output of every run is in [QA_TEST_LOG.txt](QA_TEST_LOG.txt).
+
+### What changed
+
+| Gap | Fix | Tests |
+|---|---|---|
+| Someone with only an operator's password could lock the operator out by guessing codes | Five tries per session; unknown browsers share twenty a day and set off an alert; a browser that passed is remembered for 90 days and keeps working | `test_operator_mfa.py` |
+| Operator authenticator keys were stored as plain text | Encrypted with `MINDS_TOKEN_KEYS`; old keys are encrypted on the next good code; production refuses to store one without the key | `test_operator_mfa.py` |
+| Nothing capped Hello Minds dates on Soulplex's own account | `MINDS_DAILY_DATE_LIMIT` (100). Past it the model speaks for both, or the date waits for tomorrow. Shown on the Operator page | `test_minds_allowance.py` |
+| A twin could say a real name, workplace or social handle on an anonymous date | Every line is checked for those as well as contact details; the twin is told only the kind of work | `test_identifying.py` |
+| A restored backup brought deleted accounts back | Deletions leave an anonymous fingerprint; `deletions-export` and `deletions-apply` around a restore | `test_backup_deletion.py`, `scripts/backup_drill.sh` |
+| Operator setup could start from the browser; no worker monitoring; alerts | Pushed earlier on 8 December (see the commits before 5646371) | `test_operator_mfa.py`, `test_alerts.py`, `test_concurrency.py` |
+
+New documents: [PRIVACY_REVIEW.md](PRIVACY_REVIEW.md) (data, processors, retention, deletion, and what advisers must
+sign off), [LIVE_TEST_SCRIPT.md](LIVE_TEST_SCRIPT.md) (26 live steps with an evidence sheet), and "Restoring a
+backup" in [DEPLOYMENT.md](DEPLOYMENT.md).
+
+### Automated tests
+
+| Run | Result |
+|---|---|
+| Backend, whole suite, SQLite (Python 3.12) | **548 passed, 0 failed**, 1 skipped (a PostgreSQL-only test) |
+| Backend, whole suite, PostgreSQL 18 (local throwaway server) | **549 passed, 0 failed** |
+| Backend, whole suite, PostgreSQL 17.12 (GitHub Actions) | Passed for the code pushed up to 929e6b8. **Runs again for these commits when they are pushed.** |
+| Backup restore drill, PostgreSQL 18 (local) | **Passed.** The deleted member came back with 19 memories in the restored copy and was deleted again; users and memories then matched the live database (18 and 259) |
+| Backup restore drill, PostgreSQL 17 (GitHub Actions) | Added to CI; **runs when pushed** |
+| Website: TypeScript and production build | Passed |
+
+The first full run on both databases had one failure, the same test on each:
+`test_minds_connect::test_a_mind_on_a_members_account_is_not_told_who_the_other_person_is`. Its fake Mind said "I am
+Arjun", which the new name check now refuses, so the date could not finish. The protection was working. The test was
+rewritten as two (commit efdec6c), and both suites were run again in full. The results above are from that second
+run.
+
+### Seen in the browser (demo build, 1280 × 800)
+
+- Operator page, Pilot numbers: "Hello Minds dates today · 0 of 100".
+- Profile editor: the hint under Job title.
+
+### Not verified here (needs the live service)
+
+Everything in [LIVE_TEST_SCRIPT.md](LIVE_TEST_SCRIPT.md): real accounts and email, live Hello Minds dates, Minds
+Connect, physical iPhone and Android phones, the worker alert reaching a real channel, one restore of a real Render
+backup, and Render's logs. The legal items in section 7 of [PRIVACY_REVIEW.md](PRIVACY_REVIEW.md) need the owner and
+advisers.
+
 ## Free pilot v1 · 3 December 2026
 
 What changed is in [PILOT_V1.md](PILOT_V1.md). The full output of every run below is in [QA_TEST_LOG.txt](QA_TEST_LOG.txt).

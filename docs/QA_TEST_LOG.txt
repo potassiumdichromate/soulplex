@@ -1,3 +1,82 @@
+Soulplex beta hardening: final test log, 8 December 2026
+See docs/QA.md for what each run covers and what was not verified. Times are UTC; the second line of each run is the commit.
+
+====================================================================================================
+Backend, whole suite, SQLite (Python 3.12), commit efdec6c
+====================================================================================================
+2026-12-08T18:24:56Z
+efdec6c
+.............................................                            [100%]
+============================== warnings summary ===============================
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+  <venv>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+548 passed, 1 skipped, 1 warning in 2679.45s (0:44:39)
+2026-12-08T19:09:39Z
+
+====================================================================================================
+Backend, whole suite, PostgreSQL 18 (local throwaway server), commit efdec6c
+====================================================================================================
+2026-12-08T18:24:59Z
+efdec6c
+PostgreSQL 18.1 on x86_64-windows, compiled by msvc-19.44.35219, 64-bit
+.............................................                            [100%]
+============================== warnings summary ===============================
+<venv>\Lib\site-packages\fastapi\testclient.py:1
+  <venv>\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+549 passed, 1 warning in 2799.44s (0:46:39)
+2026-12-08T19:11:42Z
+
+====================================================================================================
+Backup restore drill: scripts/backup_drill.sh on PostgreSQL 18, commit e7356b9
+====================================================================================================
+PostgreSQL 18.1 on x86_64-windows, compiled by msvc-19.44.35219, 64-bit
+
+== 17:35:06 1. A live database with members
+users=19 memories=278 member=1dd64818...
+
+== 17:35:13 2. Backup (pg_dump, custom format)
+71742 bytes
+
+== 17:35:13 3. The member deletes their account after the backup (the same erasure the API runs)
+live: member rows=0 memories=0
+
+== 17:35:15 4. Before restoring: save the deletion list from the live database
+fingerprints=1 (hashes only: 5c1a573ef004fe95...)
+
+== 17:35:16 5. Restore the older backup into a new database (pg_restore)
+restored: member rows=1 memories=19  <- came back with the backup
+
+== 17:35:17 6. Delete the deleted accounts again on the restored database
+Deleted again: 1 account(s) from a list of 1.
+
+== 17:35:19 7. Check
+restored: member rows=0 memories=0 dates=0
+users live=18 restored=18
+memories live=259 restored=259
+fingerprint carried: 1
+
+DRILL PASSED
+
+====================================================================================================
+First full run, before efdec6c (one failure on each database, explained in docs/QA.md)
+====================================================================================================
+2026-12-08T17:37:44Z
+FAILED tests/test_minds_connect.py::test_a_mind_on_a_members_account_is_not_told_who_the_other_person_is
+1 failed, 546 passed, 1 skipped, 1 warning in 2196.01s (0:36:36)
+2026-12-08T18:14:22Z
+2026-12-08T17:37:46Z
+PostgreSQL 18.1 on x86_64-windows, compiled by msvc-19.44.35219, 64-bit
+FAILED tests/test_minds_connect.py::test_a_mind_on_a_members_account_is_not_told_who_the_other_person_is
+1 failed, 547 passed, 1 warning in 2253.92s (0:37:33)
+2026-12-08T18:15:24Z
+
+
 Soulplex free pilot v1: final test log, 3 December 2026
 See docs/QA.md for what each run covers and what was not verified.
 
