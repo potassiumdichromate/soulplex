@@ -147,6 +147,9 @@ def prune(db):
     from . import mfa
 
     mfa.prune(db)
+    from . import erasure
+
+    erasure.prune(db)
     for day in range(today - 40, today - 1):
         db.execute(delete(Quota).where(Quota.key.like(f"%:{day}")))
     db.execute(delete(MindTask).where(MindTask.status == "done", MindTask.updated < time.time() - 30 * 86400))

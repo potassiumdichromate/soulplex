@@ -8,7 +8,8 @@ from .db import init_db, SessionLocal, User, Invite
 from .security import digest
 
 p = argparse.ArgumentParser()
-p.add_argument("command", choices=["init", "promote", "invite", "minds-check"])
+p.add_argument("command", choices=["init", "promote", "invite", "minds-check", "deletions-export", "deletions-apply"])
+p.add_argument("file", nargs="?", help="deletions-apply: the list deletions-export wrote")
 p.add_argument("--email", help="promote: the operator's account. minds-check: also test this connected member's sign-in")
 p.add_argument("--mind", help="minds-check: also send one message to this Mind and wait for its reply (uses Cognition)")
 p.add_argument("--count", type=int, default=1)
@@ -34,6 +35,24 @@ elif args.command == "invite":
             db.add(Invite(token=digest(raw), expires=time.time() + args.days * 86400))
             print(raw)
         db.commit()
+elif args.command == "deletions-export":
+    # Accounts deleted recently, as fingerprints only. Run on the live database before restoring a backup.
+    from .erasure import export_lines
+
+    with SessionLocal() as db:
+        print("\n".join(export_lines(db)))
+elif args.command == "deletions-apply":
+    # On the restored database: delete again every account the list names.
+    from .erasure import apply_lines
+
+    if not args.file:
+        raise SystemExit("Give the file deletions-export wrote.")
+    with open(args.file, encoding="utf-8") as f:
+        lines = f.read().splitlines()
+    with SessionLocal() as db:
+        found = apply_lines(db, lines)
+        db.commit()
+    print(f"Deleted again: {found} account(s) from a list of {len([x for x in lines if x.strip()])}.")
 elif args.command == "minds-check":
     from .minds_check import main
 

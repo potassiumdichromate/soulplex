@@ -260,7 +260,7 @@ This list describes concrete missing operational work, not completed features:
 - Choose and test an adult age/identity process and documented escalation routes. Self-reported age and the manual checkbox are not verification technology.
 - Review the actual business, privacy/consent terms, processor agreements (including Hello Minds as an external processor), sensitive-data handling, cross-border flows and launch permissions for each chosen location with qualified local advisers. This package makes no jurisdictional compliance claim.
 - Specify incident response, report-review hours, member support, appeal handling and moderation testing across languages and identities. Wire a real support destination before advertising live service.
-- Configure encrypted storage/backups, restore tests, retention expiry, deletion after backup restore, and restrictions on raw chat access. Decide abuse-report retention before collecting real reports.
+- Configure encrypted storage/backups, run the restore drill ("Restoring a backup" below), set `BACKUP_RETENTION_DAYS`, and restrict raw chat access. Decide abuse-report retention before collecting real reports.
 - Migrations run on API start. Before applying one to an existing database, stop old workers, back up the database, and test the upgrade on a restored copy. The v1 to v2 step makes existing accounts email-unverified, so they must request a verification link. The PostgreSQL upgrade path has not been run in this environment.
 - Validate PostgreSQL behavior, reverse proxy, TLS/cookies, worker timeout recovery, concurrent writes, load, browser accessibility and mobile hardware. Test deployment from a clean host.
 - Audit contact hiding during concurrent memory edits/blocks. Application checks cover ordinary flows; an independent security/concurrency review is required before public scale.
@@ -292,9 +292,32 @@ This list describes concrete missing operational work, not completed features:
 | No candidates | Same local city and intention, reciprocal age/gender, operator approval, discovery opt-in and shareable memory on both sides. |
 | 429 | Daily pilot quota or auth throttle reached; inspect aggregate usage without logging private content. |
 
-The health endpoint checks the API, the database and the Hello Minds circuit state, not model availability or worker liveness. Add worker heartbeat/backlog monitoring before real operations. Expired sessions are denied but need scheduled row cleanup. Quota rows are date-partitioned keys and should also be pruned under your retention policy.
+The health endpoint checks the API, the database, the Hello Minds circuit and the worker heartbeat, not model availability. The worker removes expired sessions, links and old daily counters every hour.
 
-Back up before release. Keep previous image and compatible database backup for rollback. Stop writes and workers when restoring; reapply deletion requests made after the restored snapshot. Never promise instant deletion from backups unless implemented and tested.
+Back up before release. Keep the previous image and a compatible database backup for rollback.
+
+### Restoring a backup
+
+A backup taken before someone deleted their account still holds that account. Each deletion leaves a fingerprint in
+the database (a hash of the account's internal id, nothing that names anyone), kept for `BACKUP_RETENTION_DAYS` (35
+by default). Set it to at least the age of the oldest backup you could restore. To restore:
+
+1. **Save the deletion list from the live database first.** In the web service's Shell:
+   `python -m app.cli deletions-export > /tmp/deletions.txt`, then copy the file somewhere safe (print it with `cat`
+   and paste it into a local file; it holds only hashes).
+2. **Stop writes.** Suspend the worker, then the web service (Render: each service, Settings, Suspend).
+3. **Restore.** Render: Dashboard, `soulplex-db`, Recovery. Restore to a point in time, or from an export, into a
+   **new** database. Never overwrite the live one until the new one is checked. With Docker Compose: `pg_restore
+   --clean --no-owner -d <database> <dump file>`.
+4. **Point both services at the restored database** (`DATABASE_URL` on the web service and the worker), and resume
+   only the web service.
+5. **Delete the deleted accounts again.** In the web service's Shell, put the file from step 1 back (for example with
+   `cat > /tmp/deletions.txt` and a paste), then run `python -m app.cli deletions-apply /tmp/deletions.txt`. It prints
+   `Deleted again: N account(s) from a list of M.` N is how many came back with the backup.
+6. **Check, then resume the worker.** `/api/health` shows the database `ok`. Sign in as an operator and as a test
+   member. Then resume the worker.
+
+Do this once as a drill before outside users join, on a copy, and keep the times and counts as evidence.
 
 ## Phone web app (/app)
 

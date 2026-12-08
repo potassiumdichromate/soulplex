@@ -26,7 +26,7 @@ from .minds import (
 )
 from . import minds as minds_client
 from .minds_connect import may_host, usable_mind
-from .mind_sync import enqueue as enqueue_mind, pair_payload, retire as retire_mind
+from .mind_sync import enqueue as enqueue_mind, pair_payload
 from .studio import cities_fit, external_allowed, reach
 from .places import valid_city
 from .auth_flow import mail_ready, issue_token, consume_token, send_auth_email
@@ -1778,31 +1778,9 @@ def delete_account(
     u = me(request, db, True)
     if not check_password(body.password, u.password):
         raise HTTPException(401, "Password is incorrect.")
-    retire_mind(db, u)
-    ids = list(
-        db.scalars(select(Scene.id).where(or_(Scene.a == u.id, Scene.b == u.id)))
-    )
-    db.execute(delete(DirectMessage).where(DirectMessage.scene_id.in_(ids)))
-    db.execute(delete(Participation).where(Participation.scene_id.in_(ids)))
-    db.execute(delete(Scene).where(Scene.id.in_(ids)))
-    from .db import CalibrationRun, ConsentRecord, DeletionRequest, StudioAnswer
+    from . import erasure
 
-    from .db import MindLink, PersonalityProfile, PersonalityResponse, TwinCalibration
-
-    for cls in (
-        Message, Memory, AuthSession, AuthToken, Event, StudioAnswer, ConsentRecord, CalibrationRun,
-        PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink,
-    ):
-        db.execute(delete(cls).where(cls.user_id == u.id))
-    db.execute(delete(DeletionRequest).where(DeletionRequest.user_id == u.id))
-    db.execute(delete(Block).where(or_(Block.owner == u.id, Block.target == u.id)))
-    # Reports about this person stay, for the safety of everyone they met: deleting an account must not erase them.
-    db.execute(update(Report).where(Report.owner == u.id).values(owner="deleted"))
-    from .db import MindTask
-
-    db.execute(delete(MindTask).where(MindTask.user_id == u.id, MindTask.kind.not_in(("retire", "unlink_pair", "disconnect"))))
-    db.execute(update(Invite).where(Invite.used_by == u.id).values(used_by="deleted"))
-    db.delete(u)
+    erasure.erase(db, u)  # also leaves the fingerprint that keeps it deleted after a backup is restored
     db.commit()
     response.delete_cookie("soulplex_session")
     return {"ok": True}
