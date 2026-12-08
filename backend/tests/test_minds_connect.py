@@ -611,11 +611,29 @@ def test_the_permission_is_off_until_chosen_and_can_be_taken_back(client, couple
 
 def test_a_mind_on_a_members_account_is_not_told_who_the_other_person_is(client, couple, monkeypatch):
     grant(client, allow_partner_minds=True)
-    couple.reply_for = lambda alias, text: "Lovely to meet you, I am Arjun and you are Maya." if alias.startswith("date-") else "ok"
+    couple.reply_for = lambda alias, text: "Lovely to meet you, I could talk about bookshops all day." if alias.startswith("date-") else "ok"
     finish(couple.sid)
     prompts = spoken(couple)
     assert len(prompts) == 4 and not [p for p in prompts if "Arjun" in p]
-    assert "The other person: " in prompts[-1] and "Maya" in prompts[-1]
+    assert "The other person: " in prompts[-1]
+
+
+def test_a_mind_that_says_a_real_name_never_gets_it_onto_the_date(client, couple):
+    grant(client, allow_partner_minds=True)
+    couple.reply_for = lambda alias, text: "Lovely to meet you, I am Arjun and you are Maya." if alias.startswith("date-") else "ok"
+
+    async def model(venue, a, b, scene_id=""):
+        if a["mind_id"]:
+            return await REAL_DIALOGUE(venue, a, b, scene_id)
+        from provider_stub import run_dialogue
+
+        return await run_dialogue(venue, a, b, scene_id)
+
+    worker.run_dialogue = model
+    s = finish(couple.sid)
+    assert not [p for p in spoken(couple) if "Arjun" in p]  # refused, so never passed to Maya's own Mind
+    assert s.status == "completed" and s.output["engine"] == "model"
+    assert "I am Arjun" not in str(s.output)
 
 
 def test_names_are_removed_as_words_only():
