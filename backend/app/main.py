@@ -1844,15 +1844,29 @@ def two_step_verify(body: TwoStepCode, request: Request, db: Session = Depends(g
     from . import mfa
 
     u, session = operator(request, db, True)
-    quota(db, "mfa:" + u.id, 10)  # ten tries a day, right or wrong
+    known = mfa.known_browser(db, u.id, request.cookies.get(mfa.DEVICE_COOKIE, ""))
+    try:
+        quota(db, "mfa_session:" + session.token, mfa.TRIES_PER_SESSION)
+        if not known:
+            quota(db, "mfa_new_browsers:" + u.id, mfa.TRIES_FROM_NEW_BROWSERS)
+    except HTTPException:
+        db.commit()
+        if not known:
+            alerts.note("admin_code_guessing", "tries from unknown browsers used up for today")
+        raise HTTPException(429, "Too many tries. Sign out and in again, or try again tomorrow from a browser you've used before.")
     first = not mfa.enrolled(db, u.id)
     if not mfa.confirm(db, u, session.token, body.code):
         log(db, u, "two_step_failed")
         db.commit()
         raise HTTPException(401, "That code didn't work. Use the newest one from your authenticator app.")
     log(db, u, "two_step_enrolled" if first else "two_step_passed")
+    token = None if known else mfa.remember_browser(db, u.id)
     db.commit()
-    return {"ok": True}
+    response = JSONResponse({"ok": True})
+    if token:
+        response.set_cookie(mfa.DEVICE_COOKIE, token, httponly=True, secure=PRODUCTION, samesite="strict",
+                            max_age=mfa.DEVICE_DAYS * 86400, path="/api/admin")
+    return response
 
 
 @app.get("/api/admin")

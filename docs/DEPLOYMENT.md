@@ -198,7 +198,7 @@ The existing account becomes an operator. Sign out and back in. Admin creation i
 python -m app.mfa setup your-operator@example.com
 ```
 
-Then sign in on the site and type the code the app shows; that first code confirms the key. The browser can't start a setup, so someone who learns an operator's password can't enrol their own phone. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once, and an operator gets ten tries a day. Lost the phone? Reset it on the server, which also signs that operator out everywhere, then run setup again:
+Then sign in on the site and type the code the app shows; that first code confirms the key. The browser can't start a setup, so someone who learns an operator's password can't enrol their own phone. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once. Each session gets five tries a day; browsers that have never passed the check share twenty a day per operator, and using those up sends an alert (`admin_code_guessing`). A browser that has passed the check is remembered for 90 days and keeps working even then, so someone with the password can neither guess the code nor lock the operator out. Lost the phone? Reset it on the server, which also signs that operator out everywhere, then run setup again:
 
 ```
 python -m app.mfa reset your-operator@example.com

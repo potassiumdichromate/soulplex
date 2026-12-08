@@ -80,14 +80,61 @@ def test_members_cant_reach_any_of_it(client):
     assert client.get("/api/admin").status_code == 403
 
 
+def wrong_code(secret):
+    good = {code(secret, d) for d in (-1, 0, 1)}
+    return next(c for c in (f"{n:06d}" for n in range(1000)) if c not in good)
+
+
 def test_guessing_codes_stops_quickly(client):
     sign_in(client, "operator")
     secret = server_setup()
-    good = {code(secret, d) for d in (-1, 0, 1)}
-    wrong = next(c for c in (f"{n:06d}" for n in range(1000)) if c not in good)
-    statuses = [client.post("/api/admin/mfa/verify", json={"code": wrong}).status_code for _ in range(12)]
-    assert statuses[0] == 401 and statuses[-1] == 429
-    assert client.post("/api/admin/mfa/verify", json={"code": code(secret)}).status_code == 429  # even a right one, today
+    statuses = [client.post("/api/admin/mfa/verify", json={"code": wrong_code(secret)}).status_code for _ in range(6)]
+    assert statuses == [401] * 5 + [429]  # five tries a session
+    assert client.post("/api/admin/mfa/verify", json={"code": code(secret)}).status_code == 429  # even a right one
+
+
+def test_a_stranger_with_the_password_can_neither_guess_nor_lock_the_operator_out(client, monkeypatch):
+    from app import alerts, mfa
+
+    alerted = []
+    monkeypatch.setattr(alerts, "alert", lambda kind, detail="", count=1, wait=False: alerted.append(kind) or True)
+    # The operator proves themselves once on their own browser, which is then known.
+    sign_in(client, "operator")
+    secret = server_setup()
+    assert client.post("/api/admin/mfa/verify", json={"code": code(secret)}).status_code == 200
+    own = client.cookies.get(mfa.DEVICE_COOKIE)
+    assert own
+    # A stranger signs in again and again from browsers that aren't known: 20 tries a day across all of them.
+    tries = []
+    for _ in range(5):
+        client.cookies.clear()
+        sign_in(client, "operator")
+        tries += [client.post("/api/admin/mfa/verify", json={"code": wrong_code(secret)}).status_code for _ in range(5)]
+    # The operator's own first proof came from a browser not yet known, so it used one of the twenty.
+    assert tries.count(401) == mfa.TRIES_FROM_NEW_BROWSERS - 1 and tries[-1] == 429
+    assert "admin_code_guessing" in alerted
+    # The operator, on their own browser, still gets in, with the code of the next step.
+    client.cookies.clear()
+    sign_in(client, "operator")
+    client.cookies.set(mfa.DEVICE_COOKIE, own, path="/api/admin")
+    assert client.post("/api/admin/mfa/verify", json={"code": code(secret, 1)}).status_code == 200
+    assert client.get("/api/admin").status_code == 200
+
+
+def test_a_known_browser_belongs_to_one_operator_and_ends_with_a_reset(client):
+    from app import mfa
+
+    with SessionLocal() as db:
+        operator = db.scalar(select(User).where(User.email == "operator@demo.soulplex.local"))
+        maya = db.scalar(select(User).where(User.email == "maya@demo.soulplex.local"))
+        token = mfa.remember_browser(db, operator.id)
+        db.commit()
+        assert mfa.known_browser(db, operator.id, token)
+        assert not mfa.known_browser(db, maya.id, token)
+        assert not mfa.known_browser(db, operator.id, "made-up")
+        mfa.reset(db, operator.id)
+        db.commit()
+        assert not mfa.known_browser(db, operator.id, token)
 
 
 def test_a_reset_on_the_server_starts_over_and_signs_out(client):

@@ -5,6 +5,12 @@ isn't enough. After signing in, an operator proves they hold their authenticator
 RFC 6238, the kind Google Authenticator, 1Password and Authy make) before any operator page opens. The proof
 belongs to that one browser session and lasts 12 hours. A code works once.
 
+Wrong guesses are slowed down without letting a stranger lock the operator out. A browser that has passed the check
+before carries a "known browser" cookie for 90 days. Each session gets five tries a day. Browsers that aren't known share
+twenty tries a day per operator, and running out of those sends an alert; the operator's own known browser keeps
+working through it. So whoever has the password can neither guess a code (at most 20 tries against 1 in 333,000) nor
+lock the operator out.
+
 Setting it up is done on the server, like making someone an operator: `python -m app.mfa setup operator@example.com`
 prints the key to add to the app, and the first code typed in the browser confirms it. The browser can't start a
 setup: otherwise whoever learned an operator's password first could enrol their own phone. Starting over (a lost
@@ -24,6 +30,10 @@ from .db import Setting
 STEP = 30
 DIGITS = 6
 VALID_FOR = 12 * 3600
+DEVICE_COOKIE = "soulplex_known_browser"
+DEVICE_DAYS = 90
+TRIES_PER_SESSION = 5
+TRIES_FROM_NEW_BROWSERS = 20
 ISSUER = "Soulplex"
 
 
@@ -105,12 +115,35 @@ def forget_session(db, session_digest):
     db.execute(delete(Setting).where(Setting.key == "mfa_session:" + session_digest))
 
 
+def _device_key(token):
+    return "mfa_device:" + hashlib.sha256(token.encode()).hexdigest()
+
+
+def remember_browser(db, user_id):
+    """A new known-browser token for the cookie. Only its digest is stored."""
+    token = secrets.token_urlsafe(32)
+    _set(db, _device_key(token), f"{user_id}|{time.time() + DEVICE_DAYS * 86400}")
+    return token
+
+
+def known_browser(db, user_id, token):
+    if not token or len(token) > 100:
+        return False
+    owner, _, until = (_get(db, _device_key(token)) or "").partition("|")
+    try:
+        return hmac.compare_digest(owner, user_id) and float(until) > time.time()
+    except ValueError:
+        return False
+
+
 def prune(db):
-    """Proofs whose 12 hours are over."""
+    """Proofs whose 12 hours are over, and known browsers whose 90 days are."""
     now = time.time()
-    for key, until in db.execute(select(Setting.key, Setting.value).where(Setting.key.like("mfa_session:%"))).all():
+    rows = db.execute(select(Setting.key, Setting.value).where(
+        Setting.key.like("mfa_session:%") | Setting.key.like("mfa_device:%"))).all()
+    for key, value in rows:
         try:
-            gone = float(until) <= now
+            gone = float(value.rpartition("|")[2]) <= now
         except ValueError:
             gone = True
         if gone:
@@ -124,6 +157,7 @@ def reset(db, user_id):
 
     for prefix in ("totp:", "totp_pending:", "totp_last:"):
         db.execute(delete(Setting).where(Setting.key == prefix + user_id))
+    db.execute(delete(Setting).where(Setting.key.like("mfa_device:%"), Setting.value.like(user_id + "|%")))
     db.execute(delete(AuthSession).where(AuthSession.user_id == user_id))
 
 
