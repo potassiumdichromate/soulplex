@@ -2,8 +2,16 @@ import asyncio, base64
 from app.worker import process_one
 from ids import seen, uid
 
-IMG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0real-photo").decode()
-SOFT = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0soft-photo").decode()
+
+def jpeg(data):
+    """The smallest well-formed JPEG: start, JFIF, a scan holding `data`, end."""
+    app0 = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00"
+    sos = b"\xff\xda\x00\x08\x01\x01\x00\x00\x3f\x00"
+    return "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8" + app0 + sos + data + b"\xff\xd9").decode()
+
+
+IMG = jpeg(b"real-photo")
+SOFT = jpeg(b"soft-photo")
 
 
 def test_seed_people_have_faces(client, login):

@@ -23,8 +23,10 @@ from test_minds import fake, hits, run  # noqa: F401  (fake is a fixture)
 from ids import seen
 
 REAL_DIALOGUE = ai.run_dialogue
-JPEG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0one").decode()
-SOFT = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8\xff\xe0two").decode()
+# The smallest well-formed JPEGs: start, JFIF, a scan, end.
+_SCAN = b"\xff\xe0\x00\x10JFIF\x00\x01\x01\x00\x00\x01\x00\x01\x00\x00\xff\xda\x00\x08\x01\x01\x00\x00\x3f\x00"
+JPEG = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8" + _SCAN + b"one\xff\xd9").decode()
+SOFT = "data:image/jpeg;base64," + base64.b64encode(b"\xff\xd8" + _SCAN + b"two\xff\xd9").decode()
 PROFILE = {"name": "Maya", "age": 29, "city": "Dubai", "gender": "woman", "seeking": ["man"], "age_min": 21, "age_max": 60, "intent": "relationship"}
 
 

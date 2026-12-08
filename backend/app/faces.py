@@ -43,21 +43,98 @@ def clean_spec(spec):
     return out
 
 
+class BadImage(ValueError):
+    pass
+
+
+# JPEG markers kept: the frame and tables, JFIF (APP0), the colour profile (APP2) and Adobe's colour marker (APP14).
+# Everything else before the image data goes: Exif and XMP (APP1, where cameras put GPS, time and serial numbers),
+# IPTC (APP13), maker notes and comments.
+_JPEG_DROP = {0xE1, 0xE3, 0xE4, 0xE5, 0xE6, 0xE7, 0xE8, 0xE9, 0xEA, 0xEB, 0xEC, 0xED, 0xEF, 0xFE}
+# PNG chunks kept: what it takes to draw the picture. Text, Exif and time chunks go.
+_PNG_KEEP = {b"IHDR", b"PLTE", b"IDAT", b"IEND", b"tRNS", b"gAMA", b"cHRM", b"sRGB", b"iCCP", b"sBIT", b"bKGD", b"pHYs"}
+
+
+def _jpeg(raw):
+    out, i = bytearray(raw[:2]), 2
+    while True:
+        if i + 4 > len(raw) or raw[i] != 0xFF:
+            raise BadImage
+        marker = raw[i + 1]
+        if marker == 0xFF:  # fill byte
+            i += 1
+            continue
+        if marker == 0xD9:  # end, with no image data
+            raise BadImage
+        size = int.from_bytes(raw[i + 2:i + 4], "big")
+        if size < 2 or i + 2 + size > len(raw):
+            raise BadImage
+        if marker == 0xDA:  # start of scan: the image itself, kept as it is
+            return bytes(out + raw[i:])
+        if marker not in _JPEG_DROP:
+            out += raw[i:i + 2 + size]
+        i += 2 + size
+
+
+def _png(raw):
+    out, i = bytearray(raw[:8]), 8
+    while i + 12 <= len(raw):
+        size = int.from_bytes(raw[i:i + 4], "big")
+        kind = raw[i + 4:i + 8]
+        end = i + 12 + size
+        if end > len(raw):
+            raise BadImage
+        if kind in _PNG_KEEP:
+            out += raw[i:end]
+        i = end
+        if kind == b"IEND":
+            return bytes(out)
+    raise BadImage
+
+
+def _webp(raw):
+    if int.from_bytes(raw[4:8], "little") + 8 > len(raw):
+        raise BadImage
+    chunks, i = [], 12
+    while i + 8 <= len(raw):
+        kind, size = raw[i:i + 4], int.from_bytes(raw[i + 4:i + 8], "little")
+        end = i + 8 + size + (size & 1)
+        if i + 8 + size > len(raw):
+            raise BadImage
+        if kind not in (b"EXIF", b"XMP "):
+            body = bytearray(raw[i + 8:i + 8 + size])
+            if kind == b"VP8X" and body:
+                body[0] &= ~0x0C & 0xFF  # no Exif or XMP any more
+            chunks.append(kind + size.to_bytes(4, "little") + bytes(body) + (b"\0" if size & 1 else b""))
+        i = end
+    if not chunks:
+        raise BadImage
+    body = b"WEBP" + b"".join(chunks)
+    return b"RIFF" + len(body).to_bytes(4, "little") + body
+
+
 def clean_image(value):
+    """A photo as it may be kept and shown: a real JPEG, PNG or WebP, with everything but the picture removed
+    (camera, place, time and any text a file can carry)."""
     match = DATA_URL.fullmatch(value) if isinstance(value, str) and len(value) <= MAX_IMAGE else None
     try:
         raw = base64.b64decode(value.split(",", 1)[1], validate=True) if match else b""
     except (binascii.Error, ValueError):
         raw = b""
     # The label is the sender's word. The first bytes say what it is.
-    real = (
-        raw.startswith(b"\xff\xd8\xff") if match and match[1] == "jpeg"
-        else raw.startswith(b"\x89PNG\r\n\x1a\n") if match and match[1] == "png"
-        else raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
-    )
-    if not real:
-        raise ValueError("Upload a JPEG, PNG or WebP image under 90 KB after cropping.")
-    return value
+    kind = match[1] if match else ""
+    try:
+        if kind == "jpeg" and raw.startswith(b"\xff\xd8\xff"):
+            clean = _jpeg(raw)
+        elif kind == "png" and raw.startswith(b"\x89PNG\r\n\x1a\n"):
+            clean = _png(raw)
+        elif kind == "webp" and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+            clean = _webp(raw)
+        else:
+            raise BadImage
+    except BadImage:
+        raise ValueError("Upload a JPEG, PNG or WebP image under 90 KB after cropping.") from None
+    return f"data:image/{kind};base64," + base64.b64encode(clean).decode()
 
 
 def spec_for(gender: str, seed: str) -> dict:
