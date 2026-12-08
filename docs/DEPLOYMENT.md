@@ -31,7 +31,7 @@ Use a separate domain and an empty live database. Keep secrets out of Git. **The
 | `MINDS_MEMBER_PAID` | Unset during the free pilot, which keeps Minds Connect off: a Mind on a member's own account spends their Cognition. Set `1` on the API **and** the worker to allow it after the pilot. |
 | `MINDS_OAUTH_CLIENT_ID` | Minds Connect: the public OAuth client id. Connect is off unless this and the next two are valid, on the API **and** the worker. Setup steps are in [MINDS_CONNECT.md](MINDS_CONNECT.md). |
 | `MINDS_OAUTH_REDIRECT_URI` | Minds Connect: exactly the redirect URI registered in the console, ending in `/api/minds/connect/callback`. |
-| `MINDS_TOKEN_KEYS` | Minds Connect: secret. Base64 of 32 random bytes that encrypts members' tokens. Several are allowed, comma-separated: the first encrypts, the others can still read. |
+| `MINDS_TOKEN_KEYS` | Secret. Base64 of 32 random bytes that encrypts members' Minds Connect tokens and operators' authenticator keys. Production won't set up an authenticator without it. Dropping a key that is still in use means those members reconnect and those operators run `python -m app.mfa reset`. Several are allowed, comma-separated: the first encrypts, the others can still read. |
 
 ### Strongly recommended
 
@@ -198,7 +198,7 @@ The existing account becomes an operator. Sign out and back in. Admin creation i
 python -m app.mfa setup your-operator@example.com
 ```
 
-Then sign in on the site and type the code the app shows; that first code confirms the key. The browser can't start a setup, so someone who learns an operator's password can't enrol their own phone. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once. Each session gets five tries a day; browsers that have never passed the check share twenty a day per operator, and using those up sends an alert (`admin_code_guessing`). A browser that has passed the check is remembered for 90 days and keeps working even then, so someone with the password can neither guess the code nor lock the operator out. Lost the phone? Reset it on the server, which also signs that operator out everywhere, then run setup again:
+The key is stored encrypted with `MINDS_TOKEN_KEYS`. Then sign in on the site and type the code the app shows; that first code confirms the key. The browser can't start a setup, so someone who learns an operator's password can't enrol their own phone. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once. Each session gets five tries a day; browsers that have never passed the check share twenty a day per operator, and using those up sends an alert (`admin_code_guessing`). A browser that has passed the check is remembered for 90 days and keeps working even then, so someone with the password can neither guess the code nor lock the operator out. Lost the phone? Reset it on the server, which also signs that operator out everywhere, then run setup again:
 
 ```
 python -m app.mfa reset your-operator@example.com

@@ -5,6 +5,8 @@ import os
 import subprocess
 import sys
 import time
+
+import pytest
 from pathlib import Path
 
 from sqlalchemy import select
@@ -177,3 +179,49 @@ def test_codes_follow_the_standard():
     assert mfa.code_at(secret, 59 // 30) == "287082"
     assert mfa.code_at(secret, 1111111109 // 30) == "081804"
     assert mfa.code_at(secret, 2000000000 // 30) == "279037"
+
+
+TEST_KEY = "MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY="  # 32 bytes, tests only
+
+
+def stored(name):
+    from app.db import Setting
+
+    with SessionLocal() as db:
+        operator = db.scalar(select(User).where(User.email == "operator@demo.soulplex.local"))
+        row = db.get(Setting, name + operator.id)
+        return row.value if row else None
+
+
+def test_authenticator_keys_are_encrypted_in_the_database(client, monkeypatch):
+    monkeypatch.setenv("MINDS_TOKEN_KEYS", TEST_KEY)
+    sign_in(client, "operator")
+    secret = server_setup()
+    assert stored("totp_pending:").startswith("v1.") and secret not in stored("totp_pending:")
+    assert client.post("/api/admin/mfa/verify", json={"code": code(secret)}).status_code == 200
+    assert stored("totp:").startswith("v1.") and secret not in stored("totp:")
+    assert stored("totp_pending:") is None
+    # A value copied to another operator's setting doesn't open: each is bound to its own place.
+    from app import minds_oauth
+
+    with pytest.raises(minds_oauth.KeyMissing):
+        minds_oauth.unseal(stored("totp:"), "totp:someone-else")
+
+
+def test_a_key_stored_before_encryption_still_works_and_is_encrypted_on_use(client, monkeypatch):
+    sign_in(client, "operator")
+    secret = server_setup()  # no MINDS_TOKEN_KEYS yet, as before this release
+    assert client.post("/api/admin/mfa/verify", json={"code": code(secret)}).status_code == 200
+    assert stored("totp:") == secret
+    monkeypatch.setenv("MINDS_TOKEN_KEYS", TEST_KEY)
+    sign_in(client, "operator")
+    assert client.post("/api/admin/mfa/verify", json={"code": code(secret, 1)}).status_code == 200
+    assert stored("totp:").startswith("v1.")
+
+
+def test_production_never_stores_a_key_unencrypted(client, monkeypatch):
+    monkeypatch.delenv("MINDS_TOKEN_KEYS", raising=False)
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValueError, match="MINDS_TOKEN_KEYS"):
+        server_setup()
+    assert stored("totp_pending:") is None

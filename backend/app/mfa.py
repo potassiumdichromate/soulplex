@@ -16,11 +16,13 @@ prints the key to add to the app, and the first code typed in the browser confir
 setup: otherwise whoever learned an operator's password first could enrol their own phone. Starting over (a lost
 phone) is `python -m app.mfa reset operator@example.com`, which also signs that operator out everywhere.
 
-Secrets live in the settings table: whoever can read the database has every member's data already, so this guards
-against a stolen or guessed password, which is what it is for.
+The authenticator keys are encrypted in the database with MINDS_TOKEN_KEYS (AES-256-GCM, each bound to its own
+setting), the key Render already generates for Minds Connect. A database copy or backup on its own doesn't reveal them.
+Production refuses to set one up without that key. A key stored before this was added is encrypted the next time its
+operator types a code.
 """
 
-import base64, hashlib, hmac, secrets, struct, sys, time
+import base64, hashlib, hmac, os, secrets, struct, sys, time
 from urllib.parse import quote
 
 from sqlalchemy import delete, select
@@ -44,6 +46,38 @@ def _get(db, key):
 
 def _set(db, key, value):
     db.merge(Setting(key=key, value=value))
+
+
+def _sealing():
+    from . import minds_oauth
+
+    try:
+        return bool(minds_oauth._keys())
+    except ValueError:
+        return False
+
+
+def _secret(db, key):
+    """An authenticator key, decrypted. One stored before encryption is returned as it is."""
+    from . import minds_oauth
+
+    value = _get(db, key)
+    if not value or not value.startswith("v1."):
+        return value
+    try:
+        return minds_oauth.unseal(value, key)
+    except minds_oauth.KeyMissing:
+        raise RuntimeError("An authenticator key can't be decrypted: MINDS_TOKEN_KEYS no longer has its key.") from None
+
+
+def _store_secret(db, key, secret):
+    from . import minds_oauth
+
+    if _sealing():
+        secret = minds_oauth.seal(secret, key)
+    elif os.getenv("APP_ENV") == "production":
+        raise ValueError("Set MINDS_TOKEN_KEYS first: production stores authenticator keys only encrypted.")
+    _set(db, key, secret)
 
 
 def code_at(secret, step):
@@ -79,7 +113,7 @@ def start(db, user):
     if enrolled(db, user.id):
         raise ValueError("Two-step sign-in is already set up for this account.")
     secret = base64.b32encode(secrets.token_bytes(20)).decode().rstrip("=")
-    _set(db, "totp_pending:" + user.id, secret)
+    _store_secret(db, "totp_pending:" + user.id, secret)
     label = quote(f"{ISSUER}:{user.email}")
     return {
         "secret": secret,
@@ -89,16 +123,18 @@ def start(db, user):
 
 def confirm(db, user, session_digest, code):
     """Check a code. The first good one finishes setting up. Marks this session as proven. False if it's wrong."""
-    secret = _get(db, "totp:" + user.id)
-    pending = None if secret else _get(db, "totp_pending:" + user.id)
+    secret = _secret(db, "totp:" + user.id)
+    pending = None if secret else _secret(db, "totp_pending:" + user.id)
     step = _matching_step(secret or pending or "", code) if (secret or pending) else None
     last = int(_get(db, "totp_last:" + user.id) or -1)
     if step is None or step <= last:  # wrong, or already used
         return False
     _set(db, "totp_last:" + user.id, str(step))
     if pending:
-        _set(db, "totp:" + user.id, pending)
+        _store_secret(db, "totp:" + user.id, pending)
         db.execute(delete(Setting).where(Setting.key == "totp_pending:" + user.id))
+    elif not _get(db, "totp:" + user.id).startswith("v1.") and _sealing():
+        _store_secret(db, "totp:" + user.id, secret)  # stored before encryption: encrypt it now
     _set(db, "mfa_session:" + session_digest, str(time.time() + VALID_FOR))
     return True
 
@@ -178,7 +214,7 @@ if __name__ == "__main__":
         try:
             new = start(db, user)
         except ValueError as exc:
-            sys.exit(f"{exc} Run reset first to replace it.")
+            sys.exit(f"{exc} Run reset first to replace it." if enrolled(db, user.id) else str(exc))
         db.commit()
     print("Add this key to the operator's authenticator app, then sign in and type the code it shows:")
     print("  key:  " + " ".join(new["secret"][i:i + 4] for i in range(0, len(new["secret"]), 4)))
