@@ -1178,6 +1178,8 @@ function route(path: string, method: string, b: Body): any {
   }
   if (path.startsWith("/admin")) {
     if (u.role !== "admin") fail(403, "Operator access required.");
+    // The static demo has no authenticator: its operator counts as already proven.
+    if (path === "/admin/mfa") return { enrolled: true, proven: true };
     if ((x = m(/^\/admin\/users\/([\w-]+)$/))) {
       const t = user(x[1]) ?? fail(404);
       if (t.role === "admin") fail(409, "Manage operators using the CLI.");

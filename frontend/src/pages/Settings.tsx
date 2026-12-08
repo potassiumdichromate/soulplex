@@ -367,18 +367,90 @@ export function Settings() {
   );
 }
 
+type TwoStep = { enrolled: boolean; proven: boolean };
+
+/** Operators prove they hold their authenticator app before any operator page opens. */
+function TwoStepGate({ status, onProven }: { status: TwoStep; onProven: () => void }) {
+  const { perform } = useStore();
+  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
+  const [code, setCode] = useState("");
+  const begin = () => perform(async () => setSetup(await api("/admin/mfa/setup", "POST")));
+  const verify = () =>
+    perform(async () => {
+      await api("/admin/mfa/verify", "POST", { code: code.trim() });
+      setCode("");
+      onProven();
+    });
+  const needsSetup = !status.enrolled;
+  return (
+    <Panel>
+      <Head eyebrow="Pilot operations" title={<>Two-step <em>sign-in.</em></>} />
+      {needsSetup && !setup ? (
+        <section className="glass card">
+          <p>Operator pages need a code from an authenticator app (Google Authenticator, 1Password, Authy and the like) as well as your password.</p>
+          <button className="btn primary" onClick={begin}>
+            <ShieldCheck size={16} /> Set it up
+          </button>
+        </section>
+      ) : (
+        <section className="glass card">
+          {setup && (
+            <>
+              <p>In your authenticator app, add an account and enter this key. Then type the six-digit code it shows.</p>
+              <p>
+                <code style={{ userSelect: "all", letterSpacing: "0.08em" }}>{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</code>
+              </p>
+              <p className="fine">
+                On a phone, <a href={setup.uri}>open it in your authenticator</a> instead. This key is shown once.
+              </p>
+            </>
+          )}
+          {!setup && <p>Type the six-digit code from your authenticator app.</p>}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              verify();
+            }}
+          >
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]{6}"
+              maxLength={6}
+              placeholder="123456"
+              aria-label="Six-digit code"
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+            />
+            <button className="btn primary" disabled={code.length !== 6}>
+              <Check size={16} /> Confirm
+            </button>
+          </form>
+        </section>
+      )}
+    </Panel>
+  );
+}
+
 export function Operator() {
   const { perform, user } = useStore();
   const [d, setD] = useState<any>(null);
   const [usage, setUsage] = useState<any>(null);
+  const [twoStep, setTwoStep] = useState<TwoStep | null>(null);
   const refresh = async () => {
     setD(await api("/admin"));
     setUsage(await api("/admin/ai-usage?days=7").catch(() => null));
   };
+  const open = async () => {
+    const status = await api<TwoStep>("/admin/mfa");
+    setTwoStep(status);
+    if (status.proven) await refresh();
+  };
   useEffect(() => {
-    if (user?.role === "admin") perform(refresh);
+    if (user?.role === "admin") perform(open);
   }, [user?.id]);
   if (user?.role !== "admin") return <Panel><p>Operator access required.</p></Panel>;
+  if (twoStep && !twoStep.proven) return <TwoStepGate status={twoStep} onProven={() => perform(open)} />;
   return (
     <Panel wide>
       <Head eyebrow="Pilot operations" title={<>Keep the island <em>safe.</em></>} />

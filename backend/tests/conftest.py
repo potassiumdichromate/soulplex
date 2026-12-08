@@ -61,6 +61,10 @@ def login(client):
         )
         assert r.status_code == 200, r.text
         client.headers["X-CSRF-Token"] = r.json()["csrf"]
+        if r.json()["user"].get("role") == "admin":
+            from operator_proof import prove
+
+            prove(client)
         return r.json()["user"]
 
     return sign

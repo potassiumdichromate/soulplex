@@ -1,0 +1,135 @@
+"""Two-step sign-in for operators.
+
+An operator can read reports and every member's account status, approve people and suspend them, so a password alone
+isn't enough. After signing in, an operator proves they hold their authenticator app (time-based six-digit codes,
+RFC 6238, the kind Google Authenticator, 1Password and Authy make) before any operator page opens. The proof
+belongs to that one browser session and lasts 12 hours. A code works once.
+
+The first time, the operator scans a secret into their app and confirms it with a code. Starting over (a lost phone)
+is done on the server: `python -m app.mfa reset operator@example.com`.
+
+Secrets live in the settings table: whoever can read the database has every member's data already, so this guards
+against a stolen or guessed password, which is what it is for.
+"""
+
+import base64, hashlib, hmac, secrets, struct, sys, time
+from urllib.parse import quote
+
+from sqlalchemy import delete, select
+
+from .db import Setting
+
+STEP = 30
+DIGITS = 6
+VALID_FOR = 12 * 3600
+ISSUER = "Soulplex"
+
+
+def _get(db, key):
+    row = db.get(Setting, key)
+    return row.value if row else None
+
+
+def _set(db, key, value):
+    db.merge(Setting(key=key, value=value))
+
+
+def code_at(secret, step):
+    """The six-digit code for a base32 secret at a time step."""
+    key = base64.b32decode(secret + "=" * (-len(secret) % 8))
+    digest = hmac.new(key, struct.pack(">Q", step), hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    number = struct.unpack(">I", digest[offset:offset + 4])[0] & 0x7FFFFFFF
+    return str(number % 10**DIGITS).zfill(DIGITS)
+
+
+def _matching_step(secret, code, now=None):
+    """The time step a code belongs to, allowing one step of clock drift either way, or None."""
+    if not isinstance(code, str) or len(code) != DIGITS or not code.isdigit():
+        return None
+    now = int((now or time.time()) // STEP)
+    for step in (now - 1, now, now + 1):
+        if hmac.compare_digest(code_at(secret, step), code):
+            return step
+    return None
+
+
+def enrolled(db, user_id):
+    return bool(_get(db, "totp:" + user_id))
+
+
+def start(db, user):
+    """A new secret waiting to be confirmed, with the link an authenticator app reads. Refused once enrolled."""
+    if enrolled(db, user.id):
+        raise ValueError("Two-step sign-in is already set up for this account.")
+    secret = base64.b32encode(secrets.token_bytes(20)).decode().rstrip("=")
+    _set(db, "totp_pending:" + user.id, secret)
+    label = quote(f"{ISSUER}:{user.email}")
+    return {
+        "secret": secret,
+        "uri": f"otpauth://totp/{label}?secret={secret}&issuer={ISSUER}&digits={DIGITS}&period={STEP}",
+    }
+
+
+def confirm(db, user, session_digest, code):
+    """Check a code. The first good one finishes setting up. Marks this session as proven. False if it's wrong."""
+    secret = _get(db, "totp:" + user.id)
+    pending = None if secret else _get(db, "totp_pending:" + user.id)
+    step = _matching_step(secret or pending or "", code) if (secret or pending) else None
+    last = int(_get(db, "totp_last:" + user.id) or -1)
+    if step is None or step <= last:  # wrong, or already used
+        return False
+    _set(db, "totp_last:" + user.id, str(step))
+    if pending:
+        _set(db, "totp:" + user.id, pending)
+        db.execute(delete(Setting).where(Setting.key == "totp_pending:" + user.id))
+    _set(db, "mfa_session:" + session_digest, str(time.time() + VALID_FOR))
+    return True
+
+
+def proven(db, session_digest):
+    until = _get(db, "mfa_session:" + session_digest) if session_digest else None
+    try:
+        return bool(until) and float(until) > time.time()
+    except ValueError:
+        return False
+
+
+def forget_session(db, session_digest):
+    db.execute(delete(Setting).where(Setting.key == "mfa_session:" + session_digest))
+
+
+def prune(db):
+    """Proofs whose 12 hours are over."""
+    now = time.time()
+    for key, until in db.execute(select(Setting.key, Setting.value).where(Setting.key.like("mfa_session:%"))).all():
+        try:
+            gone = float(until) <= now
+        except ValueError:
+            gone = True
+        if gone:
+            db.execute(delete(Setting).where(Setting.key == key))
+
+
+def reset(db, user_id):
+    """Start over: the next sign-in sets up a new authenticator. The operator is signed out everywhere, so no session
+    proven with the old one lives on."""
+    from .db import AuthSession
+
+    for prefix in ("totp:", "totp_pending:", "totp_last:"):
+        db.execute(delete(Setting).where(Setting.key == prefix + user_id))
+    db.execute(delete(AuthSession).where(AuthSession.user_id == user_id))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3 or sys.argv[1] != "reset":
+        sys.exit("Usage: python -m app.mfa reset <operator email>")
+    from .db import SessionLocal, User
+
+    with SessionLocal() as db:
+        user = db.scalar(select(User).where(User.email == sys.argv[2].lower()))
+        if not user:
+            sys.exit("No account with that email.")
+        reset(db, user.id)
+        db.commit()
+    print("Two-step sign-in reset. The next operator sign-in sets it up again.")

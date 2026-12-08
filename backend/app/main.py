@@ -486,7 +486,10 @@ def get_me(request: Request, db: Session = Depends(get_db)):
 
 @app.post("/api/auth/logout")
 def logout(request: Request, response: Response, db: Session = Depends(get_db)):
+    from . import mfa
+
     u, s = authenticate(request, db, True)
+    mfa.forget_session(db, s.token)
     db.delete(s)
     db.commit()
     response.delete_cookie("soulplex_session")
@@ -1784,11 +1787,67 @@ def delete_account(
     return {"ok": True}
 
 
-def admin(request, db, mutate=False):
-    u = me(request, db, mutate)
+def operator(request, db, mutate=False):
+    """Signed in as an operator, whether or not this session has passed the two-step check yet."""
+    u, session = authenticate(request, db, mutate)
     if u.role != "admin":
         raise HTTPException(403, "Operator access required.")
+    return u, session
+
+
+def admin(request, db, mutate=False):
+    """An operator whose session has passed the two-step check. Every operator page goes through here."""
+    from . import mfa
+
+    u, session = operator(request, db, mutate)
+    if not mfa.proven(db, session.token):
+        raise HTTPException(403, "two_step_required")
     return u
+
+
+class TwoStepCode(Strict):
+    code: str = Field(min_length=6, max_length=6)
+
+
+@app.get("/api/admin/mfa")
+def two_step_status(request: Request, db: Session = Depends(get_db)):
+    from . import mfa
+
+    u, session = operator(request, db)
+    return {"enrolled": mfa.enrolled(db, u.id), "proven": mfa.proven(db, session.token)}
+
+
+@app.post("/api/admin/mfa/setup")
+def two_step_setup(request: Request, db: Session = Depends(get_db)):
+    """The secret for an operator's authenticator app, shown once. Only before one is set up."""
+    from . import mfa
+
+    u, _ = operator(request, db, True)
+    quota(db, "mfa_setup:" + u.id, 10)
+    try:
+        out = mfa.start(db, u)
+    except ValueError as exc:
+        db.commit()
+        raise HTTPException(409, str(exc))
+    log(db, u, "two_step_setup_started")
+    db.commit()
+    return out
+
+
+@app.post("/api/admin/mfa/verify")
+def two_step_verify(body: TwoStepCode, request: Request, db: Session = Depends(get_db)):
+    from . import mfa
+
+    u, session = operator(request, db, True)
+    quota(db, "mfa:" + u.id, 10)  # ten tries a day, right or wrong
+    first = not mfa.enrolled(db, u.id)
+    if not mfa.confirm(db, u, session.token, body.code):
+        log(db, u, "two_step_failed")
+        db.commit()
+        raise HTTPException(401, "That code didn't work. Use the newest one from your authenticator app.")
+    log(db, u, "two_step_enrolled" if first else "two_step_passed")
+    db.commit()
+    return {"ok": True}
 
 
 @app.get("/api/admin")

@@ -114,6 +114,9 @@ def test_operator_cannot_approve_unverified_email_but_can_suspend(client, monkey
     )
     assert r.status_code == 200
     client.headers["X-CSRF-Token"] = r.json()["csrf"]
+    from operator_proof import prove
+
+    prove(client)
     target = "/api/admin/users/" + member["id"]
     assert (
         client.patch(target, json={"verified": True, "disabled": False}).status_code

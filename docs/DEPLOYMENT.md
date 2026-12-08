@@ -190,7 +190,13 @@ Register your operational account using one of those codes, verify its email lin
 docker compose -f compose.production.yaml exec api python -m app.cli promote --email your-operator@example.com
 ```
 
-The existing account becomes an operator. Sign out and back in. Admin creation is never exposed as a public API input. Restrict shell and database access; add operator MFA before broadening membership.
+The existing account becomes an operator. Sign out and back in. Admin creation is never exposed as a public API input. Restrict shell and database access.
+
+**Two-step sign-in.** Operator pages open only after a six-digit code from an authenticator app (Google Authenticator, 1Password, Authy and the like). The first time, the Operator tab shows a key to add to the app; confirm it with a code. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once, and an operator gets ten tries a day. Lost the phone? Reset it on the server, which also signs that operator out everywhere:
+
+```
+python -m app.mfa reset your-operator@example.com
+```
 
 ### Hello Minds check
 
@@ -241,7 +247,7 @@ Enable provider project-level budget alerts and spending limits. App caps are 40
 
 This list describes concrete missing operational work, not completed features:
 
-- Test SMTP delivery/bounces and reset abuse handling, then add session/device management, edge anti-bot controls and operator MFA/SSO.
+- Test SMTP delivery/bounces and reset abuse handling, then add session/device management, edge anti-bot controls and operator SSO.
 - Choose and test an adult age/identity process and documented escalation routes. Self-reported age and the manual checkbox are not verification technology.
 - Review the actual business, privacy/consent terms, processor agreements (including Hello Minds as an external processor), sensitive-data handling, cross-border flows and launch permissions for each chosen location with qualified local advisers. This package makes no jurisdictional compliance claim.
 - Specify incident response, report-review hours, member support, appeal handling and moderation testing across languages and identities. Wire a real support destination before advertising live service.

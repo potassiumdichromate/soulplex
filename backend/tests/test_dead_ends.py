@@ -277,6 +277,9 @@ def test_a_suspension_stays_closed_but_verifying_does_not_close(client, match):
     def operator(**body):
         r = client.post("/api/auth/login", json={"email": "operator@demo.soulplex.local", "password": "fixture-password-ok"})
         client.headers["X-CSRF-Token"] = r.json()["csrf"]
+        from operator_proof import prove
+
+        prove(client)
         assert client.patch("/api/admin/users/" + uid, json=body).status_code == 200
         client.post("/api/auth/login", json={"email": NEW["email"], "password": NEW["password"]})
 

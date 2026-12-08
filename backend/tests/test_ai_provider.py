@@ -183,6 +183,9 @@ def test_every_call_is_logged_with_its_feature_tokens_and_cause(wire, zero_g, cl
         db.execute(update(User).where(User.email == "maya@demo.soulplex.local").values(role="admin"))
         db.commit()
 
+    from operator_proof import prove
+
+    prove(client)
     report = client.get("/api/admin/ai-usage").json()
     assert report["totals"]["calls"] == 4 and report["totals"]["total_tokens"] == 2412
     assert report["totals"]["reasoning_tokens"] == 1700 and report["refused_for_balance"] == 1
