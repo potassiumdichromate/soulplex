@@ -432,14 +432,57 @@ function TwoStepGate({ status, onProven }: { status: TwoStep; onProven: () => vo
   );
 }
 
+const pct = (v: number | null) => (v === null || v === undefined ? "–" : v + "%");
+
+/** Counts and rates only: nothing in it names anyone, so it can be shared. */
+function PilotNumbers({ r }: { r: any }) {
+  const rows: [string, string, string][] = [
+    ["Signed up", String(r.onboarding.signed_up), `${r.onboarding.email_verified} verified email · ${r.onboarding.approved} approved`],
+    ["Went on a first date", String(r.onboarding.went_on_a_date), pct(r.onboarding.rate_to_first_date) + " of sign-ups"],
+    ["Dates", `${r.dates.completed} of ${r.dates.requested}`, `${pct(r.dates.completion_rate)} completed · ${r.dates.failed} failed · ${r.dates.declined} declined`],
+    ["Introductions", String(r.introductions.both_shared_profiles), `${r.introductions.someone_said_yes} café dates with a yes · ${pct(r.introductions.rate_both_shared)} both shared`],
+    ["Chats", `${r.chat.chat_opened} opened`, `${pct(r.chat.rate_opened)} of introductions · ${pct(r.chat.rate_both_wrote)} where both wrote`],
+    ["Active members", String(r.active_members.last_7_days), `${r.active_members.today} today · ${r.active_members.last_30_days} in 30 days`],
+    ["AI cost", `${r.ai_cost.tokens.toLocaleString()} tokens`, r.ai_cost.tokens_per_completed_date ? `${r.ai_cost.tokens_per_completed_date.toLocaleString()} per completed date` : "no completed dates yet"],
+  ];
+  return (
+    <section className="glass card">
+      <h3>Pilot numbers, last {r.days} days</h3>
+      <div className="table">
+        {rows.map(([label, big, small]) => (
+          <div key={label} className="tr">
+            <span>
+              <b>{label}</b> <small>{small}</small>
+            </span>
+            <span className="tag">{big}</span>
+          </div>
+        ))}
+      </div>
+      <h3>Coming back</h3>
+      <div className="table">
+        {r.retention.map((w: any) => (
+          <div key={w.week_starting} className="tr">
+            <span>
+              <b>Week of {w.week_starting}</b> <small>{w.joined} joined</small>
+            </span>
+            {[1, 2, 3, 4].map((n) => (w["week_" + n] === undefined ? null : <span key={n} className="tag">wk {n}: {pct(w["week_" + n])}</span>))}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export function Operator() {
   const { perform, user } = useStore();
   const [d, setD] = useState<any>(null);
   const [usage, setUsage] = useState<any>(null);
+  const [numbers, setNumbers] = useState<any>(null);
   const [twoStep, setTwoStep] = useState<TwoStep | null>(null);
   const refresh = async () => {
     setD(await api("/admin"));
     setUsage(await api("/admin/ai-usage?days=7").catch(() => null));
+    setNumbers(await api("/admin/analytics?days=30").catch(() => null));
   };
   const open = async () => {
     const status = await api<TwoStep>("/admin/mfa");
@@ -488,6 +531,7 @@ export function Operator() {
               </div>
             </section>
           )}
+          {numbers && <PilotNumbers r={numbers} />}
           <section className="glass card">
             <h3>Members</h3>
             <div className="table">

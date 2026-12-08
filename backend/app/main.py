@@ -1922,6 +1922,16 @@ def ai_usage(request: Request, days: int = 7, db: Session = Depends(get_db)):
     return usage_summary(db, max(1, min(days, KEEP_DAYS)))
 
 
+@app.get("/api/admin/analytics")
+def analytics(request: Request, days: int = 30, db: Session = Depends(get_db)):
+    """Onboarding, dates, introductions, chats, retention and AI cost: counts and rates, nothing that names anyone."""
+    from .analytics import report
+
+    flush_usage()
+    admin(request, db)
+    return report(db, max(1, min(days, 90)))
+
+
 @app.patch("/api/admin/users/{uid}")
 def admin_user(
     uid: str, body: AdminEdit, request: Request, db: Session = Depends(get_db)

@@ -1192,6 +1192,19 @@ function route(path: string, method: string, b: Body): any {
       const zero = { calls: 0, prompt_tokens: 0, completion_tokens: 0, reasoning_tokens: 0, total_tokens: 0 };
       return { days: 7, totals: zero, refused_for_balance: 0, by_feature: [], by_area: [], by_model: [] };
     }
+    if (path.startsWith("/admin/analytics")) {
+      const done = db.scenes.filter((s) => s.status === "completed").length;
+      return {
+        days: 30,
+        active_members: { today: 0, last_7_days: 0, last_30_days: 0 },
+        onboarding: { signed_up: 0, email_verified: 0, started_twin_studio: 0, approved: 0, discovery_on: 0, went_on_a_date: 0, rate_to_first_date: null },
+        dates: { requested: db.scenes.length, completed: done, failed: 0, declined: 0, completion_rate: null, completed_by_type: {} },
+        introductions: { cafe_dates: 0, someone_said_yes: 0, both_shared_profiles: 0, rate_both_shared: null },
+        chat: { both_shared_profiles: 0, chat_opened: 0, both_wrote: 0, rate_opened: null, rate_both_wrote: null },
+        retention: [],
+        ai_cost: { days: 30, calls: 0, tokens: 0, tokens_per_completed_date: null, refused_for_balance: 0, by_feature: [] },
+      };
+    }
     if ((x = m(/^\/admin\/reports\/([\w-]+)\/resolve$/))) {
       (db.reports.find((r) => r.id === x![1]) ?? fail(404)).status = "resolved";
       return { ok: true };
