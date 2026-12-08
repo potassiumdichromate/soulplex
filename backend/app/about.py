@@ -153,7 +153,10 @@ def facts(a: dict) -> list[tuple[str, str, str]]:
     if a.get("languages"):
         add("languages", "backstory", "I speak " + ", ".join(a["languages"]) + ".")
     if a.get("job"):
-        add("job", "backstory", f"I work as {a['job']}." if not a["job"].lower().startswith(("a ", "an ")) else f"I work as {a['job']}.")
+        from .ai import role
+
+        # Only the work, not where: the twin speaks before either person is known, and a workplace can name someone.
+        add("job", "backstory", f"I work as {role(a['job'])}.")
     for p in a.get("prompts", []):
         q, cat = PROMPTS[p["id"]]
         add("prompt:" + p["id"], cat, f"{q.rstrip('…')}: {p['answer']}")

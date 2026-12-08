@@ -111,12 +111,48 @@ class Flagged(ProviderError):
 
 
 CONTACT = re.compile(
-    r"\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|https?://|(?:\+?\d[\s().-]*){8,}", re.I
+    r"\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b|https?://|(?:\+?\d[\s().-]*){8,}"
+    # A social handle: "@maya.k", or a platform named with one ("insta: maya.k", "snap - mayak", "my telegram is @mk").
+    r"|(?<![\w.@])@[a-z0-9_][a-z0-9_.]{2,29}\b"
+    r"|\b(?:insta(?:gram)?|ig|snap(?:chat)?|telegram|tg|whats\s?app|wa|tiktok|twitter|threads|linkedin|facebook|fb|discord|signal)"
+    r"(?:\s+(?:id|handle|username))?\s*(?::|-|=|\bis\b\s*@)\s*@?[a-z0-9_.]{3,}",
+    re.I,
 )
+# "a designer at Google", "nurse @ City Hospital", "engineer for Acme": what follows names the workplace.
+_WORKPLACE = re.compile(r"\s+(?:at|@|for|with)\s+(?=\S)(.+)$", re.I)
 
 
 def contains_contact(text):
     return bool(CONTACT.search(text))
+
+
+def role(job):
+    """The work, without where: "a designer at Google" -> "a designer". What a twin may say before both share."""
+    return _WORKPLACE.sub("", job or "").strip(" ,.-") or (job or "")
+
+
+def workplace(job):
+    match = _WORKPLACE.search(job or "")
+    return match.group(1).strip(" ,.-") if match else ""
+
+
+def identifying(text, person):
+    """A date line that would tell the other person who this is: contact details, a handle, their real name, or the
+    workplace named in their profile. Both twins stay anonymous until both people choose to share."""
+    if contains_contact(text):
+        return True
+    name = (person.get("real_name") or "").strip()
+    for part in dict.fromkeys([name] + name.split()):
+        if len(part) < 3:
+            continue
+        # Checked as written, so "Rose" is caught and "a rose garden" isn't. A lone first name opening a sentence
+        # ("Will you...") is left alone; the full name never is.
+        for found in re.finditer(r"(?<!\w)" + re.escape(part) + r"(?!\w)", text):
+            before = text[: found.start()].rstrip()
+            if (part == name and " " in name) or (before and before[-1] not in ".!?"):
+                return True
+    place = workplace((person.get("about") or {}).get("job", ""))
+    return bool(len(place) >= 2 and re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", text, re.I))
 
 
 # Tests swap this for httpx.MockTransport. Production leaves it as None.
@@ -442,7 +478,7 @@ async def _line(spec, stage, actor, lines, turn):
             broken = (
                 "no_fact" if facts and not result.fact_ids  # with nothing to share, a twin may only ask and react
                 else "unknown_fact" if not set(result.fact_ids) <= allowed
-                else "contact" if contains_contact(result.text)
+                else "contact" if identifying(result.text, actor)
                 else ""
             )
             if broken:
@@ -455,7 +491,7 @@ async def _line(spec, stage, actor, lines, turn):
         except (BadAnswer, Flagged):
             if attempt == LINE_TRIES - 1:
                 raise
-            note = " Your last attempt was rejected. Mention at least one of your_facts when there are any, put its exact id in fact_ids, use no other ids, and include no phone number, email or link."
+            note = " Your last attempt was rejected. Mention at least one of your_facts when there are any, put its exact id in fact_ids, use no other ids, and include no name, workplace, social handle, phone number, email or link."
 
 
 async def interview(text, history, memory, index, mind=None):

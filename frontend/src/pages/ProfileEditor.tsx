@@ -156,6 +156,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
                   <label>
                     Job title
                     <input id="w-job" placeholder="e.g. a product designer" maxLength={60} value={a.job ?? ""} onChange={(e) => set("job", e.target.value)} />
+                    <small className="fine">On dates your twin mentions only the work, not where. The whole line shows once you both share profiles.</small>
                   </label>
                   <label>
                     Hometown
