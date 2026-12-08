@@ -367,67 +367,58 @@ export function Settings() {
   );
 }
 
-type TwoStep = { enrolled: boolean; proven: boolean };
+type TwoStep = { enrolled: boolean; pending?: boolean; proven: boolean };
 
-/** Operators prove they hold their authenticator app before any operator page opens. */
+/** Operators prove they hold their authenticator app before any operator page opens. Setting one up happens on the
+ * server, so a stolen password can't enrol someone else's phone. */
 function TwoStepGate({ status, onProven }: { status: TwoStep; onProven: () => void }) {
   const { perform } = useStore();
-  const [setup, setSetup] = useState<{ secret: string; uri: string } | null>(null);
   const [code, setCode] = useState("");
-  const begin = () => perform(async () => setSetup(await api("/admin/mfa/setup", "POST")));
   const verify = () =>
     perform(async () => {
       await api("/admin/mfa/verify", "POST", { code: code.trim() });
       setCode("");
       onProven();
     });
-  const needsSetup = !status.enrolled;
+  const ready = status.enrolled || status.pending;
   return (
     <Panel>
       <Head eyebrow="Pilot operations" title={<>Two-step <em>sign-in.</em></>} />
-      {needsSetup && !setup ? (
-        <section className="glass card">
-          <p>Operator pages need a code from an authenticator app (Google Authenticator, 1Password, Authy and the like) as well as your password.</p>
-          <button className="btn primary" onClick={begin}>
-            <ShieldCheck size={16} /> Set it up
-          </button>
-        </section>
-      ) : (
-        <section className="glass card">
-          {setup && (
-            <>
-              <p>In your authenticator app, add an account and enter this key. Then type the six-digit code it shows.</p>
-              <p>
-                <code style={{ userSelect: "all", letterSpacing: "0.08em" }}>{setup.secret.replace(/(.{4})/g, "$1 ").trim()}</code>
-              </p>
-              <p className="fine">
-                On a phone, <a href={setup.uri}>open it in your authenticator</a> instead. This key is shown once.
-              </p>
-            </>
-          )}
-          {!setup && <p>Type the six-digit code from your authenticator app.</p>}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              verify();
-            }}
-          >
-            <input
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              pattern="[0-9]{6}"
-              maxLength={6}
-              placeholder="123456"
-              aria-label="Six-digit code"
-              value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-            />
-            <button className="btn primary" disabled={code.length !== 6}>
-              <Check size={16} /> Confirm
-            </button>
-          </form>
-        </section>
-      )}
+      <section className="glass card">
+        {!ready ? (
+          <>
+            <p>Operator pages need a code from an authenticator app (Google Authenticator, 1Password, Authy and the like) as well as your password.</p>
+            <p className="fine">
+              Whoever runs the server sets it up for you with <code>python -m app.mfa setup your-email</code>, which prints a key to add to
+              your app. Then come back here and type the code it shows.
+            </p>
+          </>
+        ) : (
+          <>
+            <p>{status.pending ? "Type the first code from your authenticator app to finish setting it up." : "Type the six-digit code from your authenticator app."}</p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                verify();
+              }}
+            >
+              <input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                placeholder="123456"
+                aria-label="Six-digit code"
+                value={code}
+                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+              />
+              <button className="btn primary" disabled={code.length !== 6}>
+                <Check size={16} /> Confirm
+              </button>
+            </form>
+          </>
+        )}
+      </section>
     </Panel>
   );
 }

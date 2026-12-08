@@ -192,7 +192,13 @@ docker compose -f compose.production.yaml exec api python -m app.cli promote --e
 
 The existing account becomes an operator. Sign out and back in. Admin creation is never exposed as a public API input. Restrict shell and database access.
 
-**Two-step sign-in.** Operator pages open only after a six-digit code from an authenticator app (Google Authenticator, 1Password, Authy and the like). The first time, the Operator tab shows a key to add to the app; confirm it with a code. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once, and an operator gets ten tries a day. Lost the phone? Reset it on the server, which also signs that operator out everywhere:
+**Two-step sign-in.** Operator pages open only after a six-digit code from an authenticator app (Google Authenticator, 1Password, Authy and the like). Set it up on the server, in the same shell where you made the operator. It prints a key and a link to add to the app:
+
+```
+python -m app.mfa setup your-operator@example.com
+```
+
+Then sign in on the site and type the code the app shows; that first code confirms the key. The browser can't start a setup, so someone who learns an operator's password can't enrol their own phone. After that each new browser session asks for a code, and the proof lasts 12 hours. A code works once, and an operator gets ten tries a day. Lost the phone? Reset it on the server, which also signs that operator out everywhere, then run setup again:
 
 ```
 python -m app.mfa reset your-operator@example.com

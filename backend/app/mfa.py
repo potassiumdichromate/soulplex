@@ -5,8 +5,10 @@ isn't enough. After signing in, an operator proves they hold their authenticator
 RFC 6238, the kind Google Authenticator, 1Password and Authy make) before any operator page opens. The proof
 belongs to that one browser session and lasts 12 hours. A code works once.
 
-The first time, the operator scans a secret into their app and confirms it with a code. Starting over (a lost phone)
-is done on the server: `python -m app.mfa reset operator@example.com`.
+Setting it up is done on the server, like making someone an operator: `python -m app.mfa setup operator@example.com`
+prints the key to add to the app, and the first code typed in the browser confirms it. The browser can't start a
+setup: otherwise whoever learned an operator's password first could enrol their own phone. Starting over (a lost
+phone) is `python -m app.mfa reset operator@example.com`, which also signs that operator out everywhere.
 
 Secrets live in the settings table: whoever can read the database has every member's data already, so this guards
 against a stolen or guessed password, which is what it is for.
@@ -56,6 +58,10 @@ def _matching_step(secret, code, now=None):
 
 def enrolled(db, user_id):
     return bool(_get(db, "totp:" + user_id))
+
+
+def pending(db, user_id):
+    return bool(_get(db, "totp_pending:" + user_id))
 
 
 def start(db, user):
@@ -122,14 +128,24 @@ def reset(db, user_id):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] != "reset":
-        sys.exit("Usage: python -m app.mfa reset <operator email>")
+    if len(sys.argv) != 3 or sys.argv[1] not in ("setup", "reset"):
+        sys.exit("Usage: python -m app.mfa setup|reset <operator email>")
     from .db import SessionLocal, User
 
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == sys.argv[2].lower()))
-        if not user:
-            sys.exit("No account with that email.")
-        reset(db, user.id)
+        if not user or user.role != "admin":
+            sys.exit("No operator with that email.")
+        if sys.argv[1] == "reset":
+            reset(db, user.id)
+            db.commit()
+            print("Two-step sign-in reset and the operator signed out. Run setup to give them a new key.")
+            sys.exit(0)
+        try:
+            new = start(db, user)
+        except ValueError as exc:
+            sys.exit(f"{exc} Run reset first to replace it.")
         db.commit()
-    print("Two-step sign-in reset. The next operator sign-in sets it up again.")
+    print("Add this key to the operator's authenticator app, then sign in and type the code it shows:")
+    print("  key:  " + " ".join(new["secret"][i:i + 4] for i in range(0, len(new["secret"]), 4)))
+    print("  link: " + new["uri"])

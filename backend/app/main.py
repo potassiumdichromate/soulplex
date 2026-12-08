@@ -1825,24 +1825,8 @@ def two_step_status(request: Request, db: Session = Depends(get_db)):
     from . import mfa
 
     u, session = operator(request, db)
-    return {"enrolled": mfa.enrolled(db, u.id), "proven": mfa.proven(db, session.token)}
-
-
-@app.post("/api/admin/mfa/setup")
-def two_step_setup(request: Request, db: Session = Depends(get_db)):
-    """The secret for an operator's authenticator app, shown once. Only before one is set up."""
-    from . import mfa
-
-    u, _ = operator(request, db, True)
-    quota(db, "mfa_setup:" + u.id, 10)
-    try:
-        out = mfa.start(db, u)
-    except ValueError as exc:
-        db.commit()
-        raise HTTPException(409, str(exc))
-    log(db, u, "two_step_setup_started")
-    db.commit()
-    return out
+    # "pending": a key was made on the server and its first code hasn't been typed yet.
+    return {"enrolled": mfa.enrolled(db, u.id), "pending": mfa.pending(db, u.id), "proven": mfa.proven(db, session.token)}
 
 
 @app.post("/api/admin/mfa/verify")
