@@ -317,7 +317,10 @@ by default). Set it to at least the age of the oldest backup you could restore. 
 6. **Check, then resume the worker.** `/api/health` shows the database `ok`. Sign in as an operator and as a test
    member. Then resume the worker.
 
-Do this once as a drill before outside users join, on a copy, and keep the times and counts as evidence.
+`scripts/backup_drill.sh` runs the same export, restore and apply against a scratch PostgreSQL server (it makes and drops its own two
+databases) and ends with `DRILL PASSED`. CI runs it on PostgreSQL 17 on every push. It proves the procedure, not
+Render's backups: before outside users join, restore one real Render backup into a new database once, run step 5 on
+it, and keep the times and counts as evidence.
 
 ## Phone web app (/app)
 

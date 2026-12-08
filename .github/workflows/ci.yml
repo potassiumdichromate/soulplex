@@ -35,5 +35,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version-file: '.python-version'}
       - run: pip install -r backend/requirements-dev.txt
+      - name: Backup restore drill (a deleted account stays deleted after pg_restore)
+        run: |
+          sudo apt-get install -y -q postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -q postgresql-client-17
+          PGBIN=/usr/lib/postgresql/17/bin PGURL=postgresql://soulplex:soulplex@localhost:5432 bash scripts/backup_drill.sh
       - run: python -m pytest -q
         working-directory: backend
