@@ -386,15 +386,11 @@ def test_member_paid_hello_minds_is_off_for_the_pilot(client, login, monkeypatch
 def test_the_platform_stops_at_its_daily_allowance(client, monkeypatch):
     from app import ai, usage
 
-    usage._spent["day"] = -1
-    with SessionLocal() as db:
-        db.add(AiUsage(created=time.time(), area="test", feature="date_line", model="m", status="ok", total_tokens=500))
-        db.commit()
     monkeypatch.setenv("AI_DAILY_TOKEN_LIMIT", "400")
+    assert usage.reserve(300)
     with pytest.raises(ai.OverAllowance):
         asyncio.run(ai.structured("system", {}, ai.Turn, feature="date_line"))
-    usage._spent["day"] = -1
-    monkeypatch.setenv("AI_DAILY_TOKEN_LIMIT", "0")  # off
+    monkeypatch.setenv("AI_DAILY_TOKEN_LIMIT", "0")  # off, outside production only
     assert not usage.over_allowance()
     monkeypatch.setenv("AI_DAILY_TOKEN_LIMIT", "")
     assert usage.daily_limit() == usage.DEFAULT_DAILY_TOKENS

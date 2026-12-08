@@ -161,6 +161,9 @@ async def _check_cognition(aa, bb):
 
 
 async def loop():
+    from .usage import require_limit
+
+    require_limit()
     init_db()
     usage_log.info("%s service=worker minds=%s", describe(), "on" if minds_enabled() else "off")
     pruned = upkeep = 0

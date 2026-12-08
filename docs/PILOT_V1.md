@@ -12,7 +12,7 @@ The rules for the free Dubai pilot. The server enforces each one; the website an
 6. **Consent step two:** after seeing the profiles, each owner chooses **"Start a private chat."** The existing moderated chat opens only after both choose it. No phone number, email or social handle is ever sent in a date response; the `contact` field is gone from it.
 7. **An opened chat has its own state.** A correction (a member withdraws or rewords a fact their twin shared) makes the recap outdated and cancels any step not yet complete. It never closes a chat that's already open. Blocking, withdrawing, revoking consent or a suspension closes the chat.
 8. **What's seen can't be unseen.** After a withdrawal the profiles stop showing, but the other person may already have seen them. Both apps say so before step one and when withdrawing.
-9. **Free for members.** Hello Minds on a member's own account (Minds Connect) spends that member's Cognition, so it is off unless an operator sets `MINDS_MEMBER_PAID=1`. Dates run on Soulplex's own model and Soulplex-funded Minds. Soulplex's AI spend stops at a daily allowance, `AI_DAILY_TOKEN_LIMIT` (default 2,000,000 tokens; `0` turns it off), on top of each member's existing daily limits.
+9. **Free for members.** Hello Minds on a member's own account (Minds Connect) spends that member's Cognition, so it is off unless an operator sets `MINDS_MEMBER_PAID=1`. Dates run on Soulplex's own model and Soulplex-funded Minds. Soulplex's AI spend stops at a daily allowance, `AI_DAILY_TOKEN_LIMIT` (default 2,000,000 tokens, counted once in the database for both services, with each call reserving its cost first; production can't turn it off), on top of each member's existing daily limits.
 
 ## API
 

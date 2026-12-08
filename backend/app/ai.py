@@ -78,13 +78,26 @@ class OverAllowance(ProviderError):
 ALLOWANCE = "Soulplex has used today's free pilot allowance. Please try again tomorrow."
 
 
-def check_allowance(feature):
-    """Before a paid call. Safety screening is never skipped: it fails closed with the rest."""
-    from .usage import over_allowance
+def hold_allowance(feature, tokens):
+    """Before a paid call, reserve the most it could cost from today's allowance. Safety screening is never
+    skipped: it fails closed with the rest. If the allowance can't be checked, nothing is called."""
+    from .usage import reserve
 
-    if over_allowance():
+    try:
+        held = reserve(tokens)
+    except Exception:
+        logging.getLogger("soulplex.ai").warning("ai_failure feature=%s reason=budget_unavailable", feature, exc_info=True)
+        raise ProviderError("AI is unavailable for a moment. Please try again shortly.") from None
+    if not held:
         logging.getLogger("soulplex.ai").warning("ai_failure feature=%s reason=over_daily_allowance", feature)
         raise OverAllowance(ALLOWANCE)
+    return held
+
+
+def most_it_could_cost(*parts):
+    """A generous token estimate for a call: about three characters a token in, plus the most it may write out."""
+    text = sum(len(p if isinstance(p, str) else json.dumps(p, default=str)) for p in parts)
+    return text // 3 + max(_max_tokens(), 800)
 
 
 class Flagged(ProviderError):
@@ -245,7 +258,7 @@ def _wait(response):
 
 async def structured(system, payload, typ, model=None, feature="other"):
     """One JSON model call. feature names the spend in the usage log ("moderation", "date_line", ...)."""
-    from .usage import record
+    from .usage import record, settle
 
     model = model or _env("AI_MODEL")
     url = base_url() + "/chat/completions"
@@ -253,7 +266,7 @@ async def structured(system, payload, typ, model=None, feature="other"):
     if not _env("AI_API_KEY") or not _env("AI_MODEL"):
         _failed(feature, url, model or "-", "not_set", "AI_MODEL" if _env("AI_API_KEY") else "AI_API_KEY")
         raise ProviderError("Live AI is not configured.")
-    check_allowance(feature)
+    held = hold_allowance(feature, most_it_could_cost(system, payload, typ.model_json_schema()))
     key = (base_url(), model)
     forced = _env("AI_JSON_MODE").lower() == "object"
     mode = "plain" if key in _plain_mode else "object" if forced or key in _object_mode else "schema"
@@ -264,6 +277,8 @@ async def structured(system, payload, typ, model=None, feature="other"):
                 if r.status_code != 400 or mode == "plain" or provider() == "openai":
                     break
                 mode = "object" if mode == "schema" else "plain"
+            if not r.is_success:
+                settle(held, 0)  # refused before any work
             if r.status_code == 402:
                 record(feature, model, status="no_balance")
                 _failed(feature, url, model, "no_balance", _code(r))
@@ -281,6 +296,8 @@ async def structured(system, payload, typ, model=None, feature="other"):
             finish = choice.get("finish_reason")
             usable = finish in ("stop", None) and not choice["message"].get("refusal")
             record(feature, model, body.get("usage"), "ok" if usable else "unusable")
+            used = int((body.get("usage") or {}).get("total_tokens") or 0)
+            settle(held, used or held.tokens)  # an answer without usage counts as its whole reservation
             if not usable:
                 _failed(feature, url, model, "unusable_answer", finish if finish in ("length", "content_filter") else "-")
                 raise BadAnswer(
@@ -545,7 +562,7 @@ async def transcribe_audio(audio: bytes, mime: str):
     if mime not in extensions:
         raise ProviderError("Unsupported audio format. Please use text instead.")
     try:
-        check_allowance("transcribe")
+        hold_allowance("transcribe", 4000)  # no usage comes back, so the reservation stands as spent
         async with _client(60) as client:
             r = await client.post(
                 base_url() + "/audio/transcriptions",

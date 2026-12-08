@@ -59,6 +59,9 @@ async def lifespan(app):
             "Local start without AI_API_KEY and AI_MODEL or MINDS_BUILDER_API_KEY. "
             "The site will load. Dates and safety screening wait until those are set."
         )
+    from .usage import require_limit
+
+    require_limit()
     init_db()
     handles.load()
     usage_log.info("%s service=web minds=%s", describe(), "on" if minds_enabled() else "off")

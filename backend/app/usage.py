@@ -140,20 +140,60 @@ def summary(db, days=7):
 
 
 # ---------- The free pilot's daily allowance ----------
-# Soulplex pays for every model call in the pilot, so the platform as a whole has a daily token allowance.
-# AI_DAILY_TOKEN_LIMIT sets it (0 turns the check off). Each process adds what it has used but not yet written down.
+# Soulplex pays for every model call in the pilot, so the platform as a whole has a daily token allowance, held in
+# the database so the API and the worker share one count. Each call reserves its most it could cost before it is
+# made, in one conditional update, so two processes can never both take the last of it; the answer's real usage
+# then replaces the reservation. A call that dies without saying what it used keeps its reservation: the count
+# errs towards spent. AI_DAILY_TOKEN_LIMIT sets the allowance. 0 turns it off outside production only.
 
 DEFAULT_DAILY_TOKENS = 2_000_000
-_spent = {"day": -1, "stored": 0, "at": 0.0}
+MAX_DAILY_TOKENS = 1_000_000_000  # the counter is a 32-bit integer
+BUDGET = "ai_tokens"
 
 
-def daily_limit():
+class BudgetSetting(ValueError):
+    """AI_DAILY_TOKEN_LIMIT can't be used as set."""
+
+
+def _production():
+    import os
+
+    return os.getenv("APP_ENV", "development") == "production"
+
+
+def configured_limit():
+    """The allowance as set, checked. Production may not run without one."""
     import os
 
     raw = os.getenv("AI_DAILY_TOKEN_LIMIT", "").strip()
+    if not raw:
+        return DEFAULT_DAILY_TOKENS
     try:
-        return max(0, int(raw)) if raw else DEFAULT_DAILY_TOKENS
+        value = int(raw)
     except ValueError:
+        raise BudgetSetting("AI_DAILY_TOKEN_LIMIT must be a whole number of tokens.") from None
+    if value < 0 or value > MAX_DAILY_TOKENS:
+        raise BudgetSetting(f"AI_DAILY_TOKEN_LIMIT must be between 1 and {MAX_DAILY_TOKENS:,}.")
+    if value == 0 and _production():
+        raise BudgetSetting("AI_DAILY_TOKEN_LIMIT=0 (no limit) is not allowed in production.")
+    return value
+
+
+def require_limit():
+    """At start-up, on the API and the worker: production refuses to run with no limit or a broken one."""
+    if _production():
+        try:
+            configured_limit()
+        except BudgetSetting as exc:
+            raise RuntimeError(str(exc)) from None
+
+
+def daily_limit():
+    """The allowance in force. A bad setting never means no limit: it falls back to the default."""
+    try:
+        return configured_limit()
+    except BudgetSetting:
+        log.warning("ai_budget setting=invalid fallback=%d", DEFAULT_DAILY_TOKENS)
         return DEFAULT_DAILY_TOKENS
 
 
@@ -161,20 +201,65 @@ def _day_start():
     return int(time.time() // 86400) * 86400
 
 
-def spent_today(max_age=20):
-    day = _day_start()
-    if _spent["day"] != day or time.monotonic() - _spent["at"] > max_age:
-        try:
-            with SessionLocal() as db:
-                _spent["stored"] = int(
-                    db.scalar(select(func.sum(AiUsage.total_tokens)).where(AiUsage.created >= day)) or 0
-                )
-        except Exception:
-            log.warning("Could not read today's AI usage", exc_info=True)
-        _spent["day"], _spent["at"] = day, time.monotonic()
-    with _lock:
-        waiting = sum(r["total_tokens"] for r in _pending if r["created"] >= day)
-    return _spent["stored"] + waiting
+def _key(day=None):
+    return f"{BUDGET}:{int(time.time() // 86400) if day is None else day}"
+
+
+class Reservation:
+    def __init__(self, key, tokens):
+        self.key, self.tokens, self.open = key, tokens, True
+
+
+def reserve(tokens):
+    """Take `tokens` from today's allowance, or return None if it would go over. Raises if the count can't be
+    read or written: a model call never goes ahead unbudgeted."""
+    from .db import Quota
+    from sqlalchemy import update
+    from sqlalchemy.exc import IntegrityError
+
+    tokens = max(1, int(tokens))
+    limit, key = daily_limit(), _key()
+    with SessionLocal() as db:
+        if not db.get(Quota, key):
+            try:
+                db.add(Quota(key=key, count=0))
+                db.commit()
+            except IntegrityError:
+                db.rollback()  # another process started the day first
+        changed = update(Quota).where(Quota.key == key).values(count=Quota.count + tokens)
+        if limit:
+            changed = changed.where(Quota.count + tokens <= limit)
+        taken = db.execute(changed).rowcount
+        db.commit()
+    return Reservation(key, tokens) if taken else None
+
+
+def settle(reservation, used):
+    """Replace a reservation with what the call really used (0 when it was refused before any work)."""
+    from .db import Quota
+    from sqlalchemy import update
+
+    if not reservation or not reservation.open:
+        return
+    reservation.open = False
+    delta = max(0, int(used)) - reservation.tokens
+    if not delta:
+        return
+    try:
+        with SessionLocal() as db:
+            db.execute(update(Quota).where(Quota.key == reservation.key).values(count=Quota.count + delta))
+            db.commit()
+    except Exception:
+        log.warning("ai_budget settle failed; the reservation stands", exc_info=True)
+
+
+def spent_today():
+    """Tokens used or reserved today, across every process."""
+    from .db import Quota
+
+    with SessionLocal() as db:
+        row = db.get(Quota, _key())
+        return int(row.count) if row else 0
 
 
 def over_allowance():
