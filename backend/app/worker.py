@@ -105,11 +105,15 @@ async def process_one():
             output["engine_note"] = engine_note
         tokens += extra
         with SessionLocal() as db:
-            s = db.get(Scene, sid)
+            s = db.get(Scene, sid, with_for_update=True)
             if not s:
                 return True
-            a, b = db.get(User, s.a), db.get(User, s.b)
-            if not scene_ok(db, s, a, b) or stale(db, s, a, b) or withdrawn(db, output):
+            # Lock both people (always in the same order) before checking. Every withdrawal, consent change or
+            # setting change writes the person's row, so it either lands before this check and is seen, or waits
+            # until the date is saved and then closes it as it would any finished date.
+            people = {u.id: u for u in db.scalars(select(User).where(User.id.in_((s.a, s.b))).order_by(User.id).with_for_update())}
+            a, b = people.get(s.a), people.get(s.b)
+            if not a or not b or not scene_ok(db, s, a, b) or stale(db, s, a, b) or withdrawn(db, output):
                 s.status = "failed"
                 s.dedupe_key = None
                 s.error = "Consent or memory changed during the experience."

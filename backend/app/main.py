@@ -1392,6 +1392,7 @@ async def participate(
     db.rollback()
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
+    hold(db, s)
     _may_decide(db, s, a, b)
     part = _part(db, sid, u.id)
     part.reviewed = body.reviewed
@@ -1405,6 +1406,14 @@ async def participate(
         log(db, u, "profiles_revealed", sid)
     db.commit()
     return scene_data(db, s, u)
+
+
+def hold(db, s):
+    """Both people's choices on one date are read and written one request at a time. Without this, two people
+    saying yes at the same moment each miss the other's yes (PostgreSQL reads what was committed), and the profiles
+    or the chat would never open."""
+    db.execute(select(Scene.id).where(Scene.id == s.id).with_for_update())
+    db.refresh(s)
 
 
 def _part(db, sid, user_id):
@@ -1429,6 +1438,7 @@ def choose_chat(sid: str, body: ChatChoice, request: Request, db: Session = Depe
     """Step two: after seeing each other's profiles, each chooses "Start a private chat". It opens when both have."""
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
+    hold(db, s)
     view = scene_data(db, s, u)
     if view["chat"] == "open":
         return view
@@ -1457,6 +1467,7 @@ def withdraw(sid: str, request: Request, db: Session = Depends(get_db)):
     A profile the other person already saw can't be unseen."""
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
+    hold(db, s)
     part = _part(db, sid, u.id)
     part.decision = "pass"
     part.chat_ok = False

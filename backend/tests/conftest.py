@@ -2,7 +2,8 @@ import os, tempfile
 from pathlib import Path
 
 os.environ["SOULPLEX_SKIP_DOTENV"] = "1"  # a developer's .env must not leak into tests
-os.environ["DATABASE_URL"] = "sqlite:///" + str(Path(tempfile.mkdtemp()) / "test.db")
+# TEST_DATABASE_URL runs the suite on PostgreSQL (CI does both). Every table in it is dropped between tests.
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or "sqlite:///" + str(Path(tempfile.mkdtemp()) / "test.db")
 os.environ["APP_ENV"] = "development"
 os.environ["APP_ORIGIN"] = "http://testserver"
 os.environ["AI_API_KEY"] = "test-key"
