@@ -14,9 +14,9 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DATE_TYPES } from "../dateTypes";
-import type { FaceSpec } from "../faces";
+import { hairHex, type FaceSpec } from "../faces";
 import { buildCharacter, holoMaterial } from "./character";
-import { modelFor, findClip, instance, personalize, rigOf, wave, nod, relaxArms, type Rig } from "./models";
+import { BEARDED, modelFor, findClip, headKit, instance, personalize, propFor, rigOf, wave, nod, relaxArms, type Rig } from "./models";
 import { fitFor, hashStr, presetFor } from "../characters";
 
 /** A soft cloud puff: overlapping round blobs, white with a feathered edge. */
@@ -152,6 +152,22 @@ let charEnv: THREE.Texture | null = null;
 
 /** Islands with a waterfall, and the side it pours from (local angle: 0 = +x, PI = -x). */
 // front corners (PI/2 is straight out toward the camera), between the front path and the rim lamps
+/**
+ * Each venue's main building, swapped for its painted model: the box (in the island's content space)
+ * whose meshes it replaces, and where the model stands and how wide it is.
+ */
+const VENUES: Record<string, { x: [number, number]; y?: [number, number]; z: [number, number]; at: [number, number]; w: number; yaw?: number }> = {
+  cafe: { x: [-2.1, 2.1], y: [0.15, 9], z: [-3.8, -1.05], at: [0, -2.45], w: 3.7 },
+  games: { x: [-2.1, 2.1], y: [0.15, 9], z: [-3.8, -1.05], at: [0, -2.45], w: 3.7 },
+  bookshop: { x: [-2.1, 2.1], y: [0.15, 9], z: [-3.8, -1.05], at: [0, -2.45], w: 3.7 },
+  garden: { x: [-3.6, 3.6], y: [0.05, 9], z: [-2.95, -2.25], at: [0, -2.6], w: 4.6 },
+  walk: { x: [-1.4, 1.4], y: [0.05, 9], z: [3.75, 4.65], at: [0, 4.2], w: 2.7 },
+  cooking: { x: [-2.5, 2.5], y: [0, 9], z: [-4.3, -1.5], at: [0, -2.9], w: 4.5 },
+  streetfood: { x: [-2.4, 2.4], y: [0.05, 9], z: [-3.3, -2.5], at: [0, -2.9], w: 4.4 },
+  gallery: { x: [-2.2, 2.2], y: [0.05, 9], z: [-4.7, -0.5], at: [0, -2.6], w: 3.9 },
+  sunset: { x: [-1.8, 1.8], y: [0.1, 9], z: [-3.6, -1.8], at: [0, -2.7], w: 2.5 },
+  stars: { x: [-1.4, 1.4], y: [0.6, 9], z: [-3.9, -1.4], at: [0, -2.7], w: 2.1 },
+};
 const WATERFALLS: Record<string, number> = { willow: Math.PI / 2 + 0.52, garden: Math.PI / 2 - 0.52, cafe: Math.PI / 2 + 0.52, stars: Math.PI / 2 - 0.52, sunset: Math.PI / 2 + 0.52 };
 
 export type WorldMode = "landing" | "home" | "date" | "calm";
@@ -405,7 +421,8 @@ class Wisp {
     this.group.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
     this.root.rotation.y = Math.random() * Math.PI * 2;
     this.pickTarget(islandR);
-    modelFor(presetFor(info.spec, info.id).id, fitFor(info.spec, info.id)).then((e) => e && !this.gone && this.useModel(e));
+    // the model for this hairstyle (turbans and hijabs included), recoloured to the person's look
+    modelFor(presetFor(info.spec, info.id).id, fitFor(info.spec, info.id), info.spec?.hair).then((e) => e && !this.gone && this.useModel(e));
   }
   useModel(e: NonNullable<Awaited<ReturnType<typeof modelFor>>>) {
     // everyone is a little different: men a touch taller than women, and each person their own height and build
@@ -432,7 +449,17 @@ class Wisp {
         if (dh > 0.08 || Math.abs(a.l - b.l) > 0.22 || a.s < 0.08) return hex;
         return "#" + c.setHSL(a.h, a.s, b.l > 0.5 ? Math.max(0.16, b.l - 0.34) : Math.min(0.9, b.l + 0.36)).getHexString();
       };
-      const mats = personalize(m, e.scene, { skin: this.info.skin, hair: this.info.hair, top: apart(shade(look.topC, 1)), bottom: apart(shade(look.bottomC, 2)), keepClothes: own });
+      // a turban or a hijab keeps its own colour; a buzz cut is stored as skin-coloured "hair", so use the real hair colour
+      const spec = this.info.spec;
+      const covered = spec?.hair === 7 || spec?.hair === 8;
+      const hair = covered ? undefined : spec?.hair === 5 ? hairHex(spec.hairColor) : this.info.hair;
+      const beard = spec && !BEARDED.has(e.file) ? (spec.facial ?? 0) : 0;
+      const mats = personalize(m, e.scene, {
+        skin: this.info.skin, hair, top: apart(shade(look.topC, 1)), bottom: apart(shade(look.bottomC, 2)), keepClothes: own,
+        beard, beardColor: spec ? hairHex(spec.hairColor) : undefined,
+      });
+      // glasses, a bindi, earrings or a flower, on the head bone
+      if (spec?.accessory) headKit(m, e.scene, { accessory: spec.accessory, covered });
       for (const mat of mats as THREE.MeshStandardMaterial[]) {
         if (!charEnv) continue;
         mat.envMap = charEnv;
@@ -956,6 +983,7 @@ export class SoulWorld {
     this.petalSystem();
     this.floatingRocks();
     this.clouds();
+    void this.dressWorld();
   }
 
   sky() {
@@ -1216,6 +1244,9 @@ export class SoulWorld {
     const rock = new THREE.Mesh(under, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true }));
     rock.position.y = -1 - h / 2;
     parent.add(grass, lip, rock);
+    const slot = { g: parent, R, hide: [lip, rock] as THREE.Object3D[] };
+    this.rockSlots.push(slot);
+    lip.userData.keep = rock.userData.keep = true;
     for (let i = 0; i < 4; i++) {
       const a = rnd() * Math.PI * 2;
       const y = -1.8 - rnd() * h * 0.5;
@@ -1226,6 +1257,8 @@ export class SoulWorld {
       );
       cr.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
       cr.rotation.set(rnd(), rnd(), rnd());
+      cr.userData.keep = true;
+      slot.hide.push(cr);
       parent.add(cr);
     }
   }
@@ -1296,6 +1329,8 @@ export class SoulWorld {
     }
     g.add(crown);
     g.userData.scale = scale;
+    g.userData.tree = blossom ? "tree-blossom" : "tree-green";
+    g.userData.keep = true;
     return g;
   }
   awning(colors: [string, string], w = 1.6, d = 0.9) {
@@ -1327,6 +1362,7 @@ export class SoulWorld {
     const gone: THREE.Mesh[] = [];
     const visit = (o: THREE.Object3D) => {
       for (const ch of o.children) {
+        if (ch.userData.keep) continue;
         if (dynamic.has(ch)) {
           this.bake(ch);
           continue;
@@ -1514,7 +1550,132 @@ export class SoulWorld {
     ring.rotation.x = Math.PI / 2;
     ring.position.y = 0.1;
     g.add(ring);
+    g.userData.keep = true;
+    g.userData.ring = ring;
+    this.soulTreeG = g;
     parent.add(g);
+  }
+
+  /* ----------------------- the painted models ----------------------- */
+  rockSlots: { g: THREE.Object3D; R: number; hide: THREE.Object3D[] }[] = [];
+  soulTreeG?: THREE.Object3D;
+  venueSlots: { id: string; content: THREE.Object3D; hide: THREE.Object3D[]; y0: number }[] = [];
+
+  /** Picks out a venue's main building (meshes centred inside its box) to swap for the painted model. */
+  markVenue(id: string, content: THREE.Object3D) {
+    const v = VENUES[id];
+    if (!v) return;
+    content.updateMatrixWorld(true);
+    const inv = content.matrixWorld.clone().invert();
+    const hide: THREE.Object3D[] = [];
+    let y0 = Infinity;
+    const box = new THREE.Box3(), c = new THREE.Vector3();
+    content.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.visible) return;
+      box.setFromObject(m).applyMatrix4(inv);
+      box.getCenter(c);
+      const [x0, x1] = v.x, [y0r, y1] = v.y ?? [0, 20], [z0, z1] = v.z;
+      if (c.x < x0 || c.x > x1 || c.y < y0r || c.y > y1 || c.z < z0 || c.z > z1) return;
+      m.userData.keep = true;
+      hide.push(m);
+      y0 = Math.min(y0, box.min.y);
+    });
+    if (hide.length) this.venueSlots.push({ id, content, hide, y0: Math.max(0, y0) });
+  }
+
+  /** Swaps the simple shapes for the hand-painted models (the simple ones stay if a model is missing). */
+  async dressWorld() {
+    const names = ["island-base", "soul-tree", "tree-blossom", "tree-green", ...this.venueSlots.map((v) => v.id)];
+    const got = await Promise.all(names.map((n) => propFor(n)));
+    const model = new Map(names.map((n, i) => [n, got[i]]));
+    const fit = (o: THREE.Object3D) => {
+      o.updateMatrixWorld(true);
+      const b = new THREE.Box3().setFromObject(o);
+      return { size: b.getSize(new THREE.Vector3()), min: b.min, center: b.getCenter(new THREE.Vector3()) };
+    };
+    // the island rock under every island's flat grassy top
+    const rock = model.get("island-base");
+    for (const r of this.rockSlots) {
+      if (!rock) continue;
+      const m = rock.clone();
+      const f = fit(rock);
+      const k = (r.R * 2 * 1.07) / Math.max(f.size.x, f.size.z);
+      m.scale.set(k, k * 0.78, k);
+      m.position.set(-f.center.x * k, -0.16 - (f.min.y + f.size.y) * k * 0.78, -f.center.z * k);
+      r.g.add(m);
+      r.hide.forEach((h) => (h.visible = false));
+    }
+    if (!rock) this.rockSlots.forEach((r) => r.hide.forEach((h) => (h.userData.keep = false)));
+    // trees: one instanced mesh per painted tree for all the islands
+    const slots = new Map<string, THREE.Object3D[]>();
+    this.scene.updateMatrixWorld(true);
+    this.scene.traverse((o) => {
+      if (o.userData.tree && o.parent) slots.set(o.userData.tree, [...(slots.get(o.userData.tree) ?? []), o]);
+    });
+    for (const [name, list] of slots) {
+      const src = model.get(name);
+      if (!src) {
+        list.forEach((t) => this.bake(t));
+        continue;
+      }
+      const f = fit(src);
+      src.updateMatrixWorld(true);
+      const rootInv = src.matrixWorld.clone().invert();
+      src.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const local = rootInv.clone().multiply(mesh.matrixWorld);
+        const inst = new THREE.InstancedMesh(mesh.geometry, mesh.material, list.length);
+        inst.castShadow = inst.receiveShadow = true;
+        const mtx = new THREE.Matrix4();
+        list.forEach((t, i) => {
+          // a little taller and rounder than the old ones: about 2.3 x their scale
+          const k = (2.3 * (t.userData.scale ?? 1)) / f.size.y;
+          const place = new THREE.Matrix4().compose(
+            new THREE.Vector3(-f.center.x * k, -f.min.y * k, -f.center.z * k),
+            new THREE.Quaternion(),
+            new THREE.Vector3(k, k, k),
+          );
+          mtx.copy(t.matrixWorld).multiply(place).multiply(local);
+          inst.setMatrixAt(i, mtx);
+        });
+        inst.computeBoundingSphere();
+        this.scene.add(inst);
+      });
+      list.forEach((t) => (t.visible = false));
+    }
+    // the Soul Tree
+    const soul = model.get("soul-tree"), st = this.soulTreeG;
+    if (st && soul) {
+      const f = fit(soul);
+      const k = 5.9 / f.size.y;
+      const m = soul.clone();
+      m.scale.setScalar(k);
+      m.position.set(-f.center.x * k, -f.min.y * k - 0.05, -f.center.z * k);
+      const sway = new THREE.Group();
+      sway.add(m);
+      st.children.forEach((c) => c !== st.userData.ring && (c.visible = false));
+      st.add(sway);
+      this.sways.push({ o: sway, ph: 1, amp: 0.006 });
+    } else if (st) this.bake(st);
+    // each venue's main building
+    for (const v of this.venueSlots) {
+      const src = model.get(v.id), d = VENUES[v.id];
+      if (!src) {
+        v.hide.forEach((h) => (h.userData.keep = false));
+        continue;
+      }
+      const f = fit(src);
+      const k = d.w / f.size.x;
+      const m = src.clone();
+      m.scale.setScalar(k);
+      m.rotation.y = d.yaw ?? 0;
+      m.position.set(d.at[0] - f.center.x * k, v.y0 - f.min.y * k, d.at[1] - f.center.z * k);
+      v.content.add(m);
+      v.hide.forEach((h) => (h.visible = false));
+    }
+    this.renderer.shadowMap.needsUpdate = true;
   }
 
   /* ---------------------------- date islands ---------------------------- */
@@ -1565,6 +1726,7 @@ export class SoulWorld {
     label.visible = false;
     g.add(label);
     this.clearTreesFromPaths(g, content, defs, id);
+    this.markVenue(id, content);
     this.bake(g);
     g.updateMatrixWorld(true);
     const w = (v: THREE.Vector3) => content.localToWorld(v.clone());

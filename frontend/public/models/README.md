@@ -35,3 +35,9 @@ without extra masks. A look whose id matches the model file (`midnight`, `creams
 
 Editable sources (`.gltf` + `.bin` + PNG, 2048² texture) are in `art-src/characters/meshy-*`. These are whole
 figures with the clothes fused to the body, not the modular base body + garments of `docs/CHARACTER_MODELS.md`.
+
+## Hairstyles and the island
+
+- `"hair<n><f|m>"` (optional): the model for a hairstyle (n is the index in `HAIR` in `src/faces.ts`), for women (`f`) or men (`m`). It wins over the look. `"@name"` points at another entry.
+- `"_clips": { "m": "midnight", "f": "creamsuit" }`: models without movements of their own borrow these, retargeted to their skeleton.
+- `"world/<name>"`: painted models for the world: `island-base`, `soul-tree`, `tree-blossom`, `tree-green` and each venue's building (`cafe`, `games`, `bookshop`, `garden`, `cooking`, `streetfood`, `walk`, `gallery`, `sunset`, `stars`). A missing one keeps the built-in shapes.

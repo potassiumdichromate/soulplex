@@ -18,6 +18,14 @@
  *
  * Animations are matched by clip name: idle ("idle"/"standing"), walk ("walking"/"walk"/"run"),
  * sit ("sitting"/"sit") and talk ("talking"/"talk"). Any missing clip falls back to idle.
+ *
+ * Hairstyles: "hair<n><f|m>" picks the model for a hairstyle (the index into HAIR in faces.ts),
+ * and wins over the look, so a curly-haired man in any outfit gets the curly model, recoloured
+ * to the outfit. A value starting with "@" points at another entry: { "hair3m": "@curly-m" }.
+ *
+ * Models made on the same rig as another can borrow its movements: "_clips": { "m": "midnight",
+ * "f": "creamsuit" } plays those clips on every model of that fit that has none of its own. Only
+ * the bone rotations are copied (and the hips' height, scaled), so each body keeps its proportions.
  */
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
@@ -71,7 +79,7 @@ function getSharedClips() {
 const inlineNames = new Map<string, string>();
 const fileName = (file: string) => inlineNames.get(file) ?? file.replace(/^.*\//, "");
 
-export async function modelFor(lookId: string, fit?: "f" | "m"): Promise<ModelEntry | null> {
+export async function modelFor(lookId: string, fit?: "f" | "m", hair?: number): Promise<ModelEntry | null> {
   const m = await getManifest();
   // "@midnight" points at another entry, so an inline model is only carried once
   const val = (k: string | false | undefined) => {
@@ -79,32 +87,61 @@ export async function modelFor(lookId: string, fit?: "f" | "m"): Promise<ModelEn
     if (v?.startsWith("@")) v = typeof m[v.slice(1)] === "string" ? m[v.slice(1)] : undefined;
     return v;
   };
-  const file = [lookId, fit && "*" + fit, "*"].map(val).find(Boolean);
+  const hairKey = hair != null && fit ? `hair${hair}${fit}` : undefined;
+  const file = [hairKey, lookId, fit && "*" + fit, "*"].map(val).find(Boolean);
   if (file && file.startsWith("data:") && !inlineNames.has(file)) {
-    const key = Object.keys(m).find((k) => m[k] === file && !k.startsWith("*")) ?? "model";
+    const key = Object.keys(m).find((k) => m[k] === file && !k.startsWith("*") && !/^hair\d/.test(k)) ?? "model";
     inlineNames.set(file, key + ".glb");
   }
   if (!file) return null;
-  const shared = await getSharedClips();
-  if (!cache.has(file))
-    cache.set(
-      file,
-      new Promise((resolve) =>
-        loader.load(
-          urlOf(file),
-          (g) => {
-            g.scene.updateMatrixWorld(true);
-            const box = new THREE.Box3().setFromObject(g.scene);
-            // the model's own clips win; shared movements fill in the rest
-            const clips = [...g.animations, ...shared.filter((c) => !g.animations.some((o) => o.name.toLowerCase().includes(c.name.toLowerCase())))];
-            resolve({ scene: g.scene, clips, height: Math.max(0.01, box.max.y - box.min.y), minY: box.min.y, file: fileName(file) });
-          },
-          undefined,
-          () => resolve(null),
-        ),
-      ),
-    );
+  if (!cache.has(file)) cache.set(file, load(file, fit, m));
   return cache.get(file)!;
+}
+
+async function load(file: string, fit: "f" | "m" | undefined, m: Record<string, any>): Promise<ModelEntry | null> {
+  const g = await loadGlb(file);
+  if (!g) return null;
+  g.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(g.scene);
+  const shared = await getSharedClips();
+  // the model's own clips win; shared movements fill in the rest
+  const clips = [...g.animations, ...shared.filter((c) => !g.animations.some((o) => o.name.toLowerCase().includes(c.name.toLowerCase())))];
+  // no movements of its own: borrow them from the model of the same fit on the same rig
+  const from = fit && m._clips && typeof m._clips[fit] === "string" ? (m._clips[fit] as string) : null;
+  if (!g.animations.length && from) {
+    const src = await modelFor(from);
+    if (src && src.file !== fileName(file)) clips.push(...retarget(src, g.scene));
+  }
+  return { scene: g.scene, clips, height: Math.max(0.01, box.max.y - box.min.y), minY: box.min.y, file: fileName(file) };
+}
+
+const hipsHeight = (o: THREE.Object3D) => {
+  let y = 0;
+  o.traverse((b) => {
+    if (!y && (b as THREE.Bone).isBone && /^(mixamorig:?)?hips$/i.test(b.name)) y = b.position.y;
+  });
+  return y;
+};
+/**
+ * Another model's clips for this body: bone rotations as they are, the hips' movement scaled to this
+ * body's hip height, and no other positions or scales (those would give it the other body's bones).
+ */
+function retarget(src: ModelEntry, to: THREE.Object3D) {
+  const h0 = hipsHeight(src.scene), h1 = hipsHeight(to);
+  const k = h0 > 0 && h1 > 0 ? h1 / h0 : 1;
+  return src.clips.map((c) => {
+    const tracks: THREE.KeyframeTrack[] = [];
+    for (const t of c.tracks) {
+      if (t.name.endsWith(".scale")) continue;
+      if (t.name.endsWith(".position")) {
+        if (!/^(mixamorig:?)?hips\./i.test(t.name)) continue;
+        const p = t.clone();
+        for (let i = 0; i < p.values.length; i++) p.values[i] *= k;
+        tracks.push(p);
+      } else tracks.push(t);
+    }
+    return new THREE.AnimationClip(c.name, c.duration, tracks);
+  });
 }
 
 /** A clip by name, preferring an exact match, then a partial one. */
@@ -139,9 +176,15 @@ export function instance(e: ModelEntry, height = 1.62) {
  * (skin is warm and moderately saturated) and by height on the body in the bind pose (above the
  * neck is hair, below the ankles are shoes, the waist splits top from trousers).
  */
-export type Look = { skin?: string; hair?: string; top?: string; bottom?: string; keepClothes?: boolean; debug?: boolean };
+export type Look = {
+  skin?: string; hair?: string; top?: string; bottom?: string; keepClothes?: boolean; debug?: boolean;
+  /** Facial hair painted onto the face: 1 a beard, 2 a moustache (in the colour of `beardColor`, else the hair). */
+  beard?: number; beardColor?: string;
+};
+/** Where the face is, in the model's bind pose: the tip of the nose and the face's half-width at that height. */
+export type Face = { nose: THREE.Vector3; halfW: number; top: number };
 
-type Stats = { neck: number; waist: number; ankle: number; skin: THREE.Color; hairLum: number; topLum: number; bottomLum: number; mask: THREE.DataTexture };
+type Stats = { neck: number; waist: number; ankle: number; skin: THREE.Color; hairLum: number; topLum: number; bottomLum: number; mask: THREE.DataTexture; face: Face | null };
 const statsCache = new WeakMap<THREE.Object3D, Stats | null>();
 
 const toLin = (v: number) => (v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
@@ -192,6 +235,33 @@ function grow(px: Uint8ClampedArray, size: number, seeds: number[], out: Uint8Ar
   }
 }
 
+/** Texels covered by the triangles that pass `keep` (plus a one-texel rim), skipping seam triangles that span the atlas. */
+function rasterize(geo: THREE.BufferGeometry, uv: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, size: number, keep: (a: number, b: number, c: number) => boolean) {
+  const out = new Uint8Array(size * size);
+  const index = geo.index;
+  const tri = index ? index.count / 3 : uv.count / 3;
+  const U = (i: number) => uv.getX(i) * size, V = (i: number) => uv.getY(i) * size;
+  for (let f = 0; f < tri; f++) {
+    const a = index ? index.getX(f * 3) : f * 3, b = index ? index.getX(f * 3 + 1) : f * 3 + 1, c = index ? index.getX(f * 3 + 2) : f * 3 + 2;
+    if (!keep(a, b, c)) continue;
+    const ax = U(a), ay = V(a), bx = U(b), by = V(b), cx = U(c), cy = V(c);
+    const x0 = Math.floor(Math.min(ax, bx, cx)), x1 = Math.ceil(Math.max(ax, bx, cx));
+    const y0 = Math.floor(Math.min(ay, by, cy)), y1 = Math.ceil(Math.max(ay, by, cy));
+    if (x1 - x0 > 64 || y1 - y0 > 64) continue;
+    const area = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+    if (Math.abs(area) < 1e-6) continue;
+    const rim = 1.2 / Math.sqrt(Math.abs(area));
+    for (let y = Math.max(0, y0 - 1); y <= Math.min(size - 1, y1 + 1); y++)
+      for (let x = Math.max(0, x0 - 1); x <= Math.min(size - 1, x1 + 1); x++) {
+        const qx = x + 0.5, qy = y + 0.5;
+        const w0 = ((bx - qx) * (cy - qy) - (by - qy) * (cx - qx)) / area;
+        const w1 = ((cx - qx) * (ay - qy) - (cy - qy) * (ax - qx)) / area;
+        if (w0 >= -rim && w1 >= -rim && 1 - w0 - w1 >= -rim) out[y * size + x] = 1;
+      }
+  }
+  return out;
+}
+
 /** Where the neck, waist and ankles are, a skin and hair mask, and the typical colours of each part. */
 function measure(scene: THREE.Object3D): Stats | null {
   if (statsCache.has(scene)) return statsCache.get(scene)!;
@@ -234,6 +304,13 @@ function measure(scene: THREE.Object3D): Stats | null {
       if (y > neckY && Math.abs(x) < 0.03 && z > noseZ) { noseZ = z; nose = i; }
     }
     if (nose < 0) return;
+    // the face's front: the most forward point in the middle of the head (not a hijab fold or a fringe)
+    let tip = -1, tipZ = -Infinity;
+    const band0 = neckY + (top - neckY) * 0.18, band1 = neckY + (top - neckY) * 0.55;
+    for (let i = 0; i < n; i++) {
+      const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2];
+      if (y > band0 && y < band1 && Math.abs(x) < 0.025 && z > tipZ) { tipZ = z; tip = i; }
+    }
     const col = (t: number) => [px[t * 4], px[t * 4 + 1], px[t * 4 + 2]] as const;
     const isSkin = (t: number) => skinLike(...col(t));
     // skin seeds: skin-coloured texels on the front of the face, and on the hands (vertices bound to hand bones)
@@ -261,7 +338,14 @@ function measure(scene: THREE.Object3D): Stats | null {
     const hairSeeds = [crown].map((i) => T[i]);
     for (let i = 0; i < n; i++) if (P[i * 3 + 1] > top - (top - neckY) * 0.15 || (P[i * 3 + 1] > neckY && P[i * 3 + 2] < -0.06)) hairSeeds.push(T[i]);
     const skinM = new Uint8Array(size * size), hairM = new Uint8Array(size * size);
-    grow(px, size, skinSeeds, skinM, 24, 100);
+    // skin only on parts that can be bare: the head, the neck and the arms. Light trousers or a cream tunic
+    // can be as warm as skin and sit right next to a hand in the texture; the fill must not cross onto them.
+    const bareBones = new Set(sm.skeleton.bones.map((b, i) => (/neck|head|arm|hand|finger|thumb/i.test(b.name) && !/end/i.test(b.name) ? i : -1)).filter((i) => i >= 0));
+    const bareV = new Float32Array(n);
+    if (!si || !sw) bareV.fill(1);
+    else for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) if (bareBones.has(si.getComponent(i, k))) bareV[i] += sw.getComponent(i, k);
+    const bare = rasterize(sm.geometry, uv, size, (a, b, c) => (bareV[a] + bareV[b] + bareV[c]) / 3 > 0.5 || Math.min(P[a * 3 + 1], P[b * 3 + 1], P[c * 3 + 1]) > neckY);
+    grow(px, size, skinSeeds.filter((t) => bare[t]), skinM, 24, 100, bare);
     const near = (a: number, b: number, tol: number) => Math.abs(px[a * 4] - px[b * 4]) + Math.abs(px[a * 4 + 1] - px[b * 4 + 1]) + Math.abs(px[a * 4 + 2] - px[b * 4 + 2]) < tol;
     const hair0 = T[crown];
     // hair may only grow over parts that move with the head (long hair included), never onto clothes
@@ -354,6 +438,15 @@ function measure(scene: THREE.Object3D): Stats | null {
       else if (y > ankle && y <= waist) bl.push(lum(r, gg, b));
     }
     if (sr.length < 20) return;
+    // the face's half-width at the nose: skin on the head at that height (cheeks and ears)
+    let face: Face | null = null;
+    if (tip >= 0) {
+      const ny = P[tip * 3 + 1];
+      let halfW = 0;
+      for (let i = 0; i < n; i++)
+        if (hw[i] > 0.5 && Math.abs(P[i * 3 + 1] - ny) < 0.03 && skinM[T[i]]) halfW = Math.max(halfW, Math.abs(P[i * 3]));
+      face = { nose: new THREE.Vector3(P[tip * 3], ny, tipZ), halfW: halfW || 0.07, top };
+    }
     // the hair colour may only land on parts of the mesh that can be hair (not on texels of a shirt that happen
     // to sit next to the hair in the texture)
     if (!sm.geometry.getAttribute("aHead")) sm.geometry.setAttribute("aHead", new THREE.BufferAttribute(headV, 1));
@@ -367,6 +460,7 @@ function measure(scene: THREE.Object3D): Stats | null {
       neck: neckY, waist, ankle, mask,
       skin: new THREE.Color(median(sr), median(sg), median(sb)),
       hairLum: Math.max(0.004, median(hl)), topLum: Math.max(0.004, median(tl)), bottomLum: Math.max(0.004, median(bl)),
+      face,
     };
   });
   statsCache.set(scene, out);
@@ -391,23 +485,26 @@ export function personalize(obj: THREE.Object3D, source: THREE.Object3D, look: L
       uHair: { value: hair ?? new THREE.Color(0, 0, 0) }, uHairOn: { value: hair ? 1 : 0 }, uRefHair: { value: st.hairLum },
       uTop: { value: top ?? new THREE.Color(0, 0, 0) }, uTopOn: { value: top && !look.keepClothes ? 1 : 0 }, uRefTop: { value: st.topLum },
       uBot: { value: bottom ?? new THREE.Color(0, 0, 0) }, uBotOn: { value: bottom && !look.keepClothes ? 1 : 0 }, uRefBot: { value: st.bottomLum },
+      uBeard: { value: st.face ? (look.beard ?? 0) : 0 }, uNose: { value: st.face?.nose ?? new THREE.Vector3() }, uFaceW: { value: st.face?.halfW ?? 0.07 },
+      uBeardC: { value: col(look.beardColor) ?? hair ?? new THREE.Color("#2b1d18") },
     };
     if (look.debug) (mat as any).defines = { ...((mat as any).defines ?? {}), SP_DEBUG: "" };
     mat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, u);
       sh.vertexShader = sh.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying float vBindY;\nvarying float vFoot;\nvarying float vHead;\nattribute float aFoot;\nattribute float aHead;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFoot = aFoot;\nvHead = aHead;\n#ifdef USE_SKINNING\nvBindY = (bindMatrix * vec4(position, 1.0)).y;\n#else\nvBindY = position.y;\n#endif");
+        .replace("#include <common>", "#include <common>\nvarying float vBindY;\nvarying vec3 vBindP;\nvarying float vFoot;\nvarying float vHead;\nattribute float aFoot;\nattribute float aHead;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvFoot = aFoot;\nvHead = aHead;\n#ifdef USE_SKINNING\nvBindP = (bindMatrix * vec4(position, 1.0)).xyz;\n#else\nvBindP = position;\n#endif\nvBindY = vBindP.y;");
       sh.fragmentShader = sh.fragmentShader
         .replace(
           "#include <common>",
           `#include <common>
 varying float vBindY;
+varying vec3 vBindP;
 varying float vFoot;
 varying float vHead;
-uniform float uNeck, uWaist, uAnkle, uSkinOn, uHairOn, uTopOn, uBotOn, uRefHair, uRefTop, uRefBot;
+uniform float uNeck, uWaist, uAnkle, uSkinOn, uHairOn, uTopOn, uBotOn, uRefHair, uRefTop, uRefBot, uBeard, uFaceW;
 uniform sampler2D uMask;
-uniform vec3 uRefSkin, uSkin, uHair, uTop, uBot;
+uniform vec3 uRefSkin, uSkin, uHair, uTop, uBot, uNose, uBeardC;
 `,
         )
         .replace(
@@ -439,6 +536,17 @@ uniform vec3 uRefSkin, uSkin, uHair, uTop, uBot;
   botR *= 1.0 - hairM;
   c = mix(c, ct, (1.0 - sk) * (1.0 - hr) * topR * uTopOn);
   c = mix(c, cb, (1.0 - sk) * (1.0 - hr) * botR * uBotOn);
+  if (uBeard > 0.5) {
+    // facial hair painted over the skin of the lower face, measured from the tip of the nose
+    vec3 r = vBindP - uNose;
+    float s = uFaceW / 0.075; // bigger faces, bigger beards
+    float grain = 0.82 + 0.18 * fract(sin(dot(floor(vMapUv * 700.0), vec2(12.9898, 78.233))) * 43758.5453);
+    float m = smoothstep(0.034 * s, 0.026 * s, abs(r.x)) * smoothstep(-0.036 * s, -0.028 * s, r.y) * smoothstep(-0.008 * s, -0.016 * s, r.y);
+    float b = uBeard < 1.5
+      ? smoothstep(-0.095 * s, -0.082 * s, r.y) * smoothstep(-0.004 * s, -0.016 * s, r.y) * smoothstep(-0.105 * s, -0.085 * s, r.z)
+      : m;
+    c = mix(c, uBeardC * grain, b * sk * 0.92);
+  }
   diffuseColor.rgb = c;
   #ifdef SP_DEBUG
   diffuseColor.rgb = sk * vec3(1.0, 0.2, 0.2) + (1.0 - sk) * (hr * vec3(0.1, 0.9, 0.2) + (1.0 - hr) * (topR * vec3(0.2, 0.3, 1.0) + botR * vec3(1.0, 0.9, 0.1) + feetR * vec3(0.5)));
@@ -535,4 +643,107 @@ export function nod(rig: Rig, root: THREE.Object3D, k: number, t: number, ph: nu
   root.getWorldQuaternion(_qp);
   const side = _ax.set(1, 0, 0).applyQuaternion(_qp).clone();
   turn(rig.Head, side, (Math.max(0, Math.sin(t * 2.4 + ph)) * 0.16 + 0.03) * k);
+}
+
+/** Models whose own texture already has a beard: no facial hair is painted on them. */
+export const BEARDED = new Set(["turban-m.glb", "midnight.glb"]);
+
+/**
+ * Glasses, a bindi, earrings or a flower (the accessory index in faces.ts), worn on the model's head
+ * bone so they move with every nod and step. They are placed from the face's measurements in the
+ * bind pose, so they sit on any model made on the same kind of rig.
+ */
+export function headKit(obj: THREE.Object3D, source: THREE.Object3D, o: { accessory?: number; covered?: boolean }) {
+  const f = measure(source)?.face;
+  if (!f || !o.accessory) return null;
+  let head: THREE.Bone | undefined, inv: THREE.Matrix4 | undefined;
+  obj.traverse((x) => {
+    const sm = x as THREE.SkinnedMesh;
+    if (inv || !sm.isSkinnedMesh) return;
+    const i = sm.skeleton.bones.findIndex((b) => /^(mixamorig:?)?head$/i.test(b.name));
+    if (i >= 0) {
+      head = sm.skeleton.bones[i];
+      inv = sm.skeleton.boneInverses[i];
+    }
+  });
+  if (!head || !inv) return null;
+  // the kit's children are placed in the bind pose (the model's own metres), carried by the head bone
+  const kit = new THREE.Group();
+  kit.matrixAutoUpdate = false;
+  kit.matrix.copy(inv);
+  const N = f.nose, W = f.halfW, s = W / 0.075;
+  const mat = (c: string, e = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.45, metalness: 0.1, emissive: c, emissiveIntensity: e });
+  const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(N.x + x * s, N.y + y * s, N.z + z * s);
+    mesh.frustumCulled = false;
+    kit.add(mesh);
+    return mesh;
+  };
+  if (o.accessory === 1) {
+    const frame = mat("#1d1530");
+    for (const sx of [-1, 1]) {
+      add(new THREE.TorusGeometry(0.021 * s, 0.0026 * s, 8, 28), frame, sx * KIT.eyeX, KIT.eyeY, KIT.glassZ);
+      // an arm back toward the ear
+      add(new THREE.BoxGeometry(0.003 * s, 0.003 * s, 0.085 * s), frame, sx * (KIT.eyeX + 0.022), KIT.eyeY + 0.004, KIT.glassZ - 0.045);
+    }
+    add(new THREE.BoxGeometry(0.024 * s, 0.003 * s, 0.003 * s), frame, 0, KIT.eyeY + 0.004, KIT.glassZ + 0.002);
+  }
+  if (o.accessory === 2) add(new THREE.SphereGeometry(0.0065 * s, 10, 8), mat("#d6203f", 0.3), 0, KIT.bindiY, KIT.bindiZ);
+  if (o.accessory === 3 && !o.covered)
+    for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.0068 * s, 10, 8), mat("#ffd27a", 0.25), sx * (W / s) * KIT.earX, KIT.earY, KIT.earZ);
+  if (o.accessory === 4) {
+    const fx = (W / s) * KIT.flowerX;
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      const p = add(new THREE.SphereGeometry(0.012 * s, 10, 8), mat("#ff8fb8", 0.12), fx, KIT.flowerY + Math.sin(a) * 0.013, KIT.flowerZ + Math.cos(a) * 0.013);
+      p.scale.x = 0.6;
+    }
+    add(new THREE.SphereGeometry(0.008 * s, 10, 8), mat("#ffd58a", 0.2), fx + 0.006, KIT.flowerY, KIT.flowerZ);
+  }
+  head.add(kit);
+  return kit;
+}
+/** Where the accessories sit, in metres from the tip of the nose (for a face 15 cm wide). */
+export const KIT = {
+  eyeX: 0.033, eyeY: 0.03, glassZ: -0.016,
+  bindiY: 0.058, bindiZ: -0.006,
+  earX: 0.98, earY: -0.022, earZ: -0.085,
+  flowerX: 0.85, flowerY: 0.085, flowerZ: -0.055,
+};
+
+/*
+ * World props: the island rock, the trees, the Soul Tree and each venue's building, made in the
+ * same hand-painted style as the twins. Manifest keys are "world/<name>". Each is loaded once;
+ * the engine places copies (or instances) of it and keeps its own simple shapes if one is missing.
+ */
+const props = new Map<string, Promise<THREE.Object3D | null>>();
+export function propFor(name: string): Promise<THREE.Object3D | null> {
+  if (!props.has(name))
+    props.set(
+      name,
+      getManifest()
+        .then((m) => {
+          let v = m["world/" + name];
+          if (typeof v === "string" && v.startsWith("@")) v = m[v.slice(1)];
+          return typeof v === "string" ? loadGlb(v) : null;
+        })
+        .then((g) => {
+          if (!g) return null;
+          g.scene.traverse((o) => {
+            const mesh = o as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            mesh.castShadow = mesh.receiveShadow = true;
+            const mat = mesh.material as THREE.MeshStandardMaterial;
+            // a soft painted look: no metal, no gloss
+            if (mat?.isMeshStandardMaterial) {
+              mat.metalness = 0;
+              mat.roughness = Math.max(mat.roughness, 0.85);
+            }
+          });
+          return g.scene;
+        })
+        .catch(() => null),
+    );
+  return props.get(name)!;
 }
