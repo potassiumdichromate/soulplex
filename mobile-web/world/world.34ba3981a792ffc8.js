@@ -1,4 +1,4 @@
-const Ss = { ROTATE: 0, DOLLY: 1, PAN: 2 }, xs = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 }, Xd = 0, Ul = 1, Yd = 2, Eu = 1, Au = 2, ei = 3, ri = 0, Yt = 1, mt = 2, si = 0, Ts = 1, bi = 2, kl = 3, Ol = 4, qd = 5, Fi = 100, Kd = 101, Jd = 102, Zd = 103, Qd = 104, $d = 200, ef = 201, tf = 202, nf = 203, qa = 204, Ka = 205, sf = 206, of = 207, rf = 208, af = 209, cf = 210, lf = 211, hf = 212, uf = 213, df = 214, Ja = 0, Za = 1, Qa = 2, Hi = 3, $a = 4, ec = 5, tc = 6, nc = 7, $c = 0, ff = 1, pf = 2, Mi = 0, Cu = 1, Ru = 2, Pu = 3, Iu = 4, Lu = 5, Du = 6, el = 7, Bl = "attached", mf = "detached", Nu = 300, Ps = 301, Is = 302, ic = 303, sc = 304, Xr = 306, Ls = 1e3, vi = 1001, Dr = 1002, Gt = 1003, Fu = 1004, lo = 1005, ln = 1006, Sr = 1007, ti = 1008, Wn = 1009, Uu = 1010, ku = 1011, wo = 1012, tl = 1013, Gi = 1014, Fn = 1015, Vn = 1016, nl = 1017, il = 1018, _o = 1020, Ou = 35902, Bu = 35899, zu = 1021, Hu = 1022, gn = 1023, So = 1026, To = 1027, sl = 1028, ol = 1029, Gu = 1030, rl = 1031, al = 1033, Tr = 33776, Er = 33777, Ar = 33778, Cr = 33779, oc = 35840, rc = 35841, ac = 35842, cc = 35843, lc = 36196, hc = 37492, uc = 37496, dc = 37808, fc = 37809, pc = 37810, mc = 37811, gc = 37812, bc = 37813, vc = 37814, xc = 37815, yc = 37816, Mc = 37817, wc = 37818, _c = 37819, Sc = 37820, Tc = 37821, Ec = 36492, Ac = 36494, Cc = 36495, Rc = 36283, Pc = 36284, Ic = 36285, Lc = 36286, gf = 2200, bf = 2201, vf = 2202, Eo = 2300, Ao = 2301, Qr = 2302, ys = 2400, Ms = 2401, Nr = 2402, cl = 2500, xf = 2501, yf = 0, Vu = 1, Dc = 2, Mf = 3200, wf = 3201, ll = 0, _f = 1, gi = "", at = "srgb", nn = "srgb-linear", Fr = "linear", bt = "srgb", Ki = 7680, zl = 519, Sf = 512, Tf = 513, Ef = 514, Wu = 515, Af = 516, Cf = 517, Rf = 518, Pf = 519, Nc = 35044, Hl = "300 es", Gn = 2e3, Ur = 2001;
+const Ss = { ROTATE: 0, DOLLY: 1, PAN: 2 }, xs = { ROTATE: 0, PAN: 1, DOLLY_PAN: 2, DOLLY_ROTATE: 3 }, Yd = 0, kl = 1, qd = 2, Au = 1, Cu = 2, ei = 3, ri = 0, Yt = 1, mt = 2, si = 0, Ts = 1, bi = 2, Ul = 3, Ol = 4, Kd = 5, Fi = 100, Jd = 101, Zd = 102, Qd = 103, $d = 104, ef = 200, tf = 201, nf = 202, sf = 203, qa = 204, Ka = 205, of = 206, rf = 207, af = 208, cf = 209, lf = 210, hf = 211, uf = 212, df = 213, ff = 214, Ja = 0, Za = 1, Qa = 2, Hi = 3, $a = 4, ec = 5, tc = 6, nc = 7, $c = 0, pf = 1, mf = 2, Mi = 0, Ru = 1, Pu = 2, Iu = 3, Lu = 4, Du = 5, Nu = 6, el = 7, Bl = "attached", gf = "detached", Fu = 300, Ps = 301, Is = 302, ic = 303, sc = 304, Xr = 306, Ls = 1e3, vi = 1001, Dr = 1002, Gt = 1003, ku = 1004, lo = 1005, ln = 1006, Sr = 1007, ti = 1008, Wn = 1009, Uu = 1010, Ou = 1011, wo = 1012, tl = 1013, Gi = 1014, Fn = 1015, Vn = 1016, nl = 1017, il = 1018, _o = 1020, Bu = 35902, zu = 35899, Hu = 1021, Gu = 1022, gn = 1023, So = 1026, To = 1027, sl = 1028, ol = 1029, Vu = 1030, rl = 1031, al = 1033, Tr = 33776, Er = 33777, Ar = 33778, Cr = 33779, oc = 35840, rc = 35841, ac = 35842, cc = 35843, lc = 36196, hc = 37492, uc = 37496, dc = 37808, fc = 37809, pc = 37810, mc = 37811, gc = 37812, bc = 37813, vc = 37814, xc = 37815, yc = 37816, Mc = 37817, wc = 37818, _c = 37819, Sc = 37820, Tc = 37821, Ec = 36492, Ac = 36494, Cc = 36495, Rc = 36283, Pc = 36284, Ic = 36285, Lc = 36286, bf = 2200, vf = 2201, xf = 2202, Eo = 2300, Ao = 2301, Qr = 2302, ys = 2400, Ms = 2401, Nr = 2402, cl = 2500, yf = 2501, Mf = 0, Wu = 1, Dc = 2, wf = 3200, _f = 3201, ll = 0, Sf = 1, gi = "", at = "srgb", nn = "srgb-linear", Fr = "linear", bt = "srgb", Ki = 7680, zl = 519, Tf = 512, Ef = 513, Af = 514, ju = 515, Cf = 516, Rf = 517, Pf = 518, If = 519, Nc = 35044, Hl = "300 es", Gn = 2e3, kr = 2001;
 class wi {
   /**
    * Adds the given event listener to the given event type.
@@ -68,57 +68,57 @@ function Je(o, e, t) {
 function hl(o, e) {
   return (o % e + e) % e;
 }
-function If(o, e, t, n, i) {
+function Lf(o, e, t, n, i) {
   return n + (o - e) * (i - n) / (t - e);
 }
-function Lf(o, e, t) {
+function Df(o, e, t) {
   return o !== e ? (t - o) / (e - o) : 0;
 }
 function mo(o, e, t) {
   return (1 - t) * o + t * e;
 }
-function Df(o, e, t, n) {
+function Nf(o, e, t, n) {
   return mo(o, e, 1 - Math.exp(-t * n));
 }
-function Nf(o, e = 1) {
+function Ff(o, e = 1) {
   return e - Math.abs(hl(o, e * 2) - e);
 }
-function Ff(o, e, t) {
+function kf(o, e, t) {
   return o <= e ? 0 : o >= t ? 1 : (o = (o - e) / (t - e), o * o * (3 - 2 * o));
 }
 function Uf(o, e, t) {
   return o <= e ? 0 : o >= t ? 1 : (o = (o - e) / (t - e), o * o * o * (o * (o * 6 - 15) + 10));
 }
-function kf(o, e) {
+function Of(o, e) {
   return o + Math.floor(Math.random() * (e - o + 1));
 }
-function Of(o, e) {
+function Bf(o, e) {
   return o + Math.random() * (e - o);
 }
-function Bf(o) {
+function zf(o) {
   return o * (0.5 - Math.random());
 }
-function zf(o) {
+function Hf(o) {
   o !== void 0 && (Gl = o);
   let e = Gl += 1831565813;
   return e = Math.imul(e ^ e >>> 15, e | 1), e ^= e + Math.imul(e ^ e >>> 7, e | 61), ((e ^ e >>> 14) >>> 0) / 4294967296;
 }
-function Hf(o) {
+function Gf(o) {
   return o * po;
 }
-function Gf(o) {
+function Vf(o) {
   return o * Ds;
 }
-function Vf(o) {
+function Wf(o) {
   return (o & o - 1) === 0 && o !== 0;
 }
-function Wf(o) {
+function jf(o) {
   return Math.pow(2, Math.ceil(Math.log(o) / Math.LN2));
 }
-function jf(o) {
+function Xf(o) {
   return Math.pow(2, Math.floor(Math.log(o) / Math.LN2));
 }
-function Xf(o, e, t, n, i) {
+function Yf(o, e, t, n, i) {
   const s = Math.cos, r = Math.sin, a = s(t / 2), l = r(t / 2), c = s((e + n) / 2), h = r((e + n) / 2), u = s((e - n) / 2), d = r((e - n) / 2), f = s((n - e) / 2), g = r((n - e) / 2);
   switch (i) {
     case "XYX":
@@ -230,7 +230,7 @@ const lt = {
    * @param {number} b2 - Maximum value for range B.
    * @return {number} The mapped value.
    */
-  mapLinear: If,
+  mapLinear: Lf,
   /**
    * Returns the percentage in the closed interval `[0, 1]` of the given value
    * between the start and end point.
@@ -242,7 +242,7 @@ const lt = {
    * @param {number} value - A value between start and end.
    * @return {number} The interpolation factor.
    */
-  inverseLerp: Lf,
+  inverseLerp: Df,
   /**
    * Returns a value linearly interpolated from two known points based on the given interval -
    * `t = 0` will return `x` and `t = 1` will return `y`.
@@ -269,7 +269,7 @@ const lt = {
    * @param {number} dt - Delta time in seconds.
    * @return {number} The interpolated value.
    */
-  damp: Df,
+  damp: Nf,
   /**
    * Returns a value that alternates between `0` and the given `length` parameter.
    *
@@ -279,7 +279,7 @@ const lt = {
    * @param {number} [length=1] - The positive value the function will pingpong to.
    * @return {number} The alternated value.
    */
-  pingpong: Nf,
+  pingpong: Ff,
   /**
    * Returns a value in the range `[0,1]` that represents the percentage that `x` has
    * moved between `min` and `max`, but smoothed or slowed down the closer `x` is to
@@ -294,7 +294,7 @@ const lt = {
    * @param {number} max - The max value. Any x value above max will be `1`.
    * @return {number} The alternated value.
    */
-  smoothstep: Ff,
+  smoothstep: kf,
   /**
    * A [variation on smoothstep]{@link https://en.wikipedia.org/wiki/Smoothstep#Variations}
    * that has zero 1st and 2nd order derivatives at x=0 and x=1.
@@ -316,7 +316,7 @@ const lt = {
    * @param {number} high - The upper value boundary
    * @return {number} A random integer.
    */
-  randInt: kf,
+  randInt: Of,
   /**
    * Returns a random float from `<low, high>` interval.
    *
@@ -326,7 +326,7 @@ const lt = {
    * @param {number} high - The upper value boundary
    * @return {number} A random float.
    */
-  randFloat: Of,
+  randFloat: Bf,
   /**
    * Returns a random integer from `<-range/2, range/2>` interval.
    *
@@ -335,7 +335,7 @@ const lt = {
    * @param {number} range - Defines the value range.
    * @return {number} A random float.
    */
-  randFloatSpread: Bf,
+  randFloatSpread: zf,
   /**
    * Returns a deterministic pseudo-random float in the interval `[0, 1]`.
    *
@@ -344,7 +344,7 @@ const lt = {
    * @param {number} [s] - The integer seed.
    * @return {number} A random float.
    */
-  seededRandom: zf,
+  seededRandom: Hf,
   /**
    * Converts degrees to radians.
    *
@@ -353,7 +353,7 @@ const lt = {
    * @param {number} degrees - A value in degrees.
    * @return {number} The converted value in radians.
    */
-  degToRad: Hf,
+  degToRad: Gf,
   /**
    * Converts radians to degrees.
    *
@@ -362,7 +362,7 @@ const lt = {
    * @param {number} radians - A value in radians.
    * @return {number} The converted value in degrees.
    */
-  radToDeg: Gf,
+  radToDeg: Vf,
   /**
    * Returns `true` if the given number is a power of two.
    *
@@ -371,7 +371,7 @@ const lt = {
    * @param {number} value - The value to check.
    * @return {boolean} Whether the given number is a power of two or not.
    */
-  isPowerOfTwo: Vf,
+  isPowerOfTwo: Wf,
   /**
    * Returns the smallest power of two that is greater than or equal to the given number.
    *
@@ -380,7 +380,7 @@ const lt = {
    * @param {number} value - The value to find a POT for.
    * @return {number} The smallest power of two that is greater than or equal to the given number.
    */
-  ceilPowerOfTwo: Wf,
+  ceilPowerOfTwo: jf,
   /**
    * Returns the largest power of two that is less than or equal to the given number.
    *
@@ -389,7 +389,7 @@ const lt = {
    * @param {number} value - The value to find a POT for.
    * @return {number} The largest power of two that is less than or equal to the given number.
    */
-  floorPowerOfTwo: jf,
+  floorPowerOfTwo: Xf,
   /**
    * Sets the given quaternion from the [Intrinsic Proper Euler Angles]{@link https://en.wikipedia.org/wiki/Euler_angles}
    * defined by the given angles and order.
@@ -405,7 +405,7 @@ const lt = {
    * @param {number} c - The rotation applied to the third axis, in radians.
    * @param {('XYX'|'XZX'|'YXY'|'YZY'|'ZXZ'|'ZYZ')} order - A string specifying the axes order.
    */
-  setQuaternionFromProperEuler: Xf,
+  setQuaternionFromProperEuler: Yf,
   /**
    * Normalizes the given value according to the given typed array.
    *
@@ -2547,7 +2547,7 @@ class Ze {
   }
 }
 const ea = /* @__PURE__ */ new Ze();
-function ju(o) {
+function Xu(o) {
   for (let e = o.length - 1; e >= 0; --e)
     if (o[e] >= 65535) return !0;
   return !1;
@@ -2555,7 +2555,7 @@ function ju(o) {
 function Co(o) {
   return document.createElementNS("http://www.w3.org/1999/xhtml", o);
 }
-function Yf() {
+function qf() {
   const o = Co("canvas");
   return o.style.display = "block", o;
 }
@@ -2563,7 +2563,7 @@ const Wl = {};
 function Ro(o) {
   o in Wl || (Wl[o] = !0, console.warn(o));
 }
-function qf(o, e, t) {
+function Kf(o, e, t) {
   return new Promise(function(n, i) {
     function s() {
       switch (o.clientWaitSync(e, o.SYNC_FLUSH_COMMANDS_BIT, 0)) {
@@ -2601,7 +2601,7 @@ const jl = /* @__PURE__ */ new Ze().set(
   -0.203977,
   1.0569715
 );
-function Kf() {
+function Jf() {
   const o = {
     enabled: !0,
     workingColorSpace: nn,
@@ -2688,7 +2688,7 @@ function Kf() {
     }
   }), o;
 }
-const it = /* @__PURE__ */ Kf();
+const it = /* @__PURE__ */ Jf();
 function oi(o) {
   return o < 0.04045 ? o * 0.0773993808 : Math.pow(o * 0.9478672986 + 0.0521327014, 2.4);
 }
@@ -2696,7 +2696,7 @@ function Es(o) {
   return o < 31308e-7 ? o * 12.92 : 1.055 * Math.pow(o, 0.41666) - 0.055;
 }
 let Ji;
-class Jf {
+class Zf {
   /**
    * Returns a data URI containing a representation of the given image.
    *
@@ -2746,7 +2746,7 @@ class Jf {
       return console.warn("THREE.ImageUtils.sRGBToLinear(): Unsupported image type. No color space conversion applied."), e;
   }
 }
-let Zf = 0;
+let Qf = 0;
 class ul {
   /**
    * Constructs a new video texture.
@@ -2754,7 +2754,7 @@ class ul {
    * @param {any} [data=null] - The data definition of a texture.
    */
   constructor(e = null) {
-    this.isSource = !0, Object.defineProperty(this, "id", { value: Zf++ }), this.uuid = En(), this.data = e, this.dataReady = !0, this.version = 0;
+    this.isSource = !0, Object.defineProperty(this, "id", { value: Qf++ }), this.uuid = En(), this.data = e, this.dataReady = !0, this.version = 0;
   }
   /**
    * Returns the dimensions of the source into the given target vector.
@@ -2807,16 +2807,16 @@ class ul {
   }
 }
 function ta(o) {
-  return typeof HTMLImageElement < "u" && o instanceof HTMLImageElement || typeof HTMLCanvasElement < "u" && o instanceof HTMLCanvasElement || typeof ImageBitmap < "u" && o instanceof ImageBitmap ? Jf.getDataURL(o) : o.data ? {
+  return typeof HTMLImageElement < "u" && o instanceof HTMLImageElement || typeof HTMLCanvasElement < "u" && o instanceof HTMLCanvasElement || typeof ImageBitmap < "u" && o instanceof ImageBitmap ? Zf.getDataURL(o) : o.data ? {
     data: Array.from(o.data),
     width: o.width,
     height: o.height,
     type: o.data.constructor.name
   } : (console.warn("THREE.Texture: Unable to serialize Texture."), {});
 }
-let Qf = 0;
+let $f = 0;
 const na = /* @__PURE__ */ new w();
-class Ut extends wi {
+class kt extends wi {
   /**
    * Constructs a new texture.
    *
@@ -2831,8 +2831,8 @@ class Ut extends wi {
    * @param {number} [anisotropy=Texture.DEFAULT_ANISOTROPY] - The anisotropy value.
    * @param {string} [colorSpace=NoColorSpace] - The color space.
    */
-  constructor(e = Ut.DEFAULT_IMAGE, t = Ut.DEFAULT_MAPPING, n = vi, i = vi, s = ln, r = ti, a = gn, l = Wn, c = Ut.DEFAULT_ANISOTROPY, h = gi) {
-    super(), this.isTexture = !0, Object.defineProperty(this, "id", { value: Qf++ }), this.uuid = En(), this.name = "", this.source = new ul(e), this.mipmaps = [], this.mapping = t, this.channel = 0, this.wrapS = n, this.wrapT = i, this.magFilter = s, this.minFilter = r, this.anisotropy = c, this.format = a, this.internalFormat = null, this.type = l, this.offset = new ee(0, 0), this.repeat = new ee(1, 1), this.center = new ee(0, 0), this.rotation = 0, this.matrixAutoUpdate = !0, this.matrix = new Ze(), this.generateMipmaps = !0, this.premultiplyAlpha = !1, this.flipY = !0, this.unpackAlignment = 4, this.colorSpace = h, this.userData = {}, this.updateRanges = [], this.version = 0, this.onUpdate = null, this.renderTarget = null, this.isRenderTargetTexture = !1, this.isArrayTexture = !!(e && e.depth && e.depth > 1), this.pmremVersion = 0;
+  constructor(e = kt.DEFAULT_IMAGE, t = kt.DEFAULT_MAPPING, n = vi, i = vi, s = ln, r = ti, a = gn, l = Wn, c = kt.DEFAULT_ANISOTROPY, h = gi) {
+    super(), this.isTexture = !0, Object.defineProperty(this, "id", { value: $f++ }), this.uuid = En(), this.name = "", this.source = new ul(e), this.mipmaps = [], this.mapping = t, this.channel = 0, this.wrapS = n, this.wrapT = i, this.magFilter = s, this.minFilter = r, this.anisotropy = c, this.format = a, this.internalFormat = null, this.type = l, this.offset = new ee(0, 0), this.repeat = new ee(1, 1), this.center = new ee(0, 0), this.rotation = 0, this.matrixAutoUpdate = !0, this.matrix = new Ze(), this.generateMipmaps = !0, this.premultiplyAlpha = !1, this.flipY = !0, this.unpackAlignment = 4, this.colorSpace = h, this.userData = {}, this.updateRanges = [], this.version = 0, this.onUpdate = null, this.renderTarget = null, this.isRenderTargetTexture = !1, this.isArrayTexture = !!(e && e.depth && e.depth > 1), this.pmremVersion = 0;
   }
   /**
    * The width of the texture in pixels.
@@ -2978,7 +2978,7 @@ class Ut extends wi {
    * @return {Vector2} The transformed uv vector.
    */
   transformUv(e) {
-    if (this.mapping !== Nu) return e;
+    if (this.mapping !== Fu) return e;
     if (e.applyMatrix3(this.matrix), e.x < 0 || e.x > 1)
       switch (this.wrapS) {
         case Ls:
@@ -3029,9 +3029,9 @@ class Ut extends wi {
     e === !0 && this.pmremVersion++;
   }
 }
-Ut.DEFAULT_IMAGE = null;
-Ut.DEFAULT_MAPPING = Nu;
-Ut.DEFAULT_ANISOTROPY = 1;
+kt.DEFAULT_IMAGE = null;
+kt.DEFAULT_MAPPING = Fu;
+kt.DEFAULT_ANISOTROPY = 1;
 class ft {
   /**
    * Constructs a new 4D vector.
@@ -3577,7 +3577,7 @@ class ft {
     yield this.x, yield this.y, yield this.z, yield this.w;
   }
 }
-class $f extends wi {
+class ep extends wi {
   /**
    * Render target options.
    *
@@ -3624,7 +3624,7 @@ class $f extends wi {
       depth: 1,
       multiview: !1
     }, n), this.isRenderTarget = !0, this.width = e, this.height = t, this.depth = n.depth, this.scissor = new ft(0, 0, e, t), this.scissorTest = !1, this.viewport = new ft(0, 0, e, t);
-    const i = { width: e, height: t, depth: n.depth }, s = new Ut(i);
+    const i = { width: e, height: t, depth: n.depth }, s = new kt(i);
     this.textures = [];
     const r = n.count;
     for (let a = 0; a < r; a++)
@@ -3718,7 +3718,7 @@ class $f extends wi {
     this.dispatchEvent({ type: "dispose" });
   }
 }
-class An extends $f {
+class An extends ep {
   /**
    * Constructs a new 3D render target.
    *
@@ -3730,7 +3730,7 @@ class An extends $f {
     super(e, t, n), this.isWebGLRenderTarget = !0;
   }
 }
-class Xu extends Ut {
+class Yu extends kt {
   /**
    * Constructs a new data array texture.
    *
@@ -3761,7 +3761,7 @@ class Xu extends Ut {
     this.layerUpdates.clear();
   }
 }
-class ep extends Ut {
+class tp extends kt {
   /**
    * Constructs a new data array texture.
    *
@@ -4193,7 +4193,7 @@ function ia(o, e, t, n, i) {
   }
   return !0;
 }
-const tp = /* @__PURE__ */ new Rn(), Js = /* @__PURE__ */ new w(), sa = /* @__PURE__ */ new w();
+const np = /* @__PURE__ */ new Rn(), Js = /* @__PURE__ */ new w(), sa = /* @__PURE__ */ new w();
 class jn {
   /**
    * Constructs a new sphere.
@@ -4226,7 +4226,7 @@ class jn {
    */
   setFromPoints(e, t) {
     const n = this.center;
-    t !== void 0 ? n.copy(t) : tp.setFromPoints(e).getCenter(n);
+    t !== void 0 ? n.copy(t) : np.setFromPoints(e).getCenter(n);
     let i = 0;
     for (let s = 0, r = e.length; s < r; s++)
       i = Math.max(i, n.distanceToSquared(e[s]));
@@ -4915,7 +4915,7 @@ class Xe {
    * @return {Matrix4} A reference to this matrix.
    */
   makeRotationFromQuaternion(e) {
-    return this.compose(np, e, ip);
+    return this.compose(ip, e, sp);
   }
   /**
    * Sets the rotation component of the transformation matrix, looking from `eye` towards
@@ -4957,8 +4957,8 @@ class Xe {
    * @return {Matrix4} A reference to this matrix.
    */
   multiplyMatrices(e, t) {
-    const n = e.elements, i = t.elements, s = this.elements, r = n[0], a = n[4], l = n[8], c = n[12], h = n[1], u = n[5], d = n[9], f = n[13], g = n[2], v = n[6], m = n[10], p = n[14], x = n[3], y = n[7], b = n[11], M = n[15], T = i[0], A = i[4], C = i[8], _ = i[12], S = i[1], I = i[5], F = i[9], O = i[13], k = i[2], X = i[6], J = i[10], oe = i[14], K = i[3], pe = i[7], ce = i[11], Ee = i[15];
-    return s[0] = r * T + a * S + l * k + c * K, s[4] = r * A + a * I + l * X + c * pe, s[8] = r * C + a * F + l * J + c * ce, s[12] = r * _ + a * O + l * oe + c * Ee, s[1] = h * T + u * S + d * k + f * K, s[5] = h * A + u * I + d * X + f * pe, s[9] = h * C + u * F + d * J + f * ce, s[13] = h * _ + u * O + d * oe + f * Ee, s[2] = g * T + v * S + m * k + p * K, s[6] = g * A + v * I + m * X + p * pe, s[10] = g * C + v * F + m * J + p * ce, s[14] = g * _ + v * O + m * oe + p * Ee, s[3] = x * T + y * S + b * k + M * K, s[7] = x * A + y * I + b * X + M * pe, s[11] = x * C + y * F + b * J + M * ce, s[15] = x * _ + y * O + b * oe + M * Ee, this;
+    const n = e.elements, i = t.elements, s = this.elements, r = n[0], a = n[4], l = n[8], c = n[12], h = n[1], u = n[5], d = n[9], f = n[13], g = n[2], v = n[6], m = n[10], p = n[14], x = n[3], y = n[7], b = n[11], M = n[15], T = i[0], A = i[4], C = i[8], _ = i[12], S = i[1], I = i[5], F = i[9], O = i[13], U = i[2], X = i[6], J = i[10], oe = i[14], K = i[3], pe = i[7], ce = i[11], Ee = i[15];
+    return s[0] = r * T + a * S + l * U + c * K, s[4] = r * A + a * I + l * X + c * pe, s[8] = r * C + a * F + l * J + c * ce, s[12] = r * _ + a * O + l * oe + c * Ee, s[1] = h * T + u * S + d * U + f * K, s[5] = h * A + u * I + d * X + f * pe, s[9] = h * C + u * F + d * J + f * ce, s[13] = h * _ + u * O + d * oe + f * Ee, s[2] = g * T + v * S + m * U + p * K, s[6] = g * A + v * I + m * X + p * pe, s[10] = g * C + v * F + m * J + p * ce, s[14] = g * _ + v * O + m * oe + p * Ee, s[3] = x * T + y * S + b * U + M * K, s[7] = x * A + y * I + b * X + M * pe, s[11] = x * C + y * F + b * J + M * ce, s[15] = x * _ + y * O + b * oe + M * Ee, this;
   }
   /**
    * Multiplies every component of the matrix by the given scalar.
@@ -5311,7 +5311,7 @@ class Xe {
       g = s / (r - s), v = r * s / (r - s);
     else if (a === Gn)
       g = -(r + s) / (r - s), v = -2 * r * s / (r - s);
-    else if (a === Ur)
+    else if (a === kr)
       g = -r / (r - s), v = -r * s / (r - s);
     else
       throw new Error("THREE.Matrix4.makePerspective(): Invalid coordinate system: " + a);
@@ -5338,7 +5338,7 @@ class Xe {
       g = 1 / (r - s), v = r / (r - s);
     else if (a === Gn)
       g = -2 / (r - s), v = -(r + s) / (r - s);
-    else if (a === Ur)
+    else if (a === kr)
       g = -1 / (r - s), v = -s / (r - s);
     else
       throw new Error("THREE.Matrix4.makeOrthographic(): Invalid coordinate system: " + a);
@@ -5381,7 +5381,7 @@ class Xe {
     return e[t] = n[0], e[t + 1] = n[1], e[t + 2] = n[2], e[t + 3] = n[3], e[t + 4] = n[4], e[t + 5] = n[5], e[t + 6] = n[6], e[t + 7] = n[7], e[t + 8] = n[8], e[t + 9] = n[9], e[t + 10] = n[10], e[t + 11] = n[11], e[t + 12] = n[12], e[t + 13] = n[13], e[t + 14] = n[14], e[t + 15] = n[15], e;
   }
 }
-const es = /* @__PURE__ */ new w(), In = /* @__PURE__ */ new Xe(), np = /* @__PURE__ */ new w(0, 0, 0), ip = /* @__PURE__ */ new w(1, 1, 1), ui = /* @__PURE__ */ new w(), Xo = /* @__PURE__ */ new w(), dn = /* @__PURE__ */ new w(), Yl = /* @__PURE__ */ new Xe(), ql = /* @__PURE__ */ new Lt();
+const es = /* @__PURE__ */ new w(), In = /* @__PURE__ */ new Xe(), ip = /* @__PURE__ */ new w(0, 0, 0), sp = /* @__PURE__ */ new w(1, 1, 1), ui = /* @__PURE__ */ new w(), Xo = /* @__PURE__ */ new w(), dn = /* @__PURE__ */ new w(), Yl = /* @__PURE__ */ new Xe(), ql = /* @__PURE__ */ new Lt();
 class Vt {
   /**
    * Constructs a new euler instance.
@@ -5652,14 +5652,14 @@ class dl {
     return (this.mask & (1 << e | 0)) !== 0;
   }
 }
-let sp = 0;
-const Kl = /* @__PURE__ */ new w(), ts = /* @__PURE__ */ new Lt(), Jn = /* @__PURE__ */ new Xe(), Yo = /* @__PURE__ */ new w(), Zs = /* @__PURE__ */ new w(), op = /* @__PURE__ */ new w(), rp = /* @__PURE__ */ new Lt(), Jl = /* @__PURE__ */ new w(1, 0, 0), Zl = /* @__PURE__ */ new w(0, 1, 0), Ql = /* @__PURE__ */ new w(0, 0, 1), $l = { type: "added" }, ap = { type: "removed" }, ns = { type: "childadded", child: null }, ca = { type: "childremoved", child: null };
+let op = 0;
+const Kl = /* @__PURE__ */ new w(), ts = /* @__PURE__ */ new Lt(), Jn = /* @__PURE__ */ new Xe(), Yo = /* @__PURE__ */ new w(), Zs = /* @__PURE__ */ new w(), rp = /* @__PURE__ */ new w(), ap = /* @__PURE__ */ new Lt(), Jl = /* @__PURE__ */ new w(1, 0, 0), Zl = /* @__PURE__ */ new w(0, 1, 0), Ql = /* @__PURE__ */ new w(0, 0, 1), $l = { type: "added" }, cp = { type: "removed" }, ns = { type: "childadded", child: null }, ca = { type: "childremoved", child: null };
 class wt extends wi {
   /**
    * Constructs a new 3D object.
    */
   constructor() {
-    super(), this.isObject3D = !0, Object.defineProperty(this, "id", { value: sp++ }), this.uuid = En(), this.name = "", this.type = "Object3D", this.parent = null, this.children = [], this.up = wt.DEFAULT_UP.clone();
+    super(), this.isObject3D = !0, Object.defineProperty(this, "id", { value: op++ }), this.uuid = En(), this.name = "", this.type = "Object3D", this.parent = null, this.children = [], this.up = wt.DEFAULT_UP.clone();
     const e = new w(), t = new Vt(), n = new Lt(), i = new w(1, 1, 1);
     function s() {
       n.setFromEuler(t, !1);
@@ -5987,7 +5987,7 @@ class wt extends wi {
       return this;
     }
     const t = this.children.indexOf(e);
-    return t !== -1 && (e.parent = null, this.children.splice(t, 1), e.dispatchEvent(ap), ca.child = e, this.dispatchEvent(ca), ca.child = null), this;
+    return t !== -1 && (e.parent = null, this.children.splice(t, 1), e.dispatchEvent(cp), ca.child = e, this.dispatchEvent(ca), ca.child = null), this;
   }
   /**
    * Removes this 3D object from its current parent.
@@ -6090,7 +6090,7 @@ class wt extends wi {
    * @return {Quaternion} The 3D object's rotation in world space.
    */
   getWorldQuaternion(e) {
-    return this.updateWorldMatrix(!0, !1), this.matrixWorld.decompose(Zs, e, op), e;
+    return this.updateWorldMatrix(!0, !1), this.matrixWorld.decompose(Zs, e, rp), e;
   }
   /**
    * Returns a vector representing the scale of the 3D object in world space.
@@ -6099,7 +6099,7 @@ class wt extends wi {
    * @return {Vector3} The 3D object's scale in world space.
    */
   getWorldScale(e) {
-    return this.updateWorldMatrix(!0, !1), this.matrixWorld.decompose(Zs, rp, e), e;
+    return this.updateWorldMatrix(!0, !1), this.matrixWorld.decompose(Zs, ap, e), e;
   }
   /**
    * Returns a vector representing the ("look") direction of the 3D object in world space.
@@ -6598,7 +6598,7 @@ class Tn {
     return e.a.equals(this.a) && e.b.equals(this.b) && e.c.equals(this.c);
   }
 }
-const Yu = {
+const qu = {
   aliceblue: 15792383,
   antiquewhite: 16444375,
   aqua: 65535,
@@ -6911,7 +6911,7 @@ class fe {
    * @return {Color} A reference to this color.
    */
   setColorName(e, t = at) {
-    const n = Yu[e.toLowerCase()];
+    const n = qu[e.toLowerCase()];
     return n !== void 0 ? this.setHex(n, t) : console.warn("THREE.Color: Unknown color " + e), this;
   }
   /**
@@ -7220,14 +7220,14 @@ class fe {
   }
 }
 const jt = /* @__PURE__ */ new fe();
-fe.NAMES = Yu;
-let cp = 0;
+fe.NAMES = qu;
+let lp = 0;
 class Cn extends wi {
   /**
    * Constructs a new material.
    */
   constructor() {
-    super(), this.isMaterial = !0, Object.defineProperty(this, "id", { value: cp++ }), this.uuid = En(), this.name = "", this.type = "Material", this.blending = Ts, this.side = ri, this.vertexColors = !1, this.opacity = 1, this.transparent = !1, this.alphaHash = !1, this.blendSrc = qa, this.blendDst = Ka, this.blendEquation = Fi, this.blendSrcAlpha = null, this.blendDstAlpha = null, this.blendEquationAlpha = null, this.blendColor = new fe(0, 0, 0), this.blendAlpha = 0, this.depthFunc = Hi, this.depthTest = !0, this.depthWrite = !0, this.stencilWriteMask = 255, this.stencilFunc = zl, this.stencilRef = 0, this.stencilFuncMask = 255, this.stencilFail = Ki, this.stencilZFail = Ki, this.stencilZPass = Ki, this.stencilWrite = !1, this.clippingPlanes = null, this.clipIntersection = !1, this.clipShadows = !1, this.shadowSide = null, this.colorWrite = !0, this.precision = null, this.polygonOffset = !1, this.polygonOffsetFactor = 0, this.polygonOffsetUnits = 0, this.dithering = !1, this.alphaToCoverage = !1, this.premultipliedAlpha = !1, this.forceSinglePass = !1, this.allowOverride = !0, this.visible = !0, this.toneMapped = !0, this.userData = {}, this.version = 0, this._alphaTest = 0;
+    super(), this.isMaterial = !0, Object.defineProperty(this, "id", { value: lp++ }), this.uuid = En(), this.name = "", this.type = "Material", this.blending = Ts, this.side = ri, this.vertexColors = !1, this.opacity = 1, this.transparent = !1, this.alphaHash = !1, this.blendSrc = qa, this.blendDst = Ka, this.blendEquation = Fi, this.blendSrcAlpha = null, this.blendDstAlpha = null, this.blendEquationAlpha = null, this.blendColor = new fe(0, 0, 0), this.blendAlpha = 0, this.depthFunc = Hi, this.depthTest = !0, this.depthWrite = !0, this.stencilWriteMask = 255, this.stencilFunc = zl, this.stencilRef = 0, this.stencilFuncMask = 255, this.stencilFail = Ki, this.stencilZFail = Ki, this.stencilZPass = Ki, this.stencilWrite = !1, this.clippingPlanes = null, this.clipIntersection = !1, this.clipShadows = !1, this.shadowSide = null, this.colorWrite = !0, this.precision = null, this.polygonOffset = !1, this.polygonOffsetFactor = 0, this.polygonOffsetUnits = 0, this.dithering = !1, this.alphaToCoverage = !1, this.premultipliedAlpha = !1, this.forceSinglePass = !1, this.allowOverride = !0, this.visible = !0, this.toneMapped = !0, this.userData = {}, this.version = 0, this._alphaTest = 0;
   }
   /**
    * Sets the alpha value to be used when running an alpha test. The material
@@ -7406,7 +7406,7 @@ class Nt extends Cn {
   }
 }
 const Dt = /* @__PURE__ */ new w(), Ko = /* @__PURE__ */ new ee();
-let lp = 0;
+let hp = 0;
 class xt {
   /**
    * Constructs a new buffer attribute.
@@ -7418,7 +7418,7 @@ class xt {
   constructor(e, t, n = !1) {
     if (Array.isArray(e))
       throw new TypeError("THREE.BufferAttribute: array should be a Typed Array.");
-    this.isBufferAttribute = !0, Object.defineProperty(this, "id", { value: lp++ }), this.name = "", this.array = e, this.itemSize = t, this.count = e !== void 0 ? e.length / t : 0, this.normalized = n, this.usage = Nc, this.updateRanges = [], this.gpuType = Fn, this.version = 0;
+    this.isBufferAttribute = !0, Object.defineProperty(this, "id", { value: hp++ }), this.name = "", this.array = e, this.itemSize = t, this.count = e !== void 0 ? e.length / t : 0, this.normalized = n, this.usage = Nc, this.updateRanges = [], this.gpuType = Fn, this.version = 0;
   }
   /**
    * A callback function that is executed after the renderer has transferred the attribute
@@ -7729,7 +7729,7 @@ class xt {
     return this.name !== "" && (e.name = this.name), this.usage !== Nc && (e.usage = this.usage), e;
   }
 }
-class qu extends xt {
+class Ku extends xt {
   /**
    * Constructs a new buffer attribute.
    *
@@ -7741,7 +7741,7 @@ class qu extends xt {
     super(new Uint16Array(e), t, n);
   }
 }
-class Ku extends xt {
+class Ju extends xt {
   /**
    * Constructs a new buffer attribute.
    *
@@ -7765,14 +7765,14 @@ class We extends xt {
     super(new Float32Array(e), t, n);
   }
 }
-let hp = 0;
+let up = 0;
 const Mn = /* @__PURE__ */ new Xe(), ba = /* @__PURE__ */ new wt(), os = /* @__PURE__ */ new w(), fn = /* @__PURE__ */ new Rn(), Qs = /* @__PURE__ */ new Rn(), Bt = /* @__PURE__ */ new w();
 class ht extends wi {
   /**
    * Constructs a new geometry.
    */
   constructor() {
-    super(), this.isBufferGeometry = !0, Object.defineProperty(this, "id", { value: hp++ }), this.uuid = En(), this.name = "", this.type = "BufferGeometry", this.index = null, this.indirect = null, this.attributes = {}, this.morphAttributes = {}, this.morphTargetsRelative = !1, this.groups = [], this.boundingBox = null, this.boundingSphere = null, this.drawRange = { start: 0, count: 1 / 0 }, this.userData = {};
+    super(), this.isBufferGeometry = !0, Object.defineProperty(this, "id", { value: up++ }), this.uuid = En(), this.name = "", this.type = "BufferGeometry", this.index = null, this.indirect = null, this.attributes = {}, this.morphAttributes = {}, this.morphTargetsRelative = !1, this.groups = [], this.boundingBox = null, this.boundingSphere = null, this.drawRange = { start: 0, count: 1 / 0 }, this.userData = {};
   }
   /**
    * Returns the index of this geometry.
@@ -7789,7 +7789,7 @@ class ht extends wi {
    * @return {BufferGeometry} A reference to this instance.
    */
   setIndex(e) {
-    return Array.isArray(e) ? this.index = new (ju(e) ? Ku : qu)(e, 1) : this.index = e, this;
+    return Array.isArray(e) ? this.index = new (Xu(e) ? Ju : Ku)(e, 1) : this.index = e, this;
   }
   /**
    * Sets the given indirect attribute to this geometry.
@@ -8099,7 +8099,7 @@ class ht extends wi {
     }]);
     for (let C = 0, _ = x.length; C < _; ++C) {
       const S = x[C], I = S.start, F = S.count;
-      for (let O = I, k = I + F; O < k; O += 3)
+      for (let O = I, U = I + F; O < U; O += 3)
         p(
           e.getX(O + 0),
           e.getX(O + 1),
@@ -8116,7 +8116,7 @@ class ht extends wi {
     }
     for (let C = 0, _ = x.length; C < _; ++C) {
       const S = x[C], I = S.start, F = S.count;
-      for (let O = I, k = I + F; O < k; O += 3)
+      for (let O = I, U = I + F; O < U; O += 3)
         A(e.getX(O + 0)), A(e.getX(O + 1)), A(e.getX(O + 2));
     }
   }
@@ -8297,7 +8297,7 @@ class ht extends wi {
   }
 }
 const th = /* @__PURE__ */ new Xe(), Ai = /* @__PURE__ */ new zs(), Jo = /* @__PURE__ */ new jn(), nh = /* @__PURE__ */ new w(), Zo = /* @__PURE__ */ new w(), Qo = /* @__PURE__ */ new w(), $o = /* @__PURE__ */ new w(), va = /* @__PURE__ */ new w(), er = /* @__PURE__ */ new w(), ih = /* @__PURE__ */ new w(), tr = /* @__PURE__ */ new w();
-class U extends wt {
+class k extends wt {
   /**
    * Constructs a new mesh.
    *
@@ -8396,7 +8396,7 @@ class U extends wt {
       }
   }
 }
-function up(o, e, t, n, i, s, r, a) {
+function dp(o, e, t, n, i, s, r, a) {
   let l;
   if (e.side === Yt ? l = n.intersectTriangle(r, s, i, !0, a) : l = n.intersectTriangle(i, s, r, e.side === ri, a), l === null) return null;
   tr.copy(a), tr.applyMatrix4(o.matrixWorld);
@@ -8409,7 +8409,7 @@ function up(o, e, t, n, i, s, r, a) {
 }
 function nr(o, e, t, n, i, s, r, a, l, c) {
   o.getVertexPosition(a, Zo), o.getVertexPosition(l, Qo), o.getVertexPosition(c, $o);
-  const h = up(o, e, t, n, Zo, Qo, $o, ih);
+  const h = dp(o, e, t, n, Zo, Qo, $o, ih);
   if (h) {
     const u = new w();
     Tn.getBarycoord(ih, Zo, Qo, $o, u), i && (h.uv = Tn.getInterpolatedAttribute(i, a, l, c, u, new ee())), s && (h.uv1 = Tn.getInterpolatedAttribute(s, a, l, c, u, new ee())), r && (h.normal = Tn.getInterpolatedAttribute(r, a, l, c, u, new w()), h.normal.dot(n.direction) > 0 && h.normal.multiplyScalar(-1));
@@ -8450,14 +8450,14 @@ class bn extends ht {
     let d = 0, f = 0;
     g("z", "y", "x", -1, -1, n, t, e, r, s, 0), g("z", "y", "x", 1, -1, n, t, -e, r, s, 1), g("x", "z", "y", 1, 1, e, n, t, i, r, 2), g("x", "z", "y", 1, -1, e, n, -t, i, r, 3), g("x", "y", "z", 1, -1, e, t, n, i, s, 4), g("x", "y", "z", -1, -1, e, t, -n, i, s, 5), this.setIndex(l), this.setAttribute("position", new We(c, 3)), this.setAttribute("normal", new We(h, 3)), this.setAttribute("uv", new We(u, 2));
     function g(v, m, p, x, y, b, M, T, A, C, _) {
-      const S = b / A, I = M / C, F = b / 2, O = M / 2, k = T / 2, X = A + 1, J = C + 1;
+      const S = b / A, I = M / C, F = b / 2, O = M / 2, U = T / 2, X = A + 1, J = C + 1;
       let oe = 0, K = 0;
       const pe = new w();
       for (let ce = 0; ce < J; ce++) {
         const Ee = ce * I - O;
         for (let He = 0; He < X; He++) {
           const qe = He * S - F;
-          pe[v] = qe * x, pe[m] = Ee * y, pe[p] = k, c.push(pe.x, pe.y, pe.z), pe[v] = 0, pe[m] = 0, pe[p] = T > 0 ? 1 : -1, h.push(pe.x, pe.y, pe.z), u.push(He / A), u.push(1 - ce / C), oe += 1;
+          pe[v] = qe * x, pe[m] = Ee * y, pe[p] = U, c.push(pe.x, pe.y, pe.z), pe[v] = 0, pe[m] = 0, pe[p] = T > 0 ? 1 : -1, h.push(pe.x, pe.y, pe.z), u.push(He / A), u.push(1 - ce / C), oe += 1;
         }
       }
       for (let ce = 0; ce < C; ce++)
@@ -8502,20 +8502,20 @@ function Zt(o) {
   }
   return e;
 }
-function dp(o) {
+function fp(o) {
   const e = [];
   for (let t = 0; t < o.length; t++)
     e.push(o[t].clone());
   return e;
 }
-function Ju(o) {
+function Zu(o) {
   const e = o.getRenderTarget();
   return e === null ? o.outputColorSpace : e.isXRRenderTarget === !0 ? e.texture.colorSpace : it.workingColorSpace;
 }
 const Po = { clone: Ns, merge: Zt };
-var fp = `void main() {
+var pp = `void main() {
 	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
-}`, pp = `void main() {
+}`, mp = `void main() {
 	gl_FragColor = vec4( 1.0, 0.0, 0.0, 1.0 );
 }`;
 class It extends Cn {
@@ -8529,7 +8529,7 @@ class It extends Cn {
    * by {@link Color#set}.
    */
   constructor(e) {
-    super(), this.isShaderMaterial = !0, this.type = "ShaderMaterial", this.defines = {}, this.uniforms = {}, this.uniformsGroups = [], this.vertexShader = fp, this.fragmentShader = pp, this.linewidth = 1, this.wireframe = !1, this.wireframeLinewidth = 1, this.fog = !1, this.lights = !1, this.clipping = !1, this.forceSinglePass = !0, this.extensions = {
+    super(), this.isShaderMaterial = !0, this.type = "ShaderMaterial", this.defines = {}, this.uniforms = {}, this.uniformsGroups = [], this.vertexShader = pp, this.fragmentShader = mp, this.linewidth = 1, this.wireframe = !1, this.wireframeLinewidth = 1, this.fog = !1, this.lights = !1, this.clipping = !1, this.forceSinglePass = !0, this.extensions = {
       clipCullDistance: !1,
       // set to use vertex shader clipping
       multiDraw: !1
@@ -8541,7 +8541,7 @@ class It extends Cn {
     }, this.index0AttributeName = void 0, this.uniformsNeedUpdate = !1, this.glslVersion = null, e !== void 0 && this.setValues(e);
   }
   copy(e) {
-    return super.copy(e), this.fragmentShader = e.fragmentShader, this.vertexShader = e.vertexShader, this.uniforms = Ns(e.uniforms), this.uniformsGroups = dp(e.uniformsGroups), this.defines = Object.assign({}, e.defines), this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this.fog = e.fog, this.lights = e.lights, this.clipping = e.clipping, this.extensions = Object.assign({}, e.extensions), this.glslVersion = e.glslVersion, this;
+    return super.copy(e), this.fragmentShader = e.fragmentShader, this.vertexShader = e.vertexShader, this.uniforms = Ns(e.uniforms), this.uniformsGroups = fp(e.uniformsGroups), this.defines = Object.assign({}, e.defines), this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this.fog = e.fog, this.lights = e.lights, this.clipping = e.clipping, this.extensions = Object.assign({}, e.extensions), this.glslVersion = e.glslVersion, this;
   }
   toJSON(e) {
     const t = super.toJSON(e);
@@ -8580,7 +8580,7 @@ class It extends Cn {
     return Object.keys(n).length > 0 && (t.extensions = n), t;
   }
 }
-class Zu extends wt {
+class Qu extends wt {
   /**
    * Constructs a new camera.
    */
@@ -8622,7 +8622,7 @@ class Zu extends wt {
   }
 }
 const fi = /* @__PURE__ */ new w(), sh = /* @__PURE__ */ new ee(), oh = /* @__PURE__ */ new ee();
-class en extends Zu {
+class en extends Qu {
   /**
    * Constructs a new perspective camera.
    *
@@ -8789,7 +8789,7 @@ class en extends Zu {
   }
 }
 const rs = -90, as = 1;
-class mp extends wt {
+class gp extends wt {
   /**
    * Constructs a new cube camera.
    *
@@ -8820,7 +8820,7 @@ class mp extends wt {
     for (const c of t) this.remove(c);
     if (e === Gn)
       n.up.set(0, 1, 0), n.lookAt(1, 0, 0), i.up.set(0, 1, 0), i.lookAt(-1, 0, 0), s.up.set(0, 0, -1), s.lookAt(0, 1, 0), r.up.set(0, 0, 1), r.lookAt(0, -1, 0), a.up.set(0, 1, 0), a.lookAt(0, 0, 1), l.up.set(0, 1, 0), l.lookAt(0, 0, -1);
-    else if (e === Ur)
+    else if (e === kr)
       n.up.set(0, -1, 0), n.lookAt(-1, 0, 0), i.up.set(0, -1, 0), i.lookAt(1, 0, 0), s.up.set(0, 0, 1), s.lookAt(0, 1, 0), r.up.set(0, 0, -1), r.lookAt(0, -1, 0), a.up.set(0, -1, 0), a.lookAt(0, 0, 1), l.up.set(0, -1, 0), l.lookAt(0, 0, -1);
     else
       throw new Error("THREE.CubeCamera.updateCoordinateSystem(): Invalid coordinate system: " + e);
@@ -8844,7 +8844,7 @@ class mp extends wt {
     n.texture.generateMipmaps = !1, e.setRenderTarget(n, 0, i), e.render(t, s), e.setRenderTarget(n, 1, i), e.render(t, r), e.setRenderTarget(n, 2, i), e.render(t, a), e.setRenderTarget(n, 3, i), e.render(t, l), e.setRenderTarget(n, 4, i), e.render(t, c), n.texture.generateMipmaps = v, e.setRenderTarget(n, 5, i), e.render(t, h), e.setRenderTarget(u, d, f), e.xr.enabled = g, n.texture.needsPMREMUpdate = !0;
   }
 }
-class Qu extends Ut {
+class $u extends kt {
   /**
    * Constructs a new cube texture.
    *
@@ -8874,7 +8874,7 @@ class Qu extends Ut {
     this.image = e;
   }
 }
-class gp extends An {
+class bp extends An {
   /**
    * Constructs a new cube render target.
    *
@@ -8884,7 +8884,7 @@ class gp extends An {
   constructor(e = 1, t = {}) {
     super(e, e, t), this.isWebGLCubeRenderTarget = !0;
     const n = { width: e, height: e, depth: 1 }, i = [n, n, n, n, n, n];
-    this.texture = new Qu(i), this._setTextureOptions(t), this.texture.isRenderTargetTexture = !0;
+    this.texture = new $u(i), this._setTextureOptions(t), this.texture.isRenderTargetTexture = !0;
   }
   /**
    * Converts the given equirectangular texture to a cube map.
@@ -8951,8 +8951,8 @@ class gp extends An {
       blending: si
     });
     s.uniforms.tEquirect.value = t;
-    const r = new U(i, s), a = t.minFilter;
-    return t.minFilter === ti && (t.minFilter = ln), new mp(1, 10, this).update(e, r), t.minFilter = a, r.geometry.dispose(), r.material.dispose(), this;
+    const r = new k(i, s), a = t.minFilter;
+    return t.minFilter === ti && (t.minFilter = ln), new gp(1, 10, this).update(e, r), t.minFilter = a, r.geometry.dispose(), r.material.dispose(), this;
   }
   /**
    * Clears this cube render target.
@@ -8974,7 +8974,7 @@ class Ve extends wt {
     super(), this.isGroup = !0, this.type = "Group";
   }
 }
-const bp = { type: "move" };
+const vp = { type: "move" };
 class xa {
   /**
    * Constructs a new XR controller.
@@ -9072,7 +9072,7 @@ class xa {
         }));
       } else
         l !== null && e.gripSpace && (s = t.getPose(e.gripSpace, n), s !== null && (l.matrix.fromArray(s.transform.matrix), l.matrix.decompose(l.position, l.rotation, l.scale), l.matrixWorldNeedsUpdate = !0, s.linearVelocity ? (l.hasLinearVelocity = !0, l.linearVelocity.copy(s.linearVelocity)) : l.hasLinearVelocity = !1, s.angularVelocity ? (l.hasAngularVelocity = !0, l.angularVelocity.copy(s.angularVelocity)) : l.hasAngularVelocity = !1));
-      a !== null && (i = t.getPose(e.targetRaySpace, n), i === null && s !== null && (i = s), i !== null && (a.matrix.fromArray(i.transform.matrix), a.matrix.decompose(a.position, a.rotation, a.scale), a.matrixWorldNeedsUpdate = !0, i.linearVelocity ? (a.hasLinearVelocity = !0, a.linearVelocity.copy(i.linearVelocity)) : a.hasLinearVelocity = !1, i.angularVelocity ? (a.hasAngularVelocity = !0, a.angularVelocity.copy(i.angularVelocity)) : a.hasAngularVelocity = !1, this.dispatchEvent(bp)));
+      a !== null && (i = t.getPose(e.targetRaySpace, n), i === null && s !== null && (i = s), i !== null && (a.matrix.fromArray(i.transform.matrix), a.matrix.decompose(a.position, a.rotation, a.scale), a.matrixWorldNeedsUpdate = !0, i.linearVelocity ? (a.hasLinearVelocity = !0, a.linearVelocity.copy(i.linearVelocity)) : a.hasLinearVelocity = !1, i.angularVelocity ? (a.hasAngularVelocity = !0, a.angularVelocity.copy(i.angularVelocity)) : a.hasAngularVelocity = !1, this.dispatchEvent(vp)));
     }
     return a !== null && (a.visible = i !== null), l !== null && (l.visible = s !== null), c !== null && (c.visible = r !== null), this;
   }
@@ -9125,7 +9125,7 @@ class fl {
     };
   }
 }
-class $u extends wt {
+class ed extends wt {
   /**
    * Constructs a new scene.
    */
@@ -9140,7 +9140,7 @@ class $u extends wt {
     return this.fog !== null && (t.object.fog = this.fog.toJSON()), this.backgroundBlurriness > 0 && (t.object.backgroundBlurriness = this.backgroundBlurriness), this.backgroundIntensity !== 1 && (t.object.backgroundIntensity = this.backgroundIntensity), t.object.backgroundRotation = this.backgroundRotation.toArray(), this.environmentIntensity !== 1 && (t.object.environmentIntensity = this.environmentIntensity), t.object.environmentRotation = this.environmentRotation.toArray(), t;
   }
 }
-class ed {
+class td {
   /**
    * Constructs a new interleaved buffer.
    *
@@ -9550,8 +9550,8 @@ class Lo extends Cn {
   }
 }
 let cs;
-const $s = /* @__PURE__ */ new w(), ls = /* @__PURE__ */ new w(), hs = /* @__PURE__ */ new w(), us = /* @__PURE__ */ new ee(), eo = /* @__PURE__ */ new ee(), td = /* @__PURE__ */ new Xe(), ir = /* @__PURE__ */ new w(), to = /* @__PURE__ */ new w(), sr = /* @__PURE__ */ new w(), rh = /* @__PURE__ */ new ee(), ya = /* @__PURE__ */ new ee(), ah = /* @__PURE__ */ new ee();
-class kr extends wt {
+const $s = /* @__PURE__ */ new w(), ls = /* @__PURE__ */ new w(), hs = /* @__PURE__ */ new w(), us = /* @__PURE__ */ new ee(), eo = /* @__PURE__ */ new ee(), nd = /* @__PURE__ */ new Xe(), ir = /* @__PURE__ */ new w(), to = /* @__PURE__ */ new w(), sr = /* @__PURE__ */ new w(), rh = /* @__PURE__ */ new ee(), ya = /* @__PURE__ */ new ee(), ah = /* @__PURE__ */ new ee();
+class Ur extends wt {
   /**
    * Constructs a new sprite.
    *
@@ -9581,7 +9581,7 @@ class kr extends wt {
         0,
         0,
         1
-      ]), n = new ed(t, 5);
+      ]), n = new td(t, 5);
       cs.setIndex([0, 1, 2, 0, 2, 3]), cs.setAttribute("position", new Io(n, 3, 0, !1)), cs.setAttribute("uv", new Io(n, 2, 3, !1));
     }
     this.geometry = cs, this.material = e, this.center = new ee(0.5, 0.5), this.count = 1;
@@ -9593,7 +9593,7 @@ class kr extends wt {
    * @param {Array<Object>} intersects - The target array that holds the intersection points.
    */
   raycast(e, t) {
-    e.camera === null && console.error('THREE.Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.'), ls.setFromMatrixScale(this.matrixWorld), td.copy(e.camera.matrixWorld), this.modelViewMatrix.multiplyMatrices(e.camera.matrixWorldInverse, this.matrixWorld), hs.setFromMatrixPosition(this.modelViewMatrix), e.camera.isPerspectiveCamera && this.material.sizeAttenuation === !1 && ls.multiplyScalar(-hs.z);
+    e.camera === null && console.error('THREE.Sprite: "Raycaster.camera" needs to be set in order to raycast against sprites.'), ls.setFromMatrixScale(this.matrixWorld), nd.copy(e.camera.matrixWorld), this.modelViewMatrix.multiplyMatrices(e.camera.matrixWorldInverse, this.matrixWorld), hs.setFromMatrixPosition(this.modelViewMatrix), e.camera.isPerspectiveCamera && this.material.sizeAttenuation === !1 && ls.multiplyScalar(-hs.z);
     const n = this.material.rotation;
     let i, s;
     n !== 0 && (s = Math.cos(n), i = Math.sin(n));
@@ -9616,10 +9616,10 @@ class kr extends wt {
   }
 }
 function or(o, e, t, n, i, s) {
-  us.subVectors(o, t).addScalar(0.5).multiply(n), i !== void 0 ? (eo.x = s * us.x - i * us.y, eo.y = i * us.x + s * us.y) : eo.copy(us), o.copy(e), o.x += eo.x, o.y += eo.y, o.applyMatrix4(td);
+  us.subVectors(o, t).addScalar(0.5).multiply(n), i !== void 0 ? (eo.x = s * us.x - i * us.y, eo.y = i * us.x + s * us.y) : eo.copy(us), o.copy(e), o.x += eo.x, o.y += eo.y, o.applyMatrix4(nd);
 }
-const ch = /* @__PURE__ */ new w(), lh = /* @__PURE__ */ new ft(), hh = /* @__PURE__ */ new ft(), vp = /* @__PURE__ */ new w(), uh = /* @__PURE__ */ new Xe(), rr = /* @__PURE__ */ new w(), Ma = /* @__PURE__ */ new jn(), dh = /* @__PURE__ */ new Xe(), wa = /* @__PURE__ */ new zs();
-class xp extends U {
+const ch = /* @__PURE__ */ new w(), lh = /* @__PURE__ */ new ft(), hh = /* @__PURE__ */ new ft(), xp = /* @__PURE__ */ new w(), uh = /* @__PURE__ */ new Xe(), rr = /* @__PURE__ */ new w(), Ma = /* @__PURE__ */ new jn(), dh = /* @__PURE__ */ new Xe(), wa = /* @__PURE__ */ new zs();
+class yp extends k {
   /**
    * Constructs a new skinned mesh.
    *
@@ -9694,7 +9694,7 @@ class xp extends U {
     }
   }
   updateMatrixWorld(e) {
-    super.updateMatrixWorld(e), this.bindMode === Bl ? this.bindMatrixInverse.copy(this.matrixWorld).invert() : this.bindMode === mf ? this.bindMatrixInverse.copy(this.bindMatrix).invert() : console.warn("THREE.SkinnedMesh: Unrecognized bindMode: " + this.bindMode);
+    super.updateMatrixWorld(e), this.bindMode === Bl ? this.bindMatrixInverse.copy(this.matrixWorld).invert() : this.bindMode === gf ? this.bindMatrixInverse.copy(this.bindMatrix).invert() : console.warn("THREE.SkinnedMesh: Unrecognized bindMode: " + this.bindMode);
   }
   /**
    * Applies the bone transform associated with the given index to the given
@@ -9712,13 +9712,13 @@ class xp extends U {
       const r = hh.getComponent(s);
       if (r !== 0) {
         const a = lh.getComponent(s);
-        uh.multiplyMatrices(n.bones[a].matrixWorld, n.boneInverses[a]), t.addScaledVector(vp.copy(ch).applyMatrix4(uh), r);
+        uh.multiplyMatrices(n.bones[a].matrixWorld, n.boneInverses[a]), t.addScaledVector(xp.copy(ch).applyMatrix4(uh), r);
       }
     }
     return t.applyMatrix4(this.bindMatrixInverse);
   }
 }
-class nd extends wt {
+class id extends wt {
   /**
    * Constructs a new bone.
    */
@@ -9726,7 +9726,7 @@ class nd extends wt {
     super(), this.isBone = !0, this.type = "Bone";
   }
 }
-class pl extends Ut {
+class pl extends kt {
   /**
    * Constructs a new data texture.
    *
@@ -9747,7 +9747,7 @@ class pl extends Ut {
     super(null, r, a, l, c, h, i, s, u, d), this.isDataTexture = !0, this.image = { data: e, width: t, height: n }, this.generateMipmaps = !1, this.flipY = !1, this.unpackAlignment = 1;
   }
 }
-const fh = /* @__PURE__ */ new Xe(), yp = /* @__PURE__ */ new Xe();
+const fh = /* @__PURE__ */ new Xe(), Mp = /* @__PURE__ */ new Xe();
 class ml {
   /**
    * Constructs a new skeleton.
@@ -9804,7 +9804,7 @@ class ml {
   update() {
     const e = this.bones, t = this.boneInverses, n = this.boneMatrices, i = this.boneTexture;
     for (let s = 0, r = e.length; s < r; s++) {
-      const a = e[s] ? e[s].matrixWorld : yp;
+      const a = e[s] ? e[s].matrixWorld : Mp;
       fh.multiplyMatrices(a, t[s]), fh.toArray(n, s * 16);
     }
     i !== null && (i.needsUpdate = !0);
@@ -9863,7 +9863,7 @@ class ml {
     for (let n = 0, i = e.bones.length; n < i; n++) {
       const s = e.bones[n];
       let r = t[s];
-      r === void 0 && (console.warn("THREE.Skeleton: No bone found with UUID:", s), r = new nd()), this.bones.push(r), this.boneInverses.push(new Xe().fromArray(e.boneInverses[n]));
+      r === void 0 && (console.warn("THREE.Skeleton: No bone found with UUID:", s), r = new id()), this.bones.push(r), this.boneInverses.push(new Xe().fromArray(e.boneInverses[n]));
     }
     return this.init(), this;
   }
@@ -9914,8 +9914,8 @@ class Fc extends xt {
     return e.meshPerAttribute = this.meshPerAttribute, e.isInstancedBufferAttribute = !0, e;
   }
 }
-const ds = /* @__PURE__ */ new Xe(), ph = /* @__PURE__ */ new Xe(), ar = [], mh = /* @__PURE__ */ new Rn(), Mp = /* @__PURE__ */ new Xe(), no = /* @__PURE__ */ new U(), io = /* @__PURE__ */ new jn();
-class Ui extends U {
+const ds = /* @__PURE__ */ new Xe(), ph = /* @__PURE__ */ new Xe(), ar = [], mh = /* @__PURE__ */ new Rn(), wp = /* @__PURE__ */ new Xe(), no = /* @__PURE__ */ new k(), io = /* @__PURE__ */ new jn();
+class ki extends k {
   /**
    * Constructs a new instanced mesh.
    *
@@ -9926,7 +9926,7 @@ class Ui extends U {
   constructor(e, t, n) {
     super(e, t), this.isInstancedMesh = !0, this.instanceMatrix = new Fc(new Float32Array(n * 16), 16), this.instanceColor = null, this.morphTexture = null, this.count = n, this.boundingBox = null, this.boundingSphere = null;
     for (let i = 0; i < n; i++)
-      this.setMatrixAt(i, Mp);
+      this.setMatrixAt(i, wp);
   }
   /**
    * Computes the bounding box of the instanced mesh, and updates {@link InstancedMesh#boundingBox}.
@@ -10042,7 +10042,7 @@ class Ui extends U {
     this.dispatchEvent({ type: "dispose" }), this.morphTexture !== null && (this.morphTexture.dispose(), this.morphTexture = null);
   }
 }
-const _a = /* @__PURE__ */ new w(), wp = /* @__PURE__ */ new w(), _p = /* @__PURE__ */ new Ze();
+const _a = /* @__PURE__ */ new w(), _p = /* @__PURE__ */ new w(), Sp = /* @__PURE__ */ new Ze();
 class mi {
   /**
    * Constructs a new plane.
@@ -10098,7 +10098,7 @@ class mi {
    * @return {Plane} A reference to this plane.
    */
   setFromCoplanarPoints(e, t, n) {
-    const i = _a.subVectors(n, t).cross(wp.subVectors(e, t)).normalize();
+    const i = _a.subVectors(n, t).cross(_p.subVectors(e, t)).normalize();
     return this.setFromNormalAndCoplanarPoint(i, e), this;
   }
   /**
@@ -10222,7 +10222,7 @@ class mi {
    * @return {Plane} A reference to this plane.
    */
   applyMatrix4(e, t) {
-    const n = t || _p.getNormalMatrix(e), i = this.coplanarPoint(_a).applyMatrix4(e), s = this.normal.applyMatrix3(n).normalize();
+    const n = t || Sp.getNormalMatrix(e), i = this.coplanarPoint(_a).applyMatrix4(e), s = this.normal.applyMatrix3(n).normalize();
     return this.constant = -i.dot(s), this;
   }
   /**
@@ -10253,7 +10253,7 @@ class mi {
     return new this.constructor().copy(this);
   }
 }
-const Ci = /* @__PURE__ */ new jn(), Sp = /* @__PURE__ */ new ee(0.5, 0.5), cr = /* @__PURE__ */ new w();
+const Ci = /* @__PURE__ */ new jn(), Tp = /* @__PURE__ */ new ee(0.5, 0.5), cr = /* @__PURE__ */ new w();
 class gl {
   /**
    * Constructs a new frustum.
@@ -10309,7 +10309,7 @@ class gl {
       i[4].setComponents(l, d, m, b).normalize(), i[5].setComponents(c - l, f - d, p - m, M - b).normalize();
     else if (i[4].setComponents(c - l, f - d, p - m, M - b).normalize(), t === Gn)
       i[5].setComponents(c + l, f + d, p + m, M + b).normalize();
-    else if (t === Ur)
+    else if (t === kr)
       i[5].setComponents(l, d, m, b).normalize();
     else
       throw new Error("THREE.Frustum.setFromProjectionMatrix(): Invalid coordinate system: " + t);
@@ -10340,7 +10340,7 @@ class gl {
    */
   intersectsSprite(e) {
     Ci.center.set(0, 0, 0);
-    const t = Sp.distanceTo(e.center);
+    const t = Tp.distanceTo(e.center);
     return Ci.radius = 0.7071067811865476 + t, Ci.applyMatrix4(e.matrixWorld), this.intersectsSphere(Ci);
   }
   /**
@@ -10512,7 +10512,7 @@ function hr(o, e, t, n, i, s, r) {
     };
 }
 const vh = /* @__PURE__ */ new w(), xh = /* @__PURE__ */ new w();
-class Tp extends Yr {
+class Ep extends Yr {
   /**
    * Constructs a new line segments.
    *
@@ -10534,7 +10534,7 @@ class Tp extends Yr {
     return this;
   }
 }
-class Ep extends Yr {
+class Ap extends Yr {
   /**
    * Constructs a new line loop.
    *
@@ -10562,7 +10562,7 @@ class vl extends Cn {
     return super.copy(e), this.color.copy(e.color), this.map = e.map, this.alphaMap = e.alphaMap, this.size = e.size, this.sizeAttenuation = e.sizeAttenuation, this.fog = e.fog, this;
   }
 }
-const yh = /* @__PURE__ */ new Xe(), Uc = /* @__PURE__ */ new zs(), ur = /* @__PURE__ */ new jn(), dr = /* @__PURE__ */ new w();
+const yh = /* @__PURE__ */ new Xe(), kc = /* @__PURE__ */ new zs(), ur = /* @__PURE__ */ new jn(), dr = /* @__PURE__ */ new w();
 class Rr extends wt {
   /**
    * Constructs a new point cloud.
@@ -10585,7 +10585,7 @@ class Rr extends wt {
   raycast(e, t) {
     const n = this.geometry, i = this.matrixWorld, s = e.params.Points.threshold, r = n.drawRange;
     if (n.boundingSphere === null && n.computeBoundingSphere(), ur.copy(n.boundingSphere), ur.applyMatrix4(i), ur.radius += s, e.ray.intersectsSphere(ur) === !1) return;
-    yh.copy(i).invert(), Uc.copy(e.ray).applyMatrix4(yh);
+    yh.copy(i).invert(), kc.copy(e.ray).applyMatrix4(yh);
     const a = s / ((this.scale.x + this.scale.y + this.scale.z) / 3), l = a * a, c = n.index, u = n.attributes.position;
     if (c !== null) {
       const d = Math.max(0, r.start), f = Math.min(c.count, r.start + r.count);
@@ -10618,10 +10618,10 @@ class Rr extends wt {
   }
 }
 function Mh(o, e, t, n, i, s, r) {
-  const a = Uc.distanceSqToPoint(o);
+  const a = kc.distanceSqToPoint(o);
   if (a < t) {
     const l = new w();
-    Uc.closestPointToPoint(o, l), l.applyMatrix4(n);
+    kc.closestPointToPoint(o, l), l.applyMatrix4(n);
     const c = i.ray.origin.distanceTo(l);
     if (c < i.near || c > i.far) return;
     s.push({
@@ -10636,7 +10636,7 @@ function Mh(o, e, t, n, i, s, r) {
     });
   }
 }
-class $t extends Ut {
+class $t extends kt {
   /**
    * Constructs a new texture.
    *
@@ -10654,7 +10654,7 @@ class $t extends Ut {
     super(e, t, n, i, s, r, a, l, c), this.isCanvasTexture = !0, this.needsUpdate = !0;
   }
 }
-class id extends Ut {
+class sd extends kt {
   /**
    * Constructs a new depth texture.
    *
@@ -10684,7 +10684,7 @@ class id extends Ut {
     return this.compareFunction !== null && (t.compareFunction = this.compareFunction), t;
   }
 }
-class sd extends Ut {
+class od extends kt {
   /**
    * Creates a new raw texture.
    *
@@ -10742,8 +10742,8 @@ class xl extends ht {
       if (x > 0) {
         const _ = (x - 1) * v;
         for (let S = 0; S < i; S++) {
-          const I = _ + S, F = _ + S + 1, O = x * v + S, k = x * v + S + 1;
-          r.push(I, F, O), r.push(F, k, O);
+          const I = _ + S, F = _ + S + 1, O = x * v + S, U = x * v + S + 1;
+          r.push(I, F, O), r.push(F, U, O);
         }
       }
     }
@@ -10843,7 +10843,7 @@ class Re extends ht {
       for (let C = 0; C <= s; C++) {
         const _ = [], S = C / s, I = S * (t - e) + e;
         for (let F = 0; F <= i; F++) {
-          const O = F / i, k = O * l + a, X = Math.sin(k), J = Math.cos(k);
+          const O = F / i, U = O * l + a, X = Math.sin(U), J = Math.cos(U);
           M.x = I * X, M.y = -S * n + m, M.z = I * J, u.push(M.x, M.y, M.z), b.set(X, A, J).normalize(), d.push(b.x, b.y, b.z), f.push(O, 1 - S), _.push(g++);
         }
         v.push(_);
@@ -10863,12 +10863,12 @@ class Re extends ht {
         u.push(0, m * S, 0), d.push(0, S, 0), f.push(0.5, 0.5), g++;
       const I = g;
       for (let F = 0; F <= i; F++) {
-        const k = F / i * l + a, X = Math.cos(k), J = Math.sin(k);
+        const U = F / i * l + a, X = Math.cos(U), J = Math.sin(U);
         A.x = _ * J, A.y = m * S, A.z = _ * X, u.push(A.x, A.y, A.z), d.push(0, S, 0), T.x = X * 0.5 + 0.5, T.y = J * 0.5 * S + 0.5, f.push(T.x, T.y), g++;
       }
       for (let F = 0; F < i; F++) {
-        const O = M + F, k = I + F;
-        b === !0 ? h.push(k, k + 1, O) : h.push(k + 1, k, O), C += 3;
+        const O = M + F, U = I + F;
+        b === !0 ? h.push(U, U + 1, O) : h.push(U + 1, U, O), C += 3;
       }
       c.addGroup(p, C, b === !0 ? 1 : 2), p += C;
     }
@@ -11500,7 +11500,7 @@ class yl extends Xn {
     return super.fromJSON(e), this.aX = e.aX, this.aY = e.aY, this.xRadius = e.xRadius, this.yRadius = e.yRadius, this.aStartAngle = e.aStartAngle, this.aEndAngle = e.aEndAngle, this.aClockwise = e.aClockwise, this.aRotation = e.aRotation, this;
   }
 }
-class Ap extends yl {
+class Cp extends yl {
   /**
    * Constructs a new arc curve.
    *
@@ -11602,37 +11602,37 @@ function wh(o, e, t, n, i) {
   const s = (n - e) * 0.5, r = (i - t) * 0.5, a = o * o, l = o * a;
   return (2 * t - 2 * n + s + r) * l + (-3 * t + 3 * n - 2 * s - r) * a + s * o + t;
 }
-function Cp(o, e) {
+function Rp(o, e) {
   const t = 1 - o;
   return t * t * e;
 }
-function Rp(o, e) {
+function Pp(o, e) {
   return 2 * (1 - o) * o * e;
 }
-function Pp(o, e) {
+function Ip(o, e) {
   return o * o * e;
 }
 function go(o, e, t, n) {
-  return Cp(o, e) + Rp(o, t) + Pp(o, n);
-}
-function Ip(o, e) {
-  const t = 1 - o;
-  return t * t * t * e;
+  return Rp(o, e) + Pp(o, t) + Ip(o, n);
 }
 function Lp(o, e) {
   const t = 1 - o;
-  return 3 * t * t * o * e;
+  return t * t * t * e;
 }
 function Dp(o, e) {
-  return 3 * (1 - o) * o * o * e;
+  const t = 1 - o;
+  return 3 * t * t * o * e;
 }
 function Np(o, e) {
+  return 3 * (1 - o) * o * o * e;
+}
+function Fp(o, e) {
   return o * o * o * e;
 }
 function bo(o, e, t, n, i) {
-  return Ip(o, e) + Lp(o, t) + Dp(o, n) + Np(o, i);
+  return Lp(o, e) + Dp(o, t) + Np(o, n) + Fp(o, i);
 }
-class od extends Xn {
+class rd extends Xn {
   /**
    * Constructs a new Cubic Bezier curve.
    *
@@ -11669,7 +11669,7 @@ class od extends Xn {
     return super.fromJSON(e), this.v0.fromArray(e.v0), this.v1.fromArray(e.v1), this.v2.fromArray(e.v2), this.v3.fromArray(e.v3), this;
   }
 }
-class Fp extends Xn {
+class kp extends Xn {
   /**
    * Constructs a new Cubic Bezier curve.
    *
@@ -11707,7 +11707,7 @@ class Fp extends Xn {
     return super.fromJSON(e), this.v0.fromArray(e.v0), this.v1.fromArray(e.v1), this.v2.fromArray(e.v2), this.v3.fromArray(e.v3), this;
   }
 }
-class rd extends Xn {
+class ad extends Xn {
   /**
    * Constructs a new line curve.
    *
@@ -11791,7 +11791,7 @@ class Up extends Xn {
     return super.fromJSON(e), this.v1.fromArray(e.v1), this.v2.fromArray(e.v2), this;
   }
 }
-class ad extends Xn {
+class cd extends Xn {
   /**
    * Constructs a new Quadratic Bezier curve.
    *
@@ -11864,7 +11864,7 @@ class zr extends Xn {
     return super.fromJSON(e), this.v0.fromArray(e.v0), this.v1.fromArray(e.v1), this.v2.fromArray(e.v2), this;
   }
 }
-class cd extends Xn {
+class ld extends Xn {
   /**
    * Constructs a new 2D spline curve.
    *
@@ -11915,18 +11915,18 @@ class cd extends Xn {
 }
 var Hr = /* @__PURE__ */ Object.freeze({
   __proto__: null,
-  ArcCurve: Ap,
+  ArcCurve: Cp,
   CatmullRomCurve3: Pr,
-  CubicBezierCurve: od,
-  CubicBezierCurve3: Fp,
+  CubicBezierCurve: rd,
+  CubicBezierCurve3: kp,
   EllipseCurve: yl,
-  LineCurve: rd,
+  LineCurve: ad,
   LineCurve3: Up,
-  QuadraticBezierCurve: ad,
+  QuadraticBezierCurve: cd,
   QuadraticBezierCurve3: zr,
-  SplineCurve: cd
+  SplineCurve: ld
 });
-class kp extends Xn {
+class Op extends Xn {
   /**
    * Constructs a new curve path.
    */
@@ -12039,7 +12039,7 @@ class kp extends Xn {
     return this;
   }
 }
-class _h extends kp {
+class _h extends Op {
   /**
    * Constructs a new path.
    *
@@ -12080,7 +12080,7 @@ class _h extends kp {
    * @return {Path} A reference to this path.
    */
   lineTo(e, t) {
-    const n = new rd(this.currentPoint.clone(), new ee(e, t));
+    const n = new ad(this.currentPoint.clone(), new ee(e, t));
     return this.curves.push(n), this.currentPoint.set(e, t), this;
   }
   /**
@@ -12094,7 +12094,7 @@ class _h extends kp {
    * @return {Path} A reference to this path.
    */
   quadraticCurveTo(e, t, n, i) {
-    const s = new ad(
+    const s = new cd(
       this.currentPoint.clone(),
       new ee(e, t),
       new ee(n, i)
@@ -12114,7 +12114,7 @@ class _h extends kp {
    * @return {Path} A reference to this path.
    */
   bezierCurveTo(e, t, n, i, s, r) {
-    const a = new od(
+    const a = new rd(
       this.currentPoint.clone(),
       new ee(e, t),
       new ee(n, i),
@@ -12130,7 +12130,7 @@ class _h extends kp {
    * @return {Path} A reference to this path.
    */
   splineThru(e) {
-    const t = [this.currentPoint.clone()].concat(e), n = new cd(t);
+    const t = [this.currentPoint.clone()].concat(e), n = new ld(t);
     return this.curves.push(n), this.currentPoint.copy(e[e.length - 1]), this;
   }
   /**
@@ -12222,7 +12222,7 @@ class _h extends kp {
     return super.fromJSON(e), this.currentPoint.fromArray(e.currentPoint), this;
   }
 }
-class ki extends _h {
+class Ui extends _h {
   /**
    * Constructs a new shape.
    *
@@ -12284,13 +12284,13 @@ class ki extends _h {
     return this;
   }
 }
-function Op(o, e, t = 2) {
+function Bp(o, e, t = 2) {
   const n = e && e.length, i = n ? e[0] * t : o.length;
-  let s = ld(o, 0, i, t, !0);
+  let s = hd(o, 0, i, t, !0);
   const r = [];
   if (!s || s.next === s.prev) return r;
   let a, l, c;
-  if (n && (s = Vp(o, e, s, t)), o.length > 80 * t) {
+  if (n && (s = Wp(o, e, s, t)), o.length > 80 * t) {
     a = 1 / 0, l = 1 / 0;
     let h = -1 / 0, u = -1 / 0;
     for (let d = t; d < i; d += t) {
@@ -12301,9 +12301,9 @@ function Op(o, e, t = 2) {
   }
   return Do(s, r, t, a, l, c, 0), r;
 }
-function ld(o, e, t, n, i) {
+function hd(o, e, t, n, i) {
   let s;
-  if (i === e0(o, e, t, n) > 0)
+  if (i === t0(o, e, t, n) > 0)
     for (let r = e; r < t; r += n) s = Sh(r / n | 0, o[r], o[r + 1], s);
   else
     for (let r = t - n; r >= e; r -= n) s = Sh(r / n | 0, o[r], o[r + 1], s);
@@ -12324,21 +12324,21 @@ function Vi(o, e) {
 }
 function Do(o, e, t, n, i, s, r) {
   if (!o) return;
-  !r && s && qp(o, n, i, s);
+  !r && s && Kp(o, n, i, s);
   let a = o;
   for (; o.prev !== o.next; ) {
     const l = o.prev, c = o.next;
-    if (s ? zp(o, n, i, s) : Bp(o)) {
+    if (s ? Hp(o, n, i, s) : zp(o)) {
       e.push(l.i, o.i, c.i), Fo(o), o = c.next, a = c.next;
       continue;
     }
     if (o = c, o === a) {
-      r ? r === 1 ? (o = Hp(Vi(o), e), Do(o, e, t, n, i, s, 2)) : r === 2 && Gp(o, e, t, n, i, s) : Do(Vi(o), e, t, n, i, s, 1);
+      r ? r === 1 ? (o = Gp(Vi(o), e), Do(o, e, t, n, i, s, 2)) : r === 2 && Vp(o, e, t, n, i, s) : Do(Vi(o), e, t, n, i, s, 1);
       break;
     }
   }
 }
-function Bp(o) {
+function zp(o) {
   const e = o.prev, t = o, n = o.next;
   if (Ct(e, t, n) >= 0) return !1;
   const i = e.x, s = t.x, r = n.x, a = e.y, l = t.y, c = n.y, h = Math.min(i, s, r), u = Math.min(a, l, c), d = Math.max(i, s, r), f = Math.max(a, l, c);
@@ -12349,10 +12349,10 @@ function Bp(o) {
   }
   return !0;
 }
-function zp(o, e, t, n) {
+function Hp(o, e, t, n) {
   const i = o.prev, s = o, r = o.next;
   if (Ct(i, s, r) >= 0) return !1;
-  const a = i.x, l = s.x, c = r.x, h = i.y, u = s.y, d = r.y, f = Math.min(a, l, c), g = Math.min(h, u, d), v = Math.max(a, l, c), m = Math.max(h, u, d), p = kc(f, g, e, t, n), x = kc(v, m, e, t, n);
+  const a = i.x, l = s.x, c = r.x, h = i.y, u = s.y, d = r.y, f = Math.min(a, l, c), g = Math.min(h, u, d), v = Math.max(a, l, c), m = Math.max(h, u, d), p = Uc(f, g, e, t, n), x = Uc(v, m, e, t, n);
   let y = o.prevZ, b = o.nextZ;
   for (; y && y.z >= p && b && b.z <= x; ) {
     if (y.x >= f && y.x <= v && y.y >= g && y.y <= m && y !== i && y !== r && ho(a, h, l, u, c, d, y.x, y.y) && Ct(y.prev, y, y.next) >= 0 || (y = y.prevZ, b.x >= f && b.x <= v && b.y >= g && b.y <= m && b !== i && b !== r && ho(a, h, l, u, c, d, b.x, b.y) && Ct(b.prev, b, b.next) >= 0)) return !1;
@@ -12368,21 +12368,21 @@ function zp(o, e, t, n) {
   }
   return !0;
 }
-function Hp(o, e) {
+function Gp(o, e) {
   let t = o;
   do {
     const n = t.prev, i = t.next.next;
-    !Fs(n, i) && ud(n, t, t.next, i) && No(n, i) && No(i, n) && (e.push(n.i, t.i, i.i), Fo(t), Fo(t.next), t = o = i), t = t.next;
+    !Fs(n, i) && dd(n, t, t.next, i) && No(n, i) && No(i, n) && (e.push(n.i, t.i, i.i), Fo(t), Fo(t.next), t = o = i), t = t.next;
   } while (t !== o);
   return Vi(t);
 }
-function Gp(o, e, t, n, i, s) {
+function Vp(o, e, t, n, i, s) {
   let r = o;
   do {
     let a = r.next.next;
     for (; a !== r.prev; ) {
-      if (r.i !== a.i && Zp(r, a)) {
-        let l = dd(r, a);
+      if (r.i !== a.i && Qp(r, a)) {
+        let l = fd(r, a);
         r = Vi(r, r.next), l = Vi(l, l.next), Do(r, e, t, n, i, s, 0), Do(l, e, t, n, i, s, 0);
         return;
       }
@@ -12391,18 +12391,18 @@ function Gp(o, e, t, n, i, s) {
     r = r.next;
   } while (r !== o);
 }
-function Vp(o, e, t, n) {
+function Wp(o, e, t, n) {
   const i = [];
   for (let s = 0, r = e.length; s < r; s++) {
-    const a = e[s] * n, l = s < r - 1 ? e[s + 1] * n : o.length, c = ld(o, a, l, n, !1);
-    c === c.next && (c.steiner = !0), i.push(Jp(c));
+    const a = e[s] * n, l = s < r - 1 ? e[s + 1] * n : o.length, c = hd(o, a, l, n, !1);
+    c === c.next && (c.steiner = !0), i.push(Zp(c));
   }
-  i.sort(Wp);
+  i.sort(jp);
   for (let s = 0; s < i.length; s++)
-    t = jp(i[s], t);
+    t = Xp(i[s], t);
   return t;
 }
-function Wp(o, e) {
+function jp(o, e) {
   let t = o.x - e.x;
   if (t === 0 && (t = o.y - e.y, t === 0)) {
     const n = (o.next.y - o.y) / (o.next.x - o.x), i = (e.next.y - e.y) / (e.next.x - e.x);
@@ -12410,14 +12410,14 @@ function Wp(o, e) {
   }
   return t;
 }
-function jp(o, e) {
-  const t = Xp(o, e);
+function Xp(o, e) {
+  const t = Yp(o, e);
   if (!t)
     return e;
-  const n = dd(t, o);
+  const n = fd(t, o);
   return Vi(n, n.next), Vi(t, t.next);
 }
-function Xp(o, e) {
+function Yp(o, e) {
   let t = e;
   const n = o.x, i = o.y;
   let s = -1 / 0, r;
@@ -12436,25 +12436,25 @@ function Xp(o, e) {
   let h = 1 / 0;
   t = r;
   do {
-    if (n >= t.x && t.x >= l && n !== t.x && hd(i < c ? n : s, i, l, c, i < c ? s : n, i, t.x, t.y)) {
+    if (n >= t.x && t.x >= l && n !== t.x && ud(i < c ? n : s, i, l, c, i < c ? s : n, i, t.x, t.y)) {
       const u = Math.abs(i - t.y) / (n - t.x);
-      No(t, o) && (u < h || u === h && (t.x > r.x || t.x === r.x && Yp(r, t))) && (r = t, h = u);
+      No(t, o) && (u < h || u === h && (t.x > r.x || t.x === r.x && qp(r, t))) && (r = t, h = u);
     }
     t = t.next;
   } while (t !== a);
   return r;
 }
-function Yp(o, e) {
+function qp(o, e) {
   return Ct(o.prev, o, e.prev) < 0 && Ct(e.next, o, o.next) < 0;
 }
-function qp(o, e, t, n) {
+function Kp(o, e, t, n) {
   let i = o;
   do
-    i.z === 0 && (i.z = kc(i.x, i.y, e, t, n)), i.prevZ = i.prev, i.nextZ = i.next, i = i.next;
+    i.z === 0 && (i.z = Uc(i.x, i.y, e, t, n)), i.prevZ = i.prev, i.nextZ = i.next, i = i.next;
   while (i !== o);
-  i.prevZ.nextZ = null, i.prevZ = null, Kp(i);
+  i.prevZ.nextZ = null, i.prevZ = null, Jp(i);
 }
-function Kp(o) {
+function Jp(o) {
   let e, t = 1;
   do {
     let n = o, i;
@@ -12474,25 +12474,25 @@ function Kp(o) {
   } while (e > 1);
   return o;
 }
-function kc(o, e, t, n, i) {
+function Uc(o, e, t, n, i) {
   return o = (o - t) * i | 0, e = (e - n) * i | 0, o = (o | o << 8) & 16711935, o = (o | o << 4) & 252645135, o = (o | o << 2) & 858993459, o = (o | o << 1) & 1431655765, e = (e | e << 8) & 16711935, e = (e | e << 4) & 252645135, e = (e | e << 2) & 858993459, e = (e | e << 1) & 1431655765, o | e << 1;
 }
-function Jp(o) {
+function Zp(o) {
   let e = o, t = o;
   do
     (e.x < t.x || e.x === t.x && e.y < t.y) && (t = e), e = e.next;
   while (e !== o);
   return t;
 }
-function hd(o, e, t, n, i, s, r, a) {
+function ud(o, e, t, n, i, s, r, a) {
   return (i - r) * (e - a) >= (o - r) * (s - a) && (o - r) * (n - a) >= (t - r) * (e - a) && (t - r) * (s - a) >= (i - r) * (n - a);
 }
 function ho(o, e, t, n, i, s, r, a) {
-  return !(o === r && e === a) && hd(o, e, t, n, i, s, r, a);
+  return !(o === r && e === a) && ud(o, e, t, n, i, s, r, a);
 }
-function Zp(o, e) {
-  return o.next.i !== e.i && o.prev.i !== e.i && !Qp(o, e) && // doesn't intersect other edges
-  (No(o, e) && No(e, o) && $p(o, e) && // locally visible
+function Qp(o, e) {
+  return o.next.i !== e.i && o.prev.i !== e.i && !$p(o, e) && // doesn't intersect other edges
+  (No(o, e) && No(e, o) && e0(o, e) && // locally visible
   (Ct(o.prev, o, e.prev) || Ct(o, e.prev, e)) || // does not create opposite-facing sectors
   Fs(o, e) && Ct(o.prev, o, o.next) > 0 && Ct(e.prev, e, e.next) > 0);
 }
@@ -12502,7 +12502,7 @@ function Ct(o, e, t) {
 function Fs(o, e) {
   return o.x === e.x && o.y === e.y;
 }
-function ud(o, e, t, n) {
+function dd(o, e, t, n) {
   const i = mr(Ct(o, e, t)), s = mr(Ct(o, e, n)), r = mr(Ct(t, n, o)), a = mr(Ct(t, n, e));
   return !!(i !== s && r !== a || i === 0 && pr(o, t, e) || s === 0 && pr(o, n, e) || r === 0 && pr(t, o, n) || a === 0 && pr(t, e, n));
 }
@@ -12512,10 +12512,10 @@ function pr(o, e, t) {
 function mr(o) {
   return o > 0 ? 1 : o < 0 ? -1 : 0;
 }
-function Qp(o, e) {
+function $p(o, e) {
   let t = o;
   do {
-    if (t.i !== o.i && t.next.i !== o.i && t.i !== e.i && t.next.i !== e.i && ud(t, t.next, o, e)) return !0;
+    if (t.i !== o.i && t.next.i !== o.i && t.i !== e.i && t.next.i !== e.i && dd(t, t.next, o, e)) return !0;
     t = t.next;
   } while (t !== o);
   return !1;
@@ -12523,7 +12523,7 @@ function Qp(o, e) {
 function No(o, e) {
   return Ct(o.prev, o, o.next) < 0 ? Ct(o, e, o.next) >= 0 && Ct(o, o.prev, e) >= 0 : Ct(o, e, o.prev) < 0 || Ct(o, o.next, e) < 0;
 }
-function $p(o, e) {
+function e0(o, e) {
   let t = o, n = !1;
   const i = (o.x + e.x) / 2, s = (o.y + e.y) / 2;
   do
@@ -12531,7 +12531,7 @@ function $p(o, e) {
   while (t !== o);
   return n;
 }
-function dd(o, e) {
+function fd(o, e) {
   const t = Oc(o.i, o.x, o.y), n = Oc(e.i, e.x, e.y), i = o.next, s = e.prev;
   return o.next = e, e.prev = o, t.next = i, i.prev = t, n.next = t, t.prev = n, s.next = n, n.prev = s, n;
 }
@@ -12561,13 +12561,13 @@ function Oc(o, e, t) {
     // indicates whether this is a steiner point
   };
 }
-function e0(o, e, t, n) {
+function t0(o, e, t, n) {
   let i = 0;
   for (let s = e, r = t - n; s < t; s += n)
     i += (o[r] - o[s]) * (o[s + 1] + o[r + 1]), r = s;
   return i;
 }
-class t0 {
+class n0 {
   /**
    * Triangulates the given shape definition by returning an array of triangles.
    *
@@ -12578,7 +12578,7 @@ class t0 {
    * representing vertex indices.
    */
   static triangulate(e, t, n = 2) {
-    return Op(e, t, n);
+    return Bp(e, t, n);
   }
 }
 class ni {
@@ -12618,7 +12618,7 @@ class ni {
     t.forEach(Th);
     for (let l = 0; l < t.length; l++)
       i.push(r), r += t[l].length, Eh(n, t[l]);
-    const a = t0.triangulate(n, i);
+    const a = n0.triangulate(n, i);
     for (let l = 0; l < a.length; l += 3)
       s.push(a.slice(l, l + 3));
     return s;
@@ -12639,7 +12639,7 @@ class Gr extends ht {
    * @param {Shape|Array<Shape>} [shapes] - A shape or an array of shapes.
    * @param {ExtrudeGeometry~Options} [options] - The extrude settings.
    */
-  constructor(e = new ki([new ee(0.5, 0.5), new ee(-0.5, 0.5), new ee(-0.5, -0.5), new ee(0.5, -0.5)]), t = {}) {
+  constructor(e = new Ui([new ee(0.5, 0.5), new ee(-0.5, 0.5), new ee(-0.5, -0.5), new ee(0.5, -0.5)]), t = {}) {
     super(), this.type = "ExtrudeGeometry", this.parameters = {
       shapes: e,
       options: t
@@ -12653,7 +12653,7 @@ class Gr extends ht {
     function r(a) {
       const l = [], c = t.curveSegments !== void 0 ? t.curveSegments : 12, h = t.steps !== void 0 ? t.steps : 1, u = t.depth !== void 0 ? t.depth : 1;
       let d = t.bevelEnabled !== void 0 ? t.bevelEnabled : !0, f = t.bevelThickness !== void 0 ? t.bevelThickness : 0.2, g = t.bevelSize !== void 0 ? t.bevelSize : f - 0.1, v = t.bevelOffset !== void 0 ? t.bevelOffset : 0, m = t.bevelSegments !== void 0 ? t.bevelSegments : 3;
-      const p = t.extrudePath, x = t.UVGenerator !== void 0 ? t.UVGenerator : n0;
+      const p = t.extrudePath, x = t.UVGenerator !== void 0 ? t.UVGenerator : i0;
       let y, b = !1, M, T, A, C;
       p && (y = p.getSpacedPoints(h), b = !0, d = !1, M = p.computeFrenetFrames(h, !1), T = new w(), A = new w(), C = new w()), d || (m = 0, f = 0, g = 0, v = 0);
       const _ = a.extractPoints(c);
@@ -12684,8 +12684,8 @@ class Gr extends ht {
         }
       }
       O(S), I.forEach(O);
-      const k = I.length, X = S;
-      for (let le = 0; le < k; le++) {
+      const U = I.length, X = S;
+      for (let le = 0; le < U; le++) {
         const se = I[le];
         S = S.concat(se);
       }
@@ -12714,7 +12714,7 @@ class Gr extends ht {
         ie === se && (ie = 0), ne === se && (ne = 0), pe[le] = K(X[le], X[ie], X[ne]);
       const ce = [];
       let Ee, He = pe.concat();
-      for (let le = 0, se = k; le < se; le++) {
+      for (let le = 0, se = U; le < se; le++) {
         const ie = I[le];
         Ee = [];
         for (let ne = 0, be = ie.length, L = be - 1, z = ne + 1; ne < be; ne++, L++, z++)
@@ -12732,7 +12732,7 @@ class Gr extends ht {
             const he = J(X[z], pe[z], L);
             Fe(he.x, he.y, -be), ne === 0 && le.push(he);
           }
-          for (let z = 0, j = k; z < j; z++) {
+          for (let z = 0, j = U; z < j; z++) {
             const he = I[z];
             Ee = ce[z];
             const P = [];
@@ -12844,7 +12844,7 @@ class Gr extends ht {
   }
   toJSON() {
     const e = super.toJSON(), t = this.parameters.shapes, n = this.parameters.options;
-    return i0(t, n, e);
+    return s0(t, n, e);
   }
   /**
    * Factory method for creating an instance of this class from the given
@@ -12864,7 +12864,7 @@ class Gr extends ht {
     return i !== void 0 && (e.options.extrudePath = new Hr[i.type]().fromJSON(i)), new Gr(n, e.options);
   }
 }
-const n0 = {
+const i0 = {
   generateTopUV: function(o, e, t, n, i) {
     const s = e[t * 3], r = e[t * 3 + 1], a = e[n * 3], l = e[n * 3 + 1], c = e[i * 3], h = e[i * 3 + 1];
     return [
@@ -12888,7 +12888,7 @@ const n0 = {
     ];
   }
 };
-function i0(o, e, t) {
+function s0(o, e, t) {
   if (t.shapes = [], Array.isArray(o))
     for (let n = 0, i = o.length; n < i; n++) {
       const s = o[n];
@@ -13255,7 +13255,7 @@ class vo extends ht {
    * @param {Shape|Array<Shape>} [shapes] - A shape or an array of shapes.
    * @param {number} [curveSegments=12] - Number of segments per shape.
    */
-  constructor(e = new ki([new ee(0, 0.5), new ee(-0.5, -0.5), new ee(0.5, -0.5)]), t = 12) {
+  constructor(e = new Ui([new ee(0, 0.5), new ee(-0.5, -0.5), new ee(0.5, -0.5)]), t = 12) {
     super(), this.type = "ShapeGeometry", this.parameters = {
       shapes: e,
       curveSegments: t
@@ -13297,7 +13297,7 @@ class vo extends ht {
   }
   toJSON() {
     const e = super.toJSON(), t = this.parameters.shapes;
-    return s0(t, e);
+    return o0(t, e);
   }
   /**
    * Factory method for creating an instance of this class from the given
@@ -13316,7 +13316,7 @@ class vo extends ht {
     return new vo(n, e.curveSegments);
   }
 }
-function s0(o, e) {
+function o0(o, e) {
   if (e.shapes = [], Array.isArray(o))
     for (let t = 0, n = o.length; t < n; t++) {
       const i = o[t];
@@ -13326,7 +13326,7 @@ function s0(o, e) {
     e.shapes.push(o.uuid);
   return e;
 }
-class ke extends ht {
+class Ue extends ht {
   /**
    * Constructs a new sphere geometry.
    *
@@ -13379,7 +13379,7 @@ class ke extends ht {
    * @return {SphereGeometry} A new instance.
    */
   static fromJSON(e) {
-    return new ke(e.radius, e.widthSegments, e.heightSegments, e.phiStart, e.phiLength, e.thetaStart, e.thetaLength);
+    return new Ue(e.radius, e.widthSegments, e.heightSegments, e.phiStart, e.phiLength, e.thetaStart, e.thetaLength);
   }
 }
 class Xt extends ht {
@@ -13555,7 +13555,7 @@ class Sl extends ht {
     );
   }
 }
-class o0 extends It {
+class r0 extends It {
   /**
    * Constructs a new raw shader material.
    *
@@ -13699,7 +13699,7 @@ class Yn extends V {
     }, this.anisotropy = e.anisotropy, this.anisotropyRotation = e.anisotropyRotation, this.anisotropyMap = e.anisotropyMap, this.clearcoat = e.clearcoat, this.clearcoatMap = e.clearcoatMap, this.clearcoatRoughness = e.clearcoatRoughness, this.clearcoatRoughnessMap = e.clearcoatRoughnessMap, this.clearcoatNormalMap = e.clearcoatNormalMap, this.clearcoatNormalScale.copy(e.clearcoatNormalScale), this.dispersion = e.dispersion, this.ior = e.ior, this.iridescence = e.iridescence, this.iridescenceMap = e.iridescenceMap, this.iridescenceIOR = e.iridescenceIOR, this.iridescenceThicknessRange = [...e.iridescenceThicknessRange], this.iridescenceThicknessMap = e.iridescenceThicknessMap, this.sheen = e.sheen, this.sheenColor.copy(e.sheenColor), this.sheenColorMap = e.sheenColorMap, this.sheenRoughness = e.sheenRoughness, this.sheenRoughnessMap = e.sheenRoughnessMap, this.transmission = e.transmission, this.transmissionMap = e.transmissionMap, this.thickness = e.thickness, this.thicknessMap = e.thicknessMap, this.attenuationDistance = e.attenuationDistance, this.attenuationColor.copy(e.attenuationColor), this.specularIntensity = e.specularIntensity, this.specularIntensityMap = e.specularIntensityMap, this.specularColor.copy(e.specularColor), this.specularColorMap = e.specularColorMap, this;
   }
 }
-class r0 extends Cn {
+class a0 extends Cn {
   /**
    * Constructs a new mesh lambert material.
    *
@@ -13716,7 +13716,7 @@ class r0 extends Cn {
     return super.copy(e), this.color.copy(e.color), this.map = e.map, this.lightMap = e.lightMap, this.lightMapIntensity = e.lightMapIntensity, this.aoMap = e.aoMap, this.aoMapIntensity = e.aoMapIntensity, this.emissive.copy(e.emissive), this.emissiveMap = e.emissiveMap, this.emissiveIntensity = e.emissiveIntensity, this.bumpMap = e.bumpMap, this.bumpScale = e.bumpScale, this.normalMap = e.normalMap, this.normalMapType = e.normalMapType, this.normalScale.copy(e.normalScale), this.displacementMap = e.displacementMap, this.displacementScale = e.displacementScale, this.displacementBias = e.displacementBias, this.specularMap = e.specularMap, this.alphaMap = e.alphaMap, this.envMap = e.envMap, this.envMapRotation.copy(e.envMapRotation), this.combine = e.combine, this.reflectivity = e.reflectivity, this.refractionRatio = e.refractionRatio, this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this.wireframeLinecap = e.wireframeLinecap, this.wireframeLinejoin = e.wireframeLinejoin, this.flatShading = e.flatShading, this.fog = e.fog, this;
   }
 }
-class a0 extends Cn {
+class c0 extends Cn {
   /**
    * Constructs a new mesh depth material.
    *
@@ -13727,13 +13727,13 @@ class a0 extends Cn {
    * by {@link Color#set}.
    */
   constructor(e) {
-    super(), this.isMeshDepthMaterial = !0, this.type = "MeshDepthMaterial", this.depthPacking = Mf, this.map = null, this.alphaMap = null, this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.wireframe = !1, this.wireframeLinewidth = 1, this.setValues(e);
+    super(), this.isMeshDepthMaterial = !0, this.type = "MeshDepthMaterial", this.depthPacking = wf, this.map = null, this.alphaMap = null, this.displacementMap = null, this.displacementScale = 1, this.displacementBias = 0, this.wireframe = !1, this.wireframeLinewidth = 1, this.setValues(e);
   }
   copy(e) {
     return super.copy(e), this.depthPacking = e.depthPacking, this.map = e.map, this.alphaMap = e.alphaMap, this.displacementMap = e.displacementMap, this.displacementScale = e.displacementScale, this.displacementBias = e.displacementBias, this.wireframe = e.wireframe, this.wireframeLinewidth = e.wireframeLinewidth, this;
   }
 }
-class c0 extends Cn {
+class l0 extends Cn {
   /**
    * Constructs a new mesh distance material.
    *
@@ -13753,10 +13753,10 @@ class c0 extends Cn {
 function gr(o, e) {
   return !o || o.constructor === e ? o : typeof e.BYTES_PER_ELEMENT == "number" ? new e(o) : Array.prototype.slice.call(o);
 }
-function l0(o) {
+function h0(o) {
   return ArrayBuffer.isView(o) && !(o instanceof DataView);
 }
-function h0(o) {
+function u0(o) {
   function e(i, s) {
     return o[i] - o[s];
   }
@@ -13773,7 +13773,7 @@ function Ah(o, e, t) {
   }
   return i;
 }
-function fd(o, e, t, n) {
+function pd(o, e, t, n) {
   let i = 1, s = o[0];
   for (; s !== void 0 && s[n] === void 0; )
     s = o[i++];
@@ -13902,7 +13902,7 @@ class Bo {
   intervalChanged_() {
   }
 }
-class u0 extends Bo {
+class d0 extends Bo {
   /**
    * Constructs a new cubic interpolant.
    *
@@ -13952,7 +13952,7 @@ class u0 extends Bo {
     return s;
   }
 }
-class pd extends Bo {
+class md extends Bo {
   /**
    * Constructs a new linear interpolant.
    *
@@ -13971,7 +13971,7 @@ class pd extends Bo {
     return s;
   }
 }
-class d0 extends Bo {
+class f0 extends Bo {
   /**
    * Constructs a new discrete interpolant.
    *
@@ -14032,7 +14032,7 @@ class On {
    * @return {DiscreteInterpolant} The new interpolant.
    */
   InterpolantFactoryMethodDiscrete(e) {
-    return new d0(this.times, this.values, this.getValueSize(), e);
+    return new f0(this.times, this.values, this.getValueSize(), e);
   }
   /**
    * Factory method for creating a new linear interpolant.
@@ -14042,7 +14042,7 @@ class On {
    * @return {LinearInterpolant} The new interpolant.
    */
   InterpolantFactoryMethodLinear(e) {
-    return new pd(this.times, this.values, this.getValueSize(), e);
+    return new md(this.times, this.values, this.getValueSize(), e);
   }
   /**
    * Factory method for creating a new smooth interpolant.
@@ -14052,7 +14052,7 @@ class On {
    * @return {CubicInterpolant} The new interpolant.
    */
   InterpolantFactoryMethodSmooth(e) {
-    return new u0(this.times, this.values, this.getValueSize(), e);
+    return new d0(this.times, this.values, this.getValueSize(), e);
   }
   /**
    * Defines the interpolation factor method for this keyframe track.
@@ -14184,7 +14184,7 @@ class On {
       }
       r = l;
     }
-    if (i !== void 0 && l0(i))
+    if (i !== void 0 && h0(i))
       for (let a = 0, l = i.length; a !== l; ++a) {
         const c = i[a];
         if (isNaN(c)) {
@@ -14271,7 +14271,7 @@ Hs.prototype.ValueBufferType = Array;
 Hs.prototype.DefaultInterpolation = Eo;
 Hs.prototype.InterpolantFactoryMethodLinear = void 0;
 Hs.prototype.InterpolantFactoryMethodSmooth = void 0;
-class md extends On {
+class gd extends On {
   /**
    * Constructs a new color keyframe track.
    *
@@ -14284,8 +14284,8 @@ class md extends On {
     super(e, t, n, i);
   }
 }
-md.prototype.ValueTypeName = "color";
-class Us extends On {
+gd.prototype.ValueTypeName = "color";
+class ks extends On {
   /**
    * Constructs a new number keyframe track.
    *
@@ -14298,8 +14298,8 @@ class Us extends On {
     super(e, t, n, i);
   }
 }
-Us.prototype.ValueTypeName = "number";
-class f0 extends Bo {
+ks.prototype.ValueTypeName = "number";
+class p0 extends Bo {
   /**
    * Constructs a new SLERP interpolant.
    *
@@ -14319,7 +14319,7 @@ class f0 extends Bo {
     return s;
   }
 }
-class ks extends On {
+class Us extends On {
   /**
    * Constructs a new Quaternion keyframe track.
    *
@@ -14339,11 +14339,11 @@ class ks extends On {
    * @return {QuaternionLinearInterpolant} The new interpolant.
    */
   InterpolantFactoryMethodLinear(e) {
-    return new f0(this.times, this.values, this.getValueSize(), e);
+    return new p0(this.times, this.values, this.getValueSize(), e);
   }
 }
-ks.prototype.ValueTypeName = "quaternion";
-ks.prototype.InterpolantFactoryMethodSmooth = void 0;
+Us.prototype.ValueTypeName = "quaternion";
+Us.prototype.InterpolantFactoryMethodSmooth = void 0;
 class Gs extends On {
   /**
    * Constructs a new string keyframe track.
@@ -14406,7 +14406,7 @@ class Vr {
   static parse(e) {
     const t = [], n = e.tracks, i = 1 / (e.fps || 1);
     for (let r = 0, a = n.length; r !== a; ++r)
-      t.push(m0(n[r]).scale(i));
+      t.push(g0(n[r]).scale(i));
     const s = new this(e.name, e.duration, t, e.blendMode);
     return s.uuid = e.uuid, s.userData = JSON.parse(e.userData || "{}"), s;
   }
@@ -14453,9 +14453,9 @@ class Vr {
         a,
         (a + 1) % s
       ), c.push(0, 1, 0);
-      const h = h0(l);
+      const h = u0(l);
       l = Ah(l, 1, h), c = Ah(c, 1, h), !i && l[0] === 0 && (l.push(s), c.push(c[0])), r.push(
-        new Us(
+        new ks(
           ".morphTargetInfluences[" + t[a].name + "]",
           l,
           c
@@ -14528,7 +14528,7 @@ class Vr {
     const n = function(u, d, f, g, v) {
       if (f.length !== 0) {
         const m = [], p = [];
-        fd(f, m, p, g), m.length !== 0 && v.push(new u(d, m, p));
+        pd(f, m, p, g), m.length !== 0 && v.push(new u(d, m, p));
       }
     }, i = [], s = e.name || "default", r = e.fps || 30, a = e.blendMode;
     let l = e.length || -1;
@@ -14549,7 +14549,7 @@ class Vr {
               const y = d[g];
               m.push(y.time), p.push(y.morphTarget === v ? 1 : 0);
             }
-            i.push(new Us(".morphTargetInfluence[" + v + "]", m, p));
+            i.push(new ks(".morphTargetInfluence[" + v + "]", m, p));
           }
           l = f.length * r;
         } else {
@@ -14561,7 +14561,7 @@ class Vr {
             "pos",
             i
           ), n(
-            ks,
+            Us,
             f + ".quaternion",
             d,
             "rot",
@@ -14645,23 +14645,23 @@ class Vr {
     return this.constructor.toJSON(this);
   }
 }
-function p0(o) {
+function m0(o) {
   switch (o.toLowerCase()) {
     case "scalar":
     case "double":
     case "float":
     case "number":
     case "integer":
-      return Us;
+      return ks;
     case "vector":
     case "vector2":
     case "vector3":
     case "vector4":
       return Os;
     case "color":
-      return md;
+      return gd;
     case "quaternion":
-      return ks;
+      return Us;
     case "bool":
     case "boolean":
       return Hs;
@@ -14670,13 +14670,13 @@ function p0(o) {
   }
   throw new Error("THREE.KeyframeTrack: Unsupported typeName: " + o);
 }
-function m0(o) {
+function g0(o) {
   if (o.type === void 0)
     throw new Error("THREE.KeyframeTrack: track type undefined, can not parse");
-  const e = p0(o.type);
+  const e = m0(o.type);
   if (o.times === void 0) {
     const t = [], n = [];
-    fd(o.keys, t, n, "value"), o.times = t, o.values = n;
+    pd(o.keys, t, n, "value"), o.times = t, o.values = n;
   }
   return e.parse !== void 0 ? e.parse(o) : new e(o.name, o.times, o.values, o.interpolation);
 }
@@ -14736,7 +14736,7 @@ const ii = {
     this.files = {};
   }
 };
-class g0 {
+class b0 {
   /**
    * Constructs a new loading manager.
    *
@@ -14775,7 +14775,7 @@ class g0 {
     };
   }
 }
-const b0 = /* @__PURE__ */ new g0();
+const v0 = /* @__PURE__ */ new b0();
 class Vs {
   /**
    * Constructs a new loader.
@@ -14783,7 +14783,7 @@ class Vs {
    * @param {LoadingManager} [manager] - The loading manager.
    */
   constructor(e) {
-    this.manager = e !== void 0 ? e : b0, this.crossOrigin = "anonymous", this.withCredentials = !1, this.path = "", this.resourcePath = "", this.requestHeader = {};
+    this.manager = e !== void 0 ? e : v0, this.crossOrigin = "anonymous", this.withCredentials = !1, this.path = "", this.resourcePath = "", this.requestHeader = {};
   }
   /**
    * This method needs to be implemented by all concrete loaders. It holds the
@@ -14881,12 +14881,12 @@ class Vs {
 }
 Vs.DEFAULT_MATERIAL_NAME = "__DEFAULT";
 const $n = {};
-class v0 extends Error {
+class x0 extends Error {
   constructor(e, t) {
     super(e), this.response = t;
   }
 }
-class gd extends Vs {
+class bd extends Vs {
   /**
    * Constructs a new file loader.
    *
@@ -14959,7 +14959,7 @@ class gd extends Vs {
         });
         return new Response(m);
       } else
-        throw new v0(`fetch for "${c.url}" responded with ${c.status}: ${c.statusText}`, c);
+        throw new x0(`fetch for "${c.url}" responded with ${c.status}: ${c.statusText}`, c);
     }).then((c) => {
       switch (l) {
         case "arraybuffer":
@@ -15028,7 +15028,7 @@ class gd extends Vs {
   }
 }
 const fs = /* @__PURE__ */ new WeakMap();
-class x0 extends Vs {
+class y0 extends Vs {
   /**
    * Constructs a new image loader.
    *
@@ -15088,7 +15088,7 @@ class x0 extends Vs {
     return a.addEventListener("load", l, !1), a.addEventListener("error", c, !1), e.slice(0, 5) !== "data:" && this.crossOrigin !== void 0 && (a.crossOrigin = this.crossOrigin), ii.add(`image:${e}`, a), s.manager.itemStart(e), a.src = e, a;
   }
 }
-class bd extends Vs {
+class vd extends Vs {
   /**
    * Constructs a new texture loader.
    *
@@ -15110,7 +15110,7 @@ class bd extends Vs {
    * @return {Texture} The texture.
    */
   load(e, t, n, i) {
-    const s = new Ut(), r = new x0(this.manager);
+    const s = new kt(), r = new y0(this.manager);
     return r.setCrossOrigin(this.crossOrigin), r.setPath(this.path), r.load(e, function(a) {
       s.image = a, s.needsUpdate = !0, t !== void 0 && t(s);
     }, n, i), s;
@@ -15140,7 +15140,7 @@ class qr extends wt {
     return t.object.color = this.color.getHex(), t.object.intensity = this.intensity, this.groundColor !== void 0 && (t.object.groundColor = this.groundColor.getHex()), this.distance !== void 0 && (t.object.distance = this.distance), this.angle !== void 0 && (t.object.angle = this.angle), this.decay !== void 0 && (t.object.decay = this.decay), this.penumbra !== void 0 && (t.object.penumbra = this.penumbra), this.shadow !== void 0 && (t.object.shadow = this.shadow.toJSON()), this.target !== void 0 && (t.object.target = this.target.uuid), t;
   }
 }
-class y0 extends qr {
+class M0 extends qr {
   /**
    * Constructs a new hemisphere light.
    *
@@ -15279,7 +15279,7 @@ class Tl {
     return this.intensity !== 1 && (e.intensity = this.intensity), this.bias !== 0 && (e.bias = this.bias), this.normalBias !== 0 && (e.normalBias = this.normalBias), this.radius !== 1 && (e.radius = this.radius), (this.mapSize.x !== 512 || this.mapSize.y !== 512) && (e.mapSize = this.mapSize.toArray()), e.camera = this.camera.toJSON(!1).object, delete e.camera.matrix, e;
   }
 }
-class M0 extends Tl {
+class w0 extends Tl {
   /**
    * Constructs a new spot light shadow.
    */
@@ -15294,7 +15294,7 @@ class M0 extends Tl {
     return super.copy(e), this.focus = e.focus, this;
   }
 }
-class w0 extends qr {
+class _0 extends qr {
   /**
    * Constructs a new spot light.
    *
@@ -15306,7 +15306,7 @@ class w0 extends qr {
    * @param {number} [decay=2] - The amount the light dims along the distance of the light.
    */
   constructor(e, t, n = 0, i = Math.PI / 3, s = 0, r = 2) {
-    super(e, t), this.isSpotLight = !0, this.type = "SpotLight", this.position.copy(wt.DEFAULT_UP), this.updateMatrix(), this.target = new wt(), this.distance = n, this.angle = i, this.penumbra = s, this.decay = r, this.map = null, this.shadow = new M0();
+    super(e, t), this.isSpotLight = !0, this.type = "SpotLight", this.position.copy(wt.DEFAULT_UP), this.updateMatrix(), this.target = new wt(), this.distance = n, this.angle = i, this.penumbra = s, this.decay = r, this.map = null, this.shadow = new w0();
   }
   /**
    * The light's power. Power is the luminous power of the light measured in lumens (lm).
@@ -15328,7 +15328,7 @@ class w0 extends qr {
   }
 }
 const Ph = /* @__PURE__ */ new Xe(), oo = /* @__PURE__ */ new w(), Ra = /* @__PURE__ */ new w();
-class _0 extends Tl {
+class S0 extends Tl {
   /**
    * Constructs a new point light shadow.
    */
@@ -15395,7 +15395,7 @@ class El extends qr {
    * @param {number} [decay=2] - The amount the light dims along the distance of the light.
    */
   constructor(e, t, n = 0, i = 2) {
-    super(e, t), this.isPointLight = !0, this.type = "PointLight", this.distance = n, this.decay = i, this.shadow = new _0();
+    super(e, t), this.isPointLight = !0, this.type = "PointLight", this.distance = n, this.decay = i, this.shadow = new S0();
   }
   /**
    * The light's power. Power is the luminous power of the light measured in lumens (lm).
@@ -15416,7 +15416,7 @@ class El extends qr {
     return super.copy(e, t), this.distance = e.distance, this.decay = e.decay, this.shadow = e.shadow.clone(), this;
   }
 }
-class Kr extends Zu {
+class Kr extends Qu {
   /**
    * Constructs a new orthographic camera.
    *
@@ -15480,7 +15480,7 @@ class Kr extends Zu {
     return t.object.zoom = this.zoom, t.object.left = this.left, t.object.right = this.right, t.object.top = this.top, t.object.bottom = this.bottom, t.object.near = this.near, t.object.far = this.far, this.view !== null && (t.object.view = Object.assign({}, this.view)), t;
   }
 }
-class S0 extends Tl {
+class T0 extends Tl {
   /**
    * Constructs a new directional light shadow.
    */
@@ -15496,7 +15496,7 @@ class Bc extends qr {
    * @param {number} [intensity=1] - The light's strength/intensity.
    */
   constructor(e, t) {
-    super(e, t), this.isDirectionalLight = !0, this.type = "DirectionalLight", this.position.copy(wt.DEFAULT_UP), this.updateMatrix(), this.target = new wt(), this.shadow = new S0();
+    super(e, t), this.isDirectionalLight = !0, this.type = "DirectionalLight", this.position.copy(wt.DEFAULT_UP), this.updateMatrix(), this.target = new wt(), this.shadow = new T0();
   }
   dispose() {
     this.shadow.dispose();
@@ -15530,7 +15530,7 @@ class xo {
   }
 }
 const Pa = /* @__PURE__ */ new WeakMap();
-class T0 extends Vs {
+class E0 extends Vs {
   /**
    * Constructs a new image bitmap loader.
    *
@@ -15597,7 +15597,7 @@ class T0 extends Vs {
     return this._abortController.abort(), this._abortController = new AbortController(), this;
   }
 }
-class E0 extends en {
+class A0 extends en {
   /**
    * Constructs a new array camera.
    *
@@ -15607,7 +15607,7 @@ class E0 extends en {
     super(), this.isArrayCamera = !0, this.isMultiViewCamera = !1, this.cameras = e;
   }
 }
-class vd {
+class xd {
   /**
    * Constructs a new clock.
    *
@@ -15654,7 +15654,7 @@ class vd {
     return e;
   }
 }
-class A0 {
+class C0 {
   /**
    * Constructs a new property mixer.
    *
@@ -15789,9 +15789,9 @@ class A0 {
     }
   }
 }
-const Al = "\\[\\]\\.:\\/", C0 = new RegExp("[" + Al + "]", "g"), Cl = "[^" + Al + "]", R0 = "[^" + Al.replace("\\.", "") + "]", P0 = /* @__PURE__ */ /((?:WC+[\/:])*)/.source.replace("WC", Cl), I0 = /* @__PURE__ */ /(WCOD+)?/.source.replace("WCOD", R0), L0 = /* @__PURE__ */ /(?:\.(WC+)(?:\[(.+)\])?)?/.source.replace("WC", Cl), D0 = /* @__PURE__ */ /\.(WC+)(?:\[(.+)\])?/.source.replace("WC", Cl), N0 = new RegExp(
-  "^" + P0 + I0 + L0 + D0 + "$"
-), F0 = ["material", "materials", "bones", "map"];
+const Al = "\\[\\]\\.:\\/", R0 = new RegExp("[" + Al + "]", "g"), Cl = "[^" + Al + "]", P0 = "[^" + Al.replace("\\.", "") + "]", I0 = /* @__PURE__ */ /((?:WC+[\/:])*)/.source.replace("WC", Cl), L0 = /* @__PURE__ */ /(WCOD+)?/.source.replace("WCOD", P0), D0 = /* @__PURE__ */ /(?:\.(WC+)(?:\[(.+)\])?)?/.source.replace("WC", Cl), N0 = /* @__PURE__ */ /\.(WC+)(?:\[(.+)\])?/.source.replace("WC", Cl), F0 = new RegExp(
+  "^" + I0 + L0 + D0 + N0 + "$"
+), k0 = ["material", "materials", "bones", "map"];
 class U0 {
   constructor(e, t, n) {
     const i = n || gt.parseTrackName(t);
@@ -15849,7 +15849,7 @@ class gt {
    * @return {string} The sanitized node name.
    */
   static sanitizeNodeName(e) {
-    return e.replace(/\s/g, "_").replace(C0, "");
+    return e.replace(/\s/g, "_").replace(R0, "");
   }
   /**
    * Parses the given track name (an object path to an animated property) and
@@ -15870,7 +15870,7 @@ class gt {
    * @return {Object} The parsed track name as an object.
    */
   static parseTrackName(e) {
-    const t = N0.exec(e);
+    const t = F0.exec(e);
     if (t === null)
       throw new Error("PropertyBinding: Cannot parse trackName: " + e);
     const n = {
@@ -15884,7 +15884,7 @@ class gt {
     }, i = n.nodeName && n.nodeName.lastIndexOf(".");
     if (i !== void 0 && i !== -1) {
       const s = n.nodeName.substring(i + 1);
-      F0.indexOf(s) !== -1 && (n.nodeName = n.nodeName.substring(0, i), n.objectName = s);
+      k0.indexOf(s) !== -1 && (n.nodeName = n.nodeName.substring(0, i), n.objectName = s);
     }
     if (n.propertyName === null || n.propertyName.length === 0)
       throw new Error("PropertyBinding: can not parse propertyName from trackName: " + e);
@@ -16140,7 +16140,7 @@ gt.prototype.SetterByBindingTypeAndVersioning = [
     gt.prototype._setValue_fromArray_setMatrixWorldNeedsUpdate
   ]
 ];
-class k0 {
+class O0 {
   /**
    * Constructs a new animation action.
    *
@@ -16159,7 +16159,7 @@ class k0 {
       const h = s[c].createInterpolant(null);
       a[c] = h, h.settings = l;
     }
-    this._interpolantSettings = l, this._interpolants = a, this._propertyBindings = new Array(r), this._cacheIndex = null, this._byClipCacheIndex = null, this._timeScaleInterpolant = null, this._weightInterpolant = null, this.loop = bf, this._loopCount = -1, this._startTime = null, this.time = 0, this.timeScale = 1, this._effectiveTimeScale = 1, this.weight = 1, this._effectiveWeight = 1, this.repetitions = 1 / 0, this.paused = !1, this.enabled = !0, this.clampWhenFinished = !1, this.zeroSlopeAtStart = !0, this.zeroSlopeAtEnd = !0;
+    this._interpolantSettings = l, this._interpolants = a, this._propertyBindings = new Array(r), this._cacheIndex = null, this._byClipCacheIndex = null, this._timeScaleInterpolant = null, this._weightInterpolant = null, this.loop = vf, this._loopCount = -1, this._startTime = null, this.time = 0, this.timeScale = 1, this._effectiveTimeScale = 1, this.weight = 1, this._effectiveWeight = 1, this.repetitions = 1 / 0, this.paused = !1, this.enabled = !0, this.clampWhenFinished = !1, this.zeroSlopeAtStart = !0, this.zeroSlopeAtEnd = !0;
   }
   /**
    * Starts the playback of the animation.
@@ -16410,7 +16410,7 @@ class k0 {
     if (a > 0) {
       const l = this._interpolants, c = this._propertyBindings;
       switch (this.blendMode) {
-        case xf:
+        case yf:
           for (let h = 0, u = l.length; h !== u; ++h)
             l[h].evaluate(r), c[h].accumulateAdditive(a);
           break;
@@ -16448,10 +16448,10 @@ class k0 {
   _updateTime(e) {
     const t = this._clip.duration, n = this.loop;
     let i = this.time + e, s = this._loopCount;
-    const r = n === vf;
+    const r = n === xf;
     if (e === 0)
       return s === -1 ? i : r && (s & 1) === 1 ? t - i : i;
-    if (n === gf) {
+    if (n === bf) {
       s === -1 && (this._loopCount = 0, this._setEndings(!0, !0, !1));
       e: {
         if (i >= t)
@@ -16510,8 +16510,8 @@ class k0 {
     return a[0] = s, l[0] = t, a[1] = s + e, l[1] = n, this;
   }
 }
-const O0 = new Float32Array(1);
-class B0 extends wi {
+const B0 = new Float32Array(1);
+class z0 extends wi {
   /**
    * Constructs a new animation mixer.
    *
@@ -16535,7 +16535,7 @@ class B0 extends wi {
           continue;
         }
         const v = t && t._propertyBindings[u].binding.parsedPath;
-        g = new A0(
+        g = new C0(
           gt.create(n, f, v),
           d.ValueTypeName,
           d.getValueSize()
@@ -16666,11 +16666,11 @@ class B0 extends wi {
   _lendControlInterpolant() {
     const e = this._controlInterpolants, t = this._nActiveControlInterpolants++;
     let n = e[t];
-    return n === void 0 && (n = new pd(
+    return n === void 0 && (n = new md(
       new Float32Array(2),
       new Float32Array(2),
       1,
-      O0
+      B0
     ), n.__cacheIndex = t, e[t] = n), n;
   }
   _takeBackControlInterpolant(e) {
@@ -16701,7 +16701,7 @@ class B0 extends wi {
       c = l.knownActions[0], r === null && (r = c._clip);
     }
     if (r === null) return null;
-    const h = new k0(this, r, t, n);
+    const h = new O0(this, r, t, n);
     return this._bindAction(h, c), this._addInactiveAction(h, a, s), h;
   }
   /**
@@ -17003,7 +17003,7 @@ class Nh {
     return new this.constructor().copy(this);
   }
 }
-class z0 extends wi {
+class H0 extends wi {
   /**
    * Constructs a new controls instance.
    *
@@ -17047,20 +17047,20 @@ class z0 extends wi {
   }
 }
 function Fh(o, e, t, n) {
-  const i = H0(n);
+  const i = G0(n);
   switch (t) {
     // https://registry.khronos.org/OpenGL-Refpages/es3.0/html/glTexImage2D.xhtml
-    case zu:
+    case Hu:
       return o * e;
     case sl:
       return o * e / i.components * i.byteLength;
     case ol:
       return o * e / i.components * i.byteLength;
-    case Gu:
+    case Vu:
       return o * e * 2 / i.components * i.byteLength;
     case rl:
       return o * e * 2 / i.components * i.byteLength;
-    case Hu:
+    case Gu:
       return o * e * 3 / i.components * i.byteLength;
     case gn:
       return o * e * 4 / i.components * i.byteLength;
@@ -17132,13 +17132,13 @@ function Fh(o, e, t, n) {
     `Unable to determine texture byte length for ${t} format.`
   );
 }
-function H0(o) {
+function G0(o) {
   switch (o) {
     case Wn:
     case Uu:
       return { byteLength: 1, components: 1 };
     case wo:
-    case ku:
+    case Ou:
     case Vn:
       return { byteLength: 2, components: 1 };
     case nl:
@@ -17148,8 +17148,8 @@ function H0(o) {
     case tl:
     case Fn:
       return { byteLength: 4, components: 1 };
-    case Ou:
     case Bu:
+    case zu:
       return { byteLength: 4, components: 3 };
   }
   throw new Error(`Unknown texture type ${o}.`);
@@ -17158,7 +17158,7 @@ typeof __THREE_DEVTOOLS__ < "u" && __THREE_DEVTOOLS__.dispatchEvent(new CustomEv
   revision: "180"
 } }));
 typeof window < "u" && (window.__THREE__ ? console.warn("WARNING: Multiple instances of Three.js being imported.") : window.__THREE__ = "180");
-function xd() {
+function yd() {
   let o = null, e = !1, t = null, n = null;
   function i(s, r) {
     t(s, r), n = o.requestAnimationFrame(i);
@@ -17178,7 +17178,7 @@ function xd() {
     }
   };
 }
-function G0(o) {
+function V0(o) {
   const e = /* @__PURE__ */ new WeakMap();
   function t(a, l) {
     const c = a.array, h = a.usage, u = c.byteLength, d = o.createBuffer();
@@ -17275,9 +17275,9 @@ function G0(o) {
     update: r
   };
 }
-var V0 = `#ifdef USE_ALPHAHASH
+var W0 = `#ifdef USE_ALPHAHASH
 	if ( diffuseColor.a < getAlphaHashThreshold( vPosition ) ) discard;
-#endif`, W0 = `#ifdef USE_ALPHAHASH
+#endif`, j0 = `#ifdef USE_ALPHAHASH
 	const float ALPHA_HASH_SCALE = 0.05;
 	float hash2D( vec2 value ) {
 		return fract( 1.0e4 * sin( 17.0 * value.x + 0.1 * value.y ) * ( 0.1 + abs( sin( 13.0 * value.y + value.x ) ) ) );
@@ -17312,20 +17312,20 @@ var V0 = `#ifdef USE_ALPHAHASH
 			: cases.z;
 		return clamp( threshold , 1.0e-6, 1.0 );
 	}
-#endif`, j0 = `#ifdef USE_ALPHAMAP
-	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
 #endif`, X0 = `#ifdef USE_ALPHAMAP
+	diffuseColor.a *= texture2D( alphaMap, vAlphaMapUv ).g;
+#endif`, Y0 = `#ifdef USE_ALPHAMAP
 	uniform sampler2D alphaMap;
-#endif`, Y0 = `#ifdef USE_ALPHATEST
+#endif`, q0 = `#ifdef USE_ALPHATEST
 	#ifdef ALPHA_TO_COVERAGE
 	diffuseColor.a = smoothstep( alphaTest, alphaTest + fwidth( diffuseColor.a ), diffuseColor.a );
 	if ( diffuseColor.a == 0.0 ) discard;
 	#else
 	if ( diffuseColor.a < alphaTest ) discard;
 	#endif
-#endif`, q0 = `#ifdef USE_ALPHATEST
+#endif`, K0 = `#ifdef USE_ALPHATEST
 	uniform float alphaTest;
-#endif`, K0 = `#ifdef USE_AOMAP
+#endif`, J0 = `#ifdef USE_AOMAP
 	float ambientOcclusion = ( texture2D( aoMap, vAoMapUv ).r - 1.0 ) * aoMapIntensity + 1.0;
 	reflectedLight.indirectDiffuse *= ambientOcclusion;
 	#if defined( USE_CLEARCOAT ) 
@@ -17338,10 +17338,10 @@ var V0 = `#ifdef USE_ALPHAHASH
 		float dotNV = saturate( dot( geometryNormal, geometryViewDir ) );
 		reflectedLight.indirectSpecular *= computeSpecularOcclusion( dotNV, ambientOcclusion, material.roughness );
 	#endif
-#endif`, J0 = `#ifdef USE_AOMAP
+#endif`, Z0 = `#ifdef USE_AOMAP
 	uniform sampler2D aoMap;
 	uniform float aoMapIntensity;
-#endif`, Z0 = `#ifdef USE_BATCHING
+#endif`, Q0 = `#ifdef USE_BATCHING
 	#if ! defined( GL_ANGLE_multi_draw )
 	#define gl_DrawID _gl_DrawID
 	uniform int _gl_DrawID;
@@ -17375,15 +17375,15 @@ var V0 = `#ifdef USE_ALPHAHASH
 		int y = j / size;
 		return texelFetch( batchingColorTexture, ivec2( x, y ), 0 ).rgb;
 	}
-#endif`, Q0 = `#ifdef USE_BATCHING
+#endif`, $0 = `#ifdef USE_BATCHING
 	mat4 batchingMatrix = getBatchingMatrix( getIndirectIndex( gl_DrawID ) );
-#endif`, $0 = `vec3 transformed = vec3( position );
+#endif`, em = `vec3 transformed = vec3( position );
 #ifdef USE_ALPHAHASH
 	vPosition = vec3( position );
-#endif`, em = `vec3 objectNormal = vec3( normal );
+#endif`, tm = `vec3 objectNormal = vec3( normal );
 #ifdef USE_TANGENT
 	vec3 objectTangent = vec3( tangent.xyz );
-#endif`, tm = `float G_BlinnPhong_Implicit( ) {
+#endif`, nm = `float G_BlinnPhong_Implicit( ) {
 	return 0.25;
 }
 float D_BlinnPhong( const in float shininess, const in float dotNH ) {
@@ -17397,7 +17397,7 @@ vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in ve
 	float G = G_BlinnPhong_Implicit( );
 	float D = D_BlinnPhong( shininess, dotNH );
 	return F * ( G * D );
-} // validated`, nm = `#ifdef USE_IRIDESCENCE
+} // validated`, im = `#ifdef USE_IRIDESCENCE
 	const mat3 XYZ_TO_REC709 = mat3(
 		 3.2404542, -0.9692660,  0.0556434,
 		-1.5371385,  1.8760108, -0.2040259,
@@ -17460,7 +17460,7 @@ vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in ve
 		}
 		return max( I, vec3( 0.0 ) );
 	}
-#endif`, im = `#ifdef USE_BUMPMAP
+#endif`, sm = `#ifdef USE_BUMPMAP
 	uniform sampler2D bumpMap;
 	uniform float bumpScale;
 	vec2 dHdxy_fwd() {
@@ -17481,7 +17481,7 @@ vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in ve
 		vec3 vGrad = sign( fDet ) * ( dHdxy.x * R1 + dHdxy.y * R2 );
 		return normalize( abs( fDet ) * surf_norm - vGrad );
 	}
-#endif`, sm = `#if NUM_CLIPPING_PLANES > 0
+#endif`, om = `#if NUM_CLIPPING_PLANES > 0
 	vec4 plane;
 	#ifdef ALPHA_TO_COVERAGE
 		float distanceToPlane, distanceGradient;
@@ -17527,26 +17527,26 @@ vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in ve
 			if ( clipped ) discard;
 		#endif
 	#endif
-#endif`, om = `#if NUM_CLIPPING_PLANES > 0
-	varying vec3 vClipPosition;
-	uniform vec4 clippingPlanes[ NUM_CLIPPING_PLANES ];
 #endif`, rm = `#if NUM_CLIPPING_PLANES > 0
 	varying vec3 vClipPosition;
+	uniform vec4 clippingPlanes[ NUM_CLIPPING_PLANES ];
 #endif`, am = `#if NUM_CLIPPING_PLANES > 0
+	varying vec3 vClipPosition;
+#endif`, cm = `#if NUM_CLIPPING_PLANES > 0
 	vClipPosition = - mvPosition.xyz;
-#endif`, cm = `#if defined( USE_COLOR_ALPHA )
+#endif`, lm = `#if defined( USE_COLOR_ALPHA )
 	diffuseColor *= vColor;
 #elif defined( USE_COLOR )
 	diffuseColor.rgb *= vColor;
-#endif`, lm = `#if defined( USE_COLOR_ALPHA )
+#endif`, hm = `#if defined( USE_COLOR_ALPHA )
 	varying vec4 vColor;
 #elif defined( USE_COLOR )
 	varying vec3 vColor;
-#endif`, hm = `#if defined( USE_COLOR_ALPHA )
+#endif`, um = `#if defined( USE_COLOR_ALPHA )
 	varying vec4 vColor;
 #elif defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR ) || defined( USE_BATCHING_COLOR )
 	varying vec3 vColor;
-#endif`, um = `#if defined( USE_COLOR_ALPHA )
+#endif`, dm = `#if defined( USE_COLOR_ALPHA )
 	vColor = vec4( 1.0 );
 #elif defined( USE_COLOR ) || defined( USE_INSTANCING_COLOR ) || defined( USE_BATCHING_COLOR )
 	vColor = vec3( 1.0 );
@@ -17560,7 +17560,7 @@ vec3 BRDF_BlinnPhong( const in vec3 lightDir, const in vec3 viewDir, const in ve
 #ifdef USE_BATCHING_COLOR
 	vec3 batchingColor = getBatchingColor( getIndirectIndex( gl_DrawID ) );
 	vColor.xyz *= batchingColor.xyz;
-#endif`, dm = `#define PI 3.141592653589793
+#endif`, fm = `#define PI 3.141592653589793
 #define PI2 6.283185307179586
 #define PI_HALF 1.5707963267948966
 #define RECIPROCAL_PI 0.3183098861837907
@@ -17634,7 +17634,7 @@ vec3 F_Schlick( const in vec3 f0, const in float f90, const in float dotVH ) {
 float F_Schlick( const in float f0, const in float f90, const in float dotVH ) {
 	float fresnel = exp2( ( - 5.55473 * dotVH - 6.98316 ) * dotVH );
 	return f0 * ( 1.0 - fresnel ) + ( f90 * fresnel );
-} // validated`, fm = `#ifdef ENVMAP_TYPE_CUBE_UV
+} // validated`, pm = `#ifdef ENVMAP_TYPE_CUBE_UV
 	#define cubeUV_minMipLevel 4.0
 	#define cubeUV_minTileSize 16.0
 	float getFace( vec3 direction ) {
@@ -17727,7 +17727,7 @@ float F_Schlick( const in float f0, const in float f90, const in float dotVH ) {
 			return vec4( mix( color0, color1, mipF ), 1.0 );
 		}
 	}
-#endif`, pm = `vec3 transformedNormal = objectNormal;
+#endif`, mm = `vec3 transformedNormal = objectNormal;
 #ifdef USE_TANGENT
 	vec3 transformedTangent = objectTangent;
 #endif
@@ -17756,21 +17756,21 @@ transformedNormal = normalMatrix * transformedNormal;
 	#ifdef FLIP_SIDED
 		transformedTangent = - transformedTangent;
 	#endif
-#endif`, mm = `#ifdef USE_DISPLACEMENTMAP
+#endif`, gm = `#ifdef USE_DISPLACEMENTMAP
 	uniform sampler2D displacementMap;
 	uniform float displacementScale;
 	uniform float displacementBias;
-#endif`, gm = `#ifdef USE_DISPLACEMENTMAP
+#endif`, bm = `#ifdef USE_DISPLACEMENTMAP
 	transformed += normalize( objectNormal ) * ( texture2D( displacementMap, vDisplacementMapUv ).x * displacementScale + displacementBias );
-#endif`, bm = `#ifdef USE_EMISSIVEMAP
+#endif`, vm = `#ifdef USE_EMISSIVEMAP
 	vec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );
 	#ifdef DECODE_VIDEO_TEXTURE_EMISSIVE
 		emissiveColor = sRGBTransferEOTF( emissiveColor );
 	#endif
 	totalEmissiveRadiance *= emissiveColor.rgb;
-#endif`, vm = `#ifdef USE_EMISSIVEMAP
+#endif`, xm = `#ifdef USE_EMISSIVEMAP
 	uniform sampler2D emissiveMap;
-#endif`, xm = "gl_FragColor = linearToOutputTexel( gl_FragColor );", ym = `vec4 LinearTransferOETF( in vec4 value ) {
+#endif`, ym = "gl_FragColor = linearToOutputTexel( gl_FragColor );", Mm = `vec4 LinearTransferOETF( in vec4 value ) {
 	return value;
 }
 vec4 sRGBTransferEOTF( in vec4 value ) {
@@ -17778,7 +17778,7 @@ vec4 sRGBTransferEOTF( in vec4 value ) {
 }
 vec4 sRGBTransferOETF( in vec4 value ) {
 	return vec4( mix( pow( value.rgb, vec3( 0.41666 ) ) * 1.055 - vec3( 0.055 ), value.rgb * 12.92, vec3( lessThanEqual( value.rgb, vec3( 0.0031308 ) ) ) ), value.a );
-}`, Mm = `#ifdef USE_ENVMAP
+}`, wm = `#ifdef USE_ENVMAP
 	#ifdef ENV_WORLDPOS
 		vec3 cameraToFrag;
 		if ( isOrthographic ) {
@@ -17807,7 +17807,7 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 	#elif defined( ENVMAP_BLENDING_ADD )
 		outgoingLight += envColor.xyz * specularStrength * reflectivity;
 	#endif
-#endif`, wm = `#ifdef USE_ENVMAP
+#endif`, _m = `#ifdef USE_ENVMAP
 	uniform float envMapIntensity;
 	uniform float flipEnvMap;
 	uniform mat3 envMapRotation;
@@ -17817,7 +17817,7 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 		uniform sampler2D envMap;
 	#endif
 	
-#endif`, _m = `#ifdef USE_ENVMAP
+#endif`, Sm = `#ifdef USE_ENVMAP
 	uniform float reflectivity;
 	#if defined( USE_BUMPMAP ) || defined( USE_NORMALMAP ) || defined( PHONG ) || defined( LAMBERT )
 		#define ENV_WORLDPOS
@@ -17828,7 +17828,7 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 	#else
 		varying vec3 vReflect;
 	#endif
-#endif`, Sm = `#ifdef USE_ENVMAP
+#endif`, Tm = `#ifdef USE_ENVMAP
 	#if defined( USE_BUMPMAP ) || defined( USE_NORMALMAP ) || defined( PHONG ) || defined( LAMBERT )
 		#define ENV_WORLDPOS
 	#endif
@@ -17839,7 +17839,7 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 		varying vec3 vReflect;
 		uniform float refractionRatio;
 	#endif
-#endif`, Tm = `#ifdef USE_ENVMAP
+#endif`, Em = `#ifdef USE_ENVMAP
 	#ifdef ENV_WORLDPOS
 		vWorldPosition = worldPosition.xyz;
 	#else
@@ -17856,18 +17856,18 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 			vReflect = refract( cameraToVertex, worldNormal, refractionRatio );
 		#endif
 	#endif
-#endif`, Em = `#ifdef USE_FOG
-	vFogDepth = - mvPosition.z;
 #endif`, Am = `#ifdef USE_FOG
-	varying float vFogDepth;
+	vFogDepth = - mvPosition.z;
 #endif`, Cm = `#ifdef USE_FOG
+	varying float vFogDepth;
+#endif`, Rm = `#ifdef USE_FOG
 	#ifdef FOG_EXP2
 		float fogFactor = 1.0 - exp( - fogDensity * fogDensity * vFogDepth * vFogDepth );
 	#else
 		float fogFactor = smoothstep( fogNear, fogFar, vFogDepth );
 	#endif
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
-#endif`, Rm = `#ifdef USE_FOG
+#endif`, Pm = `#ifdef USE_FOG
 	uniform vec3 fogColor;
 	varying float vFogDepth;
 	#ifdef FOG_EXP2
@@ -17876,7 +17876,7 @@ vec4 sRGBTransferOETF( in vec4 value ) {
 		uniform float fogNear;
 		uniform float fogFar;
 	#endif
-#endif`, Pm = `#ifdef USE_GRADIENTMAP
+#endif`, Im = `#ifdef USE_GRADIENTMAP
 	uniform sampler2D gradientMap;
 #endif
 vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
@@ -17888,12 +17888,12 @@ vec3 getGradientIrradiance( vec3 normal, vec3 lightDirection ) {
 		vec2 fw = fwidth( coord ) * 0.5;
 		return mix( vec3( 0.7 ), vec3( 1.0 ), smoothstep( 0.7 - fw.x, 0.7 + fw.x, coord.x ) );
 	#endif
-}`, Im = `#ifdef USE_LIGHTMAP
+}`, Lm = `#ifdef USE_LIGHTMAP
 	uniform sampler2D lightMap;
 	uniform float lightMapIntensity;
-#endif`, Lm = `LambertMaterial material;
+#endif`, Dm = `LambertMaterial material;
 material.diffuseColor = diffuseColor.rgb;
-material.specularStrength = specularStrength;`, Dm = `varying vec3 vViewPosition;
+material.specularStrength = specularStrength;`, Nm = `varying vec3 vViewPosition;
 struct LambertMaterial {
 	vec3 diffuseColor;
 	float specularStrength;
@@ -17907,7 +17907,7 @@ void RE_IndirectDiffuse_Lambert( const in vec3 irradiance, const in vec3 geometr
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
 #define RE_Direct				RE_Direct_Lambert
-#define RE_IndirectDiffuse		RE_IndirectDiffuse_Lambert`, Nm = `uniform bool receiveShadow;
+#define RE_IndirectDiffuse		RE_IndirectDiffuse_Lambert`, Fm = `uniform bool receiveShadow;
 uniform vec3 ambientLightColor;
 #if defined( USE_LIGHT_PROBES )
 	uniform vec3 lightProbe[ 9 ];
@@ -18023,7 +18023,7 @@ float getSpotAttenuation( const in float coneCosine, const in float penumbraCosi
 		vec3 irradiance = mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );
 		return irradiance;
 	}
-#endif`, Fm = `#ifdef USE_ENVMAP
+#endif`, km = `#ifdef USE_ENVMAP
 	vec3 getIBLIrradiance( const in vec3 normal ) {
 		#ifdef ENVMAP_TYPE_CUBE_UV
 			vec3 worldNormal = inverseTransformDirection( normal, viewMatrix );
@@ -18057,7 +18057,7 @@ float getSpotAttenuation( const in float coneCosine, const in float penumbraCosi
 		}
 	#endif
 #endif`, Um = `ToonMaterial material;
-material.diffuseColor = diffuseColor.rgb;`, km = `varying vec3 vViewPosition;
+material.diffuseColor = diffuseColor.rgb;`, Om = `varying vec3 vViewPosition;
 struct ToonMaterial {
 	vec3 diffuseColor;
 };
@@ -18069,11 +18069,11 @@ void RE_IndirectDiffuse_Toon( const in vec3 irradiance, const in vec3 geometryPo
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
 #define RE_Direct				RE_Direct_Toon
-#define RE_IndirectDiffuse		RE_IndirectDiffuse_Toon`, Om = `BlinnPhongMaterial material;
+#define RE_IndirectDiffuse		RE_IndirectDiffuse_Toon`, Bm = `BlinnPhongMaterial material;
 material.diffuseColor = diffuseColor.rgb;
 material.specularColor = specular;
 material.specularShininess = shininess;
-material.specularStrength = specularStrength;`, Bm = `varying vec3 vViewPosition;
+material.specularStrength = specularStrength;`, zm = `varying vec3 vViewPosition;
 struct BlinnPhongMaterial {
 	vec3 diffuseColor;
 	vec3 specularColor;
@@ -18090,7 +18090,7 @@ void RE_IndirectDiffuse_BlinnPhong( const in vec3 irradiance, const in vec3 geom
 	reflectedLight.indirectDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );
 }
 #define RE_Direct				RE_Direct_BlinnPhong
-#define RE_IndirectDiffuse		RE_IndirectDiffuse_BlinnPhong`, zm = `PhysicalMaterial material;
+#define RE_IndirectDiffuse		RE_IndirectDiffuse_BlinnPhong`, Hm = `PhysicalMaterial material;
 material.diffuseColor = diffuseColor.rgb * ( 1.0 - metalnessFactor );
 vec3 dxy = max( abs( dFdx( nonPerturbedNormal ) ), abs( dFdy( nonPerturbedNormal ) ) );
 float geometryRoughness = max( max( dxy.x, dxy.y ), dxy.z );
@@ -18176,7 +18176,7 @@ material.roughness = min( material.roughness, 1.0 );
 	material.alphaT = mix( pow2( material.roughness ), 1.0, pow2( material.anisotropy ) );
 	material.anisotropyT = tbn[ 0 ] * anisotropyV.x + tbn[ 1 ] * anisotropyV.y;
 	material.anisotropyB = tbn[ 1 ] * anisotropyV.x - tbn[ 0 ] * anisotropyV.y;
-#endif`, Hm = `struct PhysicalMaterial {
+#endif`, Gm = `struct PhysicalMaterial {
 	vec3 diffuseColor;
 	float roughness;
 	vec3 specularColor;
@@ -18477,7 +18477,7 @@ void RE_IndirectSpecular_Physical( const in vec3 radiance, const in vec3 irradia
 #define RE_IndirectSpecular		RE_IndirectSpecular_Physical
 float computeSpecularOcclusion( const in float dotNV, const in float ambientOcclusion, const in float roughness ) {
 	return saturate( pow( dotNV + ambientOcclusion, exp2( - 16.0 * roughness - 1.0 ) ) - 1.0 + ambientOcclusion );
-}`, Gm = `
+}`, Vm = `
 vec3 geometryPosition = - vViewPosition;
 vec3 geometryNormal = normal;
 vec3 geometryViewDir = ( isOrthographic ) ? vec3( 0, 0, 1 ) : normalize( vViewPosition );
@@ -18592,7 +18592,7 @@ IncidentLight directLight;
 #if defined( RE_IndirectSpecular )
 	vec3 radiance = vec3( 0.0 );
 	vec3 clearcoatRadiance = vec3( 0.0 );
-#endif`, Vm = `#if defined( RE_IndirectDiffuse )
+#endif`, Wm = `#if defined( RE_IndirectDiffuse )
 	#ifdef USE_LIGHTMAP
 		vec4 lightMapTexel = texture2D( lightMap, vLightMapUv );
 		vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;
@@ -18611,32 +18611,32 @@ IncidentLight directLight;
 	#ifdef USE_CLEARCOAT
 		clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );
 	#endif
-#endif`, Wm = `#if defined( RE_IndirectDiffuse )
+#endif`, jm = `#if defined( RE_IndirectDiffuse )
 	RE_IndirectDiffuse( irradiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
 #endif
 #if defined( RE_IndirectSpecular )
 	RE_IndirectSpecular( radiance, iblIrradiance, clearcoatRadiance, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
-#endif`, jm = `#if defined( USE_LOGARITHMIC_DEPTH_BUFFER )
-	gl_FragDepth = vIsPerspective == 0.0 ? gl_FragCoord.z : log2( vFragDepth ) * logDepthBufFC * 0.5;
 #endif`, Xm = `#if defined( USE_LOGARITHMIC_DEPTH_BUFFER )
+	gl_FragDepth = vIsPerspective == 0.0 ? gl_FragCoord.z : log2( vFragDepth ) * logDepthBufFC * 0.5;
+#endif`, Ym = `#if defined( USE_LOGARITHMIC_DEPTH_BUFFER )
 	uniform float logDepthBufFC;
 	varying float vFragDepth;
 	varying float vIsPerspective;
-#endif`, Ym = `#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+#endif`, qm = `#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
 	varying float vFragDepth;
 	varying float vIsPerspective;
-#endif`, qm = `#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
+#endif`, Km = `#ifdef USE_LOGARITHMIC_DEPTH_BUFFER
 	vFragDepth = 1.0 + gl_Position.w;
 	vIsPerspective = float( isPerspectiveMatrix( projectionMatrix ) );
-#endif`, Km = `#ifdef USE_MAP
+#endif`, Jm = `#ifdef USE_MAP
 	vec4 sampledDiffuseColor = texture2D( map, vMapUv );
 	#ifdef DECODE_VIDEO_TEXTURE
 		sampledDiffuseColor = sRGBTransferEOTF( sampledDiffuseColor );
 	#endif
 	diffuseColor *= sampledDiffuseColor;
-#endif`, Jm = `#ifdef USE_MAP
+#endif`, Zm = `#ifdef USE_MAP
 	uniform sampler2D map;
-#endif`, Zm = `#if defined( USE_MAP ) || defined( USE_ALPHAMAP )
+#endif`, Qm = `#if defined( USE_MAP ) || defined( USE_ALPHAMAP )
 	#if defined( USE_POINTS_UV )
 		vec2 uv = vUv;
 	#else
@@ -18648,7 +18648,7 @@ IncidentLight directLight;
 #endif
 #ifdef USE_ALPHAMAP
 	diffuseColor.a *= texture2D( alphaMap, uv ).g;
-#endif`, Qm = `#if defined( USE_POINTS_UV )
+#endif`, $m = `#if defined( USE_POINTS_UV )
 	varying vec2 vUv;
 #else
 	#if defined( USE_MAP ) || defined( USE_ALPHAMAP )
@@ -18660,19 +18660,19 @@ IncidentLight directLight;
 #endif
 #ifdef USE_ALPHAMAP
 	uniform sampler2D alphaMap;
-#endif`, $m = `float metalnessFactor = metalness;
+#endif`, eg = `float metalnessFactor = metalness;
 #ifdef USE_METALNESSMAP
 	vec4 texelMetalness = texture2D( metalnessMap, vMetalnessMapUv );
 	metalnessFactor *= texelMetalness.b;
-#endif`, eg = `#ifdef USE_METALNESSMAP
+#endif`, tg = `#ifdef USE_METALNESSMAP
 	uniform sampler2D metalnessMap;
-#endif`, tg = `#ifdef USE_INSTANCING_MORPH
+#endif`, ng = `#ifdef USE_INSTANCING_MORPH
 	float morphTargetInfluences[ MORPHTARGETS_COUNT ];
 	float morphTargetBaseInfluence = texelFetch( morphTexture, ivec2( 0, gl_InstanceID ), 0 ).r;
 	for ( int i = 0; i < MORPHTARGETS_COUNT; i ++ ) {
 		morphTargetInfluences[i] =  texelFetch( morphTexture, ivec2( i + 1, gl_InstanceID ), 0 ).r;
 	}
-#endif`, ng = `#if defined( USE_MORPHCOLORS )
+#endif`, ig = `#if defined( USE_MORPHCOLORS )
 	vColor *= morphTargetBaseInfluence;
 	for ( int i = 0; i < MORPHTARGETS_COUNT; i ++ ) {
 		#if defined( USE_COLOR_ALPHA )
@@ -18681,12 +18681,12 @@ IncidentLight directLight;
 			if ( morphTargetInfluences[ i ] != 0.0 ) vColor += getMorph( gl_VertexID, i, 2 ).rgb * morphTargetInfluences[ i ];
 		#endif
 	}
-#endif`, ig = `#ifdef USE_MORPHNORMALS
+#endif`, sg = `#ifdef USE_MORPHNORMALS
 	objectNormal *= morphTargetBaseInfluence;
 	for ( int i = 0; i < MORPHTARGETS_COUNT; i ++ ) {
 		if ( morphTargetInfluences[ i ] != 0.0 ) objectNormal += getMorph( gl_VertexID, i, 1 ).xyz * morphTargetInfluences[ i ];
 	}
-#endif`, sg = `#ifdef USE_MORPHTARGETS
+#endif`, og = `#ifdef USE_MORPHTARGETS
 	#ifndef USE_INSTANCING_MORPH
 		uniform float morphTargetBaseInfluence;
 		uniform float morphTargetInfluences[ MORPHTARGETS_COUNT ];
@@ -18700,12 +18700,12 @@ IncidentLight directLight;
 		ivec3 morphUV = ivec3( x, y, morphTargetIndex );
 		return texelFetch( morphTargetsTexture, morphUV, 0 );
 	}
-#endif`, og = `#ifdef USE_MORPHTARGETS
+#endif`, rg = `#ifdef USE_MORPHTARGETS
 	transformed *= morphTargetBaseInfluence;
 	for ( int i = 0; i < MORPHTARGETS_COUNT; i ++ ) {
 		if ( morphTargetInfluences[ i ] != 0.0 ) transformed += getMorph( gl_VertexID, i, 0 ).xyz * morphTargetInfluences[ i ];
 	}
-#endif`, rg = `float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;
+#endif`, ag = `float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;
 #ifdef FLAT_SHADED
 	vec3 fdx = dFdx( vViewPosition );
 	vec3 fdy = dFdy( vViewPosition );
@@ -18746,7 +18746,7 @@ IncidentLight directLight;
 		tbn2[1] *= faceDirection;
 	#endif
 #endif
-vec3 nonPerturbedNormal = normal;`, ag = `#ifdef USE_NORMALMAP_OBJECTSPACE
+vec3 nonPerturbedNormal = normal;`, cg = `#ifdef USE_NORMALMAP_OBJECTSPACE
 	normal = texture2D( normalMap, vNormalMapUv ).xyz * 2.0 - 1.0;
 	#ifdef FLIP_SIDED
 		normal = - normal;
@@ -18761,12 +18761,6 @@ vec3 nonPerturbedNormal = normal;`, ag = `#ifdef USE_NORMALMAP_OBJECTSPACE
 	normal = normalize( tbn * mapN );
 #elif defined( USE_BUMPMAP )
 	normal = perturbNormalArb( - vViewPosition, normal, dHdxy_fwd(), faceDirection );
-#endif`, cg = `#ifndef FLAT_SHADED
-	varying vec3 vNormal;
-	#ifdef USE_TANGENT
-		varying vec3 vTangent;
-		varying vec3 vBitangent;
-	#endif
 #endif`, lg = `#ifndef FLAT_SHADED
 	varying vec3 vNormal;
 	#ifdef USE_TANGENT
@@ -18774,12 +18768,18 @@ vec3 nonPerturbedNormal = normal;`, ag = `#ifdef USE_NORMALMAP_OBJECTSPACE
 		varying vec3 vBitangent;
 	#endif
 #endif`, hg = `#ifndef FLAT_SHADED
+	varying vec3 vNormal;
+	#ifdef USE_TANGENT
+		varying vec3 vTangent;
+		varying vec3 vBitangent;
+	#endif
+#endif`, ug = `#ifndef FLAT_SHADED
 	vNormal = normalize( transformedNormal );
 	#ifdef USE_TANGENT
 		vTangent = normalize( transformedTangent );
 		vBitangent = normalize( cross( vNormal, vTangent ) * tangent.w );
 	#endif
-#endif`, ug = `#ifdef USE_NORMALMAP
+#endif`, dg = `#ifdef USE_NORMALMAP
 	uniform sampler2D normalMap;
 	uniform vec2 normalScale;
 #endif
@@ -18801,13 +18801,13 @@ vec3 nonPerturbedNormal = normal;`, ag = `#ifdef USE_NORMALMAP_OBJECTSPACE
 		float scale = ( det == 0.0 ) ? 0.0 : inversesqrt( det );
 		return mat3( T * scale, B * scale, N );
 	}
-#endif`, dg = `#ifdef USE_CLEARCOAT
+#endif`, fg = `#ifdef USE_CLEARCOAT
 	vec3 clearcoatNormal = nonPerturbedNormal;
-#endif`, fg = `#ifdef USE_CLEARCOAT_NORMALMAP
+#endif`, pg = `#ifdef USE_CLEARCOAT_NORMALMAP
 	vec3 clearcoatMapN = texture2D( clearcoatNormalMap, vClearcoatNormalMapUv ).xyz * 2.0 - 1.0;
 	clearcoatMapN.xy *= clearcoatNormalScale;
 	clearcoatNormal = normalize( tbn2 * clearcoatMapN );
-#endif`, pg = `#ifdef USE_CLEARCOATMAP
+#endif`, mg = `#ifdef USE_CLEARCOATMAP
 	uniform sampler2D clearcoatMap;
 #endif
 #ifdef USE_CLEARCOAT_NORMALMAP
@@ -18816,18 +18816,18 @@ vec3 nonPerturbedNormal = normal;`, ag = `#ifdef USE_NORMALMAP_OBJECTSPACE
 #endif
 #ifdef USE_CLEARCOAT_ROUGHNESSMAP
 	uniform sampler2D clearcoatRoughnessMap;
-#endif`, mg = `#ifdef USE_IRIDESCENCEMAP
+#endif`, gg = `#ifdef USE_IRIDESCENCEMAP
 	uniform sampler2D iridescenceMap;
 #endif
 #ifdef USE_IRIDESCENCE_THICKNESSMAP
 	uniform sampler2D iridescenceThicknessMap;
-#endif`, gg = `#ifdef OPAQUE
+#endif`, bg = `#ifdef OPAQUE
 diffuseColor.a = 1.0;
 #endif
 #ifdef USE_TRANSMISSION
 diffuseColor.a *= material.transmissionAlpha;
 #endif
-gl_FragColor = vec4( outgoingLight, diffuseColor.a );`, bg = `vec3 packNormalToRGB( const in vec3 normal ) {
+gl_FragColor = vec4( outgoingLight, diffuseColor.a );`, vg = `vec3 packNormalToRGB( const in vec3 normal ) {
 	return normalize( normal ) * 0.5 + 0.5;
 }
 vec3 unpackRGBToNormal( const in vec3 rgb ) {
@@ -18896,9 +18896,9 @@ float viewZToPerspectiveDepth( const in float viewZ, const in float near, const 
 }
 float perspectiveDepthToViewZ( const in float depth, const in float near, const in float far ) {
 	return ( near * far ) / ( ( far - near ) * depth - far );
-}`, vg = `#ifdef PREMULTIPLIED_ALPHA
+}`, xg = `#ifdef PREMULTIPLIED_ALPHA
 	gl_FragColor.rgb *= gl_FragColor.a;
-#endif`, xg = `vec4 mvPosition = vec4( transformed, 1.0 );
+#endif`, yg = `vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_BATCHING
 	mvPosition = batchingMatrix * mvPosition;
 #endif
@@ -18906,22 +18906,22 @@ float perspectiveDepthToViewZ( const in float depth, const in float near, const 
 	mvPosition = instanceMatrix * mvPosition;
 #endif
 mvPosition = modelViewMatrix * mvPosition;
-gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
+gl_Position = projectionMatrix * mvPosition;`, Mg = `#ifdef DITHERING
 	gl_FragColor.rgb = dithering( gl_FragColor.rgb );
-#endif`, Mg = `#ifdef DITHERING
+#endif`, wg = `#ifdef DITHERING
 	vec3 dithering( vec3 color ) {
 		float grid_position = rand( gl_FragCoord.xy );
 		vec3 dither_shift_RGB = vec3( 0.25 / 255.0, -0.25 / 255.0, 0.25 / 255.0 );
 		dither_shift_RGB = mix( 2.0 * dither_shift_RGB, -2.0 * dither_shift_RGB, grid_position );
 		return color + dither_shift_RGB;
 	}
-#endif`, wg = `float roughnessFactor = roughness;
+#endif`, _g = `float roughnessFactor = roughness;
 #ifdef USE_ROUGHNESSMAP
 	vec4 texelRoughness = texture2D( roughnessMap, vRoughnessMapUv );
 	roughnessFactor *= texelRoughness.g;
-#endif`, _g = `#ifdef USE_ROUGHNESSMAP
+#endif`, Sg = `#ifdef USE_ROUGHNESSMAP
 	uniform sampler2D roughnessMap;
-#endif`, Sg = `#if NUM_SPOT_LIGHT_COORDS > 0
+#endif`, Tg = `#if NUM_SPOT_LIGHT_COORDS > 0
 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
 #endif
 #if NUM_SPOT_LIGHT_MAPS > 0
@@ -19116,7 +19116,7 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 		}
 		return mix( 1.0, shadow, shadowIntensity );
 	}
-#endif`, Tg = `#if NUM_SPOT_LIGHT_COORDS > 0
+#endif`, Eg = `#if NUM_SPOT_LIGHT_COORDS > 0
 	uniform mat4 spotLightMatrix[ NUM_SPOT_LIGHT_COORDS ];
 	varying vec4 vSpotLightCoord[ NUM_SPOT_LIGHT_COORDS ];
 #endif
@@ -19157,7 +19157,7 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 		};
 		uniform PointLightShadow pointLightShadows[ NUM_POINT_LIGHT_SHADOWS ];
 	#endif
-#endif`, Eg = `#if ( defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 0 || NUM_POINT_LIGHT_SHADOWS > 0 ) ) || ( NUM_SPOT_LIGHT_COORDS > 0 )
+#endif`, Ag = `#if ( defined( USE_SHADOWMAP ) && ( NUM_DIR_LIGHT_SHADOWS > 0 || NUM_POINT_LIGHT_SHADOWS > 0 ) ) || ( NUM_SPOT_LIGHT_COORDS > 0 )
 	vec3 shadowWorldNormal = inverseTransformDirection( transformedNormal, viewMatrix );
 	vec4 shadowWorldPosition;
 #endif
@@ -19189,7 +19189,7 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 		vSpotLightCoord[ i ] = spotLightMatrix[ i ] * shadowWorldPosition;
 	}
 	#pragma unroll_loop_end
-#endif`, Ag = `float getShadowMask() {
+#endif`, Cg = `float getShadowMask() {
 	float shadow = 1.0;
 	#ifdef USE_SHADOWMAP
 	#if NUM_DIR_LIGHT_SHADOWS > 0
@@ -19221,12 +19221,12 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 	#endif
 	#endif
 	return shadow;
-}`, Cg = `#ifdef USE_SKINNING
+}`, Rg = `#ifdef USE_SKINNING
 	mat4 boneMatX = getBoneMatrix( skinIndex.x );
 	mat4 boneMatY = getBoneMatrix( skinIndex.y );
 	mat4 boneMatZ = getBoneMatrix( skinIndex.z );
 	mat4 boneMatW = getBoneMatrix( skinIndex.w );
-#endif`, Rg = `#ifdef USE_SKINNING
+#endif`, Pg = `#ifdef USE_SKINNING
 	uniform mat4 bindMatrix;
 	uniform mat4 bindMatrixInverse;
 	uniform highp sampler2D boneTexture;
@@ -19241,7 +19241,7 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 		vec4 v4 = texelFetch( boneTexture, ivec2( x + 3, y ), 0 );
 		return mat4( v1, v2, v3, v4 );
 	}
-#endif`, Pg = `#ifdef USE_SKINNING
+#endif`, Ig = `#ifdef USE_SKINNING
 	vec4 skinVertex = bindMatrix * vec4( transformed, 1.0 );
 	vec4 skinned = vec4( 0.0 );
 	skinned += boneMatX * skinVertex * skinWeight.x;
@@ -19249,7 +19249,7 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 	skinned += boneMatZ * skinVertex * skinWeight.z;
 	skinned += boneMatW * skinVertex * skinWeight.w;
 	transformed = ( bindMatrixInverse * skinned ).xyz;
-#endif`, Ig = `#ifdef USE_SKINNING
+#endif`, Lg = `#ifdef USE_SKINNING
 	mat4 skinMatrix = mat4( 0.0 );
 	skinMatrix += skinWeight.x * boneMatX;
 	skinMatrix += skinWeight.y * boneMatY;
@@ -19260,17 +19260,17 @@ gl_Position = projectionMatrix * mvPosition;`, yg = `#ifdef DITHERING
 	#ifdef USE_TANGENT
 		objectTangent = vec4( skinMatrix * vec4( objectTangent, 0.0 ) ).xyz;
 	#endif
-#endif`, Lg = `float specularStrength;
+#endif`, Dg = `float specularStrength;
 #ifdef USE_SPECULARMAP
 	vec4 texelSpecular = texture2D( specularMap, vSpecularMapUv );
 	specularStrength = texelSpecular.r;
 #else
 	specularStrength = 1.0;
-#endif`, Dg = `#ifdef USE_SPECULARMAP
+#endif`, Ng = `#ifdef USE_SPECULARMAP
 	uniform sampler2D specularMap;
-#endif`, Ng = `#if defined( TONE_MAPPING )
+#endif`, Fg = `#if defined( TONE_MAPPING )
 	gl_FragColor.rgb = toneMapping( gl_FragColor.rgb );
-#endif`, Fg = `#ifndef saturate
+#endif`, kg = `#ifndef saturate
 #define saturate( a ) clamp( a, 0.0, 1.0 )
 #endif
 uniform float toneMappingExposure;
@@ -19388,7 +19388,7 @@ vec3 CustomToneMapping( vec3 color ) { return color; }`, Ug = `#ifdef USE_TRANSM
 		material.attenuationColor, material.attenuationDistance );
 	material.transmissionAlpha = mix( material.transmissionAlpha, transmitted.a, material.transmission );
 	totalDiffuse = mix( totalDiffuse, transmitted.rgb, material.transmission );
-#endif`, kg = `#ifdef USE_TRANSMISSION
+#endif`, Og = `#ifdef USE_TRANSMISSION
 	uniform float transmission;
 	uniform float thickness;
 	uniform float attenuationDistance;
@@ -19514,7 +19514,7 @@ vec3 CustomToneMapping( vec3 color ) { return color; }`, Ug = `#ifdef USE_TRANSM
 		float transmittanceFactor = ( transmittance.r + transmittance.g + transmittance.b ) / 3.0;
 		return vec4( ( 1.0 - F ) * attenuatedColor, 1.0 - ( 1.0 - transmittedLight.a ) * transmittanceFactor );
 	}
-#endif`, Og = `#if defined( USE_UV ) || defined( USE_ANISOTROPY )
+#endif`, Bg = `#if defined( USE_UV ) || defined( USE_ANISOTROPY )
 	varying vec2 vUv;
 #endif
 #ifdef USE_MAP
@@ -19584,7 +19584,7 @@ vec3 CustomToneMapping( vec3 color ) { return color; }`, Ug = `#ifdef USE_TRANSM
 #ifdef USE_THICKNESSMAP
 	uniform mat3 thicknessMapTransform;
 	varying vec2 vThicknessMapUv;
-#endif`, Bg = `#if defined( USE_UV ) || defined( USE_ANISOTROPY )
+#endif`, zg = `#if defined( USE_UV ) || defined( USE_ANISOTROPY )
 	varying vec2 vUv;
 #endif
 #ifdef USE_MAP
@@ -19678,7 +19678,7 @@ vec3 CustomToneMapping( vec3 color ) { return color; }`, Ug = `#ifdef USE_TRANSM
 #ifdef USE_THICKNESSMAP
 	uniform mat3 thicknessMapTransform;
 	varying vec2 vThicknessMapUv;
-#endif`, zg = `#if defined( USE_UV ) || defined( USE_ANISOTROPY )
+#endif`, Hg = `#if defined( USE_UV ) || defined( USE_ANISOTROPY )
 	vUv = vec3( uv, 1 ).xy;
 #endif
 #ifdef USE_MAP
@@ -19749,7 +19749,7 @@ vec3 CustomToneMapping( vec3 color ) { return color; }`, Ug = `#ifdef USE_TRANSM
 #endif
 #ifdef USE_THICKNESSMAP
 	vThicknessMapUv = ( thicknessMapTransform * vec3( THICKNESSMAP_UV, 1 ) ).xy;
-#endif`, Hg = `#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0
+#endif`, Gg = `#if defined( USE_ENVMAP ) || defined( DISTANCE ) || defined ( USE_SHADOWMAP ) || defined ( USE_TRANSMISSION ) || NUM_SPOT_LIGHT_COORDS > 0
 	vec4 worldPosition = vec4( transformed, 1.0 );
 	#ifdef USE_BATCHING
 		worldPosition = batchingMatrix * worldPosition;
@@ -19759,12 +19759,12 @@ vec3 CustomToneMapping( vec3 color ) { return color; }`, Ug = `#ifdef USE_TRANSM
 	#endif
 	worldPosition = modelMatrix * worldPosition;
 #endif`;
-const Gg = `varying vec2 vUv;
+const Vg = `varying vec2 vUv;
 uniform mat3 uvTransform;
 void main() {
 	vUv = ( uvTransform * vec3( uv, 1 ) ).xy;
 	gl_Position = vec4( position.xy, 1.0, 1.0 );
-}`, Vg = `uniform sampler2D t2D;
+}`, Wg = `uniform sampler2D t2D;
 uniform float backgroundIntensity;
 varying vec2 vUv;
 void main() {
@@ -19776,14 +19776,14 @@ void main() {
 	gl_FragColor = texColor;
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
-}`, Wg = `varying vec3 vWorldDirection;
+}`, jg = `varying vec3 vWorldDirection;
 #include <common>
 void main() {
 	vWorldDirection = transformDirection( position, modelMatrix );
 	#include <begin_vertex>
 	#include <project_vertex>
 	gl_Position.z = gl_Position.w;
-}`, jg = `#ifdef ENVMAP_TYPE_CUBE
+}`, Xg = `#ifdef ENVMAP_TYPE_CUBE
 	uniform samplerCube envMap;
 #elif defined( ENVMAP_TYPE_CUBE_UV )
 	uniform sampler2D envMap;
@@ -19806,14 +19806,14 @@ void main() {
 	gl_FragColor = texColor;
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
-}`, Xg = `varying vec3 vWorldDirection;
+}`, Yg = `varying vec3 vWorldDirection;
 #include <common>
 void main() {
 	vWorldDirection = transformDirection( position, modelMatrix );
 	#include <begin_vertex>
 	#include <project_vertex>
 	gl_Position.z = gl_Position.w;
-}`, Yg = `uniform samplerCube tCube;
+}`, qg = `uniform samplerCube tCube;
 uniform float tFlip;
 uniform float opacity;
 varying vec3 vWorldDirection;
@@ -19823,7 +19823,7 @@ void main() {
 	gl_FragColor.a *= opacity;
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
-}`, qg = `#include <common>
+}`, Kg = `#include <common>
 #include <batching_pars_vertex>
 #include <uv_pars_vertex>
 #include <displacementmap_pars_vertex>
@@ -19850,7 +19850,7 @@ void main() {
 	#include <logdepthbuf_vertex>
 	#include <clipping_planes_vertex>
 	vHighPrecisionZW = gl_Position.zw;
-}`, Kg = `#if DEPTH_PACKING == 3200
+}`, Jg = `#if DEPTH_PACKING == 3200
 	uniform float opacity;
 #endif
 #include <common>
@@ -19888,7 +19888,7 @@ void main() {
 	#elif DEPTH_PACKING == 3203
 		gl_FragColor = vec4( packDepthToRG( fragCoordZ ), 0.0, 1.0 );
 	#endif
-}`, Jg = `#define DISTANCE
+}`, Zg = `#define DISTANCE
 varying vec3 vWorldPosition;
 #include <common>
 #include <batching_pars_vertex>
@@ -19915,7 +19915,7 @@ void main() {
 	#include <worldpos_vertex>
 	#include <clipping_planes_vertex>
 	vWorldPosition = worldPosition.xyz;
-}`, Zg = `#define DISTANCE
+}`, Qg = `#define DISTANCE
 uniform vec3 referencePosition;
 uniform float nearDistance;
 uniform float farDistance;
@@ -19939,13 +19939,13 @@ void main () {
 	dist = ( dist - nearDistance ) / ( farDistance - nearDistance );
 	dist = saturate( dist );
 	gl_FragColor = packDepthToRGBA( dist );
-}`, Qg = `varying vec3 vWorldDirection;
+}`, $g = `varying vec3 vWorldDirection;
 #include <common>
 void main() {
 	vWorldDirection = transformDirection( position, modelMatrix );
 	#include <begin_vertex>
 	#include <project_vertex>
-}`, $g = `uniform sampler2D tEquirect;
+}`, eb = `uniform sampler2D tEquirect;
 varying vec3 vWorldDirection;
 #include <common>
 void main() {
@@ -19954,7 +19954,7 @@ void main() {
 	gl_FragColor = texture2D( tEquirect, sampleUV );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
-}`, eb = `uniform float scale;
+}`, tb = `uniform float scale;
 attribute float lineDistance;
 varying float vLineDistance;
 #include <common>
@@ -19976,7 +19976,7 @@ void main() {
 	#include <logdepthbuf_vertex>
 	#include <clipping_planes_vertex>
 	#include <fog_vertex>
-}`, tb = `uniform vec3 diffuse;
+}`, nb = `uniform vec3 diffuse;
 uniform float opacity;
 uniform float dashSize;
 uniform float totalSize;
@@ -20004,7 +20004,7 @@ void main() {
 	#include <colorspace_fragment>
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
-}`, nb = `#include <common>
+}`, ib = `#include <common>
 #include <batching_pars_vertex>
 #include <uv_pars_vertex>
 #include <envmap_pars_vertex>
@@ -20036,7 +20036,7 @@ void main() {
 	#include <worldpos_vertex>
 	#include <envmap_vertex>
 	#include <fog_vertex>
-}`, ib = `uniform vec3 diffuse;
+}`, sb = `uniform vec3 diffuse;
 uniform float opacity;
 #ifndef FLAT_SHADED
 	varying vec3 vNormal;
@@ -20084,7 +20084,7 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-}`, sb = `#define LAMBERT
+}`, ob = `#define LAMBERT
 varying vec3 vViewPosition;
 #include <common>
 #include <batching_pars_vertex>
@@ -20123,7 +20123,7 @@ void main() {
 	#include <envmap_vertex>
 	#include <shadowmap_vertex>
 	#include <fog_vertex>
-}`, ob = `#define LAMBERT
+}`, rb = `#define LAMBERT
 uniform vec3 diffuse;
 uniform vec3 emissive;
 uniform float opacity;
@@ -20180,7 +20180,7 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-}`, rb = `#define MATCAP
+}`, ab = `#define MATCAP
 varying vec3 vViewPosition;
 #include <common>
 #include <batching_pars_vertex>
@@ -20214,7 +20214,7 @@ void main() {
 	#include <clipping_planes_vertex>
 	#include <fog_vertex>
 	vViewPosition = - mvPosition.xyz;
-}`, ab = `#define MATCAP
+}`, cb = `#define MATCAP
 uniform vec3 diffuse;
 uniform float opacity;
 uniform sampler2D matcap;
@@ -20260,7 +20260,7 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-}`, cb = `#define NORMAL
+}`, lb = `#define NORMAL
 #if defined( FLAT_SHADED ) || defined( USE_BUMPMAP ) || defined( USE_NORMALMAP_TANGENTSPACE )
 	varying vec3 vViewPosition;
 #endif
@@ -20293,7 +20293,7 @@ void main() {
 #if defined( FLAT_SHADED ) || defined( USE_BUMPMAP ) || defined( USE_NORMALMAP_TANGENTSPACE )
 	vViewPosition = - mvPosition.xyz;
 #endif
-}`, lb = `#define NORMAL
+}`, hb = `#define NORMAL
 uniform float opacity;
 #if defined( FLAT_SHADED ) || defined( USE_BUMPMAP ) || defined( USE_NORMALMAP_TANGENTSPACE )
 	varying vec3 vViewPosition;
@@ -20315,7 +20315,7 @@ void main() {
 	#ifdef OPAQUE
 		gl_FragColor.a = 1.0;
 	#endif
-}`, hb = `#define PHONG
+}`, ub = `#define PHONG
 varying vec3 vViewPosition;
 #include <common>
 #include <batching_pars_vertex>
@@ -20354,7 +20354,7 @@ void main() {
 	#include <envmap_vertex>
 	#include <shadowmap_vertex>
 	#include <fog_vertex>
-}`, ub = `#define PHONG
+}`, db = `#define PHONG
 uniform vec3 diffuse;
 uniform vec3 emissive;
 uniform vec3 specular;
@@ -20413,7 +20413,7 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-}`, db = `#define STANDARD
+}`, fb = `#define STANDARD
 varying vec3 vViewPosition;
 #ifdef USE_TRANSMISSION
 	varying vec3 vWorldPosition;
@@ -20456,7 +20456,7 @@ void main() {
 #ifdef USE_TRANSMISSION
 	vWorldPosition = worldPosition.xyz;
 #endif
-}`, fb = `#define STANDARD
+}`, pb = `#define STANDARD
 #ifdef PHYSICAL
 	#define IOR
 	#define USE_SPECULAR
@@ -20581,7 +20581,7 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-}`, pb = `#define TOON
+}`, mb = `#define TOON
 varying vec3 vViewPosition;
 #include <common>
 #include <batching_pars_vertex>
@@ -20618,7 +20618,7 @@ void main() {
 	#include <worldpos_vertex>
 	#include <shadowmap_vertex>
 	#include <fog_vertex>
-}`, mb = `#define TOON
+}`, gb = `#define TOON
 uniform vec3 diffuse;
 uniform vec3 emissive;
 uniform float opacity;
@@ -20671,7 +20671,7 @@ void main() {
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
 	#include <dithering_fragment>
-}`, gb = `uniform float size;
+}`, bb = `uniform float size;
 uniform float scale;
 #include <common>
 #include <color_pars_vertex>
@@ -20702,7 +20702,7 @@ void main() {
 	#include <clipping_planes_vertex>
 	#include <worldpos_vertex>
 	#include <fog_vertex>
-}`, bb = `uniform vec3 diffuse;
+}`, vb = `uniform vec3 diffuse;
 uniform float opacity;
 #include <common>
 #include <color_pars_fragment>
@@ -20727,7 +20727,7 @@ void main() {
 	#include <colorspace_fragment>
 	#include <fog_fragment>
 	#include <premultiplied_alpha_fragment>
-}`, vb = `#include <common>
+}`, xb = `#include <common>
 #include <batching_pars_vertex>
 #include <fog_pars_vertex>
 #include <morphtarget_pars_vertex>
@@ -20750,7 +20750,7 @@ void main() {
 	#include <worldpos_vertex>
 	#include <shadowmap_vertex>
 	#include <fog_vertex>
-}`, xb = `uniform vec3 color;
+}`, yb = `uniform vec3 color;
 uniform float opacity;
 #include <common>
 #include <packing>
@@ -20766,7 +20766,7 @@ void main() {
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
 	#include <fog_fragment>
-}`, yb = `uniform float rotation;
+}`, Mb = `uniform float rotation;
 uniform vec2 center;
 #include <common>
 #include <uv_pars_vertex>
@@ -20790,7 +20790,7 @@ void main() {
 	#include <logdepthbuf_vertex>
 	#include <clipping_planes_vertex>
 	#include <fog_vertex>
-}`, Mb = `uniform vec3 diffuse;
+}`, wb = `uniform vec3 diffuse;
 uniform float opacity;
 #include <common>
 #include <uv_pars_fragment>
@@ -20816,147 +20816,147 @@ void main() {
 	#include <colorspace_fragment>
 	#include <fog_fragment>
 }`, $e = {
-  alphahash_fragment: V0,
-  alphahash_pars_fragment: W0,
-  alphamap_fragment: j0,
-  alphamap_pars_fragment: X0,
-  alphatest_fragment: Y0,
-  alphatest_pars_fragment: q0,
-  aomap_fragment: K0,
-  aomap_pars_fragment: J0,
-  batching_pars_vertex: Z0,
-  batching_vertex: Q0,
-  begin_vertex: $0,
-  beginnormal_vertex: em,
-  bsdfs: tm,
-  iridescence_fragment: nm,
-  bumpmap_pars_fragment: im,
-  clipping_planes_fragment: sm,
-  clipping_planes_pars_fragment: om,
-  clipping_planes_pars_vertex: rm,
-  clipping_planes_vertex: am,
-  color_fragment: cm,
-  color_pars_fragment: lm,
-  color_pars_vertex: hm,
-  color_vertex: um,
-  common: dm,
-  cube_uv_reflection_fragment: fm,
-  defaultnormal_vertex: pm,
-  displacementmap_pars_vertex: mm,
-  displacementmap_vertex: gm,
-  emissivemap_fragment: bm,
-  emissivemap_pars_fragment: vm,
-  colorspace_fragment: xm,
-  colorspace_pars_fragment: ym,
-  envmap_fragment: Mm,
-  envmap_common_pars_fragment: wm,
-  envmap_pars_fragment: _m,
-  envmap_pars_vertex: Sm,
-  envmap_physical_pars_fragment: Fm,
-  envmap_vertex: Tm,
-  fog_vertex: Em,
-  fog_pars_vertex: Am,
-  fog_fragment: Cm,
-  fog_pars_fragment: Rm,
-  gradientmap_pars_fragment: Pm,
-  lightmap_pars_fragment: Im,
-  lights_lambert_fragment: Lm,
-  lights_lambert_pars_fragment: Dm,
-  lights_pars_begin: Nm,
+  alphahash_fragment: W0,
+  alphahash_pars_fragment: j0,
+  alphamap_fragment: X0,
+  alphamap_pars_fragment: Y0,
+  alphatest_fragment: q0,
+  alphatest_pars_fragment: K0,
+  aomap_fragment: J0,
+  aomap_pars_fragment: Z0,
+  batching_pars_vertex: Q0,
+  batching_vertex: $0,
+  begin_vertex: em,
+  beginnormal_vertex: tm,
+  bsdfs: nm,
+  iridescence_fragment: im,
+  bumpmap_pars_fragment: sm,
+  clipping_planes_fragment: om,
+  clipping_planes_pars_fragment: rm,
+  clipping_planes_pars_vertex: am,
+  clipping_planes_vertex: cm,
+  color_fragment: lm,
+  color_pars_fragment: hm,
+  color_pars_vertex: um,
+  color_vertex: dm,
+  common: fm,
+  cube_uv_reflection_fragment: pm,
+  defaultnormal_vertex: mm,
+  displacementmap_pars_vertex: gm,
+  displacementmap_vertex: bm,
+  emissivemap_fragment: vm,
+  emissivemap_pars_fragment: xm,
+  colorspace_fragment: ym,
+  colorspace_pars_fragment: Mm,
+  envmap_fragment: wm,
+  envmap_common_pars_fragment: _m,
+  envmap_pars_fragment: Sm,
+  envmap_pars_vertex: Tm,
+  envmap_physical_pars_fragment: km,
+  envmap_vertex: Em,
+  fog_vertex: Am,
+  fog_pars_vertex: Cm,
+  fog_fragment: Rm,
+  fog_pars_fragment: Pm,
+  gradientmap_pars_fragment: Im,
+  lightmap_pars_fragment: Lm,
+  lights_lambert_fragment: Dm,
+  lights_lambert_pars_fragment: Nm,
+  lights_pars_begin: Fm,
   lights_toon_fragment: Um,
-  lights_toon_pars_fragment: km,
-  lights_phong_fragment: Om,
-  lights_phong_pars_fragment: Bm,
-  lights_physical_fragment: zm,
-  lights_physical_pars_fragment: Hm,
-  lights_fragment_begin: Gm,
-  lights_fragment_maps: Vm,
-  lights_fragment_end: Wm,
-  logdepthbuf_fragment: jm,
-  logdepthbuf_pars_fragment: Xm,
-  logdepthbuf_pars_vertex: Ym,
-  logdepthbuf_vertex: qm,
-  map_fragment: Km,
-  map_pars_fragment: Jm,
-  map_particle_fragment: Zm,
-  map_particle_pars_fragment: Qm,
-  metalnessmap_fragment: $m,
-  metalnessmap_pars_fragment: eg,
-  morphinstance_vertex: tg,
-  morphcolor_vertex: ng,
-  morphnormal_vertex: ig,
-  morphtarget_pars_vertex: sg,
-  morphtarget_vertex: og,
-  normal_fragment_begin: rg,
-  normal_fragment_maps: ag,
-  normal_pars_fragment: cg,
-  normal_pars_vertex: lg,
-  normal_vertex: hg,
-  normalmap_pars_fragment: ug,
-  clearcoat_normal_fragment_begin: dg,
-  clearcoat_normal_fragment_maps: fg,
-  clearcoat_pars_fragment: pg,
-  iridescence_pars_fragment: mg,
-  opaque_fragment: gg,
-  packing: bg,
-  premultiplied_alpha_fragment: vg,
-  project_vertex: xg,
-  dithering_fragment: yg,
-  dithering_pars_fragment: Mg,
-  roughnessmap_fragment: wg,
-  roughnessmap_pars_fragment: _g,
-  shadowmap_pars_fragment: Sg,
-  shadowmap_pars_vertex: Tg,
-  shadowmap_vertex: Eg,
-  shadowmask_pars_fragment: Ag,
-  skinbase_vertex: Cg,
-  skinning_pars_vertex: Rg,
-  skinning_vertex: Pg,
-  skinnormal_vertex: Ig,
-  specularmap_fragment: Lg,
-  specularmap_pars_fragment: Dg,
-  tonemapping_fragment: Ng,
-  tonemapping_pars_fragment: Fg,
+  lights_toon_pars_fragment: Om,
+  lights_phong_fragment: Bm,
+  lights_phong_pars_fragment: zm,
+  lights_physical_fragment: Hm,
+  lights_physical_pars_fragment: Gm,
+  lights_fragment_begin: Vm,
+  lights_fragment_maps: Wm,
+  lights_fragment_end: jm,
+  logdepthbuf_fragment: Xm,
+  logdepthbuf_pars_fragment: Ym,
+  logdepthbuf_pars_vertex: qm,
+  logdepthbuf_vertex: Km,
+  map_fragment: Jm,
+  map_pars_fragment: Zm,
+  map_particle_fragment: Qm,
+  map_particle_pars_fragment: $m,
+  metalnessmap_fragment: eg,
+  metalnessmap_pars_fragment: tg,
+  morphinstance_vertex: ng,
+  morphcolor_vertex: ig,
+  morphnormal_vertex: sg,
+  morphtarget_pars_vertex: og,
+  morphtarget_vertex: rg,
+  normal_fragment_begin: ag,
+  normal_fragment_maps: cg,
+  normal_pars_fragment: lg,
+  normal_pars_vertex: hg,
+  normal_vertex: ug,
+  normalmap_pars_fragment: dg,
+  clearcoat_normal_fragment_begin: fg,
+  clearcoat_normal_fragment_maps: pg,
+  clearcoat_pars_fragment: mg,
+  iridescence_pars_fragment: gg,
+  opaque_fragment: bg,
+  packing: vg,
+  premultiplied_alpha_fragment: xg,
+  project_vertex: yg,
+  dithering_fragment: Mg,
+  dithering_pars_fragment: wg,
+  roughnessmap_fragment: _g,
+  roughnessmap_pars_fragment: Sg,
+  shadowmap_pars_fragment: Tg,
+  shadowmap_pars_vertex: Eg,
+  shadowmap_vertex: Ag,
+  shadowmask_pars_fragment: Cg,
+  skinbase_vertex: Rg,
+  skinning_pars_vertex: Pg,
+  skinning_vertex: Ig,
+  skinnormal_vertex: Lg,
+  specularmap_fragment: Dg,
+  specularmap_pars_fragment: Ng,
+  tonemapping_fragment: Fg,
+  tonemapping_pars_fragment: kg,
   transmission_fragment: Ug,
-  transmission_pars_fragment: kg,
-  uv_pars_fragment: Og,
-  uv_pars_vertex: Bg,
-  uv_vertex: zg,
-  worldpos_vertex: Hg,
-  background_vert: Gg,
-  background_frag: Vg,
-  backgroundCube_vert: Wg,
-  backgroundCube_frag: jg,
-  cube_vert: Xg,
-  cube_frag: Yg,
-  depth_vert: qg,
-  depth_frag: Kg,
-  distanceRGBA_vert: Jg,
-  distanceRGBA_frag: Zg,
-  equirect_vert: Qg,
-  equirect_frag: $g,
-  linedashed_vert: eb,
-  linedashed_frag: tb,
-  meshbasic_vert: nb,
-  meshbasic_frag: ib,
-  meshlambert_vert: sb,
-  meshlambert_frag: ob,
-  meshmatcap_vert: rb,
-  meshmatcap_frag: ab,
-  meshnormal_vert: cb,
-  meshnormal_frag: lb,
-  meshphong_vert: hb,
-  meshphong_frag: ub,
-  meshphysical_vert: db,
-  meshphysical_frag: fb,
-  meshtoon_vert: pb,
-  meshtoon_frag: mb,
-  points_vert: gb,
-  points_frag: bb,
-  shadow_vert: vb,
-  shadow_frag: xb,
-  sprite_vert: yb,
-  sprite_frag: Mb
+  transmission_pars_fragment: Og,
+  uv_pars_fragment: Bg,
+  uv_pars_vertex: zg,
+  uv_vertex: Hg,
+  worldpos_vertex: Gg,
+  background_vert: Vg,
+  background_frag: Wg,
+  backgroundCube_vert: jg,
+  backgroundCube_frag: Xg,
+  cube_vert: Yg,
+  cube_frag: qg,
+  depth_vert: Kg,
+  depth_frag: Jg,
+  distanceRGBA_vert: Zg,
+  distanceRGBA_frag: Qg,
+  equirect_vert: $g,
+  equirect_frag: eb,
+  linedashed_vert: tb,
+  linedashed_frag: nb,
+  meshbasic_vert: ib,
+  meshbasic_frag: sb,
+  meshlambert_vert: ob,
+  meshlambert_frag: rb,
+  meshmatcap_vert: ab,
+  meshmatcap_frag: cb,
+  meshnormal_vert: lb,
+  meshnormal_frag: hb,
+  meshphong_vert: ub,
+  meshphong_frag: db,
+  meshphysical_vert: fb,
+  meshphysical_frag: pb,
+  meshtoon_vert: mb,
+  meshtoon_frag: gb,
+  points_vert: bb,
+  points_frag: vb,
+  shadow_vert: xb,
+  shadow_frag: yb,
+  sprite_vert: Mb,
+  sprite_frag: wb
 }, _e = {
   common: {
     diffuse: { value: /* @__PURE__ */ new fe(16777215) },
@@ -21395,8 +21395,8 @@ Hn.physical = {
   vertexShader: $e.meshphysical_vert,
   fragmentShader: $e.meshphysical_frag
 };
-const br = { r: 0, b: 0, g: 0 }, Ri = /* @__PURE__ */ new Vt(), wb = /* @__PURE__ */ new Xe();
-function _b(o, e, t, n, i, s, r) {
+const br = { r: 0, b: 0, g: 0 }, Ri = /* @__PURE__ */ new Vt(), _b = /* @__PURE__ */ new Xe();
+function Sb(o, e, t, n, i, s, r) {
   const a = new fe(0);
   let l = s === !0 ? 0 : 1, c, h, u = null, d = 0, f = null;
   function g(y) {
@@ -21412,7 +21412,7 @@ function _b(o, e, t, n, i, s, r) {
   }
   function m(y, b) {
     const M = g(b);
-    M && (M.isCubeTexture || M.mapping === Xr) ? (h === void 0 && (h = new U(
+    M && (M.isCubeTexture || M.mapping === Xr) ? (h === void 0 && (h = new k(
       new bn(1, 1, 1),
       new It({
         name: "BackgroundCubeMaterial",
@@ -21431,7 +21431,7 @@ function _b(o, e, t, n, i, s, r) {
       get: function() {
         return this.uniforms.envMap.value;
       }
-    }), i.update(h)), Ri.copy(b.backgroundRotation), Ri.x *= -1, Ri.y *= -1, Ri.z *= -1, M.isCubeTexture && M.isRenderTargetTexture === !1 && (Ri.y *= -1, Ri.z *= -1), h.material.uniforms.envMap.value = M, h.material.uniforms.flipEnvMap.value = M.isCubeTexture && M.isRenderTargetTexture === !1 ? -1 : 1, h.material.uniforms.backgroundBlurriness.value = b.backgroundBlurriness, h.material.uniforms.backgroundIntensity.value = b.backgroundIntensity, h.material.uniforms.backgroundRotation.value.setFromMatrix4(wb.makeRotationFromEuler(Ri)), h.material.toneMapped = it.getTransfer(M.colorSpace) !== bt, (u !== M || d !== M.version || f !== o.toneMapping) && (h.material.needsUpdate = !0, u = M, d = M.version, f = o.toneMapping), h.layers.enableAll(), y.unshift(h, h.geometry, h.material, 0, 0, null)) : M && M.isTexture && (c === void 0 && (c = new U(
+    }), i.update(h)), Ri.copy(b.backgroundRotation), Ri.x *= -1, Ri.y *= -1, Ri.z *= -1, M.isCubeTexture && M.isRenderTargetTexture === !1 && (Ri.y *= -1, Ri.z *= -1), h.material.uniforms.envMap.value = M, h.material.uniforms.flipEnvMap.value = M.isCubeTexture && M.isRenderTargetTexture === !1 ? -1 : 1, h.material.uniforms.backgroundBlurriness.value = b.backgroundBlurriness, h.material.uniforms.backgroundIntensity.value = b.backgroundIntensity, h.material.uniforms.backgroundRotation.value.setFromMatrix4(_b.makeRotationFromEuler(Ri)), h.material.toneMapped = it.getTransfer(M.colorSpace) !== bt, (u !== M || d !== M.version || f !== o.toneMapping) && (h.material.needsUpdate = !0, u = M, d = M.version, f = o.toneMapping), h.layers.enableAll(), y.unshift(h, h.geometry, h.material, 0, 0, null)) : M && M.isTexture && (c === void 0 && (c = new k(
       new Qt(2, 2),
       new It({
         name: "BackgroundMaterial",
@@ -21451,7 +21451,7 @@ function _b(o, e, t, n, i, s, r) {
     }), i.update(c)), c.material.uniforms.t2D.value = M, c.material.uniforms.backgroundIntensity.value = b.backgroundIntensity, c.material.toneMapped = it.getTransfer(M.colorSpace) !== bt, M.matrixAutoUpdate === !0 && M.updateMatrix(), c.material.uniforms.uvTransform.value.copy(M.matrix), (u !== M || d !== M.version || f !== o.toneMapping) && (c.material.needsUpdate = !0, u = M, d = M.version, f = o.toneMapping), c.layers.enableAll(), y.unshift(c, c.geometry, c.material, 0, 0, null));
   }
   function p(y, b) {
-    y.getRGB(br, Ju(o)), n.buffers.color.setClear(br.r, br.g, br.b, b, r);
+    y.getRGB(br, Zu(o)), n.buffers.color.setClear(br.r, br.g, br.b, b, r);
   }
   function x() {
     h !== void 0 && (h.geometry.dispose(), h.material.dispose(), h = void 0), c !== void 0 && (c.geometry.dispose(), c.material.dispose(), c = void 0);
@@ -21474,13 +21474,13 @@ function _b(o, e, t, n, i, s, r) {
     dispose: x
   };
 }
-function Sb(o, e) {
+function Tb(o, e) {
   const t = o.getParameter(o.MAX_VERTEX_ATTRIBS), n = {}, i = d(null);
   let s = i, r = !1;
-  function a(S, I, F, O, k) {
+  function a(S, I, F, O, U) {
     let X = !1;
     const J = u(O, F, I);
-    s !== J && (s = J, c(s.object)), X = f(S, O, F, k), X && g(S, O, F, k), k !== null && e.update(k, o.ELEMENT_ARRAY_BUFFER), (X || r) && (r = !1, b(S, I, F, O), k !== null && o.bindBuffer(o.ELEMENT_ARRAY_BUFFER, e.get(k).buffer));
+    s !== J && (s = J, c(s.object)), X = f(S, O, F, U), X && g(S, O, F, U), U !== null && e.update(U, o.ELEMENT_ARRAY_BUFFER), (X || r) && (r = !1, b(S, I, F, O), U !== null && o.bindBuffer(o.ELEMENT_ARRAY_BUFFER, e.get(U).buffer));
   }
   function l() {
     return o.createVertexArray();
@@ -21493,17 +21493,17 @@ function Sb(o, e) {
   }
   function u(S, I, F) {
     const O = F.wireframe === !0;
-    let k = n[S.id];
-    k === void 0 && (k = {}, n[S.id] = k);
-    let X = k[I.id];
-    X === void 0 && (X = {}, k[I.id] = X);
+    let U = n[S.id];
+    U === void 0 && (U = {}, n[S.id] = U);
+    let X = U[I.id];
+    X === void 0 && (X = {}, U[I.id] = X);
     let J = X[O];
     return J === void 0 && (J = d(l()), X[O] = J), J;
   }
   function d(S) {
     const I = [], F = [], O = [];
-    for (let k = 0; k < t; k++)
-      I[k] = 0, F[k] = 0, O[k] = 0;
+    for (let U = 0; U < t; U++)
+      I[U] = 0, F[U] = 0, O[U] = 0;
     return {
       // for backward compatibility on non-VAO support browser
       geometry: null,
@@ -21518,12 +21518,12 @@ function Sb(o, e) {
     };
   }
   function f(S, I, F, O) {
-    const k = s.attributes, X = I.attributes;
+    const U = s.attributes, X = I.attributes;
     let J = 0;
     const oe = F.getAttributes();
     for (const K in oe)
       if (oe[K].location >= 0) {
-        const ce = k[K];
+        const ce = U[K];
         let Ee = X[K];
         if (Ee === void 0 && (K === "instanceMatrix" && S.instanceMatrix && (Ee = S.instanceMatrix), K === "instanceColor" && S.instanceColor && (Ee = S.instanceColor)), ce === void 0 || ce.attribute !== Ee || Ee && ce.data !== Ee.data) return !0;
         J++;
@@ -21531,7 +21531,7 @@ function Sb(o, e) {
     return s.attributesNum !== J || s.index !== O;
   }
   function g(S, I, F, O) {
-    const k = {}, X = I.attributes;
+    const U = {}, X = I.attributes;
     let J = 0;
     const oe = F.getAttributes();
     for (const K in oe)
@@ -21539,9 +21539,9 @@ function Sb(o, e) {
         let ce = X[K];
         ce === void 0 && (K === "instanceMatrix" && S.instanceMatrix && (ce = S.instanceMatrix), K === "instanceColor" && S.instanceColor && (ce = S.instanceColor));
         const Ee = {};
-        Ee.attribute = ce, ce && ce.data && (Ee.data = ce.data), k[K] = Ee, J++;
+        Ee.attribute = ce, ce && ce.data && (Ee.data = ce.data), U[K] = Ee, J++;
       }
-    s.attributes = k, s.attributesNum = J, s.index = O;
+    s.attributes = U, s.attributesNum = J, s.index = O;
   }
   function v() {
     const S = s.newAttributes;
@@ -21552,24 +21552,24 @@ function Sb(o, e) {
     p(S, 0);
   }
   function p(S, I) {
-    const F = s.newAttributes, O = s.enabledAttributes, k = s.attributeDivisors;
-    F[S] = 1, O[S] === 0 && (o.enableVertexAttribArray(S), O[S] = 1), k[S] !== I && (o.vertexAttribDivisor(S, I), k[S] = I);
+    const F = s.newAttributes, O = s.enabledAttributes, U = s.attributeDivisors;
+    F[S] = 1, O[S] === 0 && (o.enableVertexAttribArray(S), O[S] = 1), U[S] !== I && (o.vertexAttribDivisor(S, I), U[S] = I);
   }
   function x() {
     const S = s.newAttributes, I = s.enabledAttributes;
     for (let F = 0, O = I.length; F < O; F++)
       I[F] !== S[F] && (o.disableVertexAttribArray(F), I[F] = 0);
   }
-  function y(S, I, F, O, k, X, J) {
-    J === !0 ? o.vertexAttribIPointer(S, I, F, k, X) : o.vertexAttribPointer(S, I, F, O, k, X);
+  function y(S, I, F, O, U, X, J) {
+    J === !0 ? o.vertexAttribIPointer(S, I, F, U, X) : o.vertexAttribPointer(S, I, F, O, U, X);
   }
   function b(S, I, F, O) {
     v();
-    const k = O.attributes, X = F.getAttributes(), J = I.defaultAttributeValues;
+    const U = O.attributes, X = F.getAttributes(), J = I.defaultAttributeValues;
     for (const oe in X) {
       const K = X[oe];
       if (K.location >= 0) {
-        let pe = k[oe];
+        let pe = U[oe];
         if (pe === void 0 && (oe === "instanceMatrix" && S.instanceMatrix && (pe = S.instanceMatrix), oe === "instanceColor" && S.instanceColor && (pe = S.instanceColor)), pe !== void 0) {
           const ce = pe.normalized, Ee = pe.itemSize, He = e.get(pe);
           if (He === void 0) continue;
@@ -21641,8 +21641,8 @@ function Sb(o, e) {
       const I = n[S];
       for (const F in I) {
         const O = I[F];
-        for (const k in O)
-          h(O[k].object), delete O[k];
+        for (const U in O)
+          h(O[U].object), delete O[U];
         delete I[F];
       }
       delete n[S];
@@ -21653,8 +21653,8 @@ function Sb(o, e) {
     const I = n[S.id];
     for (const F in I) {
       const O = I[F];
-      for (const k in O)
-        h(O[k].object), delete O[k];
+      for (const U in O)
+        h(O[U].object), delete O[U];
       delete I[F];
     }
     delete n[S.id];
@@ -21664,8 +21664,8 @@ function Sb(o, e) {
       const F = n[I];
       if (F[S.id] === void 0) continue;
       const O = F[S.id];
-      for (const k in O)
-        h(O[k].object), delete O[k];
+      for (const U in O)
+        h(O[U].object), delete O[U];
       delete F[S.id];
     }
   }
@@ -21687,7 +21687,7 @@ function Sb(o, e) {
     disableUnusedAttributes: x
   };
 }
-function Tb(o, e, t) {
+function Eb(o, e, t) {
   let n;
   function i(c) {
     n = c;
@@ -21722,7 +21722,7 @@ function Tb(o, e, t) {
   }
   this.setMode = i, this.render = s, this.renderInstances = r, this.renderMultiDraw = a, this.renderMultiDrawInstances = l;
 }
-function Eb(o, e, t, n) {
+function Ab(o, e, t, n) {
   let i;
   function s() {
     if (i !== void 0) return i;
@@ -21775,7 +21775,7 @@ function Eb(o, e, t, n) {
     maxSamples: T
   };
 }
-function Ab(o) {
+function Cb(o) {
   const e = this;
   let t = null, n = 0, i = !1, s = !1;
   const r = new mi(), a = new Ze(), l = { value: null, needsUpdate: !1 };
@@ -21821,7 +21821,7 @@ function Ab(o) {
     return e.numPlanes = v, e.numIntersection = 0, m;
   }
 }
-function Cb(o) {
+function Rb(o) {
   let e = /* @__PURE__ */ new WeakMap();
   function t(r, a) {
     return a === ic ? r.mapping = Ps : a === sc && (r.mapping = Is), r;
@@ -21836,7 +21836,7 @@ function Cb(o) {
         } else {
           const l = r.image;
           if (l && l.height > 0) {
-            const c = new gp(l.height);
+            const c = new bp(l.height);
             return c.fromEquirectangularTexture(o, r), e.set(r, c), r.addEventListener("dispose", i), t(c.texture, r.mapping);
           } else
             return null;
@@ -21858,7 +21858,7 @@ function Cb(o) {
     dispose: s
   };
 }
-const _s = 4, Uh = [0.125, 0.215, 0.35, 0.446, 0.526, 0.582], Oi = 20, Ia = /* @__PURE__ */ new Kr(), kh = /* @__PURE__ */ new fe();
+const _s = 4, kh = [0.125, 0.215, 0.35, 0.446, 0.526, 0.582], Oi = 20, Ia = /* @__PURE__ */ new Kr(), Uh = /* @__PURE__ */ new fe();
 let La = null, Da = 0, Na = 0, Fa = !1;
 const Di = (1 + Math.sqrt(5)) / 2, ps = 1 / Di, Oh = [
   /* @__PURE__ */ new w(-Di, ps, 0),
@@ -21871,7 +21871,7 @@ const Di = (1 + Math.sqrt(5)) / 2, ps = 1 / Di, Oh = [
   /* @__PURE__ */ new w(1, 1, -1),
   /* @__PURE__ */ new w(-1, 1, 1),
   /* @__PURE__ */ new w(1, 1, 1)
-], Rb = /* @__PURE__ */ new w();
+], Pb = /* @__PURE__ */ new w();
 class Hc {
   /**
    * Constructs a new PMREM generator.
@@ -21899,7 +21899,7 @@ class Hc {
   fromScene(e, t = 0, n = 0.1, i = 100, s = {}) {
     const {
       size: r = 256,
-      position: a = Rb
+      position: a = Pb
     } = s;
     La = this._renderer.getRenderTarget(), Da = this._renderer.getActiveCubeFace(), Na = this._renderer.getActiveMipmapLevel(), Fa = this._renderer.xr.enabled, this._renderer.xr.enabled = !1, this._setSize(r);
     const l = this._allocateTargets();
@@ -21981,26 +21981,26 @@ class Hc {
     if (this._pingPongRenderTarget === null || this._pingPongRenderTarget.width !== e || this._pingPongRenderTarget.height !== t) {
       this._pingPongRenderTarget !== null && this._dispose(), this._pingPongRenderTarget = Bh(e, t, n);
       const { _lodMax: s } = this;
-      ({ sizeLods: this._sizeLods, lodPlanes: this._lodPlanes, sigmas: this._sigmas } = Pb(s)), this._blurMaterial = Ib(s, e, t);
+      ({ sizeLods: this._sizeLods, lodPlanes: this._lodPlanes, sigmas: this._sigmas } = Ib(s)), this._blurMaterial = Lb(s, e, t);
     }
     return i;
   }
   _compileMaterial(e) {
-    const t = new U(this._lodPlanes[0], e);
+    const t = new k(this._lodPlanes[0], e);
     this._renderer.compile(t, Ia);
   }
   _sceneToCubeUV(e, t, n, i, s) {
     const l = new en(90, 1, t, n), c = [1, -1, 1, 1, 1, 1], h = [1, 1, 1, -1, -1, -1], u = this._renderer, d = u.autoClear, f = u.toneMapping;
-    u.getClearColor(kh), u.toneMapping = Mi, u.autoClear = !1, u.state.buffers.depth.getReversed() && (u.setRenderTarget(i), u.clearDepth(), u.setRenderTarget(null));
+    u.getClearColor(Uh), u.toneMapping = Mi, u.autoClear = !1, u.state.buffers.depth.getReversed() && (u.setRenderTarget(i), u.clearDepth(), u.setRenderTarget(null));
     const v = new Nt({
       name: "PMREM.Background",
       side: Yt,
       depthWrite: !1,
       depthTest: !1
-    }), m = new U(new bn(), v);
+    }), m = new k(new bn(), v);
     let p = !1;
     const x = e.background;
-    x ? x.isColor && (v.color.copy(x), e.background = null, p = !0) : (v.color.copy(kh), p = !0);
+    x ? x.isColor && (v.color.copy(x), e.background = null, p = !0) : (v.color.copy(Uh), p = !0);
     for (let y = 0; y < 6; y++) {
       const b = y % 3;
       b === 0 ? (l.up.set(0, c[y], 0), l.position.set(s.x, s.y, s.z), l.lookAt(s.x + h[y], s.y, s.z)) : b === 1 ? (l.up.set(0, 0, c[y]), l.position.set(s.x, s.y, s.z), l.lookAt(s.x, s.y + h[y], s.z)) : (l.up.set(0, c[y], 0), l.position.set(s.x, s.y, s.z), l.lookAt(s.x, s.y, s.z + h[y]));
@@ -22012,7 +22012,7 @@ class Hc {
   _textureToCubeUV(e, t) {
     const n = this._renderer, i = e.mapping === Ps || e.mapping === Is;
     i ? (this._cubemapMaterial === null && (this._cubemapMaterial = Hh()), this._cubemapMaterial.uniforms.flipEnvMap.value = e.isRenderTargetTexture === !1 ? -1 : 1) : this._equirectMaterial === null && (this._equirectMaterial = zh());
-    const s = i ? this._cubemapMaterial : this._equirectMaterial, r = new U(this._lodPlanes[0], s), a = s.uniforms;
+    const s = i ? this._cubemapMaterial : this._equirectMaterial, r = new k(this._lodPlanes[0], s), a = s.uniforms;
     a.envMap.value = e;
     const l = this._cubeSize;
     vr(t, 0, 0, 3 * l, 2 * l), n.setRenderTarget(t), n.render(r, Ia);
@@ -22066,7 +22066,7 @@ class Hc {
     r !== "latitudinal" && r !== "longitudinal" && console.error(
       "blur direction must be either latitudinal or longitudinal!"
     );
-    const h = 3, u = new U(this._lodPlanes[i], c), d = c.uniforms, f = this._sizeLods[n] - 1, g = isFinite(s) ? Math.PI / (2 * f) : 2 * Math.PI / (2 * Oi - 1), v = s / g, m = isFinite(s) ? 1 + Math.floor(h * v) : Oi;
+    const h = 3, u = new k(this._lodPlanes[i], c), d = c.uniforms, f = this._sizeLods[n] - 1, g = isFinite(s) ? Math.PI / (2 * f) : 2 * Math.PI / (2 * Oi - 1), v = s / g, m = isFinite(s) ? 1 + Math.floor(h * v) : Oi;
     m > Oi && console.warn(`sigmaRadians, ${s}, is too large and will clip, as it requested ${m} samples when the maximum is set to ${Oi}`);
     const p = [];
     let x = 0;
@@ -22083,15 +22083,15 @@ class Hc {
     vr(t, M, T, 3 * b, 2 * b), l.setRenderTarget(t), l.render(u, Ia);
   }
 }
-function Pb(o) {
+function Ib(o) {
   const e = [], t = [], n = [];
   let i = o;
-  const s = o - _s + 1 + Uh.length;
+  const s = o - _s + 1 + kh.length;
   for (let r = 0; r < s; r++) {
     const a = Math.pow(2, i);
     t.push(a);
     let l = 1 / a;
-    r > o - _s ? l = Uh[r - o + _s - 1] : r === 0 && (l = 0), n.push(l);
+    r > o - _s ? l = kh[r - o + _s - 1] : r === 0 && (l = 0), n.push(l);
     const c = 1 / (a - 2), h = -c, u = 1 + c, d = [h, h, u, h, u, u, h, h, u, u, h, u], f = 6, g = 6, v = 3, m = 2, p = 1, x = new Float32Array(v * g * f), y = new Float32Array(m * g * f), b = new Float32Array(p * g * f);
     for (let T = 0; T < f; T++) {
       const A = T % 3 * 2 / 3 - 1, C = T > 2 ? 0 : -1, _ = [
@@ -22130,7 +22130,7 @@ function Bh(o, e, t) {
 function vr(o, e, t, n, i) {
   o.viewport.set(e, t, n, i), o.scissor.set(e, t, n, i);
 }
-function Ib(o, e, t) {
+function Lb(o, e, t) {
   const n = new Float32Array(Oi), i = new w(0, 1, 0);
   return new It({
     name: "SphericalGaussianBlur",
@@ -22348,7 +22348,7 @@ function Rl() {
 	`
   );
 }
-function Lb(o) {
+function Db(o) {
   let e = /* @__PURE__ */ new WeakMap(), t = null;
   function n(a) {
     if (a && a.isTexture) {
@@ -22389,7 +22389,7 @@ function Lb(o) {
     dispose: r
   };
 }
-function Db(o) {
+function Nb(o) {
   const e = {};
   function t(n) {
     if (e[n] !== void 0)
@@ -22426,7 +22426,7 @@ function Db(o) {
     }
   };
 }
-function Nb(o, e, t, n) {
+function Fb(o, e, t, n) {
   const i = {}, s = /* @__PURE__ */ new WeakMap();
   function r(u) {
     const d = u.target;
@@ -22464,7 +22464,7 @@ function Nb(o, e, t, n) {
       }
     } else
       return;
-    const m = new (ju(d) ? Ku : qu)(d, 1);
+    const m = new (Xu(d) ? Ju : Ku)(d, 1);
     m.version = v;
     const p = s.get(u);
     p && e.remove(p), s.set(u, m);
@@ -22484,7 +22484,7 @@ function Nb(o, e, t, n) {
     getWireframeAttribute: h
   };
 }
-function Fb(o, e, t) {
+function kb(o, e, t) {
   let n;
   function i(d) {
     n = d;
@@ -22568,7 +22568,7 @@ function Ub(o) {
     update: n
   };
 }
-function kb(o, e, t) {
+function Ob(o, e, t) {
   const n = /* @__PURE__ */ new WeakMap(), i = new ft();
   function s(r, a, l) {
     const c = r.morphTargetInfluences, h = a.morphAttributes.position || a.morphAttributes.normal || a.morphAttributes.color, u = h !== void 0 ? h.length : 0;
@@ -22583,14 +22583,14 @@ function kb(o, e, t) {
       f === !0 && (y = 1), g === !0 && (y = 2), v === !0 && (y = 3);
       let b = a.attributes.position.count * y, M = 1;
       b > e.maxTextureSize && (M = Math.ceil(b / e.maxTextureSize), b = e.maxTextureSize);
-      const T = new Float32Array(b * M * 4 * u), A = new Xu(T, b, M, u);
+      const T = new Float32Array(b * M * 4 * u), A = new Yu(T, b, M, u);
       A.type = Fn, A.needsUpdate = !0;
       const C = y * 4;
       for (let S = 0; S < u; S++) {
-        const I = m[S], F = p[S], O = x[S], k = b * M * 4 * S;
+        const I = m[S], F = p[S], O = x[S], U = b * M * 4 * S;
         for (let X = 0; X < I.count; X++) {
           const J = X * C;
-          f === !0 && (i.fromBufferAttribute(I, X), T[k + J + 0] = i.x, T[k + J + 1] = i.y, T[k + J + 2] = i.z, T[k + J + 3] = 0), g === !0 && (i.fromBufferAttribute(F, X), T[k + J + 4] = i.x, T[k + J + 5] = i.y, T[k + J + 6] = i.z, T[k + J + 7] = 0), v === !0 && (i.fromBufferAttribute(O, X), T[k + J + 8] = i.x, T[k + J + 9] = i.y, T[k + J + 10] = i.z, T[k + J + 11] = O.itemSize === 4 ? i.w : 1);
+          f === !0 && (i.fromBufferAttribute(I, X), T[U + J + 0] = i.x, T[U + J + 1] = i.y, T[U + J + 2] = i.z, T[U + J + 3] = 0), g === !0 && (i.fromBufferAttribute(F, X), T[U + J + 4] = i.x, T[U + J + 5] = i.y, T[U + J + 6] = i.z, T[U + J + 7] = 0), v === !0 && (i.fromBufferAttribute(O, X), T[U + J + 8] = i.x, T[U + J + 9] = i.y, T[U + J + 10] = i.z, T[U + J + 11] = O.itemSize === 4 ? i.w : 1);
         }
       }
       d = {
@@ -22614,7 +22614,7 @@ function kb(o, e, t) {
     update: s
   };
 }
-function Ob(o, e, t, n) {
+function Bb(o, e, t, n) {
   let i = /* @__PURE__ */ new WeakMap();
   function s(l) {
     const c = n.render.frame, h = l.geometry, u = e.get(l, h);
@@ -22636,7 +22636,7 @@ function Ob(o, e, t, n) {
     dispose: r
   };
 }
-const yd = /* @__PURE__ */ new Ut(), Gh = /* @__PURE__ */ new id(1, 1), Md = /* @__PURE__ */ new Xu(), wd = /* @__PURE__ */ new ep(), _d = /* @__PURE__ */ new Qu(), Vh = [], Wh = [], jh = new Float32Array(16), Xh = new Float32Array(9), Yh = new Float32Array(4);
+const Md = /* @__PURE__ */ new kt(), Gh = /* @__PURE__ */ new sd(1, 1), wd = /* @__PURE__ */ new Yu(), _d = /* @__PURE__ */ new tp(), Sd = /* @__PURE__ */ new $u(), Vh = [], Wh = [], jh = new Float32Array(16), Xh = new Float32Array(9), Yh = new Float32Array(4);
 function Ws(o, e, t) {
   const n = o[0];
   if (n <= 0 || n > 0) return o;
@@ -22649,7 +22649,7 @@ function Ws(o, e, t) {
   }
   return s;
 }
-function kt(o, e) {
+function Ut(o, e) {
   if (o.length !== e.length) return !1;
   for (let t = 0, n = o.length; t < n; t++)
     if (o[t] !== e[t]) return !1;
@@ -22666,199 +22666,199 @@ function Jr(o, e) {
     t[n] = o.allocateTextureUnit();
   return t;
 }
-function Bb(o, e) {
+function zb(o, e) {
   const t = this.cache;
   t[0] !== e && (o.uniform1f(this.addr, e), t[0] = e);
 }
-function zb(o, e) {
+function Hb(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
     (t[0] !== e.x || t[1] !== e.y) && (o.uniform2f(this.addr, e.x, e.y), t[0] = e.x, t[1] = e.y);
   else {
-    if (kt(t, e)) return;
+    if (Ut(t, e)) return;
     o.uniform2fv(this.addr, e), Ot(t, e);
   }
 }
-function Hb(o, e) {
+function Gb(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
     (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z) && (o.uniform3f(this.addr, e.x, e.y, e.z), t[0] = e.x, t[1] = e.y, t[2] = e.z);
   else if (e.r !== void 0)
     (t[0] !== e.r || t[1] !== e.g || t[2] !== e.b) && (o.uniform3f(this.addr, e.r, e.g, e.b), t[0] = e.r, t[1] = e.g, t[2] = e.b);
   else {
-    if (kt(t, e)) return;
+    if (Ut(t, e)) return;
     o.uniform3fv(this.addr, e), Ot(t, e);
   }
 }
-function Gb(o, e) {
+function Vb(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
     (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z || t[3] !== e.w) && (o.uniform4f(this.addr, e.x, e.y, e.z, e.w), t[0] = e.x, t[1] = e.y, t[2] = e.z, t[3] = e.w);
   else {
-    if (kt(t, e)) return;
+    if (Ut(t, e)) return;
     o.uniform4fv(this.addr, e), Ot(t, e);
-  }
-}
-function Vb(o, e) {
-  const t = this.cache, n = e.elements;
-  if (n === void 0) {
-    if (kt(t, e)) return;
-    o.uniformMatrix2fv(this.addr, !1, e), Ot(t, e);
-  } else {
-    if (kt(t, n)) return;
-    Yh.set(n), o.uniformMatrix2fv(this.addr, !1, Yh), Ot(t, n);
   }
 }
 function Wb(o, e) {
   const t = this.cache, n = e.elements;
   if (n === void 0) {
-    if (kt(t, e)) return;
-    o.uniformMatrix3fv(this.addr, !1, e), Ot(t, e);
+    if (Ut(t, e)) return;
+    o.uniformMatrix2fv(this.addr, !1, e), Ot(t, e);
   } else {
-    if (kt(t, n)) return;
-    Xh.set(n), o.uniformMatrix3fv(this.addr, !1, Xh), Ot(t, n);
+    if (Ut(t, n)) return;
+    Yh.set(n), o.uniformMatrix2fv(this.addr, !1, Yh), Ot(t, n);
   }
 }
 function jb(o, e) {
   const t = this.cache, n = e.elements;
   if (n === void 0) {
-    if (kt(t, e)) return;
-    o.uniformMatrix4fv(this.addr, !1, e), Ot(t, e);
+    if (Ut(t, e)) return;
+    o.uniformMatrix3fv(this.addr, !1, e), Ot(t, e);
   } else {
-    if (kt(t, n)) return;
-    jh.set(n), o.uniformMatrix4fv(this.addr, !1, jh), Ot(t, n);
+    if (Ut(t, n)) return;
+    Xh.set(n), o.uniformMatrix3fv(this.addr, !1, Xh), Ot(t, n);
   }
 }
 function Xb(o, e) {
-  const t = this.cache;
-  t[0] !== e && (o.uniform1i(this.addr, e), t[0] = e);
+  const t = this.cache, n = e.elements;
+  if (n === void 0) {
+    if (Ut(t, e)) return;
+    o.uniformMatrix4fv(this.addr, !1, e), Ot(t, e);
+  } else {
+    if (Ut(t, n)) return;
+    jh.set(n), o.uniformMatrix4fv(this.addr, !1, jh), Ot(t, n);
+  }
 }
 function Yb(o, e) {
   const t = this.cache;
-  if (e.x !== void 0)
-    (t[0] !== e.x || t[1] !== e.y) && (o.uniform2i(this.addr, e.x, e.y), t[0] = e.x, t[1] = e.y);
-  else {
-    if (kt(t, e)) return;
-    o.uniform2iv(this.addr, e), Ot(t, e);
-  }
+  t[0] !== e && (o.uniform1i(this.addr, e), t[0] = e);
 }
 function qb(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
-    (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z) && (o.uniform3i(this.addr, e.x, e.y, e.z), t[0] = e.x, t[1] = e.y, t[2] = e.z);
+    (t[0] !== e.x || t[1] !== e.y) && (o.uniform2i(this.addr, e.x, e.y), t[0] = e.x, t[1] = e.y);
   else {
-    if (kt(t, e)) return;
-    o.uniform3iv(this.addr, e), Ot(t, e);
+    if (Ut(t, e)) return;
+    o.uniform2iv(this.addr, e), Ot(t, e);
   }
 }
 function Kb(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
-    (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z || t[3] !== e.w) && (o.uniform4i(this.addr, e.x, e.y, e.z, e.w), t[0] = e.x, t[1] = e.y, t[2] = e.z, t[3] = e.w);
+    (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z) && (o.uniform3i(this.addr, e.x, e.y, e.z), t[0] = e.x, t[1] = e.y, t[2] = e.z);
   else {
-    if (kt(t, e)) return;
-    o.uniform4iv(this.addr, e), Ot(t, e);
+    if (Ut(t, e)) return;
+    o.uniform3iv(this.addr, e), Ot(t, e);
   }
 }
 function Jb(o, e) {
   const t = this.cache;
-  t[0] !== e && (o.uniform1ui(this.addr, e), t[0] = e);
+  if (e.x !== void 0)
+    (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z || t[3] !== e.w) && (o.uniform4i(this.addr, e.x, e.y, e.z, e.w), t[0] = e.x, t[1] = e.y, t[2] = e.z, t[3] = e.w);
+  else {
+    if (Ut(t, e)) return;
+    o.uniform4iv(this.addr, e), Ot(t, e);
+  }
 }
 function Zb(o, e) {
   const t = this.cache;
-  if (e.x !== void 0)
-    (t[0] !== e.x || t[1] !== e.y) && (o.uniform2ui(this.addr, e.x, e.y), t[0] = e.x, t[1] = e.y);
-  else {
-    if (kt(t, e)) return;
-    o.uniform2uiv(this.addr, e), Ot(t, e);
-  }
+  t[0] !== e && (o.uniform1ui(this.addr, e), t[0] = e);
 }
 function Qb(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
-    (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z) && (o.uniform3ui(this.addr, e.x, e.y, e.z), t[0] = e.x, t[1] = e.y, t[2] = e.z);
+    (t[0] !== e.x || t[1] !== e.y) && (o.uniform2ui(this.addr, e.x, e.y), t[0] = e.x, t[1] = e.y);
   else {
-    if (kt(t, e)) return;
-    o.uniform3uiv(this.addr, e), Ot(t, e);
+    if (Ut(t, e)) return;
+    o.uniform2uiv(this.addr, e), Ot(t, e);
   }
 }
 function $b(o, e) {
   const t = this.cache;
   if (e.x !== void 0)
+    (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z) && (o.uniform3ui(this.addr, e.x, e.y, e.z), t[0] = e.x, t[1] = e.y, t[2] = e.z);
+  else {
+    if (Ut(t, e)) return;
+    o.uniform3uiv(this.addr, e), Ot(t, e);
+  }
+}
+function e1(o, e) {
+  const t = this.cache;
+  if (e.x !== void 0)
     (t[0] !== e.x || t[1] !== e.y || t[2] !== e.z || t[3] !== e.w) && (o.uniform4ui(this.addr, e.x, e.y, e.z, e.w), t[0] = e.x, t[1] = e.y, t[2] = e.z, t[3] = e.w);
   else {
-    if (kt(t, e)) return;
+    if (Ut(t, e)) return;
     o.uniform4uiv(this.addr, e), Ot(t, e);
   }
 }
-function e1(o, e, t) {
+function t1(o, e, t) {
   const n = this.cache, i = t.allocateTextureUnit();
   n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i);
   let s;
-  this.type === o.SAMPLER_2D_SHADOW ? (Gh.compareFunction = Wu, s = Gh) : s = yd, t.setTexture2D(e || s, i);
-}
-function t1(o, e, t) {
-  const n = this.cache, i = t.allocateTextureUnit();
-  n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i), t.setTexture3D(e || wd, i);
+  this.type === o.SAMPLER_2D_SHADOW ? (Gh.compareFunction = ju, s = Gh) : s = Md, t.setTexture2D(e || s, i);
 }
 function n1(o, e, t) {
   const n = this.cache, i = t.allocateTextureUnit();
-  n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i), t.setTextureCube(e || _d, i);
+  n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i), t.setTexture3D(e || _d, i);
 }
 function i1(o, e, t) {
   const n = this.cache, i = t.allocateTextureUnit();
-  n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i), t.setTexture2DArray(e || Md, i);
+  n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i), t.setTextureCube(e || Sd, i);
 }
-function s1(o) {
+function s1(o, e, t) {
+  const n = this.cache, i = t.allocateTextureUnit();
+  n[0] !== i && (o.uniform1i(this.addr, i), n[0] = i), t.setTexture2DArray(e || wd, i);
+}
+function o1(o) {
   switch (o) {
     case 5126:
-      return Bb;
+      return zb;
     // FLOAT
     case 35664:
-      return zb;
+      return Hb;
     // _VEC2
     case 35665:
-      return Hb;
+      return Gb;
     // _VEC3
     case 35666:
-      return Gb;
+      return Vb;
     // _VEC4
     case 35674:
-      return Vb;
+      return Wb;
     // _MAT2
     case 35675:
-      return Wb;
+      return jb;
     // _MAT3
     case 35676:
-      return jb;
+      return Xb;
     // _MAT4
     case 5124:
     case 35670:
-      return Xb;
+      return Yb;
     // INT, BOOL
     case 35667:
     case 35671:
-      return Yb;
+      return qb;
     // _VEC2
     case 35668:
     case 35672:
-      return qb;
+      return Kb;
     // _VEC3
     case 35669:
     case 35673:
-      return Kb;
+      return Jb;
     // _VEC4
     case 5125:
-      return Jb;
+      return Zb;
     // UINT
     case 36294:
-      return Zb;
+      return Qb;
     // _VEC2
     case 36295:
-      return Qb;
+      return $b;
     // _VEC3
     case 36296:
-      return $b;
+      return e1;
     // _VEC4
     case 35678:
     // SAMPLER_2D
@@ -22869,13 +22869,13 @@ function s1(o) {
     case 36306:
     // UNSIGNED_INT_SAMPLER_2D
     case 35682:
-      return e1;
+      return t1;
     case 35679:
     // SAMPLER_3D
     case 36299:
     // INT_SAMPLER_3D
     case 36307:
-      return t1;
+      return n1;
     case 35680:
     // SAMPLER_CUBE
     case 36300:
@@ -22883,7 +22883,7 @@ function s1(o) {
     case 36308:
     // UNSIGNED_INT_SAMPLER_CUBE
     case 36293:
-      return n1;
+      return i1;
     case 36289:
     // SAMPLER_2D_ARRAY
     case 36303:
@@ -22891,134 +22891,134 @@ function s1(o) {
     case 36311:
     // UNSIGNED_INT_SAMPLER_2D_ARRAY
     case 36292:
-      return i1;
+      return s1;
   }
 }
-function o1(o, e) {
+function r1(o, e) {
   o.uniform1fv(this.addr, e);
 }
-function r1(o, e) {
+function a1(o, e) {
   const t = Ws(e, this.size, 2);
   o.uniform2fv(this.addr, t);
 }
-function a1(o, e) {
+function c1(o, e) {
   const t = Ws(e, this.size, 3);
   o.uniform3fv(this.addr, t);
 }
-function c1(o, e) {
+function l1(o, e) {
   const t = Ws(e, this.size, 4);
   o.uniform4fv(this.addr, t);
 }
-function l1(o, e) {
+function h1(o, e) {
   const t = Ws(e, this.size, 4);
   o.uniformMatrix2fv(this.addr, !1, t);
 }
-function h1(o, e) {
+function u1(o, e) {
   const t = Ws(e, this.size, 9);
   o.uniformMatrix3fv(this.addr, !1, t);
 }
-function u1(o, e) {
+function d1(o, e) {
   const t = Ws(e, this.size, 16);
   o.uniformMatrix4fv(this.addr, !1, t);
 }
-function d1(o, e) {
+function f1(o, e) {
   o.uniform1iv(this.addr, e);
 }
-function f1(o, e) {
+function p1(o, e) {
   o.uniform2iv(this.addr, e);
 }
-function p1(o, e) {
+function m1(o, e) {
   o.uniform3iv(this.addr, e);
 }
-function m1(o, e) {
+function g1(o, e) {
   o.uniform4iv(this.addr, e);
 }
-function g1(o, e) {
+function b1(o, e) {
   o.uniform1uiv(this.addr, e);
 }
-function b1(o, e) {
+function v1(o, e) {
   o.uniform2uiv(this.addr, e);
 }
-function v1(o, e) {
+function x1(o, e) {
   o.uniform3uiv(this.addr, e);
 }
-function x1(o, e) {
+function y1(o, e) {
   o.uniform4uiv(this.addr, e);
-}
-function y1(o, e, t) {
-  const n = this.cache, i = e.length, s = Jr(t, i);
-  kt(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
-  for (let r = 0; r !== i; ++r)
-    t.setTexture2D(e[r] || yd, s[r]);
 }
 function M1(o, e, t) {
   const n = this.cache, i = e.length, s = Jr(t, i);
-  kt(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
+  Ut(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
   for (let r = 0; r !== i; ++r)
-    t.setTexture3D(e[r] || wd, s[r]);
+    t.setTexture2D(e[r] || Md, s[r]);
 }
 function w1(o, e, t) {
   const n = this.cache, i = e.length, s = Jr(t, i);
-  kt(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
+  Ut(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
   for (let r = 0; r !== i; ++r)
-    t.setTextureCube(e[r] || _d, s[r]);
+    t.setTexture3D(e[r] || _d, s[r]);
 }
 function _1(o, e, t) {
   const n = this.cache, i = e.length, s = Jr(t, i);
-  kt(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
+  Ut(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
   for (let r = 0; r !== i; ++r)
-    t.setTexture2DArray(e[r] || Md, s[r]);
+    t.setTextureCube(e[r] || Sd, s[r]);
 }
-function S1(o) {
+function S1(o, e, t) {
+  const n = this.cache, i = e.length, s = Jr(t, i);
+  Ut(n, s) || (o.uniform1iv(this.addr, s), Ot(n, s));
+  for (let r = 0; r !== i; ++r)
+    t.setTexture2DArray(e[r] || wd, s[r]);
+}
+function T1(o) {
   switch (o) {
     case 5126:
-      return o1;
+      return r1;
     // FLOAT
     case 35664:
-      return r1;
+      return a1;
     // _VEC2
     case 35665:
-      return a1;
+      return c1;
     // _VEC3
     case 35666:
-      return c1;
+      return l1;
     // _VEC4
     case 35674:
-      return l1;
+      return h1;
     // _MAT2
     case 35675:
-      return h1;
+      return u1;
     // _MAT3
     case 35676:
-      return u1;
+      return d1;
     // _MAT4
     case 5124:
     case 35670:
-      return d1;
+      return f1;
     // INT, BOOL
     case 35667:
     case 35671:
-      return f1;
+      return p1;
     // _VEC2
     case 35668:
     case 35672:
-      return p1;
+      return m1;
     // _VEC3
     case 35669:
     case 35673:
-      return m1;
+      return g1;
     // _VEC4
     case 5125:
-      return g1;
+      return b1;
     // UINT
     case 36294:
-      return b1;
+      return v1;
     // _VEC2
     case 36295:
-      return v1;
+      return x1;
     // _VEC3
     case 36296:
-      return x1;
+      return y1;
     // _VEC4
     case 35678:
     // SAMPLER_2D
@@ -23029,13 +23029,13 @@ function S1(o) {
     case 36306:
     // UNSIGNED_INT_SAMPLER_2D
     case 35682:
-      return y1;
+      return M1;
     case 35679:
     // SAMPLER_3D
     case 36299:
     // INT_SAMPLER_3D
     case 36307:
-      return M1;
+      return w1;
     case 35680:
     // SAMPLER_CUBE
     case 36300:
@@ -23043,7 +23043,7 @@ function S1(o) {
     case 36308:
     // UNSIGNED_INT_SAMPLER_CUBE
     case 36293:
-      return w1;
+      return _1;
     case 36289:
     // SAMPLER_2D_ARRAY
     case 36303:
@@ -23051,20 +23051,20 @@ function S1(o) {
     case 36311:
     // UNSIGNED_INT_SAMPLER_2D_ARRAY
     case 36292:
-      return _1;
-  }
-}
-class T1 {
-  constructor(e, t, n) {
-    this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.setValue = s1(t.type);
+      return S1;
   }
 }
 class E1 {
   constructor(e, t, n) {
-    this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.size = t.size, this.setValue = S1(t.type);
+    this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.setValue = o1(t.type);
   }
 }
 class A1 {
+  constructor(e, t, n) {
+    this.id = e, this.addr = n, this.cache = [], this.type = t.type, this.size = t.size, this.setValue = T1(t.type);
+  }
+}
+class C1 {
   constructor(e) {
     this.id = e, this.seq = [], this.map = {};
   }
@@ -23076,22 +23076,22 @@ class A1 {
     }
   }
 }
-const Ua = /(\w+)(\])?(\[|\.)?/g;
+const ka = /(\w+)(\])?(\[|\.)?/g;
 function qh(o, e) {
   o.seq.push(e), o.map[e.id] = e;
 }
-function C1(o, e, t) {
+function R1(o, e, t) {
   const n = o.name, i = n.length;
-  for (Ua.lastIndex = 0; ; ) {
-    const s = Ua.exec(n), r = Ua.lastIndex;
+  for (ka.lastIndex = 0; ; ) {
+    const s = ka.exec(n), r = ka.lastIndex;
     let a = s[1];
     const l = s[2] === "]", c = s[3];
     if (l && (a = a | 0), c === void 0 || c === "[" && r + 2 === i) {
-      qh(t, c === void 0 ? new T1(a, o, e) : new E1(a, o, e));
+      qh(t, c === void 0 ? new E1(a, o, e) : new A1(a, o, e));
       break;
     } else {
       let u = t.map[a];
-      u === void 0 && (u = new A1(a), qh(t, u)), t = u;
+      u === void 0 && (u = new C1(a), qh(t, u)), t = u;
     }
   }
 }
@@ -23101,7 +23101,7 @@ class Ir {
     const n = e.getProgramParameter(t, e.ACTIVE_UNIFORMS);
     for (let i = 0; i < n; ++i) {
       const s = e.getActiveUniform(t, i), r = e.getUniformLocation(t, s.name);
-      C1(s, r, this);
+      R1(s, r, this);
     }
   }
   setValue(e, t, n, i) {
@@ -23131,9 +23131,9 @@ function Kh(o, e, t) {
   const n = o.createShader(e);
   return o.shaderSource(n, t), o.compileShader(n), n;
 }
-const R1 = 37297;
-let P1 = 0;
-function I1(o, e) {
+const P1 = 37297;
+let I1 = 0;
+function L1(o, e) {
   const t = o.split(`
 `), n = [], i = Math.max(e - 6, 0), s = Math.min(e + 6, t.length);
   for (let r = i; r < s; r++) {
@@ -23144,7 +23144,7 @@ function I1(o, e) {
 `);
 }
 const Jh = /* @__PURE__ */ new Ze();
-function L1(o) {
+function D1(o) {
   it._getMatrix(Jh, it.workingColorSpace, o);
   const e = `mat3( ${Jh.elements.map((t) => t.toFixed(4))} )`;
   switch (it.getTransfer(o)) {
@@ -23166,12 +23166,12 @@ function Zh(o, e, t) {
 
 ` + s + `
 
-` + I1(o.getShaderSource(e), a);
+` + L1(o.getShaderSource(e), a);
   } else
     return s;
 }
-function D1(o, e) {
-  const t = L1(e);
+function N1(o, e) {
+  const t = D1(e);
   return [
     `vec4 ${o}( vec4 value ) {`,
     `	return ${t[1]}( vec4( value.rgb * ${t[0]}, value.a ) );`,
@@ -23179,28 +23179,28 @@ function D1(o, e) {
   ].join(`
 `);
 }
-function N1(o, e) {
+function F1(o, e) {
   let t;
   switch (e) {
-    case Cu:
+    case Ru:
       t = "Linear";
       break;
-    case Ru:
+    case Pu:
       t = "Reinhard";
       break;
-    case Pu:
+    case Iu:
       t = "Cineon";
       break;
-    case Iu:
+    case Lu:
       t = "ACESFilmic";
       break;
-    case Du:
+    case Nu:
       t = "AgX";
       break;
     case el:
       t = "Neutral";
       break;
-    case Lu:
+    case Du:
       t = "Custom";
       break;
     default:
@@ -23209,7 +23209,7 @@ function N1(o, e) {
   return "vec3 " + o + "( vec3 color ) { return " + t + "ToneMapping( color ); }";
 }
 const xr = /* @__PURE__ */ new w();
-function F1() {
+function k1() {
   it.getLuminanceCoefficients(xr);
   const o = xr.x.toFixed(4), e = xr.y.toFixed(4), t = xr.z.toFixed(4);
   return [
@@ -23227,7 +23227,7 @@ function U1(o) {
   ].filter(uo).join(`
 `);
 }
-function k1(o) {
+function O1(o) {
   const e = [];
   for (const t in o) {
     const n = o[t];
@@ -23236,7 +23236,7 @@ function k1(o) {
   return e.join(`
 `);
 }
-function O1(o, e) {
+function B1(o, e) {
   const t = {}, n = o.getProgramParameter(e, o.ACTIVE_ATTRIBUTES);
   for (let i = 0; i < n; i++) {
     const s = o.getActiveAttrib(e, i), r = s.name;
@@ -23259,15 +23259,15 @@ function Qh(o, e) {
 function $h(o, e) {
   return o.replace(/NUM_CLIPPING_PLANES/g, e.numClippingPlanes).replace(/UNION_CLIPPING_PLANES/g, e.numClippingPlanes - e.numClipIntersection);
 }
-const B1 = /^[ \t]*#include +<([\w\d./]+)>/gm;
+const z1 = /^[ \t]*#include +<([\w\d./]+)>/gm;
 function Gc(o) {
-  return o.replace(B1, H1);
+  return o.replace(z1, G1);
 }
-const z1 = /* @__PURE__ */ new Map();
-function H1(o, e) {
+const H1 = /* @__PURE__ */ new Map();
+function G1(o, e) {
   let t = $e[e];
   if (t === void 0) {
-    const n = z1.get(e);
+    const n = H1.get(e);
     if (n !== void 0)
       t = $e[n], console.warn('THREE.WebGLRenderer: Shader chunk "%s" has been deprecated. Use "%s" instead.', e, n);
     else
@@ -23275,11 +23275,11 @@ function H1(o, e) {
   }
   return Gc(t);
 }
-const G1 = /#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g;
+const V1 = /#pragma unroll_loop_start\s+for\s*\(\s*int\s+i\s*=\s*(\d+)\s*;\s*i\s*<\s*(\d+)\s*;\s*i\s*\+\+\s*\)\s*{([\s\S]+?)}\s+#pragma unroll_loop_end/g;
 function eu(o) {
-  return o.replace(G1, V1);
+  return o.replace(V1, W1);
 }
-function V1(o, e, t, n) {
+function W1(o, e, t, n) {
   let i = "";
   for (let s = parseInt(e); s < parseInt(t); s++)
     i += n.replace(/\[\s*i\s*\]/g, "[ " + s + " ]").replace(/UNROLLED_LOOP_INDEX/g, s);
@@ -23309,11 +23309,11 @@ function tu(o) {
 #define MEDIUM_PRECISION` : o.precision === "lowp" && (e += `
 #define LOW_PRECISION`), e;
 }
-function W1(o) {
-  let e = "SHADOWMAP_TYPE_BASIC";
-  return o.shadowMapType === Eu ? e = "SHADOWMAP_TYPE_PCF" : o.shadowMapType === Au ? e = "SHADOWMAP_TYPE_PCF_SOFT" : o.shadowMapType === ei && (e = "SHADOWMAP_TYPE_VSM"), e;
-}
 function j1(o) {
+  let e = "SHADOWMAP_TYPE_BASIC";
+  return o.shadowMapType === Au ? e = "SHADOWMAP_TYPE_PCF" : o.shadowMapType === Cu ? e = "SHADOWMAP_TYPE_PCF_SOFT" : o.shadowMapType === ei && (e = "SHADOWMAP_TYPE_VSM"), e;
+}
+function X1(o) {
   let e = "ENVMAP_TYPE_CUBE";
   if (o.envMap)
     switch (o.envMapMode) {
@@ -23327,36 +23327,36 @@ function j1(o) {
     }
   return e;
 }
-function X1(o) {
+function Y1(o) {
   let e = "ENVMAP_MODE_REFLECTION";
   return o.envMap && o.envMapMode === Is && (e = "ENVMAP_MODE_REFRACTION"), e;
 }
-function Y1(o) {
+function q1(o) {
   let e = "ENVMAP_BLENDING_NONE";
   if (o.envMap)
     switch (o.combine) {
       case $c:
         e = "ENVMAP_BLENDING_MULTIPLY";
         break;
-      case ff:
+      case pf:
         e = "ENVMAP_BLENDING_MIX";
         break;
-      case pf:
+      case mf:
         e = "ENVMAP_BLENDING_ADD";
         break;
     }
   return e;
 }
-function q1(o) {
+function K1(o) {
   const e = o.envMapCubeUVHeight;
   if (e === null) return null;
   const t = Math.log2(e) - 2, n = 1 / e;
   return { texelWidth: 1 / (3 * Math.max(Math.pow(2, t), 112)), texelHeight: n, maxMip: t };
 }
-function K1(o, e, t, n) {
+function J1(o, e, t, n) {
   const i = o.getContext(), s = t.defines;
   let r = t.vertexShader, a = t.fragmentShader;
-  const l = W1(t), c = j1(t), h = X1(t), u = Y1(t), d = q1(t), f = U1(t), g = k1(s), v = i.createProgram();
+  const l = j1(t), c = X1(t), h = Y1(t), u = q1(t), d = K1(t), f = U1(t), g = O1(s), v = i.createProgram();
   let m, p, x = t.glslVersion ? "#version " + t.glslVersion + `
 ` : "";
   t.isRawShaderMaterial ? (m = [
@@ -23577,13 +23577,13 @@ function K1(o, e, t, n) {
     t.toneMapping !== Mi ? "#define TONE_MAPPING" : "",
     t.toneMapping !== Mi ? $e.tonemapping_pars_fragment : "",
     // this code is required here because it is used by the toneMapping() function defined below
-    t.toneMapping !== Mi ? N1("toneMapping", t.toneMapping) : "",
+    t.toneMapping !== Mi ? F1("toneMapping", t.toneMapping) : "",
     t.dithering ? "#define DITHERING" : "",
     t.opaque ? "#define OPAQUE" : "",
     $e.colorspace_pars_fragment,
     // this code is required here because it is used by the various encoding/decoding function defined below
-    D1("linearToOutputTexel", t.outputColorSpace),
-    F1(),
+    N1("linearToOutputTexel", t.outputColorSpace),
+    k1(),
     t.useDepthPacking ? "#define DEPTH_PACKING " + t.depthPacking : "",
     `
 `
@@ -23617,7 +23617,7 @@ function K1(o, e, t, n) {
   i.attachShader(v, M), i.attachShader(v, T), t.index0AttributeName !== void 0 ? i.bindAttribLocation(v, 0, t.index0AttributeName) : t.morphTargets === !0 && i.bindAttribLocation(v, 0, "position"), i.linkProgram(v);
   function A(I) {
     if (o.debug.checkShaderErrors) {
-      const F = i.getProgramInfoLog(v) || "", O = i.getShaderInfoLog(M) || "", k = i.getShaderInfoLog(T) || "", X = F.trim(), J = O.trim(), oe = k.trim();
+      const F = i.getProgramInfoLog(v) || "", O = i.getShaderInfoLog(M) || "", U = i.getShaderInfoLog(T) || "", X = F.trim(), J = O.trim(), oe = U.trim();
       let K = !0, pe = !0;
       if (i.getProgramParameter(v, i.LINK_STATUS) === !1)
         if (K = !1, typeof o.debug.onShaderError == "function")
@@ -23649,7 +23649,7 @@ Program Info Log: ` + X + `
         }
       });
     }
-    i.deleteShader(M), i.deleteShader(T), C = new Ir(i, v), _ = O1(i, v);
+    i.deleteShader(M), i.deleteShader(T), C = new Ir(i, v), _ = B1(i, v);
   }
   let C;
   this.getUniforms = function() {
@@ -23661,13 +23661,13 @@ Program Info Log: ` + X + `
   };
   let S = t.rendererExtensionParallelShaderCompile === !1;
   return this.isReady = function() {
-    return S === !1 && (S = i.getProgramParameter(v, R1)), S;
+    return S === !1 && (S = i.getProgramParameter(v, P1)), S;
   }, this.destroy = function() {
     n.releaseStatesOfProgram(this), i.deleteProgram(v), this.program = void 0;
-  }, this.type = t.shaderType, this.name = t.shaderName, this.id = P1++, this.cacheKey = e, this.usedTimes = 1, this.program = v, this.vertexShader = M, this.fragmentShader = T, this;
+  }, this.type = t.shaderType, this.name = t.shaderName, this.id = I1++, this.cacheKey = e, this.usedTimes = 1, this.program = v, this.vertexShader = M, this.fragmentShader = T, this;
 }
-let J1 = 0;
-class Z1 {
+let Z1 = 0;
+class Q1 {
   constructor() {
     this.shaderCache = /* @__PURE__ */ new Map(), this.materialCache = /* @__PURE__ */ new Map();
   }
@@ -23698,16 +23698,16 @@ class Z1 {
   _getShaderStage(e) {
     const t = this.shaderCache;
     let n = t.get(e);
-    return n === void 0 && (n = new Q1(e), t.set(e, n)), n;
+    return n === void 0 && (n = new $1(e), t.set(e, n)), n;
   }
 }
-class Q1 {
+class $1 {
   constructor(e) {
-    this.id = J1++, this.code = e, this.usedTimes = 0;
+    this.id = Z1++, this.code = e, this.usedTimes = 0;
   }
 }
-function $1(o, e, t, n, i, s, r) {
-  const a = new dl(), l = new Z1(), c = /* @__PURE__ */ new Set(), h = [], u = i.logarithmicDepthBuffer, d = i.vertexTextures;
+function ev(o, e, t, n, i, s, r) {
+  const a = new dl(), l = new Q1(), c = /* @__PURE__ */ new Set(), h = [], u = i.logarithmicDepthBuffer, d = i.vertexTextures;
   let f = i.precision;
   const g = {
     MeshDepthMaterial: "depth",
@@ -23730,7 +23730,7 @@ function $1(o, e, t, n, i, s, r) {
     return c.add(_), _ === 0 ? "uv" : `uv${_}`;
   }
   function m(_, S, I, F, O) {
-    const k = F.fog, X = O.geometry, J = _.isMeshStandardMaterial ? F.environment : null, oe = (_.isMeshStandardMaterial ? t : e).get(_.envMap || J), K = oe && oe.mapping === Xr ? oe.image.height : null, pe = g[_.type];
+    const U = F.fog, X = O.geometry, J = _.isMeshStandardMaterial ? F.environment : null, oe = (_.isMeshStandardMaterial ? t : e).get(_.envMap || J), K = oe && oe.mapping === Xr ? oe.image.height : null, pe = g[_.type];
     _.precision !== null && (f = i.getMaxPrecision(_.precision), f !== _.precision && console.warn("THREE.WebGLProgram.getParameters:", _.precision, "not supported, using", f, "instead."));
     const ce = X.morphAttributes.position || X.morphAttributes.normal || X.morphAttributes.color, Ee = ce !== void 0 ? ce.length : 0;
     let He = 0;
@@ -23775,7 +23775,7 @@ function $1(o, e, t, n, i, s, r) {
       normalMap: ne,
       displacementMap: d && be,
       emissiveMap: L,
-      normalMapObjectSpace: ne && _.normalMapType === _f,
+      normalMapObjectSpace: ne && _.normalMapType === Sf,
       normalMapTangentSpace: ne && _.normalMapType === ll,
       metalnessMap: z,
       roughnessMap: j,
@@ -23833,9 +23833,9 @@ function $1(o, e, t, n, i, s, r) {
       vertexColors: _.vertexColors,
       vertexAlphas: _.vertexColors === !0 && !!X.attributes.color && X.attributes.color.itemSize === 4,
       pointsUvs: O.isPoints === !0 && !!X.attributes.uv && (Ke || Ce),
-      fog: !!k,
+      fog: !!U,
       useFog: _.fog === !0,
-      fogExp2: !!k && k.isFogExp2,
+      fogExp2: !!U && U.isFogExp2,
       flatShading: _.flatShading === !0 && _.wireframe === !1,
       sizeAttenuation: _.sizeAttenuation === !0,
       logarithmicDepthBuffer: u,
@@ -23904,13 +23904,13 @@ function $1(o, e, t, n, i, s, r) {
   function M(_, S) {
     let I;
     for (let F = 0, O = h.length; F < O; F++) {
-      const k = h[F];
-      if (k.cacheKey === S) {
-        I = k, ++I.usedTimes;
+      const U = h[F];
+      if (U.cacheKey === S) {
+        I = U, ++I.usedTimes;
         break;
       }
     }
-    return I === void 0 && (I = new K1(o, S, _, s), h.push(I)), I;
+    return I === void 0 && (I = new J1(o, S, _, s), h.push(I)), I;
   }
   function T(_) {
     if (--_.usedTimes === 0) {
@@ -23936,7 +23936,7 @@ function $1(o, e, t, n, i, s, r) {
     dispose: C
   };
 }
-function ev() {
+function tv() {
   let o = /* @__PURE__ */ new WeakMap();
   function e(r) {
     return o.has(r);
@@ -23962,7 +23962,7 @@ function ev() {
     dispose: s
   };
 }
-function tv(o, e) {
+function nv(o, e) {
   return o.groupOrder !== e.groupOrder ? o.groupOrder - e.groupOrder : o.renderOrder !== e.renderOrder ? o.renderOrder - e.renderOrder : o.material.id !== e.material.id ? o.material.id - e.material.id : o.z !== e.z ? o.z - e.z : o.id - e.id;
 }
 function nu(o, e) {
@@ -23997,7 +23997,7 @@ function iu() {
     f.transmission > 0 ? n.unshift(p) : f.transparent === !0 ? i.unshift(p) : t.unshift(p);
   }
   function c(u, d) {
-    t.length > 1 && t.sort(u || tv), n.length > 1 && n.sort(d || nu), i.length > 1 && i.sort(d || nu);
+    t.length > 1 && t.sort(u || nv), n.length > 1 && n.sort(d || nu), i.length > 1 && i.sort(d || nu);
   }
   function h() {
     for (let u = e, d = o.length; u < d; u++) {
@@ -24017,7 +24017,7 @@ function iu() {
     sort: c
   };
 }
-function nv() {
+function iv() {
   let o = /* @__PURE__ */ new WeakMap();
   function e(n, i) {
     const s = o.get(n);
@@ -24032,7 +24032,7 @@ function nv() {
     dispose: t
   };
 }
-function iv() {
+function sv() {
   const o = {};
   return {
     get: function(e) {
@@ -24085,7 +24085,7 @@ function iv() {
     }
   };
 }
-function sv() {
+function ov() {
   const o = {};
   return {
     get: function(e) {
@@ -24127,12 +24127,12 @@ function sv() {
     }
   };
 }
-let ov = 0;
-function rv(o, e) {
+let rv = 0;
+function av(o, e) {
   return (e.castShadow ? 2 : 0) - (o.castShadow ? 2 : 0) + (e.map ? 1 : 0) - (o.map ? 1 : 0);
 }
-function av(o) {
-  const e = new iv(), t = sv(), n = {
+function cv(o) {
+  const e = new sv(), t = ov(), n = {
     version: 0,
     hash: {
       directionalLength: -1,
@@ -24174,9 +24174,9 @@ function av(o) {
     let h = 0, u = 0, d = 0;
     for (let _ = 0; _ < 9; _++) n.probe[_].set(0, 0, 0);
     let f = 0, g = 0, v = 0, m = 0, p = 0, x = 0, y = 0, b = 0, M = 0, T = 0, A = 0;
-    c.sort(rv);
+    c.sort(av);
     for (let _ = 0, S = c.length; _ < S; _++) {
-      const I = c[_], F = I.color, O = I.intensity, k = I.distance, X = I.shadow && I.shadow.map ? I.shadow.map.texture : null;
+      const I = c[_], F = I.color, O = I.intensity, U = I.distance, X = I.shadow && I.shadow.map ? I.shadow.map.texture : null;
       if (I.isAmbientLight)
         h += F.r * O, u += F.g * O, d += F.b * O;
       else if (I.isLightProbe) {
@@ -24192,7 +24192,7 @@ function av(o) {
         n.directional[f] = J, f++;
       } else if (I.isSpotLight) {
         const J = e.get(I);
-        J.position.setFromMatrixPosition(I.matrixWorld), J.color.copy(F).multiplyScalar(O), J.distance = k, J.coneCos = Math.cos(I.angle), J.penumbraCos = Math.cos(I.angle * (1 - I.penumbra)), J.decay = I.decay, n.spot[v] = J;
+        J.position.setFromMatrixPosition(I.matrixWorld), J.color.copy(F).multiplyScalar(O), J.distance = U, J.coneCos = Math.cos(I.angle), J.penumbraCos = Math.cos(I.angle * (1 - I.penumbra)), J.decay = I.decay, n.spot[v] = J;
         const oe = I.shadow;
         if (I.map && (n.spotLightMap[M] = I.map, M++, oe.updateMatrices(I), I.castShadow && T++), n.spotLightMatrix[v] = oe.matrix, I.castShadow) {
           const K = t.get(I);
@@ -24216,7 +24216,7 @@ function av(o) {
     }
     m > 0 && (o.has("OES_texture_float_linear") === !0 ? (n.rectAreaLTC1 = _e.LTC_FLOAT_1, n.rectAreaLTC2 = _e.LTC_FLOAT_2) : (n.rectAreaLTC1 = _e.LTC_HALF_1, n.rectAreaLTC2 = _e.LTC_HALF_2)), n.ambient[0] = h, n.ambient[1] = u, n.ambient[2] = d;
     const C = n.hash;
-    (C.directionalLength !== f || C.pointLength !== g || C.spotLength !== v || C.rectAreaLength !== m || C.hemiLength !== p || C.numDirectionalShadows !== x || C.numPointShadows !== y || C.numSpotShadows !== b || C.numSpotMaps !== M || C.numLightProbes !== A) && (n.directional.length = f, n.spot.length = v, n.rectArea.length = m, n.point.length = g, n.hemi.length = p, n.directionalShadow.length = x, n.directionalShadowMap.length = x, n.pointShadow.length = y, n.pointShadowMap.length = y, n.spotShadow.length = b, n.spotShadowMap.length = b, n.directionalShadowMatrix.length = x, n.pointShadowMatrix.length = y, n.spotLightMatrix.length = b + M - T, n.spotLightMap.length = M, n.numSpotLightShadowsWithMaps = T, n.numLightProbes = A, C.directionalLength = f, C.pointLength = g, C.spotLength = v, C.rectAreaLength = m, C.hemiLength = p, C.numDirectionalShadows = x, C.numPointShadows = y, C.numSpotShadows = b, C.numSpotMaps = M, C.numLightProbes = A, n.version = ov++);
+    (C.directionalLength !== f || C.pointLength !== g || C.spotLength !== v || C.rectAreaLength !== m || C.hemiLength !== p || C.numDirectionalShadows !== x || C.numPointShadows !== y || C.numSpotShadows !== b || C.numSpotMaps !== M || C.numLightProbes !== A) && (n.directional.length = f, n.spot.length = v, n.rectArea.length = m, n.point.length = g, n.hemi.length = p, n.directionalShadow.length = x, n.directionalShadowMap.length = x, n.pointShadow.length = y, n.pointShadowMap.length = y, n.spotShadow.length = b, n.spotShadowMap.length = b, n.directionalShadowMatrix.length = x, n.pointShadowMatrix.length = y, n.spotLightMatrix.length = b + M - T, n.spotLightMap.length = M, n.numSpotLightShadowsWithMaps = T, n.numLightProbes = A, C.directionalLength = f, C.pointLength = g, C.spotLength = v, C.rectAreaLength = m, C.hemiLength = p, C.numDirectionalShadows = x, C.numPointShadows = y, C.numSpotShadows = b, C.numSpotMaps = M, C.numLightProbes = A, n.version = rv++);
   }
   function l(c, h) {
     let u = 0, d = 0, f = 0, g = 0, v = 0;
@@ -24248,7 +24248,7 @@ function av(o) {
   };
 }
 function su(o) {
-  const e = new av(o), t = [], n = [];
+  const e = new cv(o), t = [], n = [];
   function i(h) {
     c.camera = h, t.length = 0, n.length = 0;
   }
@@ -24280,7 +24280,7 @@ function su(o) {
     pushShadow: r
   };
 }
-function cv(o) {
+function lv(o) {
   let e = /* @__PURE__ */ new WeakMap();
   function t(i, s = 0) {
     const r = e.get(i);
@@ -24295,9 +24295,9 @@ function cv(o) {
     dispose: n
   };
 }
-const lv = `void main() {
+const hv = `void main() {
 	gl_Position = vec4( position, 1.0 );
-}`, hv = `uniform sampler2D shadow_pass;
+}`, uv = `uniform sampler2D shadow_pass;
 uniform vec2 resolution;
 uniform float radius;
 #include <packing>
@@ -24324,9 +24324,9 @@ void main() {
 	float std_dev = sqrt( squared_mean - mean * mean );
 	gl_FragColor = pack2HalfToRGBA( vec2( mean, std_dev ) );
 }`;
-function uv(o, e, t) {
+function dv(o, e, t) {
   let n = new gl();
-  const i = new ee(), s = new ee(), r = new ft(), a = new a0({ depthPacking: wf }), l = new c0(), c = {}, h = t.maxTextureSize, u = { [ri]: Yt, [Yt]: ri, [mt]: mt }, d = new It({
+  const i = new ee(), s = new ee(), r = new ft(), a = new c0({ depthPacking: _f }), l = new l0(), c = {}, h = t.maxTextureSize, u = { [ri]: Yt, [Yt]: ri, [mt]: mt }, d = new It({
     defines: {
       VSM_SAMPLES: 8
     },
@@ -24335,8 +24335,8 @@ function uv(o, e, t) {
       resolution: { value: new ee() },
       radius: { value: 4 }
     },
-    vertexShader: lv,
-    fragmentShader: hv
+    vertexShader: hv,
+    fragmentShader: uv
   }), f = d.clone();
   f.defines.HORIZONTAL_PASS = 1;
   const g = new ht();
@@ -24347,14 +24347,14 @@ function uv(o, e, t) {
       3
     )
   );
-  const v = new U(g, d), m = this;
-  this.enabled = !1, this.autoUpdate = !0, this.needsUpdate = !1, this.type = Eu;
+  const v = new k(g, d), m = this;
+  this.enabled = !1, this.autoUpdate = !0, this.needsUpdate = !1, this.type = Au;
   let p = this.type;
   this.render = function(T, A, C) {
     if (m.enabled === !1 || m.autoUpdate === !1 && m.needsUpdate === !1 || T.length === 0) return;
     const _ = o.getRenderTarget(), S = o.getActiveCubeFace(), I = o.getActiveMipmapLevel(), F = o.state;
     F.setBlending(si), F.buffers.depth.getReversed() === !0 ? F.buffers.color.setClear(0, 0, 0, 0) : F.buffers.color.setClear(1, 1, 1, 1), F.buffers.depth.setTest(!0), F.setScissorTest(!1);
-    const O = p !== ei && this.type === ei, k = p === ei && this.type !== ei;
+    const O = p !== ei && this.type === ei, U = p === ei && this.type !== ei;
     for (let X = 0, J = T.length; X < J; X++) {
       const oe = T[X], K = oe.shadow;
       if (K === void 0) {
@@ -24364,7 +24364,7 @@ function uv(o, e, t) {
       if (K.autoUpdate === !1 && K.needsUpdate === !1) continue;
       i.copy(K.mapSize);
       const pe = K.getFrameExtents();
-      if (i.multiply(pe), s.copy(K.mapSize), (i.x > h || i.y > h) && (i.x > h && (s.x = Math.floor(h / pe.x), i.x = s.x * pe.x, K.mapSize.x = s.x), i.y > h && (s.y = Math.floor(h / pe.y), i.y = s.y * pe.y, K.mapSize.y = s.y)), K.map === null || O === !0 || k === !0) {
+      if (i.multiply(pe), s.copy(K.mapSize), (i.x > h || i.y > h) && (i.x > h && (s.x = Math.floor(h / pe.x), i.x = s.x * pe.x, K.mapSize.x = s.x), i.y > h && (s.y = Math.floor(h / pe.y), i.y = s.y * pe.y, K.mapSize.y = s.y)), K.map === null || O === !0 || U === !0) {
         const Ee = this.type !== ei ? { minFilter: Gt, magFilter: Gt } : {};
         K.map !== null && K.map.dispose(), K.map = new An(i.x, i.y, Ee), K.map.texture.name = oe.name + ".shadowMap", K.camera.updateProjectionMatrix();
       }
@@ -24394,10 +24394,10 @@ function uv(o, e, t) {
       S = I;
     else if (S = C.isPointLight === !0 ? l : a, o.localClippingEnabled && A.clipShadows === !0 && Array.isArray(A.clippingPlanes) && A.clippingPlanes.length !== 0 || A.displacementMap && A.displacementScale !== 0 || A.alphaMap && A.alphaTest > 0 || A.map && A.alphaTest > 0 || A.alphaToCoverage === !0) {
       const F = S.uuid, O = A.uuid;
-      let k = c[F];
-      k === void 0 && (k = {}, c[F] = k);
-      let X = k[O];
-      X === void 0 && (X = S.clone(), k[O] = X, A.addEventListener("dispose", M)), S = X;
+      let U = c[F];
+      U === void 0 && (U = {}, c[F] = U);
+      let X = U[O];
+      X === void 0 && (X = S.clone(), U[O] = X, A.addEventListener("dispose", M)), S = X;
     }
     if (S.visible = A.visible, S.wireframe = A.wireframe, _ === ei ? S.side = A.shadowSide !== null ? A.shadowSide : A.side : S.side = A.shadowSide !== null ? A.shadowSide : u[A.side], S.alphaMap = A.alphaMap, S.alphaTest = A.alphaToCoverage === !0 ? 0.5 : A.alphaTest, S.map = A.map, S.clipShadows = A.clipShadows, S.clippingPlanes = A.clippingPlanes, S.clipIntersection = A.clipIntersection, S.displacementMap = A.displacementMap, S.displacementScale = A.displacementScale, S.displacementBias = A.displacementBias, S.wireframeLinewidth = A.wireframeLinewidth, S.linewidth = A.linewidth, C.isPointLight === !0 && S.isMeshDistanceMaterial === !0) {
       const F = o.properties.get(S);
@@ -24409,23 +24409,23 @@ function uv(o, e, t) {
     if (T.visible === !1) return;
     if (T.layers.test(A.layers) && (T.isMesh || T.isLine || T.isPoints) && (T.castShadow || T.receiveShadow && S === ei) && (!T.frustumCulled || n.intersectsObject(T))) {
       T.modelViewMatrix.multiplyMatrices(C.matrixWorldInverse, T.matrixWorld);
-      const O = e.update(T), k = T.material;
-      if (Array.isArray(k)) {
+      const O = e.update(T), U = T.material;
+      if (Array.isArray(U)) {
         const X = O.groups;
         for (let J = 0, oe = X.length; J < oe; J++) {
-          const K = X[J], pe = k[K.materialIndex];
+          const K = X[J], pe = U[K.materialIndex];
           if (pe && pe.visible) {
             const ce = y(T, pe, _, S);
             T.onBeforeShadow(o, T, A, C, O, ce, K), o.renderBufferDirect(C, null, O, ce, T, K), T.onAfterShadow(o, T, A, C, O, ce, K);
           }
         }
-      } else if (k.visible) {
-        const X = y(T, k, _, S);
+      } else if (U.visible) {
+        const X = y(T, U, _, S);
         T.onBeforeShadow(o, T, A, C, O, X, null), o.renderBufferDirect(C, null, O, X, T, null), T.onAfterShadow(o, T, A, C, O, X, null);
       }
     }
     const F = T.children;
-    for (let O = 0, k = F.length; O < k; O++)
+    for (let O = 0, U = F.length; O < U; O++)
       b(F[O], A, C, _, S);
   }
   function M(T) {
@@ -24436,7 +24436,7 @@ function uv(o, e, t) {
     }
   }
 }
-const dv = {
+const fv = {
   [Ja]: Za,
   [Qa]: tc,
   [$a]: nc,
@@ -24446,7 +24446,7 @@ const dv = {
   [nc]: $a,
   [ec]: Hi
 };
-function fv(o, e) {
+function pv(o, e) {
   function t() {
     let B = !1;
     const me = new ft();
@@ -24488,7 +24488,7 @@ function fv(o, e) {
         we !== ae && !B && (o.depthMask(ae), we = ae);
       },
       setFunc: function(ae) {
-        if (me && (ae = dv[ae]), Ce !== ae) {
+        if (me && (ae = fv[ae]), Ce !== ae) {
           switch (ae) {
             case Ja:
               o.depthFunc(o.NEVER);
@@ -24558,7 +24558,7 @@ function fv(o, e) {
     };
   }
   const s = new t(), r = new n(), a = new i(), l = /* @__PURE__ */ new WeakMap(), c = /* @__PURE__ */ new WeakMap();
-  let h = {}, u = {}, d = /* @__PURE__ */ new WeakMap(), f = [], g = null, v = !1, m = null, p = null, x = null, y = null, b = null, M = null, T = null, A = new fe(0, 0, 0), C = 0, _ = !1, S = null, I = null, F = null, O = null, k = null;
+  let h = {}, u = {}, d = /* @__PURE__ */ new WeakMap(), f = [], g = null, v = !1, m = null, p = null, x = null, y = null, b = null, M = null, T = null, A = new fe(0, 0, 0), C = 0, _ = !1, S = null, I = null, F = null, O = null, U = null;
   const X = o.getParameter(o.MAX_COMBINED_TEXTURE_IMAGE_UNITS);
   let J = !1, oe = 0;
   const K = o.getParameter(o.VERSION);
@@ -24573,7 +24573,7 @@ function fv(o, e) {
     return ae;
   }
   const q = {};
-  q[o.TEXTURE_2D] = Qe(o.TEXTURE_2D, o.TEXTURE_2D, 1), q[o.TEXTURE_CUBE_MAP] = Qe(o.TEXTURE_CUBE_MAP, o.TEXTURE_CUBE_MAP_POSITIVE_X, 6), q[o.TEXTURE_2D_ARRAY] = Qe(o.TEXTURE_2D_ARRAY, o.TEXTURE_2D_ARRAY, 1, 1), q[o.TEXTURE_3D] = Qe(o.TEXTURE_3D, o.TEXTURE_3D, 1, 1), s.setClear(0, 0, 0, 1), r.setClear(1), a.setClear(0), de(o.DEPTH_TEST), r.setFunc(Hi), ie(!1), ne(Ul), de(o.CULL_FACE), le(si);
+  q[o.TEXTURE_2D] = Qe(o.TEXTURE_2D, o.TEXTURE_2D, 1), q[o.TEXTURE_CUBE_MAP] = Qe(o.TEXTURE_CUBE_MAP, o.TEXTURE_CUBE_MAP_POSITIVE_X, 6), q[o.TEXTURE_2D_ARRAY] = Qe(o.TEXTURE_2D_ARRAY, o.TEXTURE_2D_ARRAY, 1, 1), q[o.TEXTURE_3D] = Qe(o.TEXTURE_3D, o.TEXTURE_3D, 1, 1), s.setClear(0, 0, 0, 1), r.setClear(1), a.setClear(0), de(o.DEPTH_TEST), r.setFunc(Hi), ie(!1), ne(kl), de(o.CULL_FACE), le(si);
   function de(B) {
     h[B] !== !0 && (o.enable(B), h[B] = !0);
   }
@@ -24602,33 +24602,33 @@ function fv(o, e) {
   }
   const ut = {
     [Fi]: o.FUNC_ADD,
-    [Kd]: o.FUNC_SUBTRACT,
-    [Jd]: o.FUNC_REVERSE_SUBTRACT
+    [Jd]: o.FUNC_SUBTRACT,
+    [Zd]: o.FUNC_REVERSE_SUBTRACT
   };
-  ut[Zd] = o.MIN, ut[Qd] = o.MAX;
+  ut[Qd] = o.MIN, ut[$d] = o.MAX;
   const N = {
-    [$d]: o.ZERO,
-    [ef]: o.ONE,
-    [tf]: o.SRC_COLOR,
+    [ef]: o.ZERO,
+    [tf]: o.ONE,
+    [nf]: o.SRC_COLOR,
     [qa]: o.SRC_ALPHA,
-    [cf]: o.SRC_ALPHA_SATURATE,
-    [rf]: o.DST_COLOR,
-    [sf]: o.DST_ALPHA,
-    [nf]: o.ONE_MINUS_SRC_COLOR,
+    [lf]: o.SRC_ALPHA_SATURATE,
+    [af]: o.DST_COLOR,
+    [of]: o.DST_ALPHA,
+    [sf]: o.ONE_MINUS_SRC_COLOR,
     [Ka]: o.ONE_MINUS_SRC_ALPHA,
-    [af]: o.ONE_MINUS_DST_COLOR,
-    [of]: o.ONE_MINUS_DST_ALPHA,
-    [lf]: o.CONSTANT_COLOR,
-    [hf]: o.ONE_MINUS_CONSTANT_COLOR,
-    [uf]: o.CONSTANT_ALPHA,
-    [df]: o.ONE_MINUS_CONSTANT_ALPHA
+    [cf]: o.ONE_MINUS_DST_COLOR,
+    [rf]: o.ONE_MINUS_DST_ALPHA,
+    [hf]: o.CONSTANT_COLOR,
+    [uf]: o.ONE_MINUS_CONSTANT_COLOR,
+    [df]: o.CONSTANT_ALPHA,
+    [ff]: o.ONE_MINUS_CONSTANT_ALPHA
   };
   function le(B, me, we, Ce, ge, ae, De, Ye, pt, st) {
     if (B === si) {
       v === !0 && (Ae(o.BLEND), v = !1);
       return;
     }
-    if (v === !1 && (de(o.BLEND), v = !0), B !== qd) {
+    if (v === !1 && (de(o.BLEND), v = !0), B !== Kd) {
       if (B !== m || st !== _) {
         if ((p !== Fi || b !== Fi) && (o.blendEquation(o.FUNC_ADD), p = Fi, b = Fi), st)
           switch (B) {
@@ -24638,7 +24638,7 @@ function fv(o, e) {
             case bi:
               o.blendFunc(o.ONE, o.ONE);
               break;
-            case kl:
+            case Ul:
               o.blendFuncSeparate(o.ZERO, o.ONE_MINUS_SRC_COLOR, o.ZERO, o.ONE);
               break;
             case Ol:
@@ -24656,7 +24656,7 @@ function fv(o, e) {
             case bi:
               o.blendFuncSeparate(o.SRC_ALPHA, o.ONE, o.ONE, o.ONE);
               break;
-            case kl:
+            case Ul:
               console.error("THREE.WebGLState: SubtractiveBlending requires material.premultipliedAlpha = true");
               break;
             case Ol:
@@ -24683,13 +24683,13 @@ function fv(o, e) {
     S !== B && (B ? o.frontFace(o.CW) : o.frontFace(o.CCW), S = B);
   }
   function ne(B) {
-    B !== Xd ? (de(o.CULL_FACE), B !== I && (B === Ul ? o.cullFace(o.BACK) : B === Yd ? o.cullFace(o.FRONT) : o.cullFace(o.FRONT_AND_BACK))) : Ae(o.CULL_FACE), I = B;
+    B !== Yd ? (de(o.CULL_FACE), B !== I && (B === kl ? o.cullFace(o.BACK) : B === qd ? o.cullFace(o.FRONT) : o.cullFace(o.FRONT_AND_BACK))) : Ae(o.CULL_FACE), I = B;
   }
   function be(B) {
     B !== F && (J && o.lineWidth(B), F = B);
   }
   function L(B, me, we) {
-    B ? (de(o.POLYGON_OFFSET_FILL), (O !== me || k !== we) && (o.polygonOffset(me, we), O = me, k = we)) : Ae(o.POLYGON_OFFSET_FILL);
+    B ? (de(o.POLYGON_OFFSET_FILL), (O !== me || U !== we) && (o.polygonOffset(me, we), O = me, U = we)) : Ae(o.POLYGON_OFFSET_FILL);
   }
   function z(B) {
     B ? de(o.SCISSOR_TEST) : Ae(o.SCISSOR_TEST);
@@ -24793,7 +24793,7 @@ function fv(o, e) {
     l.get(me) !== Ce && (o.uniformBlockBinding(me, Ce, B.__bindingPointIndex), l.set(me, Ce));
   }
   function Oe() {
-    o.disable(o.BLEND), o.disable(o.CULL_FACE), o.disable(o.DEPTH_TEST), o.disable(o.POLYGON_OFFSET_FILL), o.disable(o.SCISSOR_TEST), o.disable(o.STENCIL_TEST), o.disable(o.SAMPLE_ALPHA_TO_COVERAGE), o.blendEquation(o.FUNC_ADD), o.blendFunc(o.ONE, o.ZERO), o.blendFuncSeparate(o.ONE, o.ZERO, o.ONE, o.ZERO), o.blendColor(0, 0, 0, 0), o.colorMask(!0, !0, !0, !0), o.clearColor(0, 0, 0, 0), o.depthMask(!0), o.depthFunc(o.LESS), r.setReversed(!1), o.clearDepth(1), o.stencilMask(4294967295), o.stencilFunc(o.ALWAYS, 0, 4294967295), o.stencilOp(o.KEEP, o.KEEP, o.KEEP), o.clearStencil(0), o.cullFace(o.BACK), o.frontFace(o.CCW), o.polygonOffset(0, 0), o.activeTexture(o.TEXTURE0), o.bindFramebuffer(o.FRAMEBUFFER, null), o.bindFramebuffer(o.DRAW_FRAMEBUFFER, null), o.bindFramebuffer(o.READ_FRAMEBUFFER, null), o.useProgram(null), o.lineWidth(1), o.scissor(0, 0, o.canvas.width, o.canvas.height), o.viewport(0, 0, o.canvas.width, o.canvas.height), h = {}, pe = null, ce = {}, u = {}, d = /* @__PURE__ */ new WeakMap(), f = [], g = null, v = !1, m = null, p = null, x = null, y = null, b = null, M = null, T = null, A = new fe(0, 0, 0), C = 0, _ = !1, S = null, I = null, F = null, O = null, k = null, qe.set(0, 0, o.canvas.width, o.canvas.height), tt.set(0, 0, o.canvas.width, o.canvas.height), s.reset(), r.reset(), a.reset();
+    o.disable(o.BLEND), o.disable(o.CULL_FACE), o.disable(o.DEPTH_TEST), o.disable(o.POLYGON_OFFSET_FILL), o.disable(o.SCISSOR_TEST), o.disable(o.STENCIL_TEST), o.disable(o.SAMPLE_ALPHA_TO_COVERAGE), o.blendEquation(o.FUNC_ADD), o.blendFunc(o.ONE, o.ZERO), o.blendFuncSeparate(o.ONE, o.ZERO, o.ONE, o.ZERO), o.blendColor(0, 0, 0, 0), o.colorMask(!0, !0, !0, !0), o.clearColor(0, 0, 0, 0), o.depthMask(!0), o.depthFunc(o.LESS), r.setReversed(!1), o.clearDepth(1), o.stencilMask(4294967295), o.stencilFunc(o.ALWAYS, 0, 4294967295), o.stencilOp(o.KEEP, o.KEEP, o.KEEP), o.clearStencil(0), o.cullFace(o.BACK), o.frontFace(o.CCW), o.polygonOffset(0, 0), o.activeTexture(o.TEXTURE0), o.bindFramebuffer(o.FRAMEBUFFER, null), o.bindFramebuffer(o.DRAW_FRAMEBUFFER, null), o.bindFramebuffer(o.READ_FRAMEBUFFER, null), o.useProgram(null), o.lineWidth(1), o.scissor(0, 0, o.canvas.width, o.canvas.height), o.viewport(0, 0, o.canvas.width, o.canvas.height), h = {}, pe = null, ce = {}, u = {}, d = /* @__PURE__ */ new WeakMap(), f = [], g = null, v = !1, m = null, p = null, x = null, y = null, b = null, M = null, T = null, A = new fe(0, 0, 0), C = 0, _ = !1, S = null, I = null, F = null, O = null, U = null, qe.set(0, 0, o.canvas.width, o.canvas.height), tt.set(0, 0, o.canvas.width, o.canvas.height), s.reset(), r.reset(), a.reset();
   }
   return {
     buffers: {
@@ -24833,7 +24833,7 @@ function fv(o, e) {
     reset: Oe
   };
 }
-function pv(o, e, t, n, i, s, r) {
+function mv(o, e, t, n, i, s, r) {
   const a = e.has("WEBGL_multisampled_render_to_texture") ? e.get("WEBGL_multisampled_render_to_texture") : null, l = typeof navigator > "u" ? !1 : /OculusBrowser/g.test(navigator.userAgent), c = new ee(), h = /* @__PURE__ */ new WeakMap();
   let u;
   const d = /* @__PURE__ */ new WeakMap();
@@ -24948,7 +24948,7 @@ function pv(o, e, t, n, i, s, r) {
     const P = I;
     return P >= i.maxTextures && console.warn("THREE.WebGLTextures: Trying to use " + P + " texture units while this GPU supports only " + i.maxTextures), I += 1, P;
   }
-  function k(P) {
+  function U(P) {
     const E = [];
     return E.push(P.wrapS), E.push(P.wrapT), E.push(P.wrapR || 0), E.push(P.magFilter), E.push(P.minFilter), E.push(P.anisotropy), E.push(P.internalFormat), E.push(P.format), E.push(P.type), E.push(P.generateMipmaps), E.push(P.premultiplyAlpha), E.push(P.flipY), E.push(P.unpackAlignment), E.push(P.colorSpace), E.join();
   }
@@ -24997,20 +24997,20 @@ function pv(o, e, t, n, i, s, r) {
     [Dr]: o.MIRRORED_REPEAT
   }, ce = {
     [Gt]: o.NEAREST,
-    [Fu]: o.NEAREST_MIPMAP_NEAREST,
+    [ku]: o.NEAREST_MIPMAP_NEAREST,
     [lo]: o.NEAREST_MIPMAP_LINEAR,
     [ln]: o.LINEAR,
     [Sr]: o.LINEAR_MIPMAP_NEAREST,
     [ti]: o.LINEAR_MIPMAP_LINEAR
   }, Ee = {
-    [Sf]: o.NEVER,
-    [Pf]: o.ALWAYS,
-    [Tf]: o.LESS,
-    [Wu]: o.LEQUAL,
-    [Ef]: o.EQUAL,
-    [Rf]: o.GEQUAL,
-    [Af]: o.GREATER,
-    [Cf]: o.NOTEQUAL
+    [Tf]: o.NEVER,
+    [If]: o.ALWAYS,
+    [Ef]: o.LESS,
+    [ju]: o.LEQUAL,
+    [Af]: o.EQUAL,
+    [Pf]: o.GEQUAL,
+    [Cf]: o.GREATER,
+    [Rf]: o.NOTEQUAL
   };
   function He(P, E) {
     if (E.type === Fn && e.has("OES_texture_float_linear") === !1 && (E.magFilter === ln || E.magFilter === Sr || E.magFilter === lo || E.magFilter === ti || E.minFilter === ln || E.minFilter === Sr || E.minFilter === lo || E.minFilter === ti) && console.warn("THREE.WebGLRenderer: Unable to use linear filtering with floating point textures. OES_texture_float_linear not supported on this device."), o.texParameteri(P, o.TEXTURE_WRAP_S, pe[E.wrapS]), o.texParameteri(P, o.TEXTURE_WRAP_T, pe[E.wrapT]), (P === o.TEXTURE_3D || P === o.TEXTURE_2D_ARRAY) && o.texParameteri(P, o.TEXTURE_WRAP_R, pe[E.wrapR]), o.texParameteri(P, o.TEXTURE_MAG_FILTER, ce[E.magFilter]), o.texParameteri(P, o.TEXTURE_MIN_FILTER, ce[E.minFilter]), E.compareFunction && (o.texParameteri(P, o.TEXTURE_COMPARE_MODE, o.COMPARE_REF_TO_TEXTURE), o.texParameteri(P, o.TEXTURE_COMPARE_FUNC, Ee[E.compareFunction])), e.has("EXT_texture_filter_anisotropic") === !0) {
@@ -25027,7 +25027,7 @@ function pv(o, e, t, n, i, s, r) {
     const Q = E.source;
     let ue = d.get(Q);
     ue === void 0 && (ue = {}, d.set(Q, ue));
-    const te = k(E);
+    const te = U(E);
     if (te !== P.__cacheKey) {
       ue[te] === void 0 && (ue[te] = {
         texture: o.createTexture(),
@@ -25423,30 +25423,30 @@ function pv(o, e, t, n, i, s, r) {
   }
   this.allocateTextureUnit = O, this.resetTextureUnits = F, this.setTexture2D = X, this.setTexture2DArray = J, this.setTexture3D = oe, this.setTextureCube = K, this.rebindTextures = ut, this.setupRenderTarget = N, this.updateRenderTargetMipmap = le, this.updateMultisampleRenderTarget = ne, this.setupDepthRenderbuffer = Ke, this.setupFrameBufferTexture = Ae, this.useMultisampledRTT = L;
 }
-function mv(o, e) {
+function gv(o, e) {
   function t(n, i = gi) {
     let s;
     const r = it.getTransfer(i);
     if (n === Wn) return o.UNSIGNED_BYTE;
     if (n === nl) return o.UNSIGNED_SHORT_4_4_4_4;
     if (n === il) return o.UNSIGNED_SHORT_5_5_5_1;
-    if (n === Ou) return o.UNSIGNED_INT_5_9_9_9_REV;
-    if (n === Bu) return o.UNSIGNED_INT_10F_11F_11F_REV;
+    if (n === Bu) return o.UNSIGNED_INT_5_9_9_9_REV;
+    if (n === zu) return o.UNSIGNED_INT_10F_11F_11F_REV;
     if (n === Uu) return o.BYTE;
-    if (n === ku) return o.SHORT;
+    if (n === Ou) return o.SHORT;
     if (n === wo) return o.UNSIGNED_SHORT;
     if (n === tl) return o.INT;
     if (n === Gi) return o.UNSIGNED_INT;
     if (n === Fn) return o.FLOAT;
     if (n === Vn) return o.HALF_FLOAT;
-    if (n === zu) return o.ALPHA;
-    if (n === Hu) return o.RGB;
+    if (n === Hu) return o.ALPHA;
+    if (n === Gu) return o.RGB;
     if (n === gn) return o.RGBA;
     if (n === So) return o.DEPTH_COMPONENT;
     if (n === To) return o.DEPTH_STENCIL;
     if (n === sl) return o.RED;
     if (n === ol) return o.RED_INTEGER;
-    if (n === Gu) return o.RG;
+    if (n === Vu) return o.RG;
     if (n === rl) return o.RG_INTEGER;
     if (n === al) return o.RGBA_INTEGER;
     if (n === Tr || n === Er || n === Ar || n === Cr)
@@ -25516,12 +25516,12 @@ function mv(o, e) {
   }
   return { convert: t };
 }
-const gv = `
+const bv = `
 void main() {
 
 	gl_Position = vec4( position, 1.0 );
 
-}`, bv = `
+}`, vv = `
 uniform sampler2DArray depthColor;
 uniform float depthWidth;
 uniform float depthHeight;
@@ -25541,7 +25541,7 @@ void main() {
 	}
 
 }`;
-class vv {
+class xv {
   /**
    * Constructs a new depth sensing module.
    */
@@ -25556,7 +25556,7 @@ class vv {
    */
   init(e, t) {
     if (this.texture === null) {
-      const n = new sd(e.texture);
+      const n = new od(e.texture);
       (e.depthNear !== t.depthNear || e.depthFar !== t.depthFar) && (this.depthNear = e.depthNear, this.depthFar = e.depthFar), this.texture = n;
     }
   }
@@ -25569,15 +25569,15 @@ class vv {
   getMesh(e) {
     if (this.texture !== null && this.mesh === null) {
       const t = e.cameras[0].viewport, n = new It({
-        vertexShader: gv,
-        fragmentShader: bv,
+        vertexShader: bv,
+        fragmentShader: vv,
         uniforms: {
           depthColor: { value: this.texture },
           depthWidth: { value: t.z },
           depthHeight: { value: t.w }
         }
       });
-      this.mesh = new U(new Qt(20, 20), n);
+      this.mesh = new k(new Qt(20, 20), n);
     }
     return this.mesh;
   }
@@ -25596,7 +25596,7 @@ class vv {
     return this.texture;
   }
 }
-class xv extends wi {
+class yv extends wi {
   /**
    * Constructs a new WebGL renderer.
    *
@@ -25607,7 +25607,7 @@ class xv extends wi {
     super();
     const n = this;
     let i = null, s = 1, r = null, a = "local-floor", l = 1, c = null, h = null, u = null, d = null, f = null, g = null;
-    const v = typeof XRWebGLBinding < "u", m = new vv(), p = {}, x = t.getContextAttributes();
+    const v = typeof XRWebGLBinding < "u", m = new xv(), p = {}, x = t.getContextAttributes();
     let y = null, b = null;
     const M = [], T = [], A = new ee();
     let C = null;
@@ -25615,8 +25615,8 @@ class xv extends wi {
     _.viewport = new ft();
     const S = new en();
     S.viewport = new ft();
-    const I = [_, S], F = new E0();
-    let O = null, k = null;
+    const I = [_, S], F = new A0();
+    let O = null, U = null;
     this.cameraAutoUpdate = !0, this.enabled = !1, this.isPresenting = !1, this.getController = function(q) {
       let de = M[q];
       return de === void 0 && (de = new xa(), M[q] = de), de.getTargetRaySpace();
@@ -25640,7 +25640,7 @@ class xv extends wi {
         const de = T[q];
         de !== null && (T[q] = null, M[q].disconnect(de));
       }
-      O = null, k = null, m.reset();
+      O = null, U = null, m.reset();
       for (const q in p)
         delete p[q];
       e.setRenderTarget(y), f = null, d = null, u = null, i = null, b = null, Qe.stop(), n.isPresenting = !1, e.setPixelRatio(C), e.setSize(A.width, A.height, !1), n.dispatchEvent({ type: "sessionend" });
@@ -25677,7 +25677,7 @@ class xv extends wi {
             {
               format: gn,
               type: Wn,
-              depthTexture: new id(d.textureWidth, d.textureHeight, Fe, void 0, void 0, void 0, void 0, void 0, void 0, Ae),
+              depthTexture: new sd(d.textureWidth, d.textureHeight, Fe, void 0, void 0, void 0, void 0, void 0, void 0, Ae),
               stencilBuffer: x.stencil,
               colorSpace: e.outputColorSpace,
               samples: x.antialias ? 4 : 0,
@@ -25754,10 +25754,10 @@ class xv extends wi {
     this.updateCamera = function(q) {
       if (i === null) return;
       let de = q.near, Ae = q.far;
-      m.texture !== null && (m.depthNear > 0 && (de = m.depthNear), m.depthFar > 0 && (Ae = m.depthFar)), F.near = S.near = _.near = de, F.far = S.far = _.far = Ae, (O !== F.near || k !== F.far) && (i.updateRenderState({
+      m.texture !== null && (m.depthNear > 0 && (de = m.depthNear), m.depthFar > 0 && (Ae = m.depthFar)), F.near = S.near = _.near = de, F.far = S.far = _.far = Ae, (O !== F.near || U !== F.far) && (i.updateRenderState({
         depthNear: F.near,
         depthFar: F.far
-      }), O = F.near, k = F.far), F.layers.mask = q.layers.mask | 6, _.layers.mask = F.layers.mask & 3, S.layers.mask = F.layers.mask & 5;
+      }), O = F.near, U = F.far), F.layers.mask = q.layers.mask | 6, _.layers.mask = F.layers.mask & 3, S.layers.mask = F.layers.mask & 5;
       const Fe = q.parent, Te = F.cameras;
       Ee(F, Fe);
       for (let Ke = 0; Ke < Te.length; Ke++)
@@ -25816,7 +25816,7 @@ class xv extends wi {
             const le = Ae[N].camera;
             if (le) {
               let se = p[le];
-              se || (se = new sd(), p[le] = se);
+              se || (se = new od(), p[le] = se);
               const ie = u.getCameraImage(le);
               se.sourceTexture = ie;
             }
@@ -25829,20 +25829,20 @@ class xv extends wi {
       }
       qe && qe(q, de), de.detectedPlanes && n.dispatchEvent({ type: "planesdetected", data: de }), g = null;
     }
-    const Qe = new xd();
+    const Qe = new yd();
     Qe.setAnimationLoop(tt), this.setAnimationLoop = function(q) {
       qe = q;
     }, this.dispose = function() {
     };
   }
 }
-const Pi = /* @__PURE__ */ new Vt(), yv = /* @__PURE__ */ new Xe();
-function Mv(o, e) {
+const Pi = /* @__PURE__ */ new Vt(), Mv = /* @__PURE__ */ new Xe();
+function wv(o, e) {
   function t(m, p) {
     m.matrixAutoUpdate === !0 && m.updateMatrix(), p.value.copy(m.matrix);
   }
   function n(m, p) {
-    p.color.getRGB(m.fogColor.value, Ju(o)), p.isFog ? (m.fogNear.value = p.near, m.fogFar.value = p.far) : p.isFogExp2 && (m.fogDensity.value = p.density);
+    p.color.getRGB(m.fogColor.value, Zu(o)), p.isFog ? (m.fogNear.value = p.near, m.fogFar.value = p.far) : p.isFogExp2 && (m.fogDensity.value = p.density);
   }
   function i(m, p, x, y, b) {
     p.isMeshBasicMaterial || p.isMeshLambertMaterial ? s(m, p) : p.isMeshToonMaterial ? (s(m, p), u(m, p)) : p.isMeshPhongMaterial ? (s(m, p), h(m, p)) : p.isMeshStandardMaterial ? (s(m, p), d(m, p), p.isMeshPhysicalMaterial && f(m, p, b)) : p.isMeshMatcapMaterial ? (s(m, p), g(m, p)) : p.isMeshDepthMaterial ? s(m, p) : p.isMeshDistanceMaterial ? (s(m, p), v(m, p)) : p.isMeshNormalMaterial ? s(m, p) : p.isLineBasicMaterial ? (r(m, p), p.isLineDashedMaterial && a(m, p)) : p.isPointsMaterial ? l(m, p, x, y) : p.isSpriteMaterial ? c(m, p) : p.isShadowMaterial ? (m.color.value.copy(p.color), m.opacity.value = p.opacity) : p.isShaderMaterial && (p.uniformsNeedUpdate = !1);
@@ -25850,7 +25850,7 @@ function Mv(o, e) {
   function s(m, p) {
     m.opacity.value = p.opacity, p.color && m.diffuse.value.copy(p.color), p.emissive && m.emissive.value.copy(p.emissive).multiplyScalar(p.emissiveIntensity), p.map && (m.map.value = p.map, t(p.map, m.mapTransform)), p.alphaMap && (m.alphaMap.value = p.alphaMap, t(p.alphaMap, m.alphaMapTransform)), p.bumpMap && (m.bumpMap.value = p.bumpMap, t(p.bumpMap, m.bumpMapTransform), m.bumpScale.value = p.bumpScale, p.side === Yt && (m.bumpScale.value *= -1)), p.normalMap && (m.normalMap.value = p.normalMap, t(p.normalMap, m.normalMapTransform), m.normalScale.value.copy(p.normalScale), p.side === Yt && m.normalScale.value.negate()), p.displacementMap && (m.displacementMap.value = p.displacementMap, t(p.displacementMap, m.displacementMapTransform), m.displacementScale.value = p.displacementScale, m.displacementBias.value = p.displacementBias), p.emissiveMap && (m.emissiveMap.value = p.emissiveMap, t(p.emissiveMap, m.emissiveMapTransform)), p.specularMap && (m.specularMap.value = p.specularMap, t(p.specularMap, m.specularMapTransform)), p.alphaTest > 0 && (m.alphaTest.value = p.alphaTest);
     const x = e.get(p), y = x.envMap, b = x.envMapRotation;
-    y && (m.envMap.value = y, Pi.copy(b), Pi.x *= -1, Pi.y *= -1, Pi.z *= -1, y.isCubeTexture && y.isRenderTargetTexture === !1 && (Pi.y *= -1, Pi.z *= -1), m.envMapRotation.value.setFromMatrix4(yv.makeRotationFromEuler(Pi)), m.flipEnvMap.value = y.isCubeTexture && y.isRenderTargetTexture === !1 ? -1 : 1, m.reflectivity.value = p.reflectivity, m.ior.value = p.ior, m.refractionRatio.value = p.refractionRatio), p.lightMap && (m.lightMap.value = p.lightMap, m.lightMapIntensity.value = p.lightMapIntensity, t(p.lightMap, m.lightMapTransform)), p.aoMap && (m.aoMap.value = p.aoMap, m.aoMapIntensity.value = p.aoMapIntensity, t(p.aoMap, m.aoMapTransform));
+    y && (m.envMap.value = y, Pi.copy(b), Pi.x *= -1, Pi.y *= -1, Pi.z *= -1, y.isCubeTexture && y.isRenderTargetTexture === !1 && (Pi.y *= -1, Pi.z *= -1), m.envMapRotation.value.setFromMatrix4(Mv.makeRotationFromEuler(Pi)), m.flipEnvMap.value = y.isCubeTexture && y.isRenderTargetTexture === !1 ? -1 : 1, m.reflectivity.value = p.reflectivity, m.ior.value = p.ior, m.refractionRatio.value = p.refractionRatio), p.lightMap && (m.lightMap.value = p.lightMap, m.lightMapIntensity.value = p.lightMapIntensity, t(p.lightMap, m.lightMapTransform)), p.aoMap && (m.aoMap.value = p.aoMap, m.aoMapIntensity.value = p.aoMapIntensity, t(p.aoMap, m.aoMapTransform));
   }
   function r(m, p) {
     m.diffuse.value.copy(p.color), m.opacity.value = p.opacity, p.map && (m.map.value = p.map, t(p.map, m.mapTransform));
@@ -25888,7 +25888,7 @@ function Mv(o, e) {
     refreshMaterialUniforms: i
   };
 }
-function wv(o, e, t, n) {
+function _v(o, e, t, n) {
   let i = {}, s = {}, r = [];
   const a = o.getParameter(o.MAX_UNIFORM_BUFFER_BINDINGS);
   function l(x, y) {
@@ -25924,10 +25924,10 @@ function wv(o, e, t, n) {
         const I = C[_];
         if (f(I, T, _, M) === !0) {
           const F = I.__offset, O = Array.isArray(I.value) ? I.value : [I.value];
-          let k = 0;
+          let U = 0;
           for (let X = 0; X < O.length; X++) {
             const J = O[X], oe = v(J);
-            typeof J == "number" || typeof J == "boolean" ? (I.__data[0] = J, o.bufferSubData(o.UNIFORM_BUFFER, F + k, I.__data)) : J.isMatrix3 ? (I.__data[0] = J.elements[0], I.__data[1] = J.elements[1], I.__data[2] = J.elements[2], I.__data[3] = 0, I.__data[4] = J.elements[3], I.__data[5] = J.elements[4], I.__data[6] = J.elements[5], I.__data[7] = 0, I.__data[8] = J.elements[6], I.__data[9] = J.elements[7], I.__data[10] = J.elements[8], I.__data[11] = 0) : (J.toArray(I.__data, k), k += oe.storage / Float32Array.BYTES_PER_ELEMENT);
+            typeof J == "number" || typeof J == "boolean" ? (I.__data[0] = J, o.bufferSubData(o.UNIFORM_BUFFER, F + U, I.__data)) : J.isMatrix3 ? (I.__data[0] = J.elements[0], I.__data[1] = J.elements[1], I.__data[2] = J.elements[2], I.__data[3] = 0, I.__data[4] = J.elements[3], I.__data[5] = J.elements[4], I.__data[6] = J.elements[5], I.__data[7] = 0, I.__data[8] = J.elements[6], I.__data[9] = J.elements[7], I.__data[10] = J.elements[8], I.__data[11] = 0) : (J.toArray(I.__data, U), U += oe.storage / Float32Array.BYTES_PER_ELEMENT);
           }
           o.bufferSubData(o.UNIFORM_BUFFER, F, I.__data);
         }
@@ -25957,8 +25957,8 @@ function wv(o, e, t, n) {
       const _ = Array.isArray(y[A]) ? y[A] : [y[A]];
       for (let S = 0, I = _.length; S < I; S++) {
         const F = _[S], O = Array.isArray(F.value) ? F.value : [F.value];
-        for (let k = 0, X = O.length; k < X; k++) {
-          const J = O[k], oe = v(J), K = b % M, pe = K % oe.boundary, ce = K + pe;
+        for (let U = 0, X = O.length; U < X; U++) {
+          const J = O[U], oe = v(J), K = b % M, pe = K % oe.boundary, ce = K + pe;
           b += pe, ce !== 0 && M - ce < oe.storage && (b += M - ce), F.__data = new Float32Array(oe.storage / Float32Array.BYTES_PER_ELEMENT), F.__offset = b, b += oe.storage;
         }
       }
@@ -25992,7 +25992,7 @@ function wv(o, e, t, n) {
     dispose: p
   };
 }
-class _v {
+class Sv {
   /**
    * Constructs a new WebGL renderer.
    *
@@ -26000,7 +26000,7 @@ class _v {
    */
   constructor(e = {}) {
     const {
-      canvas: t = Yf(),
+      canvas: t = qf(),
       context: n = null,
       depth: i = !0,
       stencil: s = !1,
@@ -26041,7 +26041,7 @@ class _v {
     let T = 0, A = 0, C = null, _ = -1, S = null;
     const I = new ft(), F = new ft();
     let O = null;
-    const k = new fe(0);
+    const U = new fe(0);
     let X = 0, J = t.width, oe = t.height, K = 1, pe = null, ce = null;
     const Ee = new ft(0, 0, J, oe), He = new ft(0, 0, J, oe);
     let qe = !1;
@@ -26077,10 +26077,10 @@ class _v {
     }
     let se, ie, ne, be, L, z, j, he, P, E, H, Q, ue, te, Ne, Me, Ie, Le, D, Y, re, ve, ye, Oe;
     function B() {
-      se = new Db(N), se.init(), ve = new mv(N, se), ie = new Eb(N, se, e, ve), ne = new fv(N, se), ie.reversedDepthBuffer && d && ne.buffers.depth.setReversed(!0), be = new Ub(N), L = new ev(), z = new pv(N, se, ne, L, ie, ve, be), j = new Cb(b), he = new Lb(b), P = new G0(N), ye = new Sb(N, P), E = new Nb(N, P, be, ye), H = new Ob(N, E, P, be), D = new kb(N, ie, z), Me = new Ab(L), Q = new $1(b, j, he, se, ie, ye, Me), ue = new Mv(b, L), te = new nv(), Ne = new cv(se), Le = new _b(b, j, he, ne, H, f, l), Ie = new uv(b, H, ie), Oe = new wv(N, be, ie, ne), Y = new Tb(N, se, be), re = new Fb(N, se, be), be.programs = Q.programs, b.capabilities = ie, b.extensions = se, b.properties = L, b.renderLists = te, b.shadowMap = Ie, b.state = ne, b.info = be;
+      se = new Nb(N), se.init(), ve = new gv(N, se), ie = new Ab(N, se, e, ve), ne = new pv(N, se), ie.reversedDepthBuffer && d && ne.buffers.depth.setReversed(!0), be = new Ub(N), L = new tv(), z = new mv(N, se, ne, L, ie, ve, be), j = new Rb(b), he = new Db(b), P = new V0(N), ye = new Tb(N, P), E = new Fb(N, P, be, ye), H = new Bb(N, E, P, be), D = new Ob(N, ie, z), Me = new Cb(L), Q = new ev(b, j, he, se, ie, ye, Me), ue = new wv(b, L), te = new iv(), Ne = new lv(se), Le = new Sb(b, j, he, ne, H, f, l), Ie = new dv(b, H, ie), Oe = new _v(N, be, ie, ne), Y = new Eb(N, se, be), re = new kb(N, se, be), be.programs = Q.programs, b.capabilities = ie, b.extensions = se, b.properties = L, b.renderLists = te, b.shadowMap = Ie, b.state = ne, b.info = be;
     }
     B();
-    const me = new xv(b, N);
+    const me = new yv(b, N);
     this.xr = me, this.getContext = function() {
       return N;
     }, this.getContextAttributes = function() {
@@ -26142,7 +26142,7 @@ class _v {
           W = xe === al || xe === rl || xe === ol;
         }
         if (W) {
-          const xe = C.texture.type, Se = xe === Wn || xe === Gi || xe === wo || xe === _o || xe === nl || xe === il, Ue = Le.getClearColor(), Pe = Le.getClearAlpha(), Ge = Ue.r, je = Ue.g, Be = Ue.b;
+          const xe = C.texture.type, Se = xe === Wn || xe === Gi || xe === wo || xe === _o || xe === nl || xe === il, ke = Le.getClearColor(), Pe = Le.getClearAlpha(), Ge = ke.r, je = ke.g, Be = ke.b;
           Se ? (g[0] = Ge, g[1] = je, g[2] = Be, g[3] = Pe, N.clearBufferuiv(N.COLOR, 0, g)) : (v[0] = Ge, v[1] = je, v[2] = Be, v[3] = Pe, N.clearBufferiv(N.COLOR, 0, v));
         } else
           $ |= N.COLOR_BUFFER_BIT;
@@ -26183,7 +26183,7 @@ class _v {
     }
     this.renderBufferDirect = function(R, G, Z, $, W, xe) {
       G === null && (G = Te);
-      const Se = W.isMesh && W.matrixWorld.determinant() < 0, Ue = zd(R, G, Z, $, W);
+      const Se = W.isMesh && W.matrixWorld.determinant() < 0, ke = Hd(R, G, Z, $, W);
       ne.setMaterial($, Se);
       let Pe = Z.index, Ge = 1;
       if ($.wireframe === !0) {
@@ -26195,7 +26195,7 @@ class _v {
       xe !== null && (nt = Math.max(nt, xe.start * Ge), yt = Math.min(yt, (xe.start + xe.count) * Ge)), Pe !== null ? (nt = Math.max(nt, 0), yt = Math.min(yt, Pe.count)) : Be != null && (nt = Math.max(nt, 0), yt = Math.min(yt, Be.count));
       const Rt = yt - nt;
       if (Rt < 0 || Rt === 1 / 0) return;
-      ye.setup(W, $, Ue, Z, Pe);
+      ye.setup(W, $, ke, Z, Pe);
       let Tt, _t = Y;
       if (Pe !== null && (Tt = P.get(Pe), _t = re, _t.setIndex(Tt)), W.isMesh)
         $.wireframe === !0 ? (ne.setLineWidth($.wireframeLinewidth * ut()), _t.setMode(N.LINES)) : _t.setMode(N.TRIANGLES);
@@ -26238,8 +26238,8 @@ class _v {
         if (xe)
           if (Array.isArray(xe))
             for (let Se = 0; Se < xe.length; Se++) {
-              const Ue = xe[Se];
-              pt(Ue, Z, W), $.add(Ue);
+              const ke = xe[Se];
+              pt(ke, Z, W), $.add(ke);
             }
           else
             pt(xe, Z, W), $.add(xe);
@@ -26269,7 +26269,7 @@ class _v {
     function _i() {
       vn.start();
     }
-    const vn = new xd();
+    const vn = new yd();
     vn.setAnimationLoop(sn), typeof self < "u" && vn.setContext(self), this.setAnimationLoop = function(R) {
       st = R, me.setAnimationLoop(R), R === null ? vn.stop() : vn.start();
     }, me.addEventListener("sessionstart", qt), me.addEventListener("sessionend", _i), this.render = function(R, G) {
@@ -26289,12 +26289,12 @@ class _v {
       if (p.setupLights(), G.isArrayCamera) {
         const xe = G.cameras;
         if (W.length > 0)
-          for (let Se = 0, Ue = xe.length; Se < Ue; Se++) {
+          for (let Se = 0, ke = xe.length; Se < ke; Se++) {
             const Pe = xe[Se];
             Ys($, W, R, Pe);
           }
         Ke && Le.render(R);
-        for (let Se = 0, Ue = xe.length; Se < Ue; Se++) {
+        for (let Se = 0, ke = xe.length; Se < ke; Se++) {
           const Pe = xe[Se];
           Xs(m, R, Pe, Pe.viewport);
         }
@@ -26314,22 +26314,22 @@ class _v {
         else if (R.isSprite) {
           if (!R.frustumCulled || tt.intersectsSprite(R)) {
             $ && Fe.setFromMatrixPosition(R.matrixWorld).applyMatrix4(de);
-            const Se = H.update(R), Ue = R.material;
-            Ue.visible && m.push(R, Se, Ue, Z, Fe.z, null);
+            const Se = H.update(R), ke = R.material;
+            ke.visible && m.push(R, Se, ke, Z, Fe.z, null);
           }
         } else if ((R.isMesh || R.isLine || R.isPoints) && (!R.frustumCulled || tt.intersectsObject(R))) {
-          const Se = H.update(R), Ue = R.material;
-          if ($ && (R.boundingSphere !== void 0 ? (R.boundingSphere === null && R.computeBoundingSphere(), Fe.copy(R.boundingSphere.center)) : (Se.boundingSphere === null && Se.computeBoundingSphere(), Fe.copy(Se.boundingSphere.center)), Fe.applyMatrix4(R.matrixWorld).applyMatrix4(de)), Array.isArray(Ue)) {
+          const Se = H.update(R), ke = R.material;
+          if ($ && (R.boundingSphere !== void 0 ? (R.boundingSphere === null && R.computeBoundingSphere(), Fe.copy(R.boundingSphere.center)) : (Se.boundingSphere === null && Se.computeBoundingSphere(), Fe.copy(Se.boundingSphere.center)), Fe.applyMatrix4(R.matrixWorld).applyMatrix4(de)), Array.isArray(ke)) {
             const Pe = Se.groups;
             for (let Ge = 0, je = Pe.length; Ge < je; Ge++) {
-              const Be = Pe[Ge], nt = Ue[Be.materialIndex];
+              const Be = Pe[Ge], nt = ke[Be.materialIndex];
               nt && nt.visible && m.push(R, Se, nt, Z, Fe.z, Be);
             }
-          } else Ue.visible && m.push(R, Se, Ue, Z, Fe.z, null);
+          } else ke.visible && m.push(R, Se, ke, Z, Fe.z, null);
         }
       }
       const xe = R.children;
-      for (let Se = 0, Ue = xe.length; Se < Ue; Se++)
+      for (let Se = 0, ke = xe.length; Se < ke; Se++)
         ai(xe[Se], G, Z, $);
     }
     function Xs(R, G, Z, $) {
@@ -26351,8 +26351,8 @@ class _v {
       }));
       const xe = p.state.transmissionRenderTarget[$.id], Se = $.viewport || I;
       xe.setSize(Se.z * b.transmissionResolutionScale, Se.w * b.transmissionResolutionScale);
-      const Ue = b.getRenderTarget(), Pe = b.getActiveCubeFace(), Ge = b.getActiveMipmapLevel();
-      b.setRenderTarget(xe), b.getClearColor(k), X = b.getClearAlpha(), X < 1 && b.setClearColor(16777215, 0.5), b.clear(), Ke && Le.render(Z);
+      const ke = b.getRenderTarget(), Pe = b.getActiveCubeFace(), Ge = b.getActiveMipmapLevel();
+      b.setRenderTarget(xe), b.getClearColor(U), X = b.getClearAlpha(), X < 1 && b.setClearColor(16777215, 0.5), b.clear(), Ke && Le.render(Z);
       const je = b.toneMapping;
       b.toneMapping = Mi;
       const Be = $.viewport;
@@ -26367,14 +26367,14 @@ class _v {
         }
         nt === !0 && (z.updateMultisampleRenderTarget(xe), z.updateRenderTargetMipmap(xe));
       }
-      b.setRenderTarget(Ue, Pe, Ge), b.setClearColor(k, X), Be !== void 0 && ($.viewport = Be), b.toneMapping = je;
+      b.setRenderTarget(ke, Pe, Ge), b.setClearColor(U, X), Be !== void 0 && ($.viewport = Be), b.toneMapping = je;
     }
     function Xi(R, G, Z) {
       const $ = G.isScene === !0 ? G.overrideMaterial : null;
       for (let W = 0, xe = R.length; W < xe; W++) {
-        const Se = R[W], Ue = Se.object, Pe = Se.geometry, Ge = Se.group;
+        const Se = R[W], ke = Se.object, Pe = Se.geometry, Ge = Se.group;
         let je = Se.material;
-        je.allowOverride === !0 && $ !== null && (je = $), Ue.layers.test(Z.layers) && Yi(Ue, G, Z, Pe, je, Ge);
+        je.allowOverride === !0 && $ !== null && (je = $), ke.layers.test(Z.layers) && Yi(ke, G, Z, Pe, je, Ge);
       }
     }
     function Yi(R, G, Z, $, W, xe) {
@@ -26382,17 +26382,17 @@ class _v {
     }
     function zo(R, G, Z) {
       G.isScene !== !0 && (G = Te);
-      const $ = L.get(R), W = p.state.lights, xe = p.state.shadowsArray, Se = W.state.version, Ue = Q.getParameters(R, W.state, xe, G, Z), Pe = Q.getProgramCacheKey(Ue);
+      const $ = L.get(R), W = p.state.lights, xe = p.state.shadowsArray, Se = W.state.version, ke = Q.getParameters(R, W.state, xe, G, Z), Pe = Q.getProgramCacheKey(ke);
       let Ge = $.programs;
       $.environment = R.isMeshStandardMaterial ? G.environment : null, $.fog = G.fog, $.envMap = (R.isMeshStandardMaterial ? he : j).get(R.envMap || $.environment), $.envMapRotation = $.environment !== null && R.envMap === null ? G.environmentRotation : R.envMapRotation, Ge === void 0 && (R.addEventListener("dispose", ae), Ge = /* @__PURE__ */ new Map(), $.programs = Ge);
       let je = Ge.get(Pe);
       if (je !== void 0) {
         if ($.currentProgram === je && $.lightsStateVersion === Se)
-          return Fl(R, Ue), je;
+          return Fl(R, ke), je;
       } else
-        Ue.uniforms = Q.getUniforms(R), R.onBeforeCompile(Ue, b), je = Q.acquireProgram(Ue, Pe), Ge.set(Pe, je), $.uniforms = Ue.uniforms;
+        ke.uniforms = Q.getUniforms(R), R.onBeforeCompile(ke, b), je = Q.acquireProgram(ke, Pe), Ge.set(Pe, je), $.uniforms = ke.uniforms;
       const Be = $.uniforms;
-      return (!R.isShaderMaterial && !R.isRawShaderMaterial || R.clipping === !0) && (Be.clippingPlanes = Me.uniform), Fl(R, Ue), $.needsLights = Gd(R), $.lightsStateVersion = Se, $.needsLights && (Be.ambientLightColor.value = W.state.ambient, Be.lightProbe.value = W.state.probe, Be.directionalLights.value = W.state.directional, Be.directionalLightShadows.value = W.state.directionalShadow, Be.spotLights.value = W.state.spot, Be.spotLightShadows.value = W.state.spotShadow, Be.rectAreaLights.value = W.state.rectArea, Be.ltc_1.value = W.state.rectAreaLTC1, Be.ltc_2.value = W.state.rectAreaLTC2, Be.pointLights.value = W.state.point, Be.pointLightShadows.value = W.state.pointShadow, Be.hemisphereLights.value = W.state.hemi, Be.directionalShadowMap.value = W.state.directionalShadowMap, Be.directionalShadowMatrix.value = W.state.directionalShadowMatrix, Be.spotShadowMap.value = W.state.spotShadowMap, Be.spotLightMatrix.value = W.state.spotLightMatrix, Be.spotLightMap.value = W.state.spotLightMap, Be.pointShadowMap.value = W.state.pointShadowMap, Be.pointShadowMatrix.value = W.state.pointShadowMatrix), $.currentProgram = je, $.uniformsList = null, je;
+      return (!R.isShaderMaterial && !R.isRawShaderMaterial || R.clipping === !0) && (Be.clippingPlanes = Me.uniform), Fl(R, ke), $.needsLights = Vd(R), $.lightsStateVersion = Se, $.needsLights && (Be.ambientLightColor.value = W.state.ambient, Be.lightProbe.value = W.state.probe, Be.directionalLights.value = W.state.directional, Be.directionalLightShadows.value = W.state.directionalShadow, Be.spotLights.value = W.state.spot, Be.spotLightShadows.value = W.state.spotShadow, Be.rectAreaLights.value = W.state.rectArea, Be.ltc_1.value = W.state.rectAreaLTC1, Be.ltc_2.value = W.state.rectAreaLTC2, Be.pointLights.value = W.state.point, Be.pointLightShadows.value = W.state.pointShadow, Be.hemisphereLights.value = W.state.hemi, Be.directionalShadowMap.value = W.state.directionalShadowMap, Be.directionalShadowMatrix.value = W.state.directionalShadowMatrix, Be.spotShadowMap.value = W.state.spotShadowMap, Be.spotLightMatrix.value = W.state.spotLightMatrix, Be.spotLightMap.value = W.state.spotLightMap, Be.pointShadowMap.value = W.state.pointShadowMap, Be.pointShadowMatrix.value = W.state.pointShadowMatrix), $.currentProgram = je, $.uniformsList = null, je;
     }
     function Nl(R) {
       if (R.uniformsList === null) {
@@ -26405,9 +26405,9 @@ class _v {
       const Z = L.get(R);
       Z.outputColorSpace = G.outputColorSpace, Z.batching = G.batching, Z.batchingColor = G.batchingColor, Z.instancing = G.instancing, Z.instancingColor = G.instancingColor, Z.instancingMorph = G.instancingMorph, Z.skinning = G.skinning, Z.morphTargets = G.morphTargets, Z.morphNormals = G.morphNormals, Z.morphColors = G.morphColors, Z.morphTargetsCount = G.morphTargetsCount, Z.numClippingPlanes = G.numClippingPlanes, Z.numIntersection = G.numClipIntersection, Z.vertexAlphas = G.vertexAlphas, Z.vertexTangents = G.vertexTangents, Z.toneMapping = G.toneMapping;
     }
-    function zd(R, G, Z, $, W) {
+    function Hd(R, G, Z, $, W) {
       G.isScene !== !0 && (G = Te), z.resetTextureUnits();
-      const xe = G.fog, Se = $.isMeshStandardMaterial ? G.environment : null, Ue = C === null ? b.outputColorSpace : C.isXRRenderTarget === !0 ? C.texture.colorSpace : nn, Pe = ($.isMeshStandardMaterial ? he : j).get($.envMap || Se), Ge = $.vertexColors === !0 && !!Z.attributes.color && Z.attributes.color.itemSize === 4, je = !!Z.attributes.tangent && (!!$.normalMap || $.anisotropy > 0), Be = !!Z.morphAttributes.position, nt = !!Z.morphAttributes.normal, yt = !!Z.morphAttributes.color;
+      const xe = G.fog, Se = $.isMeshStandardMaterial ? G.environment : null, ke = C === null ? b.outputColorSpace : C.isXRRenderTarget === !0 ? C.texture.colorSpace : nn, Pe = ($.isMeshStandardMaterial ? he : j).get($.envMap || Se), Ge = $.vertexColors === !0 && !!Z.attributes.color && Z.attributes.color.itemSize === 4, je = !!Z.attributes.tangent && (!!$.normalMap || $.anisotropy > 0), Be = !!Z.morphAttributes.position, nt = !!Z.morphAttributes.normal, yt = !!Z.morphAttributes.color;
       let Rt = Mi;
       $.toneMapped && (C === null || C.isXRRenderTarget === !0) && (Rt = b.toneMapping);
       const Tt = Z.morphAttributes.position || Z.morphAttributes.normal || Z.morphAttributes.color, _t = Tt !== void 0 ? Tt.length : 0, ze = L.get($), Et = p.state.lights;
@@ -26416,7 +26416,7 @@ class _v {
         Me.setState($, R, Kt);
       }
       let ct = !1;
-      $.version === ze.__version ? (ze.needsLights && ze.lightsStateVersion !== Et.state.version || ze.outputColorSpace !== Ue || W.isBatchedMesh && ze.batching === !1 || !W.isBatchedMesh && ze.batching === !0 || W.isBatchedMesh && ze.batchingColor === !0 && W.colorTexture === null || W.isBatchedMesh && ze.batchingColor === !1 && W.colorTexture !== null || W.isInstancedMesh && ze.instancing === !1 || !W.isInstancedMesh && ze.instancing === !0 || W.isSkinnedMesh && ze.skinning === !1 || !W.isSkinnedMesh && ze.skinning === !0 || W.isInstancedMesh && ze.instancingColor === !0 && W.instanceColor === null || W.isInstancedMesh && ze.instancingColor === !1 && W.instanceColor !== null || W.isInstancedMesh && ze.instancingMorph === !0 && W.morphTexture === null || W.isInstancedMesh && ze.instancingMorph === !1 && W.morphTexture !== null || ze.envMap !== Pe || $.fog === !0 && ze.fog !== xe || ze.numClippingPlanes !== void 0 && (ze.numClippingPlanes !== Me.numPlanes || ze.numIntersection !== Me.numIntersection) || ze.vertexAlphas !== Ge || ze.vertexTangents !== je || ze.morphTargets !== Be || ze.morphNormals !== nt || ze.morphColors !== yt || ze.toneMapping !== Rt || ze.morphTargetsCount !== _t) && (ct = !0) : (ct = !0, ze.__version = $.version);
+      $.version === ze.__version ? (ze.needsLights && ze.lightsStateVersion !== Et.state.version || ze.outputColorSpace !== ke || W.isBatchedMesh && ze.batching === !1 || !W.isBatchedMesh && ze.batching === !0 || W.isBatchedMesh && ze.batchingColor === !0 && W.colorTexture === null || W.isBatchedMesh && ze.batchingColor === !1 && W.colorTexture !== null || W.isInstancedMesh && ze.instancing === !1 || !W.isInstancedMesh && ze.instancing === !0 || W.isSkinnedMesh && ze.skinning === !1 || !W.isSkinnedMesh && ze.skinning === !0 || W.isInstancedMesh && ze.instancingColor === !0 && W.instanceColor === null || W.isInstancedMesh && ze.instancingColor === !1 && W.instanceColor !== null || W.isInstancedMesh && ze.instancingMorph === !0 && W.morphTexture === null || W.isInstancedMesh && ze.instancingMorph === !1 && W.morphTexture !== null || ze.envMap !== Pe || $.fog === !0 && ze.fog !== xe || ze.numClippingPlanes !== void 0 && (ze.numClippingPlanes !== Me.numPlanes || ze.numIntersection !== Me.numIntersection) || ze.vertexAlphas !== Ge || ze.vertexTangents !== je || ze.morphTargets !== Be || ze.morphNormals !== nt || ze.morphColors !== yt || ze.toneMapping !== Rt || ze.morphTargetsCount !== _t) && (ct = !0) : (ct = !0, ze.__version = $.version);
       let hn = ze.currentProgram;
       ct === !0 && (hn = zo($, G, W));
       let qi = !1, un = !1, qs = !1;
@@ -26437,7 +26437,7 @@ class _v {
       }
       W.isBatchedMesh && (At.setOptional(N, W, "batchingTexture"), At.setValue(N, "batchingTexture", W._matricesTexture, z), At.setOptional(N, W, "batchingIdTexture"), At.setValue(N, "batchingIdTexture", W._indirectTexture, z), At.setOptional(N, W, "batchingColorTexture"), W._colorsTexture !== null && At.setValue(N, "batchingColorTexture", W._colorsTexture, z));
       const yn = Z.morphAttributes;
-      if ((yn.position !== void 0 || yn.normal !== void 0 || yn.color !== void 0) && D.update(W, Z, hn), (un || ze.receiveShadow !== W.receiveShadow) && (ze.receiveShadow = W.receiveShadow, At.setValue(N, "receiveShadow", W.receiveShadow)), $.isMeshGouraudMaterial && $.envMap !== null && (xn.envMap.value = Pe, xn.flipEnvMap.value = Pe.isCubeTexture && Pe.isRenderTargetTexture === !1 ? -1 : 1), $.isMeshStandardMaterial && $.envMap === null && G.environment !== null && (xn.envMapIntensity.value = G.environmentIntensity), un && (At.setValue(N, "toneMappingExposure", b.toneMappingExposure), ze.needsLights && Hd(xn, qs), xe && $.fog === !0 && ue.refreshFogUniforms(xn, xe), ue.refreshMaterialUniforms(xn, $, K, oe, p.state.transmissionRenderTarget[R.id]), Ir.upload(N, Nl(ze), xn, z)), $.isShaderMaterial && $.uniformsNeedUpdate === !0 && (Ir.upload(N, Nl(ze), xn, z), $.uniformsNeedUpdate = !1), $.isSpriteMaterial && At.setValue(N, "center", W.center), At.setValue(N, "modelViewMatrix", W.modelViewMatrix), At.setValue(N, "normalMatrix", W.normalMatrix), At.setValue(N, "modelMatrix", W.matrixWorld), $.isShaderMaterial || $.isRawShaderMaterial) {
+      if ((yn.position !== void 0 || yn.normal !== void 0 || yn.color !== void 0) && D.update(W, Z, hn), (un || ze.receiveShadow !== W.receiveShadow) && (ze.receiveShadow = W.receiveShadow, At.setValue(N, "receiveShadow", W.receiveShadow)), $.isMeshGouraudMaterial && $.envMap !== null && (xn.envMap.value = Pe, xn.flipEnvMap.value = Pe.isCubeTexture && Pe.isRenderTargetTexture === !1 ? -1 : 1), $.isMeshStandardMaterial && $.envMap === null && G.environment !== null && (xn.envMapIntensity.value = G.environmentIntensity), un && (At.setValue(N, "toneMappingExposure", b.toneMappingExposure), ze.needsLights && Gd(xn, qs), xe && $.fog === !0 && ue.refreshFogUniforms(xn, xe), ue.refreshMaterialUniforms(xn, $, K, oe, p.state.transmissionRenderTarget[R.id]), Ir.upload(N, Nl(ze), xn, z)), $.isShaderMaterial && $.uniformsNeedUpdate === !0 && (Ir.upload(N, Nl(ze), xn, z), $.uniformsNeedUpdate = !1), $.isSpriteMaterial && At.setValue(N, "center", W.center), At.setValue(N, "modelViewMatrix", W.modelViewMatrix), At.setValue(N, "normalMatrix", W.normalMatrix), At.setValue(N, "modelMatrix", W.matrixWorld), $.isShaderMaterial || $.isRawShaderMaterial) {
         const Kt = $.uniformsGroups;
         for (let on = 0, Zr = Kt.length; on < Zr; on++) {
           const Si = Kt[on];
@@ -26446,10 +26446,10 @@ class _v {
       }
       return hn;
     }
-    function Hd(R, G) {
+    function Gd(R, G) {
       R.ambientLightColor.needsUpdate = G, R.lightProbe.needsUpdate = G, R.directionalLights.needsUpdate = G, R.directionalLightShadows.needsUpdate = G, R.pointLights.needsUpdate = G, R.pointLightShadows.needsUpdate = G, R.spotLights.needsUpdate = G, R.spotLightShadows.needsUpdate = G, R.rectAreaLights.needsUpdate = G, R.hemisphereLights.needsUpdate = G;
     }
-    function Gd(R) {
+    function Vd(R) {
       return R.isMeshLambertMaterial || R.isMeshToonMaterial || R.isMeshPhongMaterial || R.isMeshStandardMaterial || R.isShadowMaterial || R.isShaderMaterial && R.lights === !0;
     }
     this.getActiveCubeFace = function() {
@@ -26465,7 +26465,7 @@ class _v {
       const Z = L.get(R);
       Z.__webglFramebuffer = G, Z.__useDefaultFramebuffer = G === void 0;
     };
-    const Vd = N.createFramebuffer();
+    const Wd = N.createFramebuffer();
     this.setRenderTarget = function(R, G = 0, Z = 0) {
       C = R, T = G, A = Z;
       let $ = !0, W = null, xe = !1, Se = !1;
@@ -26491,7 +26491,7 @@ class _v {
         R.isWebGLCubeRenderTarget ? (Array.isArray(je[G]) ? W = je[G][Z] : W = je[G], xe = !0) : R.samples > 0 && z.useMultisampledRTT(R) === !1 ? W = L.get(R).__webglMultisampledFramebuffer : Array.isArray(je) ? W = je[Z] : W = je, I.copy(R.viewport), F.copy(R.scissor), O = R.scissorTest;
       } else
         I.copy(Ee).multiplyScalar(K).floor(), F.copy(He).multiplyScalar(K).floor(), O = qe;
-      if (Z !== 0 && (W = Vd), ne.bindFramebuffer(N.FRAMEBUFFER, W) && $ && ne.drawBuffers(R, W), ne.viewport(I), ne.scissor(F), ne.setScissorTest(O), xe) {
+      if (Z !== 0 && (W = Wd), ne.bindFramebuffer(N.FRAMEBUFFER, W) && $ && ne.drawBuffers(R, W), ne.viewport(I), ne.scissor(F), ne.setScissorTest(O), xe) {
         const Pe = L.get(R.texture);
         N.framebufferTexture2D(N.FRAMEBUFFER, N.COLOR_ATTACHMENT0, N.TEXTURE_CUBE_MAP_POSITIVE_X + G, Pe.__webglTexture, Z);
       } else if (Se) {
@@ -26505,7 +26505,7 @@ class _v {
         N.framebufferTexture2D(N.FRAMEBUFFER, N.COLOR_ATTACHMENT0, N.TEXTURE_2D, Pe.__webglTexture, Z);
       }
       _ = -1;
-    }, this.readRenderTargetPixels = function(R, G, Z, $, W, xe, Se, Ue = 0) {
+    }, this.readRenderTargetPixels = function(R, G, Z, $, W, xe, Se, ke = 0) {
       if (!(R && R.isWebGLRenderTarget)) {
         console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");
         return;
@@ -26514,7 +26514,7 @@ class _v {
       if (R.isWebGLCubeRenderTarget && Se !== void 0 && (Pe = Pe[Se]), Pe) {
         ne.bindFramebuffer(N.FRAMEBUFFER, Pe);
         try {
-          const Ge = R.textures[Ue], je = Ge.format, Be = Ge.type;
+          const Ge = R.textures[ke], je = Ge.format, Be = Ge.type;
           if (!ie.textureFormatReadable(je)) {
             console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in RGBA or implementation defined format.");
             return;
@@ -26523,46 +26523,46 @@ class _v {
             console.error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not in UnsignedByteType or implementation defined type.");
             return;
           }
-          G >= 0 && G <= R.width - $ && Z >= 0 && Z <= R.height - W && (R.textures.length > 1 && N.readBuffer(N.COLOR_ATTACHMENT0 + Ue), N.readPixels(G, Z, $, W, ve.convert(je), ve.convert(Be), xe));
+          G >= 0 && G <= R.width - $ && Z >= 0 && Z <= R.height - W && (R.textures.length > 1 && N.readBuffer(N.COLOR_ATTACHMENT0 + ke), N.readPixels(G, Z, $, W, ve.convert(je), ve.convert(Be), xe));
         } finally {
           const Ge = C !== null ? L.get(C).__webglFramebuffer : null;
           ne.bindFramebuffer(N.FRAMEBUFFER, Ge);
         }
       }
-    }, this.readRenderTargetPixelsAsync = async function(R, G, Z, $, W, xe, Se, Ue = 0) {
+    }, this.readRenderTargetPixelsAsync = async function(R, G, Z, $, W, xe, Se, ke = 0) {
       if (!(R && R.isWebGLRenderTarget))
         throw new Error("THREE.WebGLRenderer.readRenderTargetPixels: renderTarget is not THREE.WebGLRenderTarget.");
       let Pe = L.get(R).__webglFramebuffer;
       if (R.isWebGLCubeRenderTarget && Se !== void 0 && (Pe = Pe[Se]), Pe)
         if (G >= 0 && G <= R.width - $ && Z >= 0 && Z <= R.height - W) {
           ne.bindFramebuffer(N.FRAMEBUFFER, Pe);
-          const Ge = R.textures[Ue], je = Ge.format, Be = Ge.type;
+          const Ge = R.textures[ke], je = Ge.format, Be = Ge.type;
           if (!ie.textureFormatReadable(je))
             throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in RGBA or implementation defined format.");
           if (!ie.textureTypeReadable(Be))
             throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: renderTarget is not in UnsignedByteType or implementation defined type.");
           const nt = N.createBuffer();
-          N.bindBuffer(N.PIXEL_PACK_BUFFER, nt), N.bufferData(N.PIXEL_PACK_BUFFER, xe.byteLength, N.STREAM_READ), R.textures.length > 1 && N.readBuffer(N.COLOR_ATTACHMENT0 + Ue), N.readPixels(G, Z, $, W, ve.convert(je), ve.convert(Be), 0);
+          N.bindBuffer(N.PIXEL_PACK_BUFFER, nt), N.bufferData(N.PIXEL_PACK_BUFFER, xe.byteLength, N.STREAM_READ), R.textures.length > 1 && N.readBuffer(N.COLOR_ATTACHMENT0 + ke), N.readPixels(G, Z, $, W, ve.convert(je), ve.convert(Be), 0);
           const yt = C !== null ? L.get(C).__webglFramebuffer : null;
           ne.bindFramebuffer(N.FRAMEBUFFER, yt);
           const Rt = N.fenceSync(N.SYNC_GPU_COMMANDS_COMPLETE, 0);
-          return N.flush(), await qf(N, Rt, 4), N.bindBuffer(N.PIXEL_PACK_BUFFER, nt), N.getBufferSubData(N.PIXEL_PACK_BUFFER, 0, xe), N.deleteBuffer(nt), N.deleteSync(Rt), xe;
+          return N.flush(), await Kf(N, Rt, 4), N.bindBuffer(N.PIXEL_PACK_BUFFER, nt), N.getBufferSubData(N.PIXEL_PACK_BUFFER, 0, xe), N.deleteBuffer(nt), N.deleteSync(Rt), xe;
         } else
           throw new Error("THREE.WebGLRenderer.readRenderTargetPixelsAsync: requested read bounds are out of range.");
     }, this.copyFramebufferToTexture = function(R, G = null, Z = 0) {
-      const $ = Math.pow(2, -Z), W = Math.floor(R.image.width * $), xe = Math.floor(R.image.height * $), Se = G !== null ? G.x : 0, Ue = G !== null ? G.y : 0;
-      z.setTexture2D(R, 0), N.copyTexSubImage2D(N.TEXTURE_2D, Z, 0, 0, Se, Ue, W, xe), ne.unbindTexture();
+      const $ = Math.pow(2, -Z), W = Math.floor(R.image.width * $), xe = Math.floor(R.image.height * $), Se = G !== null ? G.x : 0, ke = G !== null ? G.y : 0;
+      z.setTexture2D(R, 0), N.copyTexSubImage2D(N.TEXTURE_2D, Z, 0, 0, Se, ke, W, xe), ne.unbindTexture();
     };
-    const Wd = N.createFramebuffer(), jd = N.createFramebuffer();
+    const jd = N.createFramebuffer(), Xd = N.createFramebuffer();
     this.copyTextureToTexture = function(R, G, Z = null, $ = null, W = 0, xe = null) {
       xe === null && (W !== 0 ? (Ro("WebGLRenderer: copyTextureToTexture function signature has changed to support src and dst mipmap levels."), xe = W, W = 0) : xe = 0);
-      let Se, Ue, Pe, Ge, je, Be, nt, yt, Rt;
+      let Se, ke, Pe, Ge, je, Be, nt, yt, Rt;
       const Tt = R.isCompressedTexture ? R.mipmaps[xe] : R.image;
       if (Z !== null)
-        Se = Z.max.x - Z.min.x, Ue = Z.max.y - Z.min.y, Pe = Z.isBox3 ? Z.max.z - Z.min.z : 1, Ge = Z.min.x, je = Z.min.y, Be = Z.isBox3 ? Z.min.z : 0;
+        Se = Z.max.x - Z.min.x, ke = Z.max.y - Z.min.y, Pe = Z.isBox3 ? Z.max.z - Z.min.z : 1, Ge = Z.min.x, je = Z.min.y, Be = Z.isBox3 ? Z.min.z : 0;
       else {
         const yn = Math.pow(2, -W);
-        Se = Math.floor(Tt.width * yn), Ue = Math.floor(Tt.height * yn), R.isDataArrayTexture ? Pe = Tt.depth : R.isData3DTexture ? Pe = Math.floor(Tt.depth * yn) : Pe = 1, Ge = 0, je = 0, Be = 0;
+        Se = Math.floor(Tt.width * yn), ke = Math.floor(Tt.height * yn), R.isDataArrayTexture ? Pe = Tt.depth : R.isData3DTexture ? Pe = Math.floor(Tt.depth * yn) : Pe = 1, Ge = 0, je = 0, Be = 0;
       }
       $ !== null ? (nt = $.x, yt = $.y, Rt = $.z) : (nt = 0, yt = 0, Rt = 0);
       const _t = ve.convert(G.format), ze = ve.convert(G.type);
@@ -26575,16 +26575,16 @@ class _v {
         const yn = L.get(R), Kt = L.get(G), on = L.get(yn.__renderTarget), Zr = L.get(Kt.__renderTarget);
         ne.bindFramebuffer(N.READ_FRAMEBUFFER, on.__webglFramebuffer), ne.bindFramebuffer(N.DRAW_FRAMEBUFFER, Zr.__webglFramebuffer);
         for (let Si = 0; Si < Pe; Si++)
-          At && (N.framebufferTextureLayer(N.READ_FRAMEBUFFER, N.COLOR_ATTACHMENT0, L.get(R).__webglTexture, W, Be + Si), N.framebufferTextureLayer(N.DRAW_FRAMEBUFFER, N.COLOR_ATTACHMENT0, L.get(G).__webglTexture, xe, Rt + Si)), N.blitFramebuffer(Ge, je, Se, Ue, nt, yt, Se, Ue, N.DEPTH_BUFFER_BIT, N.NEAREST);
+          At && (N.framebufferTextureLayer(N.READ_FRAMEBUFFER, N.COLOR_ATTACHMENT0, L.get(R).__webglTexture, W, Be + Si), N.framebufferTextureLayer(N.DRAW_FRAMEBUFFER, N.COLOR_ATTACHMENT0, L.get(G).__webglTexture, xe, Rt + Si)), N.blitFramebuffer(Ge, je, Se, ke, nt, yt, Se, ke, N.DEPTH_BUFFER_BIT, N.NEAREST);
         ne.bindFramebuffer(N.READ_FRAMEBUFFER, null), ne.bindFramebuffer(N.DRAW_FRAMEBUFFER, null);
       } else if (W !== 0 || R.isRenderTargetTexture || L.has(R)) {
         const yn = L.get(R), Kt = L.get(G);
-        ne.bindFramebuffer(N.READ_FRAMEBUFFER, Wd), ne.bindFramebuffer(N.DRAW_FRAMEBUFFER, jd);
+        ne.bindFramebuffer(N.READ_FRAMEBUFFER, jd), ne.bindFramebuffer(N.DRAW_FRAMEBUFFER, Xd);
         for (let on = 0; on < Pe; on++)
-          At ? N.framebufferTextureLayer(N.READ_FRAMEBUFFER, N.COLOR_ATTACHMENT0, yn.__webglTexture, W, Be + on) : N.framebufferTexture2D(N.READ_FRAMEBUFFER, N.COLOR_ATTACHMENT0, N.TEXTURE_2D, yn.__webglTexture, W), xn ? N.framebufferTextureLayer(N.DRAW_FRAMEBUFFER, N.COLOR_ATTACHMENT0, Kt.__webglTexture, xe, Rt + on) : N.framebufferTexture2D(N.DRAW_FRAMEBUFFER, N.COLOR_ATTACHMENT0, N.TEXTURE_2D, Kt.__webglTexture, xe), W !== 0 ? N.blitFramebuffer(Ge, je, Se, Ue, nt, yt, Se, Ue, N.COLOR_BUFFER_BIT, N.NEAREST) : xn ? N.copyTexSubImage3D(Et, xe, nt, yt, Rt + on, Ge, je, Se, Ue) : N.copyTexSubImage2D(Et, xe, nt, yt, Ge, je, Se, Ue);
+          At ? N.framebufferTextureLayer(N.READ_FRAMEBUFFER, N.COLOR_ATTACHMENT0, yn.__webglTexture, W, Be + on) : N.framebufferTexture2D(N.READ_FRAMEBUFFER, N.COLOR_ATTACHMENT0, N.TEXTURE_2D, yn.__webglTexture, W), xn ? N.framebufferTextureLayer(N.DRAW_FRAMEBUFFER, N.COLOR_ATTACHMENT0, Kt.__webglTexture, xe, Rt + on) : N.framebufferTexture2D(N.DRAW_FRAMEBUFFER, N.COLOR_ATTACHMENT0, N.TEXTURE_2D, Kt.__webglTexture, xe), W !== 0 ? N.blitFramebuffer(Ge, je, Se, ke, nt, yt, Se, ke, N.COLOR_BUFFER_BIT, N.NEAREST) : xn ? N.copyTexSubImage3D(Et, xe, nt, yt, Rt + on, Ge, je, Se, ke) : N.copyTexSubImage2D(Et, xe, nt, yt, Ge, je, Se, ke);
         ne.bindFramebuffer(N.READ_FRAMEBUFFER, null), ne.bindFramebuffer(N.DRAW_FRAMEBUFFER, null);
       } else
-        xn ? R.isDataTexture || R.isData3DTexture ? N.texSubImage3D(Et, xe, nt, yt, Rt, Se, Ue, Pe, _t, ze, Tt.data) : G.isCompressedArrayTexture ? N.compressedTexSubImage3D(Et, xe, nt, yt, Rt, Se, Ue, Pe, _t, Tt.data) : N.texSubImage3D(Et, xe, nt, yt, Rt, Se, Ue, Pe, _t, ze, Tt) : R.isDataTexture ? N.texSubImage2D(N.TEXTURE_2D, xe, nt, yt, Se, Ue, _t, ze, Tt.data) : R.isCompressedTexture ? N.compressedTexSubImage2D(N.TEXTURE_2D, xe, nt, yt, Tt.width, Tt.height, _t, Tt.data) : N.texSubImage2D(N.TEXTURE_2D, xe, nt, yt, Se, Ue, _t, ze, Tt);
+        xn ? R.isDataTexture || R.isData3DTexture ? N.texSubImage3D(Et, xe, nt, yt, Rt, Se, ke, Pe, _t, ze, Tt.data) : G.isCompressedArrayTexture ? N.compressedTexSubImage3D(Et, xe, nt, yt, Rt, Se, ke, Pe, _t, Tt.data) : N.texSubImage3D(Et, xe, nt, yt, Rt, Se, ke, Pe, _t, ze, Tt) : R.isDataTexture ? N.texSubImage2D(N.TEXTURE_2D, xe, nt, yt, Se, ke, _t, ze, Tt.data) : R.isCompressedTexture ? N.compressedTexSubImage2D(N.TEXTURE_2D, xe, nt, yt, Tt.width, Tt.height, _t, Tt.data) : N.texSubImage2D(N.TEXTURE_2D, xe, nt, yt, Se, ke, _t, ze, Tt);
       N.pixelStorei(N.UNPACK_ROW_LENGTH, ct), N.pixelStorei(N.UNPACK_IMAGE_HEIGHT, hn), N.pixelStorei(N.UNPACK_SKIP_PIXELS, qi), N.pixelStorei(N.UNPACK_SKIP_ROWS, un), N.pixelStorei(N.UNPACK_SKIP_IMAGES, qs), xe === 0 && G.generateMipmaps && N.generateMipmap(Et), ne.unbindTexture();
     }, this.initRenderTarget = function(R) {
       L.get(R).__webglFramebuffer === void 0 && z.setupRenderTarget(R);
@@ -26621,7 +26621,7 @@ class _v {
     t.drawingBufferColorSpace = it._getDrawingBufferColorSpace(e), t.unpackColorSpace = it._getUnpackColorSpace();
   }
 }
-const ou = { type: "change" }, Pl = { type: "start" }, Sd = { type: "end" }, yr = new zs(), ru = new mi(), Sv = Math.cos(70 * lt.DEG2RAD), Ft = new w(), rn = 2 * Math.PI, Mt = {
+const ou = { type: "change" }, Pl = { type: "start" }, Td = { type: "end" }, yr = new zs(), ru = new mi(), Tv = Math.cos(70 * lt.DEG2RAD), Ft = new w(), rn = 2 * Math.PI, Mt = {
   NONE: -1,
   ROTATE: 0,
   DOLLY: 1,
@@ -26630,8 +26630,8 @@ const ou = { type: "change" }, Pl = { type: "start" }, Sd = { type: "end" }, yr 
   TOUCH_PAN: 4,
   TOUCH_DOLLY_PAN: 5,
   TOUCH_DOLLY_ROTATE: 6
-}, ka = 1e-6;
-class Tv extends z0 {
+}, Ua = 1e-6;
+class Ev extends H0 {
   /**
    * Constructs a new controls instance.
    *
@@ -26639,7 +26639,7 @@ class Tv extends z0 {
    * @param {?HTMLDOMElement} domElement - The HTML element used for event listeners.
    */
   constructor(e, t = null) {
-    super(e, t), this.state = Mt.NONE, this.target = new w(), this.cursor = new w(), this.minDistance = 0, this.maxDistance = 1 / 0, this.minZoom = 0, this.maxZoom = 1 / 0, this.minTargetRadius = 0, this.maxTargetRadius = 1 / 0, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1 / 0, this.maxAzimuthAngle = 1 / 0, this.enableDamping = !1, this.dampingFactor = 0.05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = { LEFT: "ArrowLeft", UP: "ArrowUp", RIGHT: "ArrowRight", BOTTOM: "ArrowDown" }, this.mouseButtons = { LEFT: Ss.ROTATE, MIDDLE: Ss.DOLLY, RIGHT: Ss.PAN }, this.touches = { ONE: xs.ROTATE, TWO: xs.DOLLY_PAN }, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._domElementKeyEvents = null, this._lastPosition = new w(), this._lastQuaternion = new Lt(), this._lastTargetPosition = new w(), this._quat = new Lt().setFromUnitVectors(e.up, new w(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new Nh(), this._sphericalDelta = new Nh(), this._scale = 1, this._panOffset = new w(), this._rotateStart = new ee(), this._rotateEnd = new ee(), this._rotateDelta = new ee(), this._panStart = new ee(), this._panEnd = new ee(), this._panDelta = new ee(), this._dollyStart = new ee(), this._dollyEnd = new ee(), this._dollyDelta = new ee(), this._dollyDirection = new w(), this._mouse = new ee(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = Av.bind(this), this._onPointerDown = Ev.bind(this), this._onPointerUp = Cv.bind(this), this._onContextMenu = Fv.bind(this), this._onMouseWheel = Iv.bind(this), this._onKeyDown = Lv.bind(this), this._onTouchStart = Dv.bind(this), this._onTouchMove = Nv.bind(this), this._onMouseDown = Rv.bind(this), this._onMouseMove = Pv.bind(this), this._interceptControlDown = Uv.bind(this), this._interceptControlUp = kv.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
+    super(e, t), this.state = Mt.NONE, this.target = new w(), this.cursor = new w(), this.minDistance = 0, this.maxDistance = 1 / 0, this.minZoom = 0, this.maxZoom = 1 / 0, this.minTargetRadius = 0, this.maxTargetRadius = 1 / 0, this.minPolarAngle = 0, this.maxPolarAngle = Math.PI, this.minAzimuthAngle = -1 / 0, this.maxAzimuthAngle = 1 / 0, this.enableDamping = !1, this.dampingFactor = 0.05, this.enableZoom = !0, this.zoomSpeed = 1, this.enableRotate = !0, this.rotateSpeed = 1, this.keyRotateSpeed = 1, this.enablePan = !0, this.panSpeed = 1, this.screenSpacePanning = !0, this.keyPanSpeed = 7, this.zoomToCursor = !1, this.autoRotate = !1, this.autoRotateSpeed = 2, this.keys = { LEFT: "ArrowLeft", UP: "ArrowUp", RIGHT: "ArrowRight", BOTTOM: "ArrowDown" }, this.mouseButtons = { LEFT: Ss.ROTATE, MIDDLE: Ss.DOLLY, RIGHT: Ss.PAN }, this.touches = { ONE: xs.ROTATE, TWO: xs.DOLLY_PAN }, this.target0 = this.target.clone(), this.position0 = this.object.position.clone(), this.zoom0 = this.object.zoom, this._domElementKeyEvents = null, this._lastPosition = new w(), this._lastQuaternion = new Lt(), this._lastTargetPosition = new w(), this._quat = new Lt().setFromUnitVectors(e.up, new w(0, 1, 0)), this._quatInverse = this._quat.clone().invert(), this._spherical = new Nh(), this._sphericalDelta = new Nh(), this._scale = 1, this._panOffset = new w(), this._rotateStart = new ee(), this._rotateEnd = new ee(), this._rotateDelta = new ee(), this._panStart = new ee(), this._panEnd = new ee(), this._panDelta = new ee(), this._dollyStart = new ee(), this._dollyEnd = new ee(), this._dollyDelta = new ee(), this._dollyDirection = new w(), this._mouse = new ee(), this._performCursorZoom = !1, this._pointers = [], this._pointerPositions = {}, this._controlActive = !1, this._onPointerMove = Cv.bind(this), this._onPointerDown = Av.bind(this), this._onPointerUp = Rv.bind(this), this._onContextMenu = kv.bind(this), this._onMouseWheel = Lv.bind(this), this._onKeyDown = Dv.bind(this), this._onTouchStart = Nv.bind(this), this._onTouchMove = Fv.bind(this), this._onMouseDown = Pv.bind(this), this._onMouseMove = Iv.bind(this), this._interceptControlDown = Uv.bind(this), this._interceptControlUp = Ov.bind(this), this.domElement !== null && this.connect(this.domElement), this.update();
   }
   connect(e) {
     super.connect(e), this.domElement.addEventListener("pointerdown", this._onPointerDown), this.domElement.addEventListener("pointercancel", this._onPointerUp), this.domElement.addEventListener("contextmenu", this._onContextMenu), this.domElement.addEventListener("wheel", this._onMouseWheel, { passive: !1 }), this.domElement.getRootNode().addEventListener("keydown", this._interceptControlDown, { passive: !0, capture: !0 }), this.domElement.style.touchAction = "none";
@@ -26730,12 +26730,12 @@ class Tv extends z0 {
         c.unproject(this.object), this.object.position.sub(c).add(a), this.object.updateMatrixWorld(), r = Ft.length();
       } else
         console.warn("WARNING: OrbitControls.js encountered an unknown camera type - zoom to cursor disabled."), this.zoomToCursor = !1;
-      r !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(r).add(this.object.position) : (yr.origin.copy(this.object.position), yr.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(yr.direction)) < Sv ? this.object.lookAt(this.target) : (ru.setFromNormalAndCoplanarPoint(this.object.up, this.target), yr.intersectPlane(ru, this.target))));
+      r !== null && (this.screenSpacePanning ? this.target.set(0, 0, -1).transformDirection(this.object.matrix).multiplyScalar(r).add(this.object.position) : (yr.origin.copy(this.object.position), yr.direction.set(0, 0, -1).transformDirection(this.object.matrix), Math.abs(this.object.up.dot(yr.direction)) < Tv ? this.object.lookAt(this.target) : (ru.setFromNormalAndCoplanarPoint(this.object.up, this.target), yr.intersectPlane(ru, this.target))));
     } else if (this.object.isOrthographicCamera) {
       const r = this.object.zoom;
       this.object.zoom = Math.max(this.minZoom, Math.min(this.maxZoom, this.object.zoom / this._scale)), r !== this.object.zoom && (this.object.updateProjectionMatrix(), s = !0);
     }
-    return this._scale = 1, this._performCursorZoom = !1, s || this._lastPosition.distanceToSquared(this.object.position) > ka || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > ka || this._lastTargetPosition.distanceToSquared(this.target) > ka ? (this.dispatchEvent(ou), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
+    return this._scale = 1, this._performCursorZoom = !1, s || this._lastPosition.distanceToSquared(this.object.position) > Ua || 8 * (1 - this._lastQuaternion.dot(this.object.quaternion)) > Ua || this._lastTargetPosition.distanceToSquared(this.target) > Ua ? (this.dispatchEvent(ou), this._lastPosition.copy(this.object.position), this._lastQuaternion.copy(this.object.quaternion), this._lastTargetPosition.copy(this.target), !0) : !1;
   }
   _getAutoRotationAngle(e) {
     return e !== null ? rn / 60 * this.autoRotateSpeed * e : rn / 60 / 60 * this.autoRotateSpeed;
@@ -26927,16 +26927,16 @@ class Tv extends z0 {
     return e.ctrlKey && !this._controlActive && (n.deltaY *= 10), n;
   }
 }
-function Ev(o) {
+function Av(o) {
   this.enabled !== !1 && (this._pointers.length === 0 && (this.domElement.setPointerCapture(o.pointerId), this.domElement.addEventListener("pointermove", this._onPointerMove), this.domElement.addEventListener("pointerup", this._onPointerUp)), !this._isTrackingPointer(o) && (this._addPointer(o), o.pointerType === "touch" ? this._onTouchStart(o) : this._onMouseDown(o)));
 }
-function Av(o) {
+function Cv(o) {
   this.enabled !== !1 && (o.pointerType === "touch" ? this._onTouchMove(o) : this._onMouseMove(o));
 }
-function Cv(o) {
+function Rv(o) {
   switch (this._removePointer(o), this._pointers.length) {
     case 0:
-      this.domElement.releasePointerCapture(o.pointerId), this.domElement.removeEventListener("pointermove", this._onPointerMove), this.domElement.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(Sd), this.state = Mt.NONE;
+      this.domElement.releasePointerCapture(o.pointerId), this.domElement.removeEventListener("pointermove", this._onPointerMove), this.domElement.removeEventListener("pointerup", this._onPointerUp), this.dispatchEvent(Td), this.state = Mt.NONE;
       break;
     case 1:
       const e = this._pointers[0], t = this._pointerPositions[e];
@@ -26944,7 +26944,7 @@ function Cv(o) {
       break;
   }
 }
-function Rv(o) {
+function Pv(o) {
   let e;
   switch (o.button) {
     case 0:
@@ -26987,7 +26987,7 @@ function Rv(o) {
   }
   this.state !== Mt.NONE && this.dispatchEvent(Pl);
 }
-function Pv(o) {
+function Iv(o) {
   switch (this.state) {
     case Mt.ROTATE:
       if (this.enableRotate === !1) return;
@@ -27003,13 +27003,13 @@ function Pv(o) {
       break;
   }
 }
-function Iv(o) {
-  this.enabled === !1 || this.enableZoom === !1 || this.state !== Mt.NONE || (o.preventDefault(), this.dispatchEvent(Pl), this._handleMouseWheel(this._customWheelEvent(o)), this.dispatchEvent(Sd));
-}
 function Lv(o) {
-  this.enabled !== !1 && this._handleKeyDown(o);
+  this.enabled === !1 || this.enableZoom === !1 || this.state !== Mt.NONE || (o.preventDefault(), this.dispatchEvent(Pl), this._handleMouseWheel(this._customWheelEvent(o)), this.dispatchEvent(Td));
 }
 function Dv(o) {
+  this.enabled !== !1 && this._handleKeyDown(o);
+}
+function Nv(o) {
   switch (this._trackPointer(o), this._pointers.length) {
     case 1:
       switch (this.touches.ONE) {
@@ -27044,7 +27044,7 @@ function Dv(o) {
   }
   this.state !== Mt.NONE && this.dispatchEvent(Pl);
 }
-function Nv(o) {
+function Fv(o) {
   switch (this._trackPointer(o), this.state) {
     case Mt.TOUCH_ROTATE:
       if (this.enableRotate === !1) return;
@@ -27066,13 +27066,13 @@ function Nv(o) {
       this.state = Mt.NONE;
   }
 }
-function Fv(o) {
+function kv(o) {
   this.enabled !== !1 && o.preventDefault();
 }
 function Uv(o) {
   o.key === "Control" && (this._controlActive = !0, this.domElement.getRootNode().addEventListener("keyup", this._interceptControlUp, { passive: !0, capture: !0 }));
 }
-function kv(o) {
+function Ov(o) {
   o.key === "Control" && (this._controlActive = !1, this.domElement.getRootNode().removeEventListener("keyup", this._interceptControlUp, { passive: !0, capture: !0 }));
 }
 const Lr = {
@@ -27153,13 +27153,13 @@ class js {
   dispose() {
   }
 }
-const Ov = new Kr(-1, 1, 1, -1, 0, 1);
-class Bv extends ht {
+const Bv = new Kr(-1, 1, 1, -1, 0, 1);
+class zv extends ht {
   constructor() {
     super(), this.setAttribute("position", new We([-1, 3, 0, -1, -1, 0, 3, -1, 0], 3)), this.setAttribute("uv", new We([0, 2, 0, 0, 2, 0], 2));
   }
 }
-const zv = new Bv();
+const Hv = new zv();
 class Il {
   /**
    * Constructs a new full screen quad.
@@ -27167,7 +27167,7 @@ class Il {
    * @param {?Material} material - The material to render te full screen quad with.
    */
   constructor(e) {
-    this._mesh = new U(zv, e);
+    this._mesh = new k(Hv, e);
   }
   /**
    * Frees the GPU-related resources allocated by this instance. Call this
@@ -27182,7 +27182,7 @@ class Il {
    * @param {WebGLRenderer} renderer - The renderer.
    */
   render(e) {
-    e.render(this._mesh, Ov);
+    e.render(this._mesh, Bv);
   }
   /**
    * The quad's material.
@@ -27196,7 +27196,7 @@ class Il {
     this._mesh.material = e;
   }
 }
-class Hv extends js {
+class Gv extends js {
   /**
    * Constructs a new shader pass.
    *
@@ -27264,7 +27264,7 @@ class au extends js {
     this.inverse ? (r = 0, a = 1) : (r = 1, a = 0), s.buffers.stencil.setTest(!0), s.buffers.stencil.setOp(i.REPLACE, i.REPLACE, i.REPLACE), s.buffers.stencil.setFunc(i.ALWAYS, r, 4294967295), s.buffers.stencil.setClear(a), s.buffers.stencil.setLocked(!0), e.setRenderTarget(n), this.clear && e.clear(), e.render(this.scene, this.camera), e.setRenderTarget(t), this.clear && e.clear(), e.render(this.scene, this.camera), s.buffers.color.setLocked(!1), s.buffers.depth.setLocked(!1), s.buffers.color.setMask(!0), s.buffers.depth.setMask(!0), s.buffers.stencil.setLocked(!1), s.buffers.stencil.setFunc(i.EQUAL, 1, 4294967295), s.buffers.stencil.setOp(i.KEEP, i.KEEP, i.KEEP), s.buffers.stencil.setLocked(!0);
   }
 }
-class Gv extends js {
+class Vv extends js {
   /**
    * Constructs a new clear mask pass.
    */
@@ -27286,7 +27286,7 @@ class Gv extends js {
     e.state.buffers.stencil.setLocked(!1), e.state.buffers.stencil.setTest(!1);
   }
 }
-class Vv {
+class Wv {
   /**
    * Constructs a new effect composer.
    *
@@ -27301,7 +27301,7 @@ class Vv {
       this._width = n.width, this._height = n.height, t = new An(this._width * this._pixelRatio, this._height * this._pixelRatio, { type: Vn }), t.texture.name = "EffectComposer.rt1";
     } else
       this._width = t.width, this._height = t.height;
-    this.renderTarget1 = t, this.renderTarget2 = t.clone(), this.renderTarget2.texture.name = "EffectComposer.rt2", this.writeBuffer = this.renderTarget1, this.readBuffer = this.renderTarget2, this.renderToScreen = !0, this.passes = [], this.copyPass = new Hv(Lr), this.copyPass.material.blending = si, this.clock = new vd();
+    this.renderTarget1 = t, this.renderTarget2 = t.clone(), this.renderTarget2.texture.name = "EffectComposer.rt2", this.writeBuffer = this.renderTarget1, this.readBuffer = this.renderTarget2, this.renderToScreen = !0, this.passes = [], this.copyPass = new Gv(Lr), this.copyPass.material.blending = si, this.clock = new xd();
   }
   /**
    * Swaps the internal read/write buffers.
@@ -27368,7 +27368,7 @@ class Vv {
           }
           this.swapBuffers();
         }
-        au !== void 0 && (r instanceof au ? n = !0 : r instanceof Gv && (n = !1));
+        au !== void 0 && (r instanceof au ? n = !0 : r instanceof Vv && (n = !1));
       }
     }
     this.renderer.setRenderTarget(t);
@@ -27417,7 +27417,7 @@ class Vv {
     this.renderTarget1.dispose(), this.renderTarget2.dispose(), this.copyPass.dispose();
   }
 }
-class Wv extends js {
+class jv extends js {
   /**
    * Constructs a new render pass.
    *
@@ -27449,7 +27449,7 @@ class Wv extends js {
     this.overrideMaterial !== null && (r = this.scene.overrideMaterial, this.scene.overrideMaterial = this.overrideMaterial), this.clearColor !== null && (e.getClearColor(this._oldClearColor), e.setClearColor(this.clearColor, e.getClearAlpha())), this.clearAlpha !== null && (s = e.getClearAlpha(), e.setClearAlpha(this.clearAlpha)), this.clearDepth == !0 && e.clearDepth(), e.setRenderTarget(this.renderToScreen ? null : n), this.clear === !0 && e.clear(e.autoClearColor, e.autoClearDepth, e.autoClearStencil), e.render(this.scene, this.camera), this.clearColor !== null && e.setClearColor(this._oldClearColor), this.clearAlpha !== null && e.setClearAlpha(s), this.overrideMaterial !== null && (this.scene.overrideMaterial = r), e.autoClear = i;
   }
 }
-const jv = {
+const Xv = {
   uniforms: {
     tDiffuse: { value: null },
     luminosityThreshold: { value: 1 },
@@ -27517,7 +27517,7 @@ class Bs extends js {
       const d = new An(s, r, { type: Vn });
       d.texture.name = "UnrealBloomPass.v" + h, d.texture.generateMipmaps = !1, this.renderTargetsVertical.push(d), s = Math.round(s / 2), r = Math.round(r / 2);
     }
-    const a = jv;
+    const a = Xv;
     this.highPassUniforms = Po.clone(a.uniforms), this.highPassUniforms.luminosityThreshold.value = i, this.highPassUniforms.smoothWidth.value = 0.01, this.materialHighPassFilter = new It({
       uniforms: this.highPassUniforms,
       vertexShader: a.vertexShader,
@@ -27765,12 +27765,12 @@ const Mr = {
 		}`
   )
 };
-class Xv extends js {
+class Yv extends js {
   /**
    * Constructs a new output pass.
    */
   constructor() {
-    super(), this.uniforms = Po.clone(Mr.uniforms), this.material = new o0({
+    super(), this.uniforms = Po.clone(Mr.uniforms), this.material = new r0({
       name: Mr.name,
       uniforms: this.uniforms,
       vertexShader: Mr.vertexShader,
@@ -27789,7 +27789,7 @@ class Xv extends js {
    * @param {boolean} maskActive - Whether masking is active or not.
    */
   render(e, t, n) {
-    this.uniforms.tDiffuse.value = n.texture, this.uniforms.toneMappingExposure.value = e.toneMappingExposure, (this._outputColorSpace !== e.outputColorSpace || this._toneMapping !== e.toneMapping) && (this._outputColorSpace = e.outputColorSpace, this._toneMapping = e.toneMapping, this.material.defines = {}, it.getTransfer(this._outputColorSpace) === bt && (this.material.defines.SRGB_TRANSFER = ""), this._toneMapping === Cu ? this.material.defines.LINEAR_TONE_MAPPING = "" : this._toneMapping === Ru ? this.material.defines.REINHARD_TONE_MAPPING = "" : this._toneMapping === Pu ? this.material.defines.CINEON_TONE_MAPPING = "" : this._toneMapping === Iu ? this.material.defines.ACES_FILMIC_TONE_MAPPING = "" : this._toneMapping === Du ? this.material.defines.AGX_TONE_MAPPING = "" : this._toneMapping === el ? this.material.defines.NEUTRAL_TONE_MAPPING = "" : this._toneMapping === Lu && (this.material.defines.CUSTOM_TONE_MAPPING = ""), this.material.needsUpdate = !0), this.renderToScreen === !0 ? (e.setRenderTarget(null), this._fsQuad.render(e)) : (e.setRenderTarget(t), this.clear && e.clear(e.autoClearColor, e.autoClearDepth, e.autoClearStencil), this._fsQuad.render(e));
+    this.uniforms.tDiffuse.value = n.texture, this.uniforms.toneMappingExposure.value = e.toneMappingExposure, (this._outputColorSpace !== e.outputColorSpace || this._toneMapping !== e.toneMapping) && (this._outputColorSpace = e.outputColorSpace, this._toneMapping = e.toneMapping, this.material.defines = {}, it.getTransfer(this._outputColorSpace) === bt && (this.material.defines.SRGB_TRANSFER = ""), this._toneMapping === Ru ? this.material.defines.LINEAR_TONE_MAPPING = "" : this._toneMapping === Pu ? this.material.defines.REINHARD_TONE_MAPPING = "" : this._toneMapping === Iu ? this.material.defines.CINEON_TONE_MAPPING = "" : this._toneMapping === Lu ? this.material.defines.ACES_FILMIC_TONE_MAPPING = "" : this._toneMapping === Nu ? this.material.defines.AGX_TONE_MAPPING = "" : this._toneMapping === el ? this.material.defines.NEUTRAL_TONE_MAPPING = "" : this._toneMapping === Du && (this.material.defines.CUSTOM_TONE_MAPPING = ""), this.material.needsUpdate = !0), this.renderToScreen === !0 ? (e.setRenderTarget(null), this._fsQuad.render(e)) : (e.setRenderTarget(t), this.clear && e.clear(e.autoClearColor, e.autoClearDepth, e.autoClearStencil), this._fsQuad.render(e));
   }
   /**
    * Frees the GPU-related resources allocated by this instance. Call this
@@ -27897,9 +27897,9 @@ function cu(o) {
   return i !== void 0 && (a.gpuType = i), a;
 }
 function lu(o, e) {
-  if (e === yf)
+  if (e === Mf)
     return console.warn("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Geometry already defined as triangles."), o;
-  if (e === Dc || e === Vu) {
+  if (e === Dc || e === Wu) {
     let t = o.getIndex();
     if (t === null) {
       const r = [], a = o.getAttribute("position");
@@ -27923,28 +27923,28 @@ function lu(o, e) {
   } else
     return console.error("THREE.BufferGeometryUtils.toTrianglesDrawMode(): Unknown draw mode:", e), o;
 }
-class Yv extends $u {
+class qv extends ed {
   constructor() {
     super();
     const e = new bn();
     e.deleteAttribute("uv");
     const t = new V({ side: Yt }), n = new V(), i = new El(16777215, 900, 28, 2);
     i.position.set(0.418, 16.199, 0.3), this.add(i);
-    const s = new U(e, t);
+    const s = new k(e, t);
     s.position.set(-0.757, 13.219, 0.717), s.scale.set(31.713, 28.305, 28.591), this.add(s);
-    const r = new Ui(e, n, 6), a = new wt();
+    const r = new ki(e, n, 6), a = new wt();
     a.position.set(-10.906, 2.009, 1.846), a.rotation.set(0, -0.195, 0), a.scale.set(2.328, 7.905, 4.651), a.updateMatrix(), r.setMatrixAt(0, a.matrix), a.position.set(-5.607, -0.754, -0.758), a.rotation.set(0, 0.994, 0), a.scale.set(1.97, 1.534, 3.955), a.updateMatrix(), r.setMatrixAt(1, a.matrix), a.position.set(6.167, 0.857, 7.803), a.rotation.set(0, 0.561, 0), a.scale.set(3.927, 6.285, 3.687), a.updateMatrix(), r.setMatrixAt(2, a.matrix), a.position.set(-2.017, 0.018, 6.124), a.rotation.set(0, 0.333, 0), a.scale.set(2.002, 4.566, 2.064), a.updateMatrix(), r.setMatrixAt(3, a.matrix), a.position.set(2.291, -0.756, -2.621), a.rotation.set(0, -0.286, 0), a.scale.set(1.546, 1.552, 1.496), a.updateMatrix(), r.setMatrixAt(4, a.matrix), a.position.set(-2.193, -0.369, -5.547), a.rotation.set(0, 0.516, 0), a.scale.set(3.875, 3.487, 2.986), a.updateMatrix(), r.setMatrixAt(5, a.matrix), this.add(r);
-    const l = new U(e, ms(50));
+    const l = new k(e, ms(50));
     l.position.set(-16.116, 14.37, 8.208), l.scale.set(0.1, 2.428, 2.739), this.add(l);
-    const c = new U(e, ms(50));
+    const c = new k(e, ms(50));
     c.position.set(-16.109, 18.021, -8.207), c.scale.set(0.1, 2.425, 2.751), this.add(c);
-    const h = new U(e, ms(17));
+    const h = new k(e, ms(17));
     h.position.set(14.904, 12.198, -1.832), h.scale.set(0.15, 4.265, 6.331), this.add(h);
-    const u = new U(e, ms(43));
+    const u = new k(e, ms(43));
     u.position.set(-0.462, 8.89, 14.52), u.scale.set(4.38, 5.441, 0.088), this.add(u);
-    const d = new U(e, ms(20));
+    const d = new k(e, ms(20));
     d.position.set(3.235, 11.486, -12.541), d.scale.set(2.5, 2, 0.1), this.add(d);
-    const f = new U(e, ms(100));
+    const f = new k(e, ms(100));
     f.position.set(0, 20, 0), f.scale.set(1, 0.1, 1), this.add(f);
   }
   /**
@@ -27961,7 +27961,7 @@ class Yv extends $u {
   }
 }
 function ms(o) {
-  return new r0({
+  return new a0({
     color: 0,
     emissive: 16777215,
     emissiveIntensity: o
@@ -28344,7 +28344,7 @@ const Vc = {
       "Puzzle table"
     ]
   }
-}, qv = "data:image/webp;base64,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", Kv = "data:image/webp;base64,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", Jv = "data:image/webp;base64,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", Zv = "data:image/webp;base64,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", Qv = "data:image/webp;base64,UklGRjwbAABXRUJQVlA4IDAbAABQewCdASoAAQABPlUokUYjoqGhJVN6YHAKiU3cGABrqegQPDtAkw6XHNfe/lV7TVj/zv9t/X3PdWL5rHNfnO/3vqu8wD9culj5h/3B9Yf0hf3r1DP7j/i+ti9Bfy8fZ3/sX/btwzTrwv8vnx6Zq4Dai/df/E9APC35oah3s/wXeEaAfrJ9ZXID/WXkGqAv6o9WL/P8tP55/svYVIvWoHbPHhFyPwFNw1hMqHrxLSYy1kWvformXQkiLupzbAuvs+PHT+xhg+Spus4AvIS2cQvz7c0e8NHBP/w/sWgID1QusrGGEzXg/32Vc+ZT8A9CSAXbUGuUqfawjidzphaq9iddJIJu1fNyy+3hpf7Yiu67X75v/cgTLG98bkaWMYA0+vuss8d3kRup9ZfqxEiVQfdOIvyURDkviB70omYY1ytjwk7tqt1cKH1fHrqsVeUZdD42uYVGP1HwiQVbklfmDOaZ2ZZep1Zo4wIjAgp4KdUr23FSq3qRkIvRm+iuzLyEU3grVO5SXBvtt4CaDX5Vc1T8GNKwYwz1HngOGsbpT33hCmvOERY4e+FW+keE3kA6jvLw96h2thMum33/oYnCXJpkSFrSjMVx5Cfa5AbP73LgUVsqetmGYz09lofZBBzX+R7KuHe5slxrn3jd1FyMxUK3x2Zi08T/mgHZ1pJGXeGfsl+wyThNrNEE0+jkvSsf5hM11wUlWC0jVELPwi0M2NN6eucP8hYdQk1PflKSAxt00LhUQp703e3ItY2jes42Vmts86Y6cb7LjbJRkWpo5vdH9Y4h18jZ+IDbWB33DCJWSR0ZvbfUjpr0f3OOd3oKRYZbDeF+H+dgX8VfBZYp0oR9hvgjGKGBF6CCm7OQmf//iRRILYE/rdoKGZNzYh+GNtDs8dRai1gyZmGjnzKoDgP/fnn8LhZLv8uXTuBLabrYsP9wMNVZUvG/aHzdmU0LB8K1/oMu4/FyUUZ+kFsfL9XPrKhIVit2gsWA66wOYug4pwSJOIFxiU5XrB3TK1fYqU809Ovk/KqxIwXuElIDk982B19hL8dTVbX+GMGZHpsVET3Qsqp5NTxomAXUvCyycJ2J45EDAxdjTsIG4VapEJ6ci+0F2VJ2buIBf1zxx1zGEYlAWBJ3EaHAsi1+6lktmMrifiimqsBc299KIqhZLwQEE+YKCkni2v8lsKYMOilCSGZVqT2mgXU0UJj4Nc24X4gv5CGkqg1+T0omgWSMtjrFoO/sbvyhswoHHwoEYzTpNnbX8vHvGljwfJtL7YF+z33X7ZA0cuTJd1o12NRsohXn4NIhc47NWTjzarXahgqkiLlOAAD+Vrvc//xoVJUlVy+EHJ6h3cxLHkFgEtscCW2OBLbHAltjgS2xwJbY5jlan4AAZbI9jDZy5DO+u9uQeLoXqE8afZukcvUn8/Txd9j91PN2G3np1SU2IASudp46xcz5JU8yKSc4rxdo4MmbOWO2qQa3GyCIHZxBBSC1V/yHqSJpwff6HAQj4g7RLlyWYFuqqQjiVCnw7usD2fK4PTX9H5HCrj8fYxov7tkfbYrMYFa9kqrBTe0BfQyk+mUbqbYJQnEu6+twSQkTmC5TDT78dO6Lo/5M6mPcm2xB/bY8FKaMLPeqXxHoChqJL9tEQ3lFwqpJ12hkUJXonO6bqnhTvzTrbpcTHX51ykVR7yGtXwM1fC5e9gL566hEuh768YzZK7RgNUHEdiv3j3ED0WDtsvt/MizEdqe+fcNSkAj7ii7DhY0DZ8nx25+0MbIOpou8fQFXUWE3bp7d+p5TrD2dzp3iiz6n8gqbFp53yjMM6dRHMcrfJ3QilScTtvo19THxbZ91w2n1QyfCO3ZO7FIupHl3Dn/hK7hmFjBr8birVoldmbWZ0pUIlqXKldD94ACmU930HSFMqqfvXMONv36DkgF0E9BuGyEHroAPAD3yJC3jDT1EA0BMn36G7QVstmSkLRAvErUgSDYubM3JKxzNBA9uZAiOb4rlKfUOiXPJBGVvBip2PyHLx1d33e3EWX32FcvXtDXp9P+PiZUOgyZusiKMRZuHyFu4KUNJ25A+7F7Y+x48MMBOVDUpgm6yGTKjkpeyiYhDEuLdwQo9hIHiXSTFlm1HzQauHt2Wqh/nFxGQFfxD0L74zfFhPw/GarPTprbdCQC48a4LNBD57Z3hbjj0c4uyjLvOsRX5fzR7wKKhUuNNEkIDeSRxPMfukyL/8s1GTXftaMfw/RlCGaeaVHka+hMqqOFU0N7fJsuDfVGmuetpHY03Yz+nlp48bWqwdXvLppLYo47YOzweoUcrrmM5FT4kA++piHn12lTVsHPT1iHDJv4pV2TvNYaliI6ewYCDxRzBpdAJFEsLx4sAH1oLenQ6KKxkRBzY7eeGsaRCbFJJkDr0ZX9qDVN1gxix1c+w8ZZ4xb9Z3QtjBuGDAKkXoIx3Frt6KEWI7H/aJQnq5jH+BUhep2A1UWPL0I7pjNuYbz//+sjSurKA5cVBrOnc24puai32mV9Zuyu4fovAqiJt6vOrOo1tE2eGOck5by/gQGtJ/GZaqlmcT7V9Ch5WOBgbttd4nXRh/EPu85d1yZNv+Tl/HHPLxuMFYacD9EEdpp1HDFd8JAoOVwE2HBZOYVSv4VE7g+pJXsd0J7/dcvDJjWQ0smw3a0XLWtpcJZ4TdYlH/So6lUXHYVE8qmoj75vEWvADBVYPwRDmg4WHVJIet8AG+xbjLDKZ7BiO6i9LQY7tz1uafeW8anTR+Q04B55RTbhT5xhOm4xEq6dqz12djJtUyrLqLuwTpdzcpioxWmzP/k/k5NV9wNFTnfZetgoq+jxGqZyewE8KejOJKIQW6Wj4+ztCMcxCiiD/60S0JXkPdArBv2FjammEfuIgCZtN7QGd0IuIAszpDyfO1mPUQNn+yGbR2DgGlNpSMfWcOS4HP4Gw6/bC+rZvoOw8J8rQnmeuaDfFgTnRGW7gR8zjmKWP5WC2pES2IiZ3StqCPIedULHo0zUdbeFC/eIq5DwAkYxnZh3+hGygpAh1NEoMdfknEJkOkvHNV/0NpiyWX9d4rXll7/7czanOrc6fcwVYzetvhDZSfw8Gx3X82+0nu1i2CWJXq1z3GA+IE3/QYUpPB230D/HD1cazzNlnIy7BMmu9qXKcxkFm8jOae8PnwSBKZLNnhWS1R03YiH9Z3YM6OvdxPVSDT2INmEzmFPGjawchzfbZG+TDwPNboJhVx+Tw1gjklpe8AR0+XBMnmibbvtJTivIGpkirFvQmYuu7lMfSNNrcCoK8Ew8/pA+nJ3YzWOZ+vqSQGxrGe+uorgcHW44mBI/B853spqSX4dBPme63zJhET6EZMv9MEAAWx18vrRSHkZOh+7erHNGyfpa+mWhY01NilNHRQxFdTrb0XVirDTLhP3kDMGNdEzv/CtMNtjssBeFxzw5l2BLLEdw4KJxdU/Y0CJ88pyP+3jJXYZ21ssbkI7rmFqU9p86RDKPCO6u3csJPyob1DgUI0d9Exn/yhJ0SK6WmTUOAU4lISddd5kdSb8JlyYRVuaaHjDePFDK+v5tjnDF6Mly/RZu+USTe6zTmRHZbMcEimhDyZ8HDLVtgb4AyWcvr0PyGs7JZJzygAIJHU5fkBG7gGl3vuQqSR80PzSpmJrDfdeeSZqfJt70snEXeZLdj77/ynQiHzky5/TkKxfCnsTMYngoIQqJg2bs0aKTWCCYlBFQWLOkjy8qxfdz35ggvxYp67ukuy3iWKfsZOPSeFc+nXkJKfgN1Sa+Y0cprMeA2jJ+NuDPmtwaur6FbJPYC29mTnxaYW2gXXu1oQxUXrUAxZoyBLubuylgYQCOQ/FMbuVdRLlFvxpY7Rhx12bAjfYfEpf2gQlH0J7R/Ki32E9PX5IaQtZjRmKN1yyzot9jS3UddX9HHGJFQviV2czsp5z92LcMccc5sVOWF7y4z7dWVJvE+X7xQgQom6/tfs4wiW270vUtWLi7dCUXMc2Lcc1qatmqLTRux2ST64o397WggJ4Esa52Cz5So3uxPxW54RsC1XTp8MIFC1IOap3NPT2N23HriKsUybLOps2iBX62gJF3FpEQxFk7JqOjEfW4HrPnWVpD5zAaAMVAixl69Ae6BvblBApjnz3lNJvXRAssO8J4NkX8a0GIYL2h6S2P0Zed9eXs79EJgM2gSkzZOMJ+nZyoNJB3fxe1CFFSLNlkn9BgWvlmO5/2Jal4rMhj1E9LRukZ+IKd5cD6vj88CybvOSsUOiWMC4YFcyRTEimvG8a4KzILKxoeIxl/4IhN9dTfcJIsAwVTVNrPZwCpM2kgvpzADkkEoapUtANKE6snv5jLxWCs4i36/nKdI1mvNU9hQvGCPdGuYLXEdMfLSUHxyghFj5HEZipznOAYku94qs67pHtAxB3NTLsY0/TIUmP5LpkF60OL2rhsZ+s/nChHZCds8Qtlr7ktftfIeULgz10s1IlGH49ycUtBCsgNCjvQzozVwB0LOkDJao3JQaqg7znCKHKtxSU8DJayWpT9ZX8bvaFspTYDCjzQH8uS9bD4gpCbSnlE/ddkDGGZtmZzX4fCNkEPDc5bKPGYj9S60uda89EZk85Y6NXSsbRMkbaMaFC46CnaVyWALm1cYrfHM0SPxb0C0itXky9quI6Ytrm2U4DOzSzSjjm2E8sbbgk4hGSgk1TEVHNrBQbdpZ3hdrGCX/r3wYEQ36lkSRixSjsVDbEyGuF/sLUawMtIuSVjorbEkDz6GvNeaxGNkX0Lg439tT5PMsnRDzZGiua8avnZC8LnurPL0OiZlc9ErKSDeIxSjZQQp+rKnZazsAG9L+P9FVlmnj1EgMtoMUsPDFCNCGFb04IIfRo652PYP+GRFCOtaE6ZahQu24qLnrfu725p3v9Nc1eAmVO1C0y/G2ro8mol5BoRBOWjyE42FG0LFkUW4XKDL8dgLHkTi/wE4YmQ/a9/IytsD6a67pmWhhuxtK17+ifcwOVxUOPQNsVo8+6+jMWzIisWn93fEbMPqiDGGwuAf7x5TrDnkII2fFsbAeIWj+WGpJjrZdG6eSvIzTthdSay1a83futM9RxrucX1VfAVuiLem6kmGS6xe3HT8ZjbaGvplyzfISShrhYBD/KrfRaqcFrWTkUj6Qm/BlRlzTmEoOb8BxYv6Fd/FmVtJ5T7ZltXjBAh9lPrBs8N4shq3zmocA03l6dJE01GrjqtPfNUMQTC7572ueJORoClwevGtLmUQMtJNnj3EKPYLc7e5LfIUEH2qXfBaEkGceRimPb/l1PskJbV4333+GJehwDus4X7acLpWKH45n3nR46qtHq7XKa4TtvUyWQ8X879lszayO3ry9pPAS+9X4TRShR1NWDIAAArzo2ECqhyp6+TT0ajRKbHoFiTMRlt14/GNh9z37bLcsuerHFcb2ZErInxHqFe+Xa1KEGu1CMesjRLRS9XQXHdayMXJ50O+3Zb/Z2WzA/G7Yxihcc3L6Ic/yOVU/hkcpqgBNzA0AYAWbNp0O104VLoavj8tXo6s5RUMZWBidtCi5w9IFddskpB9/USam086LXZsPhDC9DzpSrXRrPI57/nOHZ+mgGLnt9VcUm3UjSVCpt6qFdTxd/CdPR6VNcXGSr/Rv/9gn9HTvgnIqr/o+WQEGTEW+rPIc999PSQaosSSnFa4fp4W5vUs7bdoYA4HZtVTjvnyH/hYghm1W2Tk7u/I/4j0ltwxk6A2ZC805WKaiE9rBAYin3EhhLvjBAkI18sqoq4q8K2T+dUIaGuL47MnJ8pBaXZGbhVX2IZR13vn1iJCUgglCN8lBrK6IbOoY1db9k+Lpx3QRYx5dDQpUiTl1bWkAz4tcJ1N86oa0ApomNUZMvfQ777BOBXH1hWbaRTPkP68YIutMrKgH95+ozy6Wxm+EP1uLPZgKxEu0pklSd1xY+qQoXPR/zmSSVvtVbVm3lnrFzSoXBVRas3Wj/1qGZu8fY5JrPyHUC3ynx+JNIDowSBJA/Hx/VyxWb2rZWUClUPWwe3te5eidfBaFDq9xToqsGW47bMHe3oubB/hXwwj70feebacAV3CFi5aBex9RoY99hzfsfFKjEyuZxZmFlVwKqGDRVCIDG5sPVdjGCVxnYk8Gg6UYI8LyleE+uoaHXHaGsr/D92YQE9pEF6mQ1fbL/jvpsk251FLuQYHj+3/MfU33HBlSAKuE0Up+yMgXcbEar3/fXM/PWtLQXazgX4d++LmVe7uD5Eq+Xp46V34GWm4WwVFzh+AcWAlKIVoAJCZJnFJjCYXSBJ48mbo2FjGb3QolMZFzjto/bSbwi7ipkIVMfmJdX4/Ao9RZ4qAjHtM9JQaShJ/GWHWJN590vUzZWIyA5eLde8o1gBc5ewocUWbG8lqs99I6gMXryXf/uJMuRt2UaTgLAeinivKeyaU6FEIbR4dSFwwYbeoOKFX4VAUl8sfIIpvo/mEVg8ds+YDPpQxvn8nf+gzZEu9HMRU3PLMJ7gZMX5cPzSoLpbjSv14YPEIf9DjGNrjTGLGu20T1uP2z+UBKgDI4FXUVJFi5G1cNIAbiApl0IVQxzFzX0tvD5VHYDoWA9qMQak0/ZkGVO1/OYj7VEzzZl11jZvhg/kH2N+zrZVymXnAIbsuLLBa7FR7sWRl7QJ4Q6AIw7AkowYMGTE6Tytl5BmQOPRyu7/9Lb4dFlEwYUgDmSAUCDGsSJViocqnhZlCnVgLGayLPGxZNK3ivpYi8Zz0/5bFXtpAbE95PIGO+o1NXz9lxvLdnXgK1YUxp4fCCJGxqHhmzaYrcafzWRCEI00WMCOVl6fAZxdO0Fze5c+Fus2ZusiKNUOTTn/B7BMyk96W2t2k0yy6uwE+nUGEqFz75pGXCpWj/stDKnIunM92Yus77+W3eqn0lW8+3/aermKqvAfcHF5An3QWhafE5XghJ7jwVT6i7UcJ/iyBgOxHxMTOG+l305JEvn/PhojuUuNqfP/+QFw8UBQqJE7a/Wx42hTHsrloMufO1hOWINSEmQbHsWJHNY8JIo5AGk0CbB9Za+LlqV4xUVsIF2rkXds/t6zRVAAGuBcKz6rDUcXexMhhD/d1ATlT0/oVD00GjgnUtt/pVvgcG0TuP/TOVvlVTMuWwqRPO33zGpYI92owV+WEsPBYeM/GyoAqfCuoDMNN1FVGCjBNIDHR9C67yPqUg5vlMzgXmtLrY6WnSD4QELTSUBW93ME4kwBdZnYIt6xWBlV773B/xaDhCmHwG3PXTsy6aaFTiuiZxLQxxnJg1klr8xN52yl0grwTDzxo7inxtL6a5jeKFBI2Rvd7s5b4Xv6ZNJHUq5JWNaLtNzlnFxaJCwO/KxMJMq3ljRr85HGU6t/uSMN5orjTLl/axf1QrR0yO6TYEgn+7O5wiZ7A2d7dwTvtmN0JDG5OmGDdtVkm+aqRwLBXg9pqt6BR0Y4ketxD811mL9a5RJmGAHka5aWtyKBmGc8WBdm+lGrwp9Au/1zOPkLWOpjmvMg3BRqwgpRh6fQQTxtvu1m7FofrqMe1VcAqcnUkFnJHxTnrqKN8p4JxJaY++c9Jv7oQDQha6QadxmHjLe9ghWMcGYfeWiMk0D6mF9igX+ogPNG0n4DvjA+gUnQQpf7K3QcCxe/nGS8dTYT1sU6vnDNXc04Kem48E973FrQlU9G5b+mVbVNBSqRllinfJERvHaShLkmJwhCfjY/e5Kr78xhFIgGOdiSBnQCyVgf+lcaBP8cctDTQ5oG3AOAj9iVNdimxyr8jJu17FIdbtTuteSDEuhIz8Xo9LNN5ysGMvyiOVtmU6GDV8WLku+5ahlOeajTxTAYOwb5PQpzbbGfx1TworY+2kJmfjaYqnGrBsVsfCPnjif52X/k9PM5zAKDWgGd3d7+sbXSPbRNL2joJxQmIoXTdciXC85L1uKv8EFujbvkuM2r9wq7eNj7AtQsq+CqncmrFuCD/D0BogCZPoxvXiMGydhIdRc8VAiO0zvJLKBlxyooTPI+w0nuy/UPQDcd08sPed62m6HF7gLvZ05TbX0lwFYqDc4a1AZqxd9lqFilrIIAqTxspwRO9OULgXm/WeVAjqYxgCw+bKUXc/Gu7btt4QUKy0B9z7FbJOxO2PnYe5zBWoS2n2z+bMjI7zc2GSi1U1wJO9qXg+CYj9r8m3/Wr8cP7Ac8IySdilmZkxwLC824sfaZ+4N20r9/bYXm1tOkJfjiCc3+vbeJoHt9RCmDlsaA/16s94tNJKyCYUwqq3XGkBLd1Vf3k51+/GROYUvA5jEUm+i3xDNK8xPusJUw1mB6+AjHei5pRqa+w00gIz5/Wn7S0Joxrq2pftbVtyHegU460lyCjeOWOJgJJbwmcrBNEQyxBHzomH0ZXOQsmwCWS7HKuwf1QsmWXkvfwhC0SKk3Xi6eoX0j072i0dWgpLZrXYUuKGYDTb00/I7DPHdnqQgFEdR0MqJnH2KwqY2HnxbGqhhPhuNfnpEGFmvJiz0PnSF1HNO5sAjFhfqfSM0o+eByaSjWKJmY4Dc0x/MaDChu9NOs3wlfiOHCAY2oFZxiHx/zccimUIehSpNm2DsBgyVK4ldfth7IcBlaSEvQESPgINeFpXWQBWwIT92cYJ6QnIbEoX+BihgklVokzmh5aHiFfJdC+OmPBRcYlNt2wSUJplmWNhni+x+cpn3An1CYdWHIoWIOMsJyJ70cFdBbRDF3wU2QJug6+JsI2rmcsjpvJ4i36G9lkB92CZ0grQonHV9HzRFaUM1nF9rT7nIB2OBCfMtDi+fdlMKuCRsTIIqqM2o61vQPt/D/yNY8jflMHX5IOaZlmxKFsuaukdENTpziygRUcBwhgchq527JQkSS9QU0t1sqNU+oYyzocJx2w6Eh2GU0RgAlnLYni3gKiLvOQB4yHWKa7DaNyZWeOpDs5pxdqFP+E6hho1C9Ezg98SUMo5ehGhCYOqvqt2B8c+KJNIjONC6s+9radj3/ND+V5C3HTg3oggV/YGBD0HpzUElVhCv+a2CqfTVI8he/by4F1ndJMXje+PvXnG53364SBQz80of0EAAJG90wKEAUi+7Ispyhp+/xkW3/pNWByIWA5+FSHZGD5TINuP1v2ZqEmJTP4aEuKC0TOdAP1POkq91zDCW+4TEG31ZLocaRCupo0TksxoRpb4KfIwDQxkVP41Ad2cJLsQJ1sAwCQRb/+DS7eDdPMIr77jx3uLDjY6JCGeZF+kStDdeg5n42QDvH0EpWdY/FVIHde94B3tJO4O/AJtJxduWzfIyb0AAA=", $v = "data:image/webp;base64,UklGRnwkAABXRUJQVlA4IHAkAAAwlgCdASoAAQABPlUmj0UjoiEUWWYIOAVEpu3/kbY5NK7gZ/wOGhUo/heblyP2+fHvwHnV7bOyvMN6Z84v/I9Yn649hPny+Zv9zvVm9M/9a9R7+7/8DrhPRh8vD2m/7V5zuDZciMYPyL6x/b/4D0VMo/apqL/OPyfGwwF/cf++/MvkVgDfpn+I/5fpY/g+e/2w9gP9cOPpoG+TR/m/tn6bPz//cf/D/XfAt/OP7z/2zlz3jK2Z5UwHm+FMZ4TAebbYw+0xOr3QUqZqeQdiooV3RQJMwHlutJnSE9yXiuxYsf6XdSVMrmXue8GxEEXEBON3codxHJ+c4FG9ooPGQP+54jVxuKeT7vzJE9Nweh11Vo+2/a6a+EKnvc8CfqeC9EtH7up+aBNB/bIMbX8mLlJwXz1Mn0fbCVkCTLxTbV+UBG9+VUaCXkrEkzMaLQRKGKZHPNbrmA0zFCHEX7qk1n8QHt4axfET7TW00ATbikU8prLM9hETTGIbbI/6t9Vho66jD8TrAYCuUVVOiG/2L3gQ0ysJlf6kkf6F4agT82zCfAVJMNesmRlbeO+UORqFL9vRYOBKgfFaFe3t7iFXx+ygug7E285h86ffXVgsbP9EFD1QnI47suljYPmSIdzkdv28rJ5qKkiRPNR/6pzD4var6VLMwjKAkFYanz5LKVNR4f89XXdZXQE2Vxrw7izI6lii+sXM8Gif11UxwHQRAEbfnsORkmGEIgoSc/YfJ38v9n/iPDjM+raldqzG53G3X/VIRNr8RounpOkvXA5JpHmc8p+lVOTdNCAcUQlPNMZCNXMpHIXp4C6TtOCKViqqQcxpeNwB43wMMNgAf3dF5NjkHps2Xv7AoTVirGAuZXntIF5jZqrTKAPCZuBDFu5X7rW/CtO6ZfDlCOZLda7zVZqH/aC0qXJIQmmy+x2l0gGH5B1vYUUeFoHA4Is85a0/N5nzeyphP7Dx7XyH6aHpIQgixZRTp4jo2VKcjVy1YTY7Te2gHVcGnyPgNKNCNuZODoUSGUmQIMsBLbTxfHk2gBDNw0UeA3rtISm2PDH56g9PY/f3KdSlMPsY+Sf+gV2HWay59mdAfMYS6oSuggZSxcjyKV7l8+O5GrCr2RyDZUxe/v3pYBEfTIgJIqGYZpcuBOZkwpXawR5rz+xV1Fr9RY5dREH8Pi7rWBqX6RWCgiq+SGVoD3kLqXFDF9jmFOGWK/WLudzIBLdRGjYkg/0c6to3ZHTVUVMd46HsOA69q8A85VOoP64FeZe8/l6v8tUXlVzmDOcncxB1oJ8iYhmnlnF5jUgQHn4R0ksd5qFrhUfkBaxmchsZwWZ4WWuep/CQhAjkMHGvYY1L7hImPh2263zlvz4bUSk0qxXaG1USjy8GBVtRRPsddmeRfxUDwguvOwtAdkLDU80Xu37js1K8yRqQsR2V90U0pI++2oV6xW5wqj1gRM6tYeCK8BfNT5gMtsO1PloLtNkuZlm/t9ppiIMG/zpmUm0FTCcSypAlpbu8jBXx8gigSTyHMKrDY2g77LaTwxJwz2gSbkykb17T0lyfRGB31dzJMZb/SgVCTza7jE57kyfL7PO0I0IZXnoIM5dehX6YCHiSnwPgAP71gLqi//jOPjQ9BFevzcD1sWEZjYqLPQ2UWehsos9DZRZ6Gyiz0NlFnobKLRpkuxRwAAAzWi1HWo50ACYjnfiLvEOHHQZxbd32ToFIrKj70ZgVRmx/yjHZGvJVSgy768neW/NBmmf3KsvM/FP8/6LdwYexFbr0uvyYzVk5vp77fUBFX10JiTIkxcMENSKfef0fMtfEn5JGEJDhkREXNwXR0RSbh7UUqnS8CfiIp4gl/7S5ZgGY0e1oORKZZEODxjCj3GCSgwD4AAETgdC/9u3w1wvSSjv3EakJzklmShwF2SD+0qEYedRDRJkU9Cdhqr2LlPdatBV2bkHPNaQT/cWWKa365kIApwJZTAv3JUaQUgz9lIyapcO3qc+U6yjThxLRr4hXDiX+kI170Zkd5NNvKOjzjuRKk5wDRqHEKeCdxxQFQ3MkAMjQbceP2aWa7eOBdlcZm4rESBnnuwfVS3XhOe0fW0zRbFp6siIhJWW/K5k0dMKCwJaKJHf1kOR4RX7b92cDJH2UUYo/hJOswtCEBTJ4nMXOTK3kK+5/CpDA7Sh7KETwnCUoMW0gQnxTQrY90liFZLLAMj+XFRKkwCws7U6rSDO5cx479dlCyOlQ2Mm6OKItVf4ZKpwcGUEk9vFPAMBYGaXXq2KWhY8efi/gi1e9C7l5UiltUjOs4BQqfKz9EwAAXbVbxo9JrJPNQW79p4RTBe/VFDLuGbit6aYZSlee63KmYE/0U4LR05iZyfy3HsX+nwzHfVKgDi1gddGedYAc52cmEFwRCZmZ5U3zqIc8F9P+gOvyhZ8Z1VTjPx9Xz+98kyVqPbF4ybERdFKT79v3OavNe4lqRtz403xytNRlM9YYLJk4qK80wQaBy0eqfcBdMqryTYGGIfLMSQI/XdAgd5T9bPd3AQ64OeBab+FTRrOgNAe6f1IpPCwiwJ3RlqeVgJh3VKgOovOIRl2vD0xtxHcccGeYS8c6EyDTz/bysocvimWfcMrNKRdZUI5XPpuFd7WS7WlqrZ6i+2hMXnzI9nxpS7ZvFCQGAt5L7DsDzH1pmglEvm2uQ8Lq0yyB8TOYvqTPyLe+xJeECRqYLpAdRIyEgOka/MsMUPvIGMAq7GMoCsIx1adBnr2rjLqAPxf2NES+Zih6swbZmIeyLkQlFCH0LdH5lIl2QWrpj6pIWaEok8SIpj0jbFtyh5xNi+EfZocxClMLqTorOIai/XFC8AeJBmDStXfw1lg19EI9R7tQZgAAaNq45XvSohTcaRDw8SFH9ipOMWDoEyGKWwDTRB2TePV0MeTah8rC670lXKFzH2voaLBBZXGeLqXklDZTks7WHYaDe8iM0guVFfDZAsPYBZaohpkvC+TTJnGoPvUKCmvWNfLNeQlDtQwG/dkfIeaAiPQZz4Wvq563YLdwZITT9PyB0adsfg+ygCw0KlywCFEiY1TD/Vz+ki8n89MbeH8hMWQHPDbasVvHyyknstx+arxeZ13STvTmGIgjbh3dq3mmLcQsYqBJIzK0dF75sLJ8q6G2F0AFvcIYyHSFWHiLkMASsWn9Pvk+MEGMySTt65Y7+7N66TADp7sDALw4U4xRxeDn1eiEOqwzQHisbjkXTZabu3fiENQR5obcvn5WyXXST6FEDzETBaYFKcpxjY/1X1xEJi/39cS3VUKjIEnxHaK/fNUHroggxDK8JkvLhaCghgtTl55jmc7Ze562kUvDwfLFOJ2Yf1b/E88A54YIuxa9rkfoABQIA2aBMnda1vP0iZHoCIGRExIt92oPLoWt0ehnsKJnEARScaoiSbhCRuxwSkHNX3QnD3Z4JRk10xk6tODC3CWf4oT0PeGNK0//7PZFa5Lz+0uyAfaeSgd0WuX3hS5TgrhElCGdgiIkNs1l/Z4xQD/MnRSD6LYHltCauiKgYO+EvhukoS6KXBX9lO0cdNyRnLupF2Dz2xChr0nEPe83dGeStQTM+rwg9bzF0PjlxR2Kra7Ex7upFvLMhynMRv8GdM/TfWlp/b9jdtowlrr+WvfLE+P0Hz0PXLGoC4bqDzLM5PuwUPwop9DWuoGfyRBYojng3/e/MqxohhHoSi4ucCKorLabUalJuv3nCqpNU0CCHz1X5jQak/N2JQ5vVY+/FrpBbItU6TvyHDn7acIPiOibxeYEy7uNyRrurWkY0Q8Jdv9yU4DhnAGJg4Dpgex154VcYTz32eIZI6KY1X+Pf3rViq8AwKO3zX70GLe1eCXTvQwZCn1GPHkCWyk4umXYJ2WziyttOK265hxAFBBBC9QhqjtbSpVkYnyBObAXipeDdbDWXGCH6NKkQs07uqqHVSNOHP0w8dFfH+GpPpzg/APnDePVqOExpm+81sjEAV/t6Av720npIkY2bI7U/R+/GND2FjJXi2EqYm4srG7F7NjGc3rUPkbIAAellR0zcHcLxSM6kghlDdxNgCNqt6ex0rMGaVFBAiz7FkDNF1/1Ot+n4XMAGmL6w0lKywKd1Wj1yMC4pjOOv4kdwbb+/7tE0mF4PlFv7ESjOwWErdhxxP4opyO/cjs6G5t2mI+myfXCkEP6kcxOHkJk6yi8D3dsb/94kYeQsW73UETI5Fe4kmJc+7ApTJAjkYBu/f82LetJScgzIWn61rFzHJ3b7cn8jshFZesaV69l8MyPvqk/r9XwbyufKeQ8O/Ltq2aHQ20f1ldbjTeJP9dNVmnGdAlcuym2FxmC+5yClrPLSEuYLgLTnxwdDtBkUO5gPHV76jyg5iY4G95ZCIJahyqWn447mLNhJhFjdF6NwdVRUgK74EDhEFJO8oF2yt2ic8Yull7Avaq7/SKT1S5nynjDCv3CItwRW+m/6i3/sE7beKF3+NgJ8cCfrrDXUaQ/+WooakJzirSe/B9js04G1gf1Ie0KOGuvpcvxAgjg9TneG3a5/k+nYKnu09AWoLCiszL8cCBYB99udjBgR47UON4qz1Bld/+j+/if9+zu21iF+c9fNgSP8ziVxAPb/f8niNZ9bjhBCjjhxr8aVm/YX1zFoC+l2BLekaTYpc7y8gWGBztQgufIKDYx/fCYmqPaEixhQc1PIrIPzMYA5+jVieGUA0Ai34iGqVHJaArvMpFMqqQp0mlb6hamb+Wa6pApsqTp/xCf/sFfKVv41DCpzOJL2w/35g9o+TOdZZ3b7xXn3DCYsZCmRZ0aIyuTtfEGHjS21Wa0eh2sawawNdNAw3lw6HXxx0Da/wr5JMqIriUfLhkBpp38xh6gEvJKHj0V7CebJQqRJ5NubD6kDzRyCrKES91MxWEqoa6dQO4uIJEaAn/nnTp1O3N6uFkWAQdEA8g5httw8iYLoat+QLGWF8uga1J3EHM3pHtL1pfF1YbHIWee6FpvK4e1jc6RtAwGO/m3hcE6L4yiqIloLfWiO/V3XzCseJLQDYpRELgDHGbcfgG/mbxHS/7HepKNplzKnnDcq/s6Bf+Tc0SLMygTiX7UjpjdMbhCjQu1h/RBxDqOHQqCKWxzxQaqNfF1xMm72wfTzCoXcVctsGwyYX+1PrzlnZRncZnKbRXrRhMAYHPI0YosE2UXtBUPzGBaR4vv9n6w9i8a/jzbNVqeMCFSZV61+CkjHAVFYRodaRo2d2TPWd1w0CCTBJCLEOM4VXFKctzNmZkZKKSlB6N09ZuycpX92VCxO5t1BkylRFPDvTksdn7d4DfjRynrxzW6gb0J5nYFP3qZvQGcWZlnXEAwBK4d25F7mGQMqNhU2peUakRztsabchiluaPgBIJT+jZOyCp51lUmp7NVtVrU5E+1MH9Gl+ey4vGoq+qgyRtTd09/JJS54YLMy7FGWsN6XqJ9UIDW02PS9DTd+55UTGPaXQweI2eGIq4sMO4TS6Pt5d94vvaowjrSh2X2yOXsMKyferZoT6Oz/RJv2UFSXpTnY2zCKh6UKCRsx0HcPjxA5vqHqyQy3NdBEUxPcVz6vhaHDqLy1ayPTB46K83Z26gcNVdDeUbYf04Sp2FADXoCY14DdqzgwN89SD6zTdZ62oOumXtpxCuE2KZmVOBZuWOI7C3bkhFQgdZnJbYILoXRThbKNLKvM31i3s++hxvhim50FV3ZDcaRWcLwv6ndXDzeJeycFH3dAbOikTUVELrqAQWNV/R00GP4APssO3jInpLVfGbbPdT82JGGx/6LStMMk4IDBjONjeisT0E91/XldOZxMK2aQlDVVv0WDD8TPWXtYTrojLJPkb/EOveLeJfDSGr1lfKuwL58LngaJh34mhld4iiyYZ+loteqo6ZlNosyqszefDLHe/21uXlagItZLBmzSEHhnmiYo+tDI3vn2pds7Cl8KogCuPJSEic3IRDVLxgxRYOti09O9aZeKIBjN0MbUd7F32LQelOgXko3MN7/HuJfR5SyyYmmeiFw0V9SAQgkFdygbqJ9c3CgVHlM8lPdMAGTSmv5rHxwfEMPQ9lccSnH0UfmC3hOeDSNmzsN+3m5cBa2BkaFScPuV2oFUHHcTSZ6CBS3TxcfMJVlCw8JXmSMu1i6q91+J/WGBJxnu7oVEcX8U41hldbAfe32Q/kOpmiJ1kwI4E6vVst3p1CSclZ35WQa0NzfX9jXYEoRS2PYsJA779kDjeLhRvT1mcta62O5r+/WGUcwFf3UD3hxUIlWtYzLipleU5vHl7B8ZaaA3VhPGXMO7iXRDgfuxSV5Nu2pxpxKS4z9bl6s/D5ooth/5w70myi3bq7bVgLt2MC/ayZCq/+bJl+ko8CHORoSUaQGYhpeayS5d4CeMmKIczNC1D4NWAtwIQ/kUnkWJVo/Zt6hidQSB5Gqs+3+/JCYuD/edr99/2ANushzZad/VOHcnireWvFIt/nBghEgylCi4dhut/HZ+4Y+S6sZmRBiOrO2OqMlfM40MW1RJfvRcVNXEFSpLlt8DfX9zOQaLTn5A5KlZpwMiMK8lQk9tpxeiO4mulfdr/8/pDHNK7oFa0LbjCi3kkqFMBa9oVOqD38f7HZoFHR9u/LojK62js/xKyeB3D0KL3CUVoBU1tF9CGju5Hd5a+GrOEdbsARsbJ4Zh04ciZ5wScjSvKp/Gdn119hrWKDBB7hxViQ332P6s/v/Wqkv7s+0kw9rH3m0/WddJuTYEAyhzG7nvotITfNFzko+iMmCSwKyrulS519GLRfUEhIORd+U0t640DlwpUEj5djDOQQpDZX+Jtk9pbwSGzTqczfBdev3hg6P1XRz3Abgq1ac/O4zW5DvFkcDpWYc8z/spA/AVcCjIYx9fnFKQzi56kE7yKNmzi8aG30QcDqqMo8xXCloZ2ivzv7RoVomcgYxDydZAvyE/vrAmBefAG4VgoZO6AjyI/KNyhalGVOTC1KG5JM0EYJbu6gDPt4Jculjfdj3Sol0MRP8Mse6pn0HtJqqDdy6VuB3dQvD2OsHU62tfw5/rldFR8m8h+gE/ckCtyzuRv283xWJvBpzsgzV8RA8na/+BRK/YHwhoDUucoI/iQDVmSjn3m7oebv7luscsqF+YrjU8Ljlxb5hNMGVXSZnymRiiGjXWcsn2xNw4bGMwTqWBurHDJnB+AAudxqfNjjDB77aRp3SD1ynsqcEpkkah/17LRc9fUP6bNoQO19h0SLhhmd+qZpeSPuFYIC8G3FGW5VSY/uyjEUCwPan9KHiNXwe2Omd4iO3xD7k3WOEsXoZUtxWYYA6EO2cJI4mSeLOgwSyP1LdZDoJyfxzVFGNI2BNK/2JiASbn7fOV/N7etd1cBNPI9HTMBB7X2zA6tHisJq1FQPGqd7WeD3t1GpkRQDLq/TVaOrJESAyw6Fd2xtnbR+jjR8KC6QOOEFiiC6/MIWbKL5vzIRPp9k3dEEqZraKvyejb45Ta09+Cs/A1853ypAAdxs+m9/WOyNy54jbd/7XrRz4qu7P+H6lIIurA2VjLbfyHpSmYN4gW32+7PqSXh0iV9yQSoxt2Wu398EkuYX9y/xKa5KYlZAuB/dApnnsLbBhIT7nZ4iOFzVanOaardaTHxyWasIQNOdm24Km+SK0MJsRUqPXfd64Ov6w7EiZTs6h+5UDlMtjpaHk4SX96aBeYXtZqVpKUvJX6Ojd/pBjOMvZNFAcM9cF3sQBN8CulJRd8hUI3TvgmKvH6Z/sCmm2qHUI2VNyoGGll/n59q8+GACdtnngU0zBHWCCdz0gqb9v58vUn1P7eM77RpXexvmb07y2Zv6CNiF4Z/cLHSQgyLNv8mXYPkv0/JzJLZG/x2/Hs/FF2lf4JjFsYT/roKsH6Hu3hPDZNV18UnmaOj3jSqQRaQPKpDI3CRPo4j4XJdOuBmD7NdA/UsS5u65YKY4+HfqwZnRjchXvYRLA4wHes2bpzYmNxSZJ0PZ0HiuHNlrqIbGoHWhx0iRMptaufJlsJBYPsQuyvIgkYjOwnny8sP1I28lHpp28V7tZ2jurexB0RJM90N0ij/YfdYE2KfqdA/YezeZsLTMrX6cuS9At2zbI5/u8pln/2Y2qEp/6n64G29OQPcDxV4w3bBmwH23Cu+8OUShIeid3kBeSlKYGSEKgrZ+AmVWcFz5PEeJo5phz0CqyjhFqKh3tnoY4/dTuL/FNbqpW7nYku1uY9fsObddd3hx/2d+zKgpgi92A+4iDvdVZwCSsOQxEvWso9XCXAQHAfesIlRaZ7Ge1z/Qs77i1eKv5TISwHO8su0WClvJmyytaWZnUj5REurJpGX8vcYBjCOYZryb2X+HagKJVrtFSz7XZpY1L+GTCAcatiV97JgM45KJWYaF7BJNZ4/zwaI2rVWDebK3Y9M+LkW1gfq8/l+tMeZggTjTlHRwEX2GO/PTWHEZlrK4zTERZ2Zb3S4n8GFCrEvccNsC4pvOZqskNrT2sg3dFzpY6Bj/DQgL/M3VDUNo8M1U3m+KSA5v7Qn8vKuLqrHbstaOc7saOSFYGbaFBFRl2TvGix0AVx4dSl8DfGVhnFZybJ0G7QFSRyLMoWmLX846ZYpqw5RVstnwAfAVEH1AR6nXHonujAPHDDfhYDY3tV9l0KytH3n/TsMN77owtbRUM+qDyinK5lmMKeG9ifchoVV0wZbdQLh/osTrprPx4gHqRAjn+TFhfG8RLXfIB182tuEUzXMaNRmISVPWV8qOCkuLv2rqBQ12oLZ2p54M7Q9LS2oGpJDx/wbhxtDNnxo7hE023W62nFEL2vG1JxU+dPJp9DSFu71lvT9yyOnoZGmqZQPgZ8o3CYbZzURFqfTCmVtNQO9Fmh+ADQ6n3JyTgpGyFJ7u3m9geyt2mir4U2LPg3mCcJb+YA9AgegOPJiibMmZk1tEaK4eQgQW7duTMOjt1rdrBh+0bmDkZm9mpDuKZHZE1B1NeG8kqn9CtAtbTVLxrqTVEHRifv6rBJ8Uz80AOOeXcsAA4OPTaeOZo7XT1eFXzNr02YxWiJIoZnezj97KjJW8sMYb9yaj8QHWuKzbp5hMZijI2j96dldt1USOrUzMtMLxiNHmiXli76fQVGGh3/i0PV+lFP8DEXu57D0w5wpOb/8qFhSpiD1jlvkqj29yb5551W0ffogtQIp5D9s27ejuJDfjdLzy2H4rXPmqW9fgElmszJIP0Y5YY7QvOGtOmv5CgPZ1/rR5jLJ0H0Yd19Gs4qJkTLHZU+uRfemdQNLusOj2sqigld/BXSzH5oaGPIWdCFZFxvEECpcVk1dDtVwLM7djOWa4jaJyz9Junzr47uSrSiXTMZ95WCBsRDQCbL4PxAjNowVU0Cimm7+FsfoGK+Ws9+zcPTjh8ZL9hVLrMNxt4sfbvKXQ/aZVwK9W+60+fE+qn86EgwfCHjw9schYo6fv6y5/XlaXirCw3cSruMXcA8Ta+fvlqf4GuLmgIxHniHINXRpCw7SA84DsbNYNwyG0K8v+6Q4c3suAkgUkzt8PCLfaxjM+FYX0oo1zG3V43xdtVSWHD+6xwmibv4eJj45GXprspCvoOBsBCO0W+T6sSVN9sH22wUqlUy+izZnbHQakgDbugB5SUHb30dMAgDkwroGcS5M44jUN59Zae7XD8D4Qdu9zva0nO0EtEt32Pj9zX4bZaMVoqOprtwHTxLjfIWDcQw7E9lQYhhu3C493TzV+f1wst0jOM1tCftXmoSwna9fES3J7et9G83Uf5h6vjMCdnY7FzjFJhyZEgV2aDlplG2swNtGM5Ao/qkTUTPWV+bnmxrqhDwBthTT/5hHsPMPCAP08kssR0jm3QCAmwZG4seYfLKMaZXH/N7gMimSPFsJHaEfqmmoF53sx02KYkQgeTQx+1U093a8K/6JCMxJtdPcq7OrAnfIAYGSF2Sl1Vx+QrMZf2I8Zl11VUJ22j8ZasTP0SHenMHJCaQnmXfgmJluF/2x2z6tgKjRzMfHlxLVMx0GP7Daup4xYw7CVRjS49hCVA1yDnlYEF5ZE/2PdTwyxRLd4hVpSnwBJNdIYck7Qnv6pFr0UWxYYJybk+qbnP8Rv8kEQQhXMBMYD+dbZv9Bsu69uhS9SCB+cq9wTmiTmLgILqreWhFfJqam75o0cO4NQZnxxYmPNZHXCQMQAOl28vJBgsQzCVnntmtKaJC2hzrDYPIehQc674Mtx7s/kVz8AF70+kBoVsC+rJ3+N8ATweUXLBjAsdgXpHt3KeaE/jocwjezHg+zcgqpxlBDf5VBa4DX6qOTtbVAuteHVqVMwp8O3tB64+0FRMZFMXh5X/lp8LWmDnYgduNYlbR+3MOnBVrBzSl0x4YigGgV8cn6bt/9cd78oWSQhU4/1+KzAqTLha6l1jHWZ0UsvwC/EfPIdIyHe5CoKTYf8YpxmLTmkbCnL1bhE4qRIyHYNIG79cpFvMPW7oNNoR9M/nsRmbDTXsqAWfzlScobpcZmYEjfPUXC2lsrDgUEjbnKXQGzc+qKdP5uqImbpuu7a3DeiZIdVdCxvlEU6bhy6erO8T0p5x8RO9OlApWhq8cKWIy29uJ4mZIl8itEylfwH8j96x4ecmmW2YlWyXrImT+SGGx1nwt1O+X+mVXKn9voyTo/VSOtdbw6qWNpi5Pxig+CRN1O0fDt0GIs2CaRnjMFsawOvdp1ShiKYku24w6XcXDQM2MMt0T1kF/5gWi6hRFwz+sf6eY8NdqbitoKYtI+BrNdLP2sEK4aLDtUnRBngRLMcmLdI4HoYUgFusTriq6A7lGvGeYpsW0ut/oJDw9LeYmsitUyd++Mj82NkX5GleR+lf3LBjWm7kKh6HTv7rmc/Zr9eqYcqTtuJ8lWsibVHJ+V4amOdLMNDaimgf64gWnVsXiWgHa6AhtYo+8lfKnX8FCKvVqCYOiMUBLvpMClUtnokTuaOvWnspC36t1L+0MRkrlHJoRnmAsd+otytH9XTBi0jDdmpK4gYv+TD56fZ+7zjHehXrRxsQvPmqkJF6iBLi9biHZPdUbAejHPz44ZNHqK+q3pmEca7aI3diQRDXYDUn3Hh8KAylDAE/NZusZP2qkSifOkT2z2ClmULKOJLVka47PAxKhHyvMeHiC0jGoBWUNBXVi/HaTYXi8wYNlXqH9bZAuOIJpuJCsYE1CafWjK++WszEvkaDANFTiodRgqa80yOpiWhT+16vIW5bHnTpAtcSmT6URXOVPfAQVG5DVFj7Z73F1bJIeW0ckqtcWrDbRlZSycWvRbDszW10jlYNMMNM5n3x4J5xn4ZmcxtvhNIFKte8yaSQF751oVXXVFYoRJOFWKtn7jC/oZe08dlsRwR0soPyMcOpkXW0sWaueGCWDR9oVzqlkW8NDctt7OgOqCofYwrh62zI/YT+l6ZvlgLLKvQFSV3up4d+4WiMnUFBBVQHYM815ItgaB7HP/bWlsZnX5GQiaxWyYMvTwa0B07ATbATrOpCrYz0A0EEGJv11ehKPLzlndEzOAK0WUM34wJQmCw1cEVi6ohkFL1rezFDbths2QAghg+Chg/ELuidDp21OBruklOo5JGPgas/HfDZtDeEgheAwZlGkPDz/dfn9dvODzvkJymq5v8bqesGJNUiTMk588uBlP++sIOb7C3bGdtorYVM7iwOJfKAq4vJ0X67C0prx+fv2l+i76D2xUdY/SnyhFxE9Zr3V2zCQl/C3XhstwyXqfrQnpg2xPEzGce+ixYwPiz8cP1C98i8iDXX+Ia47BJYBvvDOXzZdUUO1s32zhP8jTxkSIdKaMtXz/b+sW9okQ5GPpqRnCivwxTxBj6s2JK9igM+M/50hgccZFy5f+uftNVLKtasJPgD3pmr+6TZR5JnlO8zEF7Did/s8RFlj9vPFzGLHb92PKZo9GTSTLHJMWQSx9EAeHRME8k6uV2ZREnqhdoy9Se1jbKyzuJoqtagYCkJ+6j1uwAFFXsAPmCPZZhhKjgkdSpVRgT6idEObDtVHsXJEHqEUXI475AUwkubOqp4nNgit95DIfm6A9XrFeANO/+IPKOnYSeDjAxSdJ1KFtFwjnEa/hQrhfUuOEBJQ3bUlzYJ8VQk8DXAJtWpvG9IypV6OPDi4sOxlVIhT8OvgIQNmuV5uj633DfDelV8riTtejho1VxaMcDnqzzXz/dxSMPOoV2et11Bsh1q6S2I6w24D9iJLhp+68iO/hbZsU85Tnz07X07d2o/+7ON/S8U0V8avg5SgREpT+MLgdCkri3gb7XMFVBsq9E9nsWakIe3X2Cy02yeSIbu3oQwfLZXTcBz/Za7/XQb9LeUNNyDFJPMkSAp1cUXVAHtaS1v5ZagJy1Yq17WYRZyt5H/K76yrcWY7wzqRnToJLAC3BvcNLfftrvAo96rGrWezFzzSWK4oPXi7g1Glsjoc+R630iv0TEwHW04EnYG/AAA", ex = "data:image/webp;base64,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", tx = "data:image/webp;base64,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", Un = [
+}, Kv = "data:image/webp;base64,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", Jv = "data:image/webp;base64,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", Zv = "data:image/webp;base64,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", Qv = "data:image/webp;base64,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", $v = "data:image/webp;base64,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", ex = "data:image/webp;base64,UklGRnwkAABXRUJQVlA4IHAkAAAwlgCdASoAAQABPlUmj0UjoiEUWWYIOAVEpu3/kbY5NK7gZ/wOGhUo/heblyP2+fHvwHnV7bOyvMN6Z84v/I9Yn649hPny+Zv9zvVm9M/9a9R7+7/8DrhPRh8vD2m/7V5zuDZciMYPyL6x/b/4D0VMo/apqL/OPyfGwwF/cf++/MvkVgDfpn+I/5fpY/g+e/2w9gP9cOPpoG+TR/m/tn6bPz//cf/D/XfAt/OP7z/2zlz3jK2Z5UwHm+FMZ4TAebbYw+0xOr3QUqZqeQdiooV3RQJMwHlutJnSE9yXiuxYsf6XdSVMrmXue8GxEEXEBON3codxHJ+c4FG9ooPGQP+54jVxuKeT7vzJE9Nweh11Vo+2/a6a+EKnvc8CfqeC9EtH7up+aBNB/bIMbX8mLlJwXz1Mn0fbCVkCTLxTbV+UBG9+VUaCXkrEkzMaLQRKGKZHPNbrmA0zFCHEX7qk1n8QHt4axfET7TW00ATbikU8prLM9hETTGIbbI/6t9Vho66jD8TrAYCuUVVOiG/2L3gQ0ysJlf6kkf6F4agT82zCfAVJMNesmRlbeO+UORqFL9vRYOBKgfFaFe3t7iFXx+ygug7E285h86ffXVgsbP9EFD1QnI47suljYPmSIdzkdv28rJ5qKkiRPNR/6pzD4var6VLMwjKAkFYanz5LKVNR4f89XXdZXQE2Vxrw7izI6lii+sXM8Gif11UxwHQRAEbfnsORkmGEIgoSc/YfJ38v9n/iPDjM+raldqzG53G3X/VIRNr8RounpOkvXA5JpHmc8p+lVOTdNCAcUQlPNMZCNXMpHIXp4C6TtOCKViqqQcxpeNwB43wMMNgAf3dF5NjkHps2Xv7AoTVirGAuZXntIF5jZqrTKAPCZuBDFu5X7rW/CtO6ZfDlCOZLda7zVZqH/aC0qXJIQmmy+x2l0gGH5B1vYUUeFoHA4Is85a0/N5nzeyphP7Dx7XyH6aHpIQgixZRTp4jo2VKcjVy1YTY7Te2gHVcGnyPgNKNCNuZODoUSGUmQIMsBLbTxfHk2gBDNw0UeA3rtISm2PDH56g9PY/f3KdSlMPsY+Sf+gV2HWay59mdAfMYS6oSuggZSxcjyKV7l8+O5GrCr2RyDZUxe/v3pYBEfTIgJIqGYZpcuBOZkwpXawR5rz+xV1Fr9RY5dREH8Pi7rWBqX6RWCgiq+SGVoD3kLqXFDF9jmFOGWK/WLudzIBLdRGjYkg/0c6to3ZHTVUVMd46HsOA69q8A85VOoP64FeZe8/l6v8tUXlVzmDOcncxB1oJ8iYhmnlnF5jUgQHn4R0ksd5qFrhUfkBaxmchsZwWZ4WWuep/CQhAjkMHGvYY1L7hImPh2263zlvz4bUSk0qxXaG1USjy8GBVtRRPsddmeRfxUDwguvOwtAdkLDU80Xu37js1K8yRqQsR2V90U0pI++2oV6xW5wqj1gRM6tYeCK8BfNT5gMtsO1PloLtNkuZlm/t9ppiIMG/zpmUm0FTCcSypAlpbu8jBXx8gigSTyHMKrDY2g77LaTwxJwz2gSbkykb17T0lyfRGB31dzJMZb/SgVCTza7jE57kyfL7PO0I0IZXnoIM5dehX6YCHiSnwPgAP71gLqi//jOPjQ9BFevzcD1sWEZjYqLPQ2UWehsos9DZRZ6Gyiz0NlFnobKLRpkuxRwAAAzWi1HWo50ACYjnfiLvEOHHQZxbd32ToFIrKj70ZgVRmx/yjHZGvJVSgy768neW/NBmmf3KsvM/FP8/6LdwYexFbr0uvyYzVk5vp77fUBFX10JiTIkxcMENSKfef0fMtfEn5JGEJDhkREXNwXR0RSbh7UUqnS8CfiIp4gl/7S5ZgGY0e1oORKZZEODxjCj3GCSgwD4AAETgdC/9u3w1wvSSjv3EakJzklmShwF2SD+0qEYedRDRJkU9Cdhqr2LlPdatBV2bkHPNaQT/cWWKa365kIApwJZTAv3JUaQUgz9lIyapcO3qc+U6yjThxLRr4hXDiX+kI170Zkd5NNvKOjzjuRKk5wDRqHEKeCdxxQFQ3MkAMjQbceP2aWa7eOBdlcZm4rESBnnuwfVS3XhOe0fW0zRbFp6siIhJWW/K5k0dMKCwJaKJHf1kOR4RX7b92cDJH2UUYo/hJOswtCEBTJ4nMXOTK3kK+5/CpDA7Sh7KETwnCUoMW0gQnxTQrY90liFZLLAMj+XFRKkwCws7U6rSDO5cx479dlCyOlQ2Mm6OKItVf4ZKpwcGUEk9vFPAMBYGaXXq2KWhY8efi/gi1e9C7l5UiltUjOs4BQqfKz9EwAAXbVbxo9JrJPNQW79p4RTBe/VFDLuGbit6aYZSlee63KmYE/0U4LR05iZyfy3HsX+nwzHfVKgDi1gddGedYAc52cmEFwRCZmZ5U3zqIc8F9P+gOvyhZ8Z1VTjPx9Xz+98kyVqPbF4ybERdFKT79v3OavNe4lqRtz403xytNRlM9YYLJk4qK80wQaBy0eqfcBdMqryTYGGIfLMSQI/XdAgd5T9bPd3AQ64OeBab+FTRrOgNAe6f1IpPCwiwJ3RlqeVgJh3VKgOovOIRl2vD0xtxHcccGeYS8c6EyDTz/bysocvimWfcMrNKRdZUI5XPpuFd7WS7WlqrZ6i+2hMXnzI9nxpS7ZvFCQGAt5L7DsDzH1pmglEvm2uQ8Lq0yyB8TOYvqTPyLe+xJeECRqYLpAdRIyEgOka/MsMUPvIGMAq7GMoCsIx1adBnr2rjLqAPxf2NES+Zih6swbZmIeyLkQlFCH0LdH5lIl2QWrpj6pIWaEok8SIpj0jbFtyh5xNi+EfZocxClMLqTorOIai/XFC8AeJBmDStXfw1lg19EI9R7tQZgAAaNq45XvSohTcaRDw8SFH9ipOMWDoEyGKWwDTRB2TePV0MeTah8rC670lXKFzH2voaLBBZXGeLqXklDZTks7WHYaDe8iM0guVFfDZAsPYBZaohpkvC+TTJnGoPvUKCmvWNfLNeQlDtQwG/dkfIeaAiPQZz4Wvq563YLdwZITT9PyB0adsfg+ygCw0KlywCFEiY1TD/Vz+ki8n89MbeH8hMWQHPDbasVvHyyknstx+arxeZ13STvTmGIgjbh3dq3mmLcQsYqBJIzK0dF75sLJ8q6G2F0AFvcIYyHSFWHiLkMASsWn9Pvk+MEGMySTt65Y7+7N66TADp7sDALw4U4xRxeDn1eiEOqwzQHisbjkXTZabu3fiENQR5obcvn5WyXXST6FEDzETBaYFKcpxjY/1X1xEJi/39cS3VUKjIEnxHaK/fNUHroggxDK8JkvLhaCghgtTl55jmc7Ze562kUvDwfLFOJ2Yf1b/E88A54YIuxa9rkfoABQIA2aBMnda1vP0iZHoCIGRExIt92oPLoWt0ehnsKJnEARScaoiSbhCRuxwSkHNX3QnD3Z4JRk10xk6tODC3CWf4oT0PeGNK0//7PZFa5Lz+0uyAfaeSgd0WuX3hS5TgrhElCGdgiIkNs1l/Z4xQD/MnRSD6LYHltCauiKgYO+EvhukoS6KXBX9lO0cdNyRnLupF2Dz2xChr0nEPe83dGeStQTM+rwg9bzF0PjlxR2Kra7Ex7upFvLMhynMRv8GdM/TfWlp/b9jdtowlrr+WvfLE+P0Hz0PXLGoC4bqDzLM5PuwUPwop9DWuoGfyRBYojng3/e/MqxohhHoSi4ucCKorLabUalJuv3nCqpNU0CCHz1X5jQak/N2JQ5vVY+/FrpBbItU6TvyHDn7acIPiOibxeYEy7uNyRrurWkY0Q8Jdv9yU4DhnAGJg4Dpgex154VcYTz32eIZI6KY1X+Pf3rViq8AwKO3zX70GLe1eCXTvQwZCn1GPHkCWyk4umXYJ2WziyttOK265hxAFBBBC9QhqjtbSpVkYnyBObAXipeDdbDWXGCH6NKkQs07uqqHVSNOHP0w8dFfH+GpPpzg/APnDePVqOExpm+81sjEAV/t6Av720npIkY2bI7U/R+/GND2FjJXi2EqYm4srG7F7NjGc3rUPkbIAAellR0zcHcLxSM6kghlDdxNgCNqt6ex0rMGaVFBAiz7FkDNF1/1Ot+n4XMAGmL6w0lKywKd1Wj1yMC4pjOOv4kdwbb+/7tE0mF4PlFv7ESjOwWErdhxxP4opyO/cjs6G5t2mI+myfXCkEP6kcxOHkJk6yi8D3dsb/94kYeQsW73UETI5Fe4kmJc+7ApTJAjkYBu/f82LetJScgzIWn61rFzHJ3b7cn8jshFZesaV69l8MyPvqk/r9XwbyufKeQ8O/Ltq2aHQ20f1ldbjTeJP9dNVmnGdAlcuym2FxmC+5yClrPLSEuYLgLTnxwdDtBkUO5gPHV76jyg5iY4G95ZCIJahyqWn447mLNhJhFjdF6NwdVRUgK74EDhEFJO8oF2yt2ic8Yull7Avaq7/SKT1S5nynjDCv3CItwRW+m/6i3/sE7beKF3+NgJ8cCfrrDXUaQ/+WooakJzirSe/B9js04G1gf1Ie0KOGuvpcvxAgjg9TneG3a5/k+nYKnu09AWoLCiszL8cCBYB99udjBgR47UON4qz1Bld/+j+/if9+zu21iF+c9fNgSP8ziVxAPb/f8niNZ9bjhBCjjhxr8aVm/YX1zFoC+l2BLekaTYpc7y8gWGBztQgufIKDYx/fCYmqPaEixhQc1PIrIPzMYA5+jVieGUA0Ai34iGqVHJaArvMpFMqqQp0mlb6hamb+Wa6pApsqTp/xCf/sFfKVv41DCpzOJL2w/35g9o+TOdZZ3b7xXn3DCYsZCmRZ0aIyuTtfEGHjS21Wa0eh2sawawNdNAw3lw6HXxx0Da/wr5JMqIriUfLhkBpp38xh6gEvJKHj0V7CebJQqRJ5NubD6kDzRyCrKES91MxWEqoa6dQO4uIJEaAn/nnTp1O3N6uFkWAQdEA8g5httw8iYLoat+QLGWF8uga1J3EHM3pHtL1pfF1YbHIWee6FpvK4e1jc6RtAwGO/m3hcE6L4yiqIloLfWiO/V3XzCseJLQDYpRELgDHGbcfgG/mbxHS/7HepKNplzKnnDcq/s6Bf+Tc0SLMygTiX7UjpjdMbhCjQu1h/RBxDqOHQqCKWxzxQaqNfF1xMm72wfTzCoXcVctsGwyYX+1PrzlnZRncZnKbRXrRhMAYHPI0YosE2UXtBUPzGBaR4vv9n6w9i8a/jzbNVqeMCFSZV61+CkjHAVFYRodaRo2d2TPWd1w0CCTBJCLEOM4VXFKctzNmZkZKKSlB6N09ZuycpX92VCxO5t1BkylRFPDvTksdn7d4DfjRynrxzW6gb0J5nYFP3qZvQGcWZlnXEAwBK4d25F7mGQMqNhU2peUakRztsabchiluaPgBIJT+jZOyCp51lUmp7NVtVrU5E+1MH9Gl+ey4vGoq+qgyRtTd09/JJS54YLMy7FGWsN6XqJ9UIDW02PS9DTd+55UTGPaXQweI2eGIq4sMO4TS6Pt5d94vvaowjrSh2X2yOXsMKyferZoT6Oz/RJv2UFSXpTnY2zCKh6UKCRsx0HcPjxA5vqHqyQy3NdBEUxPcVz6vhaHDqLy1ayPTB46K83Z26gcNVdDeUbYf04Sp2FADXoCY14DdqzgwN89SD6zTdZ62oOumXtpxCuE2KZmVOBZuWOI7C3bkhFQgdZnJbYILoXRThbKNLKvM31i3s++hxvhim50FV3ZDcaRWcLwv6ndXDzeJeycFH3dAbOikTUVELrqAQWNV/R00GP4APssO3jInpLVfGbbPdT82JGGx/6LStMMk4IDBjONjeisT0E91/XldOZxMK2aQlDVVv0WDD8TPWXtYTrojLJPkb/EOveLeJfDSGr1lfKuwL58LngaJh34mhld4iiyYZ+loteqo6ZlNosyqszefDLHe/21uXlagItZLBmzSEHhnmiYo+tDI3vn2pds7Cl8KogCuPJSEic3IRDVLxgxRYOti09O9aZeKIBjN0MbUd7F32LQelOgXko3MN7/HuJfR5SyyYmmeiFw0V9SAQgkFdygbqJ9c3CgVHlM8lPdMAGTSmv5rHxwfEMPQ9lccSnH0UfmC3hOeDSNmzsN+3m5cBa2BkaFScPuV2oFUHHcTSZ6CBS3TxcfMJVlCw8JXmSMu1i6q91+J/WGBJxnu7oVEcX8U41hldbAfe32Q/kOpmiJ1kwI4E6vVst3p1CSclZ35WQa0NzfX9jXYEoRS2PYsJA779kDjeLhRvT1mcta62O5r+/WGUcwFf3UD3hxUIlWtYzLipleU5vHl7B8ZaaA3VhPGXMO7iXRDgfuxSV5Nu2pxpxKS4z9bl6s/D5ooth/5w70myi3bq7bVgLt2MC/ayZCq/+bJl+ko8CHORoSUaQGYhpeayS5d4CeMmKIczNC1D4NWAtwIQ/kUnkWJVo/Zt6hidQSB5Gqs+3+/JCYuD/edr99/2ANushzZad/VOHcnireWvFIt/nBghEgylCi4dhut/HZ+4Y+S6sZmRBiOrO2OqMlfM40MW1RJfvRcVNXEFSpLlt8DfX9zOQaLTn5A5KlZpwMiMK8lQk9tpxeiO4mulfdr/8/pDHNK7oFa0LbjCi3kkqFMBa9oVOqD38f7HZoFHR9u/LojK62js/xKyeB3D0KL3CUVoBU1tF9CGju5Hd5a+GrOEdbsARsbJ4Zh04ciZ5wScjSvKp/Gdn119hrWKDBB7hxViQ332P6s/v/Wqkv7s+0kw9rH3m0/WddJuTYEAyhzG7nvotITfNFzko+iMmCSwKyrulS519GLRfUEhIORd+U0t640DlwpUEj5djDOQQpDZX+Jtk9pbwSGzTqczfBdev3hg6P1XRz3Abgq1ac/O4zW5DvFkcDpWYc8z/spA/AVcCjIYx9fnFKQzi56kE7yKNmzi8aG30QcDqqMo8xXCloZ2ivzv7RoVomcgYxDydZAvyE/vrAmBefAG4VgoZO6AjyI/KNyhalGVOTC1KG5JM0EYJbu6gDPt4Jculjfdj3Sol0MRP8Mse6pn0HtJqqDdy6VuB3dQvD2OsHU62tfw5/rldFR8m8h+gE/ckCtyzuRv283xWJvBpzsgzV8RA8na/+BRK/YHwhoDUucoI/iQDVmSjn3m7oebv7luscsqF+YrjU8Ljlxb5hNMGVXSZnymRiiGjXWcsn2xNw4bGMwTqWBurHDJnB+AAudxqfNjjDB77aRp3SD1ynsqcEpkkah/17LRc9fUP6bNoQO19h0SLhhmd+qZpeSPuFYIC8G3FGW5VSY/uyjEUCwPan9KHiNXwe2Omd4iO3xD7k3WOEsXoZUtxWYYA6EO2cJI4mSeLOgwSyP1LdZDoJyfxzVFGNI2BNK/2JiASbn7fOV/N7etd1cBNPI9HTMBB7X2zA6tHisJq1FQPGqd7WeD3t1GpkRQDLq/TVaOrJESAyw6Fd2xtnbR+jjR8KC6QOOEFiiC6/MIWbKL5vzIRPp9k3dEEqZraKvyejb45Ta09+Cs/A1853ypAAdxs+m9/WOyNy54jbd/7XrRz4qu7P+H6lIIurA2VjLbfyHpSmYN4gW32+7PqSXh0iV9yQSoxt2Wu398EkuYX9y/xKa5KYlZAuB/dApnnsLbBhIT7nZ4iOFzVanOaardaTHxyWasIQNOdm24Km+SK0MJsRUqPXfd64Ov6w7EiZTs6h+5UDlMtjpaHk4SX96aBeYXtZqVpKUvJX6Ojd/pBjOMvZNFAcM9cF3sQBN8CulJRd8hUI3TvgmKvH6Z/sCmm2qHUI2VNyoGGll/n59q8+GACdtnngU0zBHWCCdz0gqb9v58vUn1P7eM77RpXexvmb07y2Zv6CNiF4Z/cLHSQgyLNv8mXYPkv0/JzJLZG/x2/Hs/FF2lf4JjFsYT/roKsH6Hu3hPDZNV18UnmaOj3jSqQRaQPKpDI3CRPo4j4XJdOuBmD7NdA/UsS5u65YKY4+HfqwZnRjchXvYRLA4wHes2bpzYmNxSZJ0PZ0HiuHNlrqIbGoHWhx0iRMptaufJlsJBYPsQuyvIgkYjOwnny8sP1I28lHpp28V7tZ2jurexB0RJM90N0ij/YfdYE2KfqdA/YezeZsLTMrX6cuS9At2zbI5/u8pln/2Y2qEp/6n64G29OQPcDxV4w3bBmwH23Cu+8OUShIeid3kBeSlKYGSEKgrZ+AmVWcFz5PEeJo5phz0CqyjhFqKh3tnoY4/dTuL/FNbqpW7nYku1uY9fsObddd3hx/2d+zKgpgi92A+4iDvdVZwCSsOQxEvWso9XCXAQHAfesIlRaZ7Ge1z/Qs77i1eKv5TISwHO8su0WClvJmyytaWZnUj5REurJpGX8vcYBjCOYZryb2X+HagKJVrtFSz7XZpY1L+GTCAcatiV97JgM45KJWYaF7BJNZ4/zwaI2rVWDebK3Y9M+LkW1gfq8/l+tMeZggTjTlHRwEX2GO/PTWHEZlrK4zTERZ2Zb3S4n8GFCrEvccNsC4pvOZqskNrT2sg3dFzpY6Bj/DQgL/M3VDUNo8M1U3m+KSA5v7Qn8vKuLqrHbstaOc7saOSFYGbaFBFRl2TvGix0AVx4dSl8DfGVhnFZybJ0G7QFSRyLMoWmLX846ZYpqw5RVstnwAfAVEH1AR6nXHonujAPHDDfhYDY3tV9l0KytH3n/TsMN77owtbRUM+qDyinK5lmMKeG9ifchoVV0wZbdQLh/osTrprPx4gHqRAjn+TFhfG8RLXfIB182tuEUzXMaNRmISVPWV8qOCkuLv2rqBQ12oLZ2p54M7Q9LS2oGpJDx/wbhxtDNnxo7hE023W62nFEL2vG1JxU+dPJp9DSFu71lvT9yyOnoZGmqZQPgZ8o3CYbZzURFqfTCmVtNQO9Fmh+ADQ6n3JyTgpGyFJ7u3m9geyt2mir4U2LPg3mCcJb+YA9AgegOPJiibMmZk1tEaK4eQgQW7duTMOjt1rdrBh+0bmDkZm9mpDuKZHZE1B1NeG8kqn9CtAtbTVLxrqTVEHRifv6rBJ8Uz80AOOeXcsAA4OPTaeOZo7XT1eFXzNr02YxWiJIoZnezj97KjJW8sMYb9yaj8QHWuKzbp5hMZijI2j96dldt1USOrUzMtMLxiNHmiXli76fQVGGh3/i0PV+lFP8DEXu57D0w5wpOb/8qFhSpiD1jlvkqj29yb5551W0ffogtQIp5D9s27ejuJDfjdLzy2H4rXPmqW9fgElmszJIP0Y5YY7QvOGtOmv5CgPZ1/rR5jLJ0H0Yd19Gs4qJkTLHZU+uRfemdQNLusOj2sqigld/BXSzH5oaGPIWdCFZFxvEECpcVk1dDtVwLM7djOWa4jaJyz9Junzr47uSrSiXTMZ95WCBsRDQCbL4PxAjNowVU0Cimm7+FsfoGK+Ws9+zcPTjh8ZL9hVLrMNxt4sfbvKXQ/aZVwK9W+60+fE+qn86EgwfCHjw9schYo6fv6y5/XlaXirCw3cSruMXcA8Ta+fvlqf4GuLmgIxHniHINXRpCw7SA84DsbNYNwyG0K8v+6Q4c3suAkgUkzt8PCLfaxjM+FYX0oo1zG3V43xdtVSWHD+6xwmibv4eJj45GXprspCvoOBsBCO0W+T6sSVN9sH22wUqlUy+izZnbHQakgDbugB5SUHb30dMAgDkwroGcS5M44jUN59Zae7XD8D4Qdu9zva0nO0EtEt32Pj9zX4bZaMVoqOprtwHTxLjfIWDcQw7E9lQYhhu3C493TzV+f1wst0jOM1tCftXmoSwna9fES3J7et9G83Uf5h6vjMCdnY7FzjFJhyZEgV2aDlplG2swNtGM5Ao/qkTUTPWV+bnmxrqhDwBthTT/5hHsPMPCAP08kssR0jm3QCAmwZG4seYfLKMaZXH/N7gMimSPFsJHaEfqmmoF53sx02KYkQgeTQx+1U093a8K/6JCMxJtdPcq7OrAnfIAYGSF2Sl1Vx+QrMZf2I8Zl11VUJ22j8ZasTP0SHenMHJCaQnmXfgmJluF/2x2z6tgKjRzMfHlxLVMx0GP7Daup4xYw7CVRjS49hCVA1yDnlYEF5ZE/2PdTwyxRLd4hVpSnwBJNdIYck7Qnv6pFr0UWxYYJybk+qbnP8Rv8kEQQhXMBMYD+dbZv9Bsu69uhS9SCB+cq9wTmiTmLgILqreWhFfJqam75o0cO4NQZnxxYmPNZHXCQMQAOl28vJBgsQzCVnntmtKaJC2hzrDYPIehQc674Mtx7s/kVz8AF70+kBoVsC+rJ3+N8ATweUXLBjAsdgXpHt3KeaE/jocwjezHg+zcgqpxlBDf5VBa4DX6qOTtbVAuteHVqVMwp8O3tB64+0FRMZFMXh5X/lp8LWmDnYgduNYlbR+3MOnBVrBzSl0x4YigGgV8cn6bt/9cd78oWSQhU4/1+KzAqTLha6l1jHWZ0UsvwC/EfPIdIyHe5CoKTYf8YpxmLTmkbCnL1bhE4qRIyHYNIG79cpFvMPW7oNNoR9M/nsRmbDTXsqAWfzlScobpcZmYEjfPUXC2lsrDgUEjbnKXQGzc+qKdP5uqImbpuu7a3DeiZIdVdCxvlEU6bhy6erO8T0p5x8RO9OlApWhq8cKWIy29uJ4mZIl8itEylfwH8j96x4ecmmW2YlWyXrImT+SGGx1nwt1O+X+mVXKn9voyTo/VSOtdbw6qWNpi5Pxig+CRN1O0fDt0GIs2CaRnjMFsawOvdp1ShiKYku24w6XcXDQM2MMt0T1kF/5gWi6hRFwz+sf6eY8NdqbitoKYtI+BrNdLP2sEK4aLDtUnRBngRLMcmLdI4HoYUgFusTriq6A7lGvGeYpsW0ut/oJDw9LeYmsitUyd++Mj82NkX5GleR+lf3LBjWm7kKh6HTv7rmc/Zr9eqYcqTtuJ8lWsibVHJ+V4amOdLMNDaimgf64gWnVsXiWgHa6AhtYo+8lfKnX8FCKvVqCYOiMUBLvpMClUtnokTuaOvWnspC36t1L+0MRkrlHJoRnmAsd+otytH9XTBi0jDdmpK4gYv+TD56fZ+7zjHehXrRxsQvPmqkJF6iBLi9biHZPdUbAejHPz44ZNHqK+q3pmEca7aI3diQRDXYDUn3Hh8KAylDAE/NZusZP2qkSifOkT2z2ClmULKOJLVka47PAxKhHyvMeHiC0jGoBWUNBXVi/HaTYXi8wYNlXqH9bZAuOIJpuJCsYE1CafWjK++WszEvkaDANFTiodRgqa80yOpiWhT+16vIW5bHnTpAtcSmT6URXOVPfAQVG5DVFj7Z73F1bJIeW0ckqtcWrDbRlZSycWvRbDszW10jlYNMMNM5n3x4J5xn4ZmcxtvhNIFKte8yaSQF751oVXXVFYoRJOFWKtn7jC/oZe08dlsRwR0soPyMcOpkXW0sWaueGCWDR9oVzqlkW8NDctt7OgOqCofYwrh62zI/YT+l6ZvlgLLKvQFSV3up4d+4WiMnUFBBVQHYM815ItgaB7HP/bWlsZnX5GQiaxWyYMvTwa0B07ATbATrOpCrYz0A0EEGJv11ehKPLzlndEzOAK0WUM34wJQmCw1cEVi6ohkFL1rezFDbths2QAghg+Chg/ELuidDp21OBruklOo5JGPgas/HfDZtDeEgheAwZlGkPDz/dfn9dvODzvkJymq5v8bqesGJNUiTMk588uBlP++sIOb7C3bGdtorYVM7iwOJfKAq4vJ0X67C0prx+fv2l+i76D2xUdY/SnyhFxE9Zr3V2zCQl/C3XhstwyXqfrQnpg2xPEzGce+ixYwPiz8cP1C98i8iDXX+Ia47BJYBvvDOXzZdUUO1s32zhP8jTxkSIdKaMtXz/b+sW9okQ5GPpqRnCivwxTxBj6s2JK9igM+M/50hgccZFy5f+uftNVLKtasJPgD3pmr+6TZR5JnlO8zEF7Did/s8RFlj9vPFzGLHb92PKZo9GTSTLHJMWQSx9EAeHRME8k6uV2ZREnqhdoy9Se1jbKyzuJoqtagYCkJ+6j1uwAFFXsAPmCPZZhhKjgkdSpVRgT6idEObDtVHsXJEHqEUXI475AUwkubOqp4nNgit95DIfm6A9XrFeANO/+IPKOnYSeDjAxSdJ1KFtFwjnEa/hQrhfUuOEBJQ3bUlzYJ8VQk8DXAJtWpvG9IypV6OPDi4sOxlVIhT8OvgIQNmuV5uj633DfDelV8riTtejho1VxaMcDnqzzXz/dxSMPOoV2et11Bsh1q6S2I6w24D9iJLhp+68iO/hbZsU85Tnz07X07d2o/+7ON/S8U0V8avg5SgREpT+MLgdCkri3gb7XMFVBsq9E9nsWakIe3X2Cy02yeSIbu3oQwfLZXTcBz/Za7/XQb9LeUNNyDFJPMkSAp1cUXVAHtaS1v5ZagJy1Yq17WYRZyt5H/K76yrcWY7wzqRnToJLAC3BvcNLfftrvAo96rGrWezFzzSWK4oPXi7g1Glsjoc+R630iv0TEwHW04EnYG/AAA", tx = "data:image/webp;base64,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", nx = "data:image/webp;base64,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", kn = [
   {
     id: "lavender",
     name: "Lavender Knit",
@@ -28363,7 +28363,7 @@ const Vc = {
     flower: "#b98cf0",
     earrings: { c: "#e2b660", kind: "hoop" },
     outfit: 4,
-    art: { face: qv, member: "Leila", skin: 0 }
+    art: { face: Kv, member: "Leila", skin: 0 }
   },
   {
     id: "pinkbomber",
@@ -28386,7 +28386,7 @@ const Vc = {
     scrunchie: "#fbf6f8",
     earrings: { c: "#f3f0f5", kind: "drop" },
     outfit: 0,
-    art: { face: Kv, member: "Sara", skin: 0 }
+    art: { face: Jv, member: "Sara", skin: 0 }
   },
   {
     id: "creamsuit",
@@ -28409,7 +28409,7 @@ const Vc = {
     bracelet: "#d9a640",
     necklace: "#d9a640",
     outfit: 5,
-    art: { face: Jv, member: "Maya", skin: 1 }
+    art: { face: Zv, member: "Maya", skin: 1 }
   },
   {
     id: "lilachoodie",
@@ -28432,7 +28432,7 @@ const Vc = {
     shoeC: "#8f6ae0",
     watch: "#1c1a22",
     outfit: 4,
-    art: { face: Zv, member: "Karan", skin: 1 }
+    art: { face: Qv, member: "Karan", skin: 1 }
   },
   {
     id: "midnight",
@@ -28450,7 +28450,7 @@ const Vc = {
     shoeC: "#a9a6ad",
     watch: "#1c1a1c",
     outfit: 5,
-    art: { face: Qv, member: "Arjun", skin: 2 }
+    art: { face: $v, member: "Arjun", skin: 2 }
   },
   {
     id: "sheerlilac",
@@ -28473,7 +28473,7 @@ const Vc = {
     earrings: { c: "#a774ec", kind: "drop" },
     bracelet: "#8fc6f5",
     outfit: 4,
-    art: { face: $v, member: "Zara", skin: 0 }
+    art: { face: ex, member: "Zara", skin: 0 }
   },
   {
     id: "tealvarsity",
@@ -28495,7 +28495,7 @@ const Vc = {
     headphones: "#2a2638",
     beanie: "#26232a",
     outfit: 3,
-    art: { face: ex, member: "Omar", skin: 1 }
+    art: { face: tx, member: "Omar", skin: 1 }
   },
   {
     id: "blackbomber",
@@ -28516,7 +28516,7 @@ const Vc = {
     bag: { c: "#1e1b21", kind: "sling" },
     watch: "#1c1a20",
     outfit: 5,
-    art: { face: tx, member: "Vikram", skin: 1 }
+    art: { face: nx, member: "Vikram", skin: 1 }
   },
   {
     id: "mintcardigan",
@@ -28647,44 +28647,44 @@ const Vc = {
     headphones: "#f2eff4",
     outfit: 3
   }
-], nx = Un.map((o) => o.name);
-Un.filter((o) => o.art);
-const Wc = (o) => Un.find((e) => e.id === o);
+], ix = kn.map((o) => o.name);
+kn.filter((o) => o.art);
+const Wc = (o) => kn.find((e) => e.id === o);
 function yo(o) {
   let e = 2166136261;
   for (let t = 0; t < o.length; t++) e = Math.imul(e ^ o.charCodeAt(t), 16777619);
   return e >>> 0;
 }
-function Uo(o, e) {
-  if (o?.look && o.look >= 1 && o.look <= Un.length) return Un[o.look - 1];
-  const t = o?.hair ?? 0, n = [1, 2, 6, 8].includes(t) && !o?.facial, i = Un.filter((s) => s.fit === (n ? "f" : "m"));
+function ko(o, e) {
+  if (o?.look && o.look >= 1 && o.look <= kn.length) return kn[o.look - 1];
+  const t = o?.hair ?? 0, n = [1, 2, 6, 8].includes(t) && !o?.facial, i = kn.filter((s) => s.fit === (n ? "f" : "m"));
   return i[yo(e) % i.length];
 }
 function hu(o, e) {
-  const t = Uo(o, e).fit;
+  const t = ko(o, e).fit;
   return t !== "u" ? t : [1, 2, 6, 8].includes(o?.hair ?? 0) && !o?.facial ? "f" : "m";
 }
-function Td(o, e) {
-  const t = e ? Un.filter((i) => i.fit === e) : Un, n = t[yo(o + ":cast") % t.length];
-  return { index: Un.indexOf(n), preset: n };
+function Ed(o, e) {
+  const t = e ? kn.filter((i) => i.fit === e) : kn, n = t[yo(o + ":cast") % t.length];
+  return { index: kn.indexOf(n), preset: n };
 }
-typeof window < "u" && (window.__soulplexCast = Un);
+typeof window < "u" && (window.__soulplexCast = kn);
 const As = ["#f9d9c6", "#efbf9c", "#dca37c", "#bb7f58", "#8e5c3c", "#5f3b25"], uu = ["#6b4226", "#5a3620", "#7a4e2a", "#4a2e1c", "#8a6a34", "#3f6f9e", "#4f7d4a", "#6b7380"];
-function Ed(o) {
+function Ad(o) {
   return uu[o % uu.length];
 }
-function ix(o) {
+function sx(o) {
   let e = 2166136261;
   for (let t = 0; t < o.length; t++) e = Math.imul(e ^ o.charCodeAt(t), 16777619);
-  return Ed(e >>> 0);
+  return Ad(e >>> 0);
 }
-const Ad = ["#1c1414", "#4a2c1a"], sx = [0, 1, 1, 1, 1, 0, 0];
+const Cd = ["#1c1414", "#4a2c1a"], ox = [0, 1, 1, 1, 1, 0, 0];
 function Wi(o) {
-  return Ad[sx[o ?? 0] ?? 0];
+  return Cd[ox[o ?? 0] ?? 0];
 }
-const zi = ["#ff7eb6", "#7ec8ff", "#ffd58a", "#7ef0c9", "#a98bff", "#f3efe6"], ox = ["Short", "Long", "Bun", "Curly", "Side part", "Buzz", "Wavy", "Turban", "Hijab"];
-[...nx];
-function ko(o, e) {
+const zi = ["#ff7eb6", "#7ec8ff", "#ffd58a", "#7ef0c9", "#a98bff", "#f3efe6"], rx = ["Short", "Long", "Bun", "Curly", "Side part", "Buzz", "Wavy", "Turban", "Hijab"];
+[...ix];
+function Uo(o, e) {
   let t = 7;
   for (const v of o) t = t * 33 + v.charCodeAt(0) >>> 0;
   const n = () => (t = t * 1103515245 + 12345 >>> 0, t >>> 8), i = (v) => v[n() % v.length], s = (e || "").toLowerCase(), r = s === "man" || s === "men", a = s === "woman" || s === "women", l = i(r ? [0, 4, 5, 7] : a ? [1, 2, 3, 6] : [0, 3, 4, 5]), c = i(r || !a ? [0, 2] : [0, 1, 2]), h = r ? i([0, 1, 1, 2]) : 0, u = i(r || !a ? [0, 0, 1] : [0, 1, 2, 3, 4]), d = {
@@ -28697,14 +28697,14 @@ function ko(o, e) {
     facial: h,
     accessory: u,
     outfit: n() % 6
-  }, { index: f, preset: g } = Td(o, r ? "m" : a ? "f" : void 0);
+  }, { index: f, preset: g } = Ed(o, r ? "m" : a ? "f" : void 0);
   return { ...d, ...g.face, facial: g.face.facial ?? 0, accessory: g.face.accessory ?? 0, outfit: g.outfit, look: f + 1 };
 }
-function rx(o, e = "x") {
-  return { ...ko(e), facial: 0, ...o };
+function ax(o, e = "x") {
+  return { ...Uo(e), facial: 0, ...o };
 }
-function ax(o, e = 320, t = "x", n = !1) {
-  const i = rx(o, t), s = As[i.skin] ?? As[0], r = Wi(i.hairColor), a = zi[i.outfit] ?? zi[0], l = `hsl(${e} 85% 72%)`, c = `hsl(${(e + 40) % 360} 70% 32%)`, h = [];
+function cx(o, e = 320, t = "x", n = !1) {
+  const i = ax(o, t), s = As[i.skin] ?? As[0], r = Wi(i.hairColor), a = zi[i.outfit] ?? zi[0], l = `hsl(${e} 85% 72%)`, c = `hsl(${(e + 40) % 360} 70% 32%)`, h = [];
   h.push(`<defs><radialGradient id="g" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${l}"/><stop offset="1" stop-color="${c}"/></radialGradient>
   <clipPath id="c"><circle cx="60" cy="60" r="60"/></clipPath></defs>`), h.push(n ? "<g>" : '<g clip-path="url(#c)"><rect width="120" height="120" fill="url(#g)"/>'), n || (i.hair === 1 && h.push(`<path d="M30 50 Q30 20 60 20 Q90 20 90 50 L93 104 Q60 112 27 104 Z" fill="${r}"/>`), i.hair === 6 && h.push(`<path d="M29 52 Q27 20 60 20 Q93 20 91 52 Q96 74 87 88 L33 88 Q24 74 29 52Z" fill="${r}"/>`), i.hair === 2 && h.push(`<circle cx="60" cy="21" r="12" fill="${r}"/>`), i.hair === 8 && h.push(`<path d="M25 62 Q22 16 60 14 Q98 16 95 62 Q97 94 106 124 L14 124 Q23 94 25 62Z" fill="${a}"/><path d="M25 62 Q22 16 60 14 Q98 16 95 62 Q97 94 106 124 L14 124 Q23 94 25 62Z" fill="#000" opacity=".12"/>`), h.push(`<path d="M16 124 Q20 92 60 89 Q100 92 104 124Z" fill="${a}"/>`), i.hair !== 8 && h.push(`<rect x="51" y="74" width="18" height="20" rx="6" fill="${s}"/><rect x="51" y="74" width="18" height="20" rx="6" fill="#000" opacity=".13"/>`), i.hair !== 8 && h.push(`<ellipse cx="36" cy="59" rx="5" ry="7" fill="${s}"/><ellipse cx="84" cy="59" rx="5" ry="7" fill="${s}"/>`), h.push(`<ellipse cx="60" cy="56" rx="24" ry="28" fill="${s}"/>`));
   const u = {
@@ -28722,7 +28722,7 @@ function ax(o, e = 320, t = "x", n = !1) {
       const y = [[38, 44], [40, 34], [48, 27], [58, 24], [68, 25], [77, 29], [83, 37], [85, 46], [44, 30], [64, 30]];
       h.push(y.map(([b, M]) => `<circle cx="${b}" cy="${M}" r="8" fill="${r}"/>`).join(""));
     } else h.push(u[i.hair] ?? u[0]);
-  const d = ix(t), f = Uo(i, t).fit === "f", g = r === "#dcb26c" || r === "#a3a1ad" ? "#8a6a48" : r, v = f ? "#c25866" : "#a9625f";
+  const d = sx(t), f = ko(i, t).fit === "f", g = r === "#dcb26c" || r === "#a3a1ad" ? "#8a6a48" : r, v = f ? "#c25866" : "#a9625f";
   h.push('<defs><radialGradient id="ir" cx="45%" cy="60%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>');
   const m = (f ? 1.6 : 2.6) * (i.brows === 1 ? 1.2 : 1), p = f ? 3.2 : i.brows === 1 ? 1 : 2;
   for (const [y, b] of [[50, -1], [70, 1]]) {
@@ -28730,8 +28730,8 @@ function ax(o, e = 320, t = "x", n = !1) {
     h.push(`<path d="M${y - b * 7} ${M + m * 0.5} Q${y - b * 0.5} ${M - p - m * 0.6} ${y + b * 8} ${M + 0.4} Q${y - b * 0.5} ${M - p + m * 0.5} ${y - b * 7} ${M + m * 1.2}Z" fill="${g}"/>`);
   }
   for (const [y, b] of [[50, -1], [70, 1]]) {
-    const A = i.eyes === 2 ? 7 : 8.4, C = y - b * 13 / 2, _ = y + b * 13 / 2, S = `M${C} ${52.5 + A * 0.1} C${C + b * 13 * 0.2} ${52.5 - A * 0.78} ${_ - b * 13 * 0.28} ${52.5 - A * 0.72} ${_} ${52.5} C${_ - b * 13 * 0.22} ${52.5 + A * 0.62} ${C + b * 13 * 0.25} ${52.5 + A * 0.6} ${C} ${52.5 + A * 0.1}Z`, I = b < 0 ? "el" : "er", F = y + b * 0.4, O = 52.5 + 0.2, k = A * 0.56;
-    h.push(`<clipPath id="${I}"><path d="${S}"/></clipPath><path d="${S}" fill="#fbf6f2"/>`), h.push(`<g clip-path="url(#${I})"><circle cx="${F}" cy="${O}" r="${k}" fill="${d}"/><circle cx="${F}" cy="${O}" r="${k}" fill="url(#ir)"/><circle cx="${F}" cy="${O}" r="${k * 0.42}" fill="#0d0807"/><rect x="${y - 9}" y="${52.5 - A}" width="18" height="${A * 0.55}" fill="#281414" opacity=".25"/></g>`), h.push(`<ellipse cx="${F - k * 0.36}" cy="${O - k * 0.34}" rx="${k * 0.3}" ry="${k * 0.26}" fill="#fff"/><circle cx="${F + k * 0.38}" cy="${O + k * 0.36}" r="${k * 0.12}" fill="#fff" opacity=".85"/>`), h.push(`<path d="M${C} ${52.5 + A * 0.1} C${C + b * 13 * 0.2} ${52.5 - A * 0.78} ${_ - b * 13 * 0.28} ${52.5 - A * 0.72} ${_ + b * (f ? 1.3 : 0.4)} ${52.5 - (f ? 1.2 : 0.3)}" stroke="#2a1814" stroke-width="${f ? 1.3 : 1}" fill="none" stroke-linecap="round"/>`), h.push(`<path d="M${C + b * 13 * 0.1} ${52.5 - A * 0.62 - 0.6} Q${y} ${52.5 - A * 1.2} ${_} ${52.5 - A * 0.45}" stroke="#000" stroke-opacity=".16" stroke-width=".6" fill="none"/>`);
+    const A = i.eyes === 2 ? 7 : 8.4, C = y - b * 13 / 2, _ = y + b * 13 / 2, S = `M${C} ${52.5 + A * 0.1} C${C + b * 13 * 0.2} ${52.5 - A * 0.78} ${_ - b * 13 * 0.28} ${52.5 - A * 0.72} ${_} ${52.5} C${_ - b * 13 * 0.22} ${52.5 + A * 0.62} ${C + b * 13 * 0.25} ${52.5 + A * 0.6} ${C} ${52.5 + A * 0.1}Z`, I = b < 0 ? "el" : "er", F = y + b * 0.4, O = 52.5 + 0.2, U = A * 0.56;
+    h.push(`<clipPath id="${I}"><path d="${S}"/></clipPath><path d="${S}" fill="#fbf6f2"/>`), h.push(`<g clip-path="url(#${I})"><circle cx="${F}" cy="${O}" r="${U}" fill="${d}"/><circle cx="${F}" cy="${O}" r="${U}" fill="url(#ir)"/><circle cx="${F}" cy="${O}" r="${U * 0.42}" fill="#0d0807"/><rect x="${y - 9}" y="${52.5 - A}" width="18" height="${A * 0.55}" fill="#281414" opacity=".25"/></g>`), h.push(`<ellipse cx="${F - U * 0.36}" cy="${O - U * 0.34}" rx="${U * 0.3}" ry="${U * 0.26}" fill="#fff"/><circle cx="${F + U * 0.38}" cy="${O + U * 0.36}" r="${U * 0.12}" fill="#fff" opacity=".85"/>`), h.push(`<path d="M${C} ${52.5 + A * 0.1} C${C + b * 13 * 0.2} ${52.5 - A * 0.78} ${_ - b * 13 * 0.28} ${52.5 - A * 0.72} ${_ + b * (f ? 1.3 : 0.4)} ${52.5 - (f ? 1.2 : 0.3)}" stroke="#2a1814" stroke-width="${f ? 1.3 : 1}" fill="none" stroke-linecap="round"/>`), h.push(`<path d="M${C + b * 13 * 0.1} ${52.5 - A * 0.62 - 0.6} Q${y} ${52.5 - A * 1.2} ${_} ${52.5 - A * 0.45}" stroke="#000" stroke-opacity=".16" stroke-width=".6" fill="none"/>`);
   }
   if (h.push(`<ellipse cx="43" cy="62" rx="5" ry="3.2" fill="#ff7d8c" opacity="${f ? 0.26 : 0.14}"/><ellipse cx="77" cy="62" rx="5" ry="3.2" fill="#ff7d8c" opacity="${f ? 0.26 : 0.14}"/>`), h.push('<path d="M61.5 52 Q62.4 57 62.6 60" stroke="#000" stroke-opacity=".12" stroke-width="1" fill="none" stroke-linecap="round"/><ellipse cx="60" cy="61.6" rx="3.2" ry="1.4" fill="#000" opacity=".1"/><path d="M57.4 61 Q58.4 62.2 59.2 61.8 M62.6 61 Q61.6 62.2 60.8 61.8" stroke="#000" stroke-opacity=".3" stroke-width=".7" fill="none" stroke-linecap="round"/>'), i.mouth === 1)
     h.push(`<path d="M54 67 Q60 68.6 66 67 Q64.4 72.6 60 72.6 Q55.6 72.6 54 67Z" fill="#4d1418"/><path d="M54.4 66.8 Q60 68.4 65.6 66.8 L65.4 69 Q60 70.2 54.6 69Z" fill="#fbf8f2"/><path d="M55.4 71 Q60 74.4 64.6 71 Q60 73.2 55.4 71Z" fill="${v}"/><path d="M54 67 Q60 68.6 66 67" stroke="${v}" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
@@ -28741,24 +28741,24 @@ function ax(o, e = 320, t = "x", n = !1) {
   }
   return i.facial === 1 && h.push(`<path d="M36 58 Q37 86 60 87 Q83 86 84 58 Q80 74 70 75 Q60 70 50 75 Q40 74 36 58Z" fill="${r}" opacity=".92"/><path d="M53 67 Q60 71 67 67" stroke="#7a2f3a" stroke-width="2" fill="none" stroke-linecap="round"/>`), i.facial === 2 && h.push(`<path d="M49 64 Q55 60 60 63 Q65 60 71 64 Q66 67 60 65 Q54 67 49 64Z" fill="${r}"/>`), i.accessory === 1 && h.push('<g fill="none" stroke="#1d1530" stroke-width="2"><circle cx="50" cy="53" r="7.5"/><circle cx="70" cy="53" r="7.5"/><path d="M57.5 53 Q60 51 62.5 53 M42.5 52 L36 50 M77.5 52 L84 50"/></g><circle cx="50" cy="53" r="7.5" fill="#fff" opacity=".12"/><circle cx="70" cy="53" r="7.5" fill="#fff" opacity=".12"/>'), i.accessory === 2 && h.push('<circle cx="60" cy="44.5" r="2.2" fill="#d6203f"/>'), i.accessory === 3 && i.hair !== 8 && h.push('<circle cx="36" cy="68" r="2.6" fill="#ffd27a"/><circle cx="84" cy="68" r="2.6" fill="#ffd27a"/>'), i.accessory === 4 && h.push('<g transform="translate(80 32)"><circle r="4" cx="-4" fill="#ff8fb8"/><circle r="4" cx="4" fill="#ff8fb8"/><circle r="4" cy="-4" fill="#ffb3d1"/><circle r="4" cy="4" fill="#ffb3d1"/><circle r="2.6" fill="#ffd58a"/></g>'), h.push("</g>"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n ? "32 31 56 56" : "0 0 120 120"}" width="256" height="256">${h.join("")}</svg>`;
 }
-const cx = (o) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o);
-function lx(o, e, t, n) {
+const lx = (o) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(o);
+function hx(o, e, t, n) {
   const i = o ?? {};
   if (i.kind === "cast" && Wc(i.id)?.art) return Wc(i.id).art.face;
   if (i.kind === "photo" && (i.image ?? i.photo)) return i.image ?? i.photo;
-  const s = i.kind === "illustrated" ? { ...ko(e, n), ...i.spec } : ko(e, n);
-  return cx(ax(s, t, e, !0));
+  const s = i.kind === "illustrated" ? { ...Uo(e, n), ...i.spec } : Uo(e, n);
+  return lx(cx(s, t, e, !0));
 }
-function hx(o, e, t, n) {
+function ux(o, e, t, n) {
   const i = o ?? {};
   if (i.kind === "photo") return { skin: "#c99272", hair: "#2b1d18", outfit: `hsl(${t}, 70%, 58%)` };
   const s = i.kind === "cast" ? Wc(i.id) : void 0;
   if (s) {
-    const c = { ...ko(e, n), ...s.face, facial: s.face.facial ?? 0, accessory: s.face.accessory ?? 0, skin: s.art?.skin ?? 1, outfit: s.outfit, look: Un.indexOf(s) + 1 };
+    const c = { ...Uo(e, n), ...s.face, facial: s.face.facial ?? 0, accessory: s.face.accessory ?? 0, skin: s.art?.skin ?? 1, outfit: s.outfit, look: kn.indexOf(s) + 1 };
     return { skin: As[c.skin], hair: Wi(c.hairColor), outfit: zi[c.outfit], spec: c };
   }
-  const r = { ...ko(e, n), facial: 0, ...i.kind === "illustrated" ? { look: 0, ...i.spec } : {} }, a = n === "man" ? "m" : n === "woman" ? "f" : void 0;
-  a && !r.look && (r.look = Td(e, a).index + 1);
+  const r = { ...Uo(e, n), facial: 0, ...i.kind === "illustrated" ? { look: 0, ...i.spec } : {} }, a = n === "man" ? "m" : n === "woman" ? "f" : void 0;
+  a && !r.look && (r.look = Ed(e, a).index + 1);
   const l = r.hair === 7 || r.hair === 8;
   return {
     skin: As[r.skin] ?? As[2],
@@ -28768,11 +28768,11 @@ function hx(o, e, t, n) {
     spec: r
   };
 }
-const jc = 1.05, Xc = 1, Bi = 256, Cd = "#2a1814", du = /* @__PURE__ */ new Map(), gs = (o, e, t) => {
+const jc = 1.05, Xc = 1, Bi = 256, Rd = "#2a1814", du = /* @__PURE__ */ new Map(), gs = (o, e, t) => {
   const n = Math.min(1, Math.max(0, (t - o) / (e - o)));
   return n * n * (3 - 2 * n);
 };
-function Rd(o) {
+function Pd(o) {
   const e = o.attributes.position, t = new w();
   for (let n = 0; n < e.count; n++) {
     t.fromBufferAttribute(e, n);
@@ -28800,17 +28800,17 @@ function Cs(o, e, t, n, i, s, r) {
   const a = o.createRadialGradient(0, 0, 0, 0, 0, n);
   a.addColorStop(0, ji(s, r)), a.addColorStop(1, ji(s, 0)), o.fillStyle = a, o.beginPath(), o.arc(0, 0, n, 0, Math.PI * 2), o.fill(), o.restore();
 }
-function ux(o, e, t, n, i, s) {
+function dx(o, e, t, n, i, s) {
   const r = e - s * n * 0.5, a = e + s * n * 0.5;
   o.beginPath(), o.moveTo(r, t + i * 0.1), o.bezierCurveTo(r + s * n * 0.2, t - i * 0.78, a - s * n * 0.28, t - i * 0.72, a, t - i * 0.02), o.bezierCurveTo(a - s * n * 0.22, t + i * 0.62, r + s * n * 0.25, t + i * 0.6, r, t + i * 0.1), o.closePath();
 }
-function dx(o, e, t, n, i, s, r) {
+function fx(o, e, t, n, i, s, r) {
   const a = e - s * n * 0.5, l = e + s * n * 0.5;
-  Cs(o, e, t - i * 0.2, n * 0.78, i * 1.05, tn(r.skin, 0.62), 0.32), o.strokeStyle = ji(tn(r.skin, 0.5), 0.55), o.lineWidth = 1.8, o.lineCap = "round", o.beginPath(), o.moveTo(a + s * n * 0.08, t - i * 0.62), o.quadraticCurveTo(e - s * n * 0.02, t - i * 1.22, l + s * n * 0.02, t - i * 0.5), o.stroke(), o.save(), ux(o, e, t, n, i, s), o.fillStyle = "#fbf6f2", o.fill(), o.clip();
+  Cs(o, e, t - i * 0.2, n * 0.78, i * 1.05, tn(r.skin, 0.62), 0.32), o.strokeStyle = ji(tn(r.skin, 0.5), 0.55), o.lineWidth = 1.8, o.lineCap = "round", o.beginPath(), o.moveTo(a + s * n * 0.08, t - i * 0.62), o.quadraticCurveTo(e - s * n * 0.02, t - i * 1.22, l + s * n * 0.02, t - i * 0.5), o.stroke(), o.save(), dx(o, e, t, n, i, s), o.fillStyle = "#fbf6f2", o.fill(), o.clip();
   const c = e + s * n * 0.03, h = t + i * 0.02, u = i * 0.56, d = o.createRadialGradient(c - u * 0.15, h + u * 0.2, u * 0.1, c, h, u);
   d.addColorStop(0, tn(r.iris, 1.45)), d.addColorStop(0.55, r.iris), d.addColorStop(1, tn(r.iris, 0.45)), o.fillStyle = d, o.beginPath(), o.arc(c, h, u, 0, Math.PI * 2), o.fill(), o.lineWidth = 1.6, o.strokeStyle = tn(r.iris, 0.3), o.stroke(), o.fillStyle = "#0d0807", o.beginPath(), o.arc(c, h, u * 0.42, 0, Math.PI * 2), o.fill();
   const f = o.createLinearGradient(0, t - i * 0.7, 0, t - i * 0.05);
-  if (f.addColorStop(0, "rgba(40,20,20,0.55)"), f.addColorStop(1, "rgba(40,20,20,0)"), o.fillStyle = f, o.fillRect(e - n, t - i, n * 2, i), o.restore(), o.fillStyle = "#ffffff", o.beginPath(), o.ellipse(c - u * 0.36, h - u * 0.34, u * 0.3, u * 0.26, 0, 0, Math.PI * 2), o.fill(), o.globalAlpha = 0.85, o.beginPath(), o.arc(c + u * 0.38, h + u * 0.36, u * 0.12, 0, Math.PI * 2), o.fill(), o.globalAlpha = 1, o.strokeStyle = Cd, o.lineJoin = "round", o.lineWidth = r.fem ? 4.4 : 3.4, o.beginPath(), o.moveTo(a, t + i * 0.1), o.bezierCurveTo(a + s * n * 0.2, t - i * 0.78, l - s * n * 0.28, t - i * 0.72, l + s * n * (r.fem ? 0.1 : 0.03), t - i * (r.fem ? 0.14 : 0.04)), o.stroke(), r.fem) {
+  if (f.addColorStop(0, "rgba(40,20,20,0.55)"), f.addColorStop(1, "rgba(40,20,20,0)"), o.fillStyle = f, o.fillRect(e - n, t - i, n * 2, i), o.restore(), o.fillStyle = "#ffffff", o.beginPath(), o.ellipse(c - u * 0.36, h - u * 0.34, u * 0.3, u * 0.26, 0, 0, Math.PI * 2), o.fill(), o.globalAlpha = 0.85, o.beginPath(), o.arc(c + u * 0.38, h + u * 0.36, u * 0.12, 0, Math.PI * 2), o.fill(), o.globalAlpha = 1, o.strokeStyle = Rd, o.lineJoin = "round", o.lineWidth = r.fem ? 4.4 : 3.4, o.beginPath(), o.moveTo(a, t + i * 0.1), o.bezierCurveTo(a + s * n * 0.2, t - i * 0.78, l - s * n * 0.28, t - i * 0.72, l + s * n * (r.fem ? 0.1 : 0.03), t - i * (r.fem ? 0.14 : 0.04)), o.stroke(), r.fem) {
     o.lineWidth = 2;
     for (let g = 0; g < 3; g++) {
       const v = 0.62 + g * 0.15, m = a + s * n * v, p = t - i * (0.62 - g * 0.16);
@@ -28819,15 +28819,15 @@ function dx(o, e, t, n, i, s, r) {
   }
   o.strokeStyle = ji(tn(r.skin, 0.45), 0.6), o.lineWidth = 1.4, o.beginPath(), o.moveTo(a + s * n * 0.18, t + i * 0.44), o.quadraticCurveTo(e, t + i * 0.66, l - s * n * 0.06, t + i * 0.12), o.stroke();
 }
-function fx(o, e, t, n, i, s, r) {
+function px(o, e, t, n, i, s, r) {
   const a = e - s * n * 0.5, l = e + s * n * 0.5;
-  Cs(o, e, t - i * 0.2, n * 0.78, i * 1.05, tn(r.skin, 0.62), 0.32), o.lineCap = "round", o.strokeStyle = Cd, o.lineWidth = r.fem ? 4 : 3.2, o.beginPath(), o.moveTo(a, t + i * 0.05), o.quadraticCurveTo(e, t + i * 0.42, l + s * n * 0.04, t - i * 0.02), o.stroke(), o.strokeStyle = ji(tn(r.skin, 0.5), 0.55), o.lineWidth = 1.6, o.beginPath(), o.moveTo(a + s * n * 0.1, t - i * 0.25), o.quadraticCurveTo(e, t - i * 0.55, l, t - i * 0.15), o.stroke();
+  Cs(o, e, t - i * 0.2, n * 0.78, i * 1.05, tn(r.skin, 0.62), 0.32), o.lineCap = "round", o.strokeStyle = Rd, o.lineWidth = r.fem ? 4 : 3.2, o.beginPath(), o.moveTo(a, t + i * 0.05), o.quadraticCurveTo(e, t + i * 0.42, l + s * n * 0.04, t - i * 0.02), o.stroke(), o.strokeStyle = ji(tn(r.skin, 0.5), 0.55), o.lineWidth = 1.6, o.beginPath(), o.moveTo(a + s * n * 0.1, t - i * 0.25), o.quadraticCurveTo(e, t - i * 0.55, l, t - i * 0.15), o.stroke();
 }
-function px(o, e, t, n, i) {
+function mx(o, e, t, n, i) {
   const s = i.spec, r = (i.fem ? 5.6 : 9) * (s.brows === 1 ? 1.2 : 1), a = i.fem ? 10 : s.brows === 1 ? 3 : 6, l = 31, c = Yc(tn(i.hair, 0.72), "#2a1a12", 0.25);
   o.beginPath(), o.moveTo(e - n * l * 0.5, t + r * 0.5), o.quadraticCurveTo(e - n * l * 0.05, t - a - r * 0.6, e + n * l * 0.55, t + 1), o.quadraticCurveTo(e - n * l * 0.05, t - a + r * 0.55, e - n * l * 0.5, t + r * 1.15), o.closePath(), o.fillStyle = c, o.fill();
 }
-function mx(o, e, t, n, i) {
+function gx(o, e, t, n, i) {
   const s = Yc(n.skin, "#b8414f", n.fem ? 0.62 : 0.4), r = tn(s, 0.5);
   if (o.lineCap = "round", o.lineJoin = "round", i || n.spec.mouth === 1) {
     const h = i ? 21 : 13, u = () => {
@@ -28852,20 +28852,20 @@ function wr(o, e, t, n, i, s) {
   Cs(o, a, l, 16, 6, tn(s.skin, 0.6), 0.22);
   for (const f of [-1, 1]) {
     const [g, v] = bs(f * 0.34, r.brows === 2 ? 0.26 : 0.23);
-    px(o, g, v, f, s);
+    mx(o, g, v, f, s);
   }
   for (const f of [-1, 1]) {
     const [g, v] = bs(f * 0.32, -0.04), m = 46, p = r.eyes === 2 ? 25 : 30;
-    n ? fx(o, g, v, m, p, f, s) : dx(o, g, v, m, p, f, s);
+    n ? px(o, g, v, m, p, f, s) : fx(o, g, v, m, p, f, s);
   }
   const [c, h] = bs(0, -0.22);
   o.strokeStyle = ji(tn(s.skin, 0.55), 0.35), o.lineWidth = 2.4, o.lineCap = "round", o.beginPath(), o.moveTo(c + 5, h - 30), o.quadraticCurveTo(c + 8, h - 10, c + 9, h + 1), o.stroke(), Cs(o, c, h + 7, 13, 4, tn(s.skin, 0.5), 0.3), o.strokeStyle = ji(tn(s.skin, 0.4), 0.7), o.lineWidth = 1.8;
   for (const f of [-1, 1])
     o.beginPath(), o.moveTo(c + f * 8.5, h + 2), o.quadraticCurveTo(c + f * 5, h + 5.5, c + f * 2.5, h + 4), o.stroke();
   const [u, d] = bs(0, -0.43);
-  mx(o, u, d, s, i), o.restore();
+  gx(o, u, d, s, i), o.restore();
 }
-function gx(o, e, t, n) {
+function bx(o, e, t, n) {
   const i = Wi(o.hairColor), s = [o.eyes, o.brows, o.mouth, o.hairColor, e, t, n].join("|");
   let r = du.get(s);
   if (!r) {
@@ -28876,8 +28876,8 @@ function gx(o, e, t, n) {
   }
   return r;
 }
-function bx(o, e, t, n, i, s) {
-  const r = gx(o, e, t, n).clone();
+function vx(o, e, t, n, i, s) {
+  const r = bx(o, e, t, n).clone();
   r.needsUpdate = !1;
   const a = new Nt({
     map: r,
@@ -28887,7 +28887,7 @@ function bx(o, e, t, n, i, s) {
     polygonOffsetFactor: -4,
     polygonOffsetUnits: -4,
     toneMapped: !1
-  }), l = Rd(new ke(0.2525, 40, 32, Math.PI / 2 - jc, jc * 2, Math.PI / 2 - Xc, Xc * 2)), c = new U(l, a);
+  }), l = Pd(new Ue(0.2525, 40, 32, Math.PI / 2 - jc, jc * 2, Math.PI / 2 - Xc, Xc * 2)), c = new k(l, a);
   c.renderOrder = 2;
   const h = () => {
     const u = i.scale.y < 0.5, d = s.scale.y > 1.3;
@@ -28895,7 +28895,7 @@ function bx(o, e, t, n, i, s) {
   };
   return h(), c.onBeforeRender = h, c;
 }
-class vx {
+class xx {
   parts = /* @__PURE__ */ new Map();
   add(e, t, n, i, s = {}) {
     const r = new Xe().compose(
@@ -28934,15 +28934,15 @@ class vx {
         }
         const u = Ni(h.map((f) => f.g));
         h.forEach((f) => f.g.dispose()), n.push(u);
-        const d = new U(u, c ? t : e);
-        if (d.castShadow = i && !c, a.add(d), r && !c && a.add(new U(u, r)), s) {
-          const f = new U(u, s);
+        const d = new k(u, c ? t : e);
+        if (d.castShadow = i && !c, a.add(d), r && !c && a.add(new k(u, r)), s) {
+          const f = new k(u, s);
           f.renderOrder = 4, d.renderOrder = 5, a.add(f);
         }
       }
   }
 }
-function xx(o, e, t, n = 0.16) {
+function yx(o, e, t, n = 0.16) {
   return o.onBeforeCompile = (i) => {
     i.uniforms.uRim = { value: e }, i.uniforms.uRimK = { value: t }, i.uniforms.uFill = { value: n }, i.fragmentShader = `uniform vec3 uRim;
 uniform float uRimK;
@@ -28956,7 +28956,7 @@ uniform float uFill;
     );
   }, o.customProgramCacheKey = () => "soulplex-rim-" + o.type, o;
 }
-function Pd(o, e) {
+function Id(o, e) {
   return new It({
     uniforms: { uColor: { value: o }, uTime: e },
     vertexShader: `varying vec3 vN; varying vec3 vV; varying float vY;
@@ -28973,12 +28973,12 @@ function Pd(o, e) {
     blending: bi
   });
 }
-function yx(o) {
+function Mx(o) {
   let e = 2166136261;
   for (let t = 0; t < o.length; t++) e = Math.imul(e ^ o.charCodeAt(t), 16777619);
   return e >>> 0;
 }
-const St = (o, e = 24, t = 18) => new ke(o, e, t), dt = (o, e, t = 14) => new xl(o, e, 6, t), pn = (o, e, t, n = 18) => new Re(o, e, t, n), ot = (o, e, t) => new bn(o, e, t), Pt = (o, e, t = Math.PI * 2, n = 10, i = 28) => new Xt(o, e, n, i, t), Oa = (o, e) => {
+const St = (o, e = 24, t = 18) => new Ue(o, e, t), dt = (o, e, t = 14) => new xl(o, e, 6, t), pn = (o, e, t, n = 18) => new Re(o, e, t, n), ot = (o, e, t) => new bn(o, e, t), Pt = (o, e, t = Math.PI * 2, n = 10, i = 28) => new Xt(o, e, n, i, t), Oa = (o, e) => {
   const t = [];
   for (let n = 0; n <= 10; n++) {
     const i = n / 10;
@@ -28986,8 +28986,8 @@ const St = (o, e = 24, t = 18) => new ke(o, e, t), dt = (o, e, t = 14) => new xl
   }
   return new wl(t.reverse(), 10);
 };
-function Mx(o) {
-  const e = yx(o.seed), t = o.spec, n = new fe(o.skin ?? "#d6a07a"), i = t?.hair === 5 ? new fe(Wi(t.hairColor)).lerp(new fe(o.skin ?? "#d6a07a"), 0.25) : new fe(o.hair ?? "#2b1d18"), s = Uo(t, o.seed), r = (L, z) => new fe(L ?? z), a = r(s.topC, "#f3f0f6"), l = a.clone().multiplyScalar(0.86), c = r(s.trimC, s.topC), h = r(s.innerC, "#f3f0f6"), u = r(s.bottomC, "#35313f"), d = u.clone().multiplyScalar(0.84), f = r(s.shoeC, "#c3a6f2"), g = r(s.strapC ?? s.trimC, s.topC).lerp(new fe("#ffffff"), 0.25).multiplyScalar(1.5), v = new fe("#f6f4f8"), m = new fe("#ffffff"), p = new fe("#2a2633"), x = new fe("#d9a640"), y = s.sleeve === "puffy", b = new vx(), M = new Ve(), T = [];
+function wx(o) {
+  const e = Mx(o.seed), t = o.spec, n = new fe(o.skin ?? "#d6a07a"), i = t?.hair === 5 ? new fe(Wi(t.hairColor)).lerp(new fe(o.skin ?? "#d6a07a"), 0.25) : new fe(o.hair ?? "#2b1d18"), s = ko(t, o.seed), r = (L, z) => new fe(L ?? z), a = r(s.topC, "#f3f0f6"), l = a.clone().multiplyScalar(0.86), c = r(s.trimC, s.topC), h = r(s.innerC, "#f3f0f6"), u = r(s.bottomC, "#35313f"), d = u.clone().multiplyScalar(0.84), f = r(s.shoeC, "#c3a6f2"), g = r(s.strapC ?? s.trimC, s.topC).lerp(new fe("#ffffff"), 0.25).multiplyScalar(1.5), v = new fe("#f6f4f8"), m = new fe("#ffffff"), p = new fe("#2a2633"), x = new fe("#d9a640"), y = s.sleeve === "puffy", b = new xx(), M = new Ve(), T = [];
   for (const L of [-1, 1]) {
     const z = new Ve();
     z.position.set(L * 0.086, 0.5, 0);
@@ -29065,70 +29065,70 @@ function Mx(o) {
       b.add(j, dt(ue, H * 0.5, 8), he, [-L * 4e-3, -0.244, E], { rot: [0, 0, -L * te * 0.5] }), b.add(j, dt(ue * 0.92, H * 0.42, 8), n, [-L * (4e-3 + H * 0.28), -0.244 - H * 0.62, E * 0.96], { rot: [0, 0, -L * te * 1.6] });
     }), b.add(j, dt(0.0115, 0.026, 8), n, [-L * 0.017, -0.212, 0.03], { rot: [-0.55, 0, -L * 0.45] }), b.add(j, dt(0.0105, 0.018, 8), n, [-L * 0.026, -0.232, 0.044], { rot: [-0.85, 0, -L * 0.25] }), z.add(j), z.rotation.z = L * 0.08, M.add(z), S.push({ shoulder: z, elbow: j });
   }
-  const k = new Ve();
-  k.position.y = 1.07;
+  const U = new Ve();
+  U.position.y = 1.07;
   const X = [0, 0.21, 0];
-  t ? b.add(k, Rd(St(0.25, 48, 36)), n, X, { scale: [1, 0.98, 0.95] }) : (b.add(k, St(0.25, 40, 30), n, X, { scale: [1, 0.98, 0.95] }), b.add(k, St(0.165, 28, 20), n, [0, 0.12, 0.06], { scale: [1.05, 0.85, 0.95] }));
+  t ? b.add(U, Pd(St(0.25, 48, 36)), n, X, { scale: [1, 0.98, 0.95] }) : (b.add(U, St(0.25, 40, 30), n, X, { scale: [1, 0.98, 0.95] }), b.add(U, St(0.165, 28, 20), n, [0, 0.12, 0.06], { scale: [1.05, 0.85, 0.95] }));
   const J = t ? t.hair === 8 : !1;
-  if (!J) for (const L of [-1, 1]) b.add(k, St(0.045, 14, 10), n, [L * 0.245, 0.2, 0], { scale: [0.5, 1, 0.8] });
+  if (!J) for (const L of [-1, 1]) b.add(U, St(0.045, 14, 10), n, [L * 0.245, 0.2, 0], { scale: [0.5, 1, 0.8] });
   let oe = null, K = null;
   const pe = [];
   if (t) {
-    oe = new Ve(), K = new Ve(), k.add(oe, K);
-    const L = bx(t, Ed(e), "#" + n.getHexString(), s.fit === "f", oe, K), z = n.clone().multiplyScalar(0.97);
-    if (b.add(k, St(0.014, 12, 10), z, [0, 0.183, 0.238], { scale: [0.8, 1.5, 0.6] }), b.add(k, St(0.027, 16, 12), z, [0, 0.157, 0.234], { scale: [s.fit === "f" ? 0.95 : 1.12, 0.78, 0.72] }), L.position.set(...X), L.scale.set(1, 0.98, 0.95), k.add(L), pe.push(L), t.facial === 1 && b.add(k, new ke(0.262, 32, 14, 0, Math.PI * 2, Math.PI * 0.69, Math.PI * 0.31), i, X, { scale: [1, 1, 0.97] }), t.facial === 2) {
-      b.add(k, dt(0.011, 0.05, 8), i, [0, 0.122, 0.238], { rot: [0, 0, Math.PI / 2] });
-      for (const he of [-1, 1]) b.add(k, St(0.014, 10, 8), i, [he * 0.03, 0.117, 0.236]);
+    oe = new Ve(), K = new Ve(), U.add(oe, K);
+    const L = vx(t, Ad(e), "#" + n.getHexString(), s.fit === "f", oe, K), z = n.clone().multiplyScalar(0.97);
+    if (b.add(U, St(0.014, 12, 10), z, [0, 0.183, 0.238], { scale: [0.8, 1.5, 0.6] }), b.add(U, St(0.027, 16, 12), z, [0, 0.157, 0.234], { scale: [s.fit === "f" ? 0.95 : 1.12, 0.78, 0.72] }), L.position.set(...X), L.scale.set(1, 0.98, 0.95), U.add(L), pe.push(L), t.facial === 1 && b.add(U, new Ue(0.262, 32, 14, 0, Math.PI * 2, Math.PI * 0.69, Math.PI * 0.31), i, X, { scale: [1, 1, 0.97] }), t.facial === 2) {
+      b.add(U, dt(0.011, 0.05, 8), i, [0, 0.122, 0.238], { rot: [0, 0, Math.PI / 2] });
+      for (const he of [-1, 1]) b.add(U, St(0.014, 10, 8), i, [he * 0.03, 0.117, 0.236]);
     }
     if (t.accessory === 1) {
       const he = new fe("#1d1530");
       for (const P of [-1, 1])
-        b.add(k, Pt(0.058, 65e-4, Math.PI * 2, 8, 28), he, [P * 0.083, 0.202, 0.256]), b.add(k, ot(6e-3, 6e-3, 0.2), he, [P * 0.14, 0.215, 0.15], { rot: [0, -P * 0.25, 0] });
-      b.add(k, ot(0.03, 6e-3, 6e-3), he, [0, 0.212, 0.26]);
+        b.add(U, Pt(0.058, 65e-4, Math.PI * 2, 8, 28), he, [P * 0.083, 0.202, 0.256]), b.add(U, ot(6e-3, 6e-3, 0.2), he, [P * 0.14, 0.215, 0.15], { rot: [0, -P * 0.25, 0] });
+      b.add(U, ot(0.03, 6e-3, 6e-3), he, [0, 0.212, 0.26]);
     }
-    if (t.accessory === 2 && b.add(k, St(9e-3, 10, 8), "#d6203f", [0, 0.26, 0.246]), t.accessory === 3 && !J) for (const he of [-1, 1]) b.add(k, St(0.016, 10, 8), "#ffd27a", [he * 0.248, 0.135, 0.01]);
+    if (t.accessory === 2 && b.add(U, St(9e-3, 10, 8), "#d6203f", [0, 0.26, 0.246]), t.accessory === 3 && !J) for (const he of [-1, 1]) b.add(U, St(0.016, 10, 8), "#ffd27a", [he * 0.248, 0.135, 0.01]);
     if (t.accessory === 4) {
       const he = [0.15, 0.4, 0.11];
       for (let P = 0; P < 5; P++) {
         const E = P / 5 * Math.PI * 2;
-        b.add(k, St(0.022, 10, 8), "#ff8fb8", [he[0] + Math.cos(E) * 0.024, he[1] + Math.sin(E) * 0.024, he[2]]);
+        b.add(U, St(0.022, 10, 8), "#ff8fb8", [he[0] + Math.cos(E) * 0.024, he[1] + Math.sin(E) * 0.024, he[2]]);
       }
-      b.add(k, St(0.015, 10, 8), "#ffd58a", [he[0], he[1], he[2] + 0.01]);
+      b.add(U, St(0.015, 10, 8), "#ffd58a", [he[0], he[1], he[2] + 0.01]);
     }
   } else if (o.face) {
-    const L = new bd().load(o.face);
+    const L = new vd().load(o.face);
     L.colorSpace = at;
-    const z = 1, j = new U(
-      new ke(0.258, 32, 24, Math.PI / 2 - z, z * 2, Math.PI / 2 - z, z * 2),
+    const z = 1, j = new k(
+      new Ue(0.258, 32, 24, Math.PI / 2 - z, z * 2, Math.PI / 2 - z, z * 2),
       new Nt({ map: L })
     );
-    j.position.set(...X), k.add(j), pe.push(j);
+    j.position.set(...X), U.add(j), pe.push(j);
   }
-  const ce = t?.hair ?? 0, Ee = ce === 0 || ce === 3 || ce === 4 || ce === 5, He = !!s.beanie && Ee, qe = !!s.cap && Ee && !He, tt = (L = 0.264, z = 0.3) => b.add(k, new ke(L, 36, 14, 0, Math.PI * 2, 0, Math.PI * z), i, X, { scale: [1.02, 1, 0.98] }), Qe = (L = 0.266, z = 0.66, j = t ? 0.92 : 1.22) => {
-    if (!t) return b.add(k, new ke(L, 36, 20, Math.PI / 2 + j, Math.PI * 2 - j * 2, 0, Math.PI * z), i, X, { scale: [1.02, 1, 0.98] });
+  const ce = t?.hair ?? 0, Ee = ce === 0 || ce === 3 || ce === 4 || ce === 5, He = !!s.beanie && Ee, qe = !!s.cap && Ee && !He, tt = (L = 0.264, z = 0.3) => b.add(U, new Ue(L, 36, 14, 0, Math.PI * 2, 0, Math.PI * z), i, X, { scale: [1.02, 1, 0.98] }), Qe = (L = 0.266, z = 0.66, j = t ? 0.92 : 1.22) => {
+    if (!t) return b.add(U, new Ue(L, 36, 20, Math.PI / 2 + j, Math.PI * 2 - j * 2, 0, Math.PI * z), i, X, { scale: [1.02, 1, 0.98] });
     const he = Math.min(z, 0.5);
-    if (b.add(k, new ke(L, 36, 14, Math.PI / 2 + j, Math.PI * 2 - j * 2, 0, Math.PI * he), i, X, { scale: [1.02, 1, 0.98] }), z > he) {
+    if (b.add(U, new Ue(L, 36, 14, Math.PI / 2 + j, Math.PI * 2 - j * 2, 0, Math.PI * he), i, X, { scale: [1.02, 1, 0.98] }), z > he) {
       const P = j + 0.75;
-      b.add(k, new ke(L, 36, 8, Math.PI / 2 + P, Math.PI * 2 - P * 2, Math.PI * he - 0.02, Math.PI * (z - he) + 0.02), i, X, { scale: [1.02, 1, 0.98] });
+      b.add(U, new Ue(L, 36, 8, Math.PI / 2 + P, Math.PI * 2 - P * 2, Math.PI * he - 0.02, Math.PI * (z - he) + 0.02), i, X, { scale: [1.02, 1, 0.98] });
     }
-  }, q = (L, z, j, he = [0, 0, 0], P = i) => b.add(k, St(z, 18, 14), P, L, { scale: j, rot: he });
+  }, q = (L, z, j, he = [0, 0, 0], P = i) => b.add(U, St(z, 18, 14), P, L, { scale: j, rot: he });
   if (ce === 7)
-    b.add(k, Pt(0.235, 0.062, Math.PI * 2, 12, 36), i, [0, 0.33, -0.01], { rot: [Math.PI / 2 - 0.15, 0, 0] }), b.add(k, Pt(0.19, 0.06, Math.PI * 2, 12, 32), i.clone().multiplyScalar(0.92), [0, 0.39, -0.02], { rot: [Math.PI / 2 + 0.12, 0, 0] }), q([0, 0.42, -0.02], 0.2, [1, 0.62, 1]), q([0, 0.37, 0.235], 0.05, [1.2, 0.9, 0.7], [0, 0, 0], i.clone().multiplyScalar(0.85));
+    b.add(U, Pt(0.235, 0.062, Math.PI * 2, 12, 36), i, [0, 0.33, -0.01], { rot: [Math.PI / 2 - 0.15, 0, 0] }), b.add(U, Pt(0.19, 0.06, Math.PI * 2, 12, 32), i.clone().multiplyScalar(0.92), [0, 0.39, -0.02], { rot: [Math.PI / 2 + 0.12, 0, 0] }), q([0, 0.42, -0.02], 0.2, [1, 0.62, 1]), q([0, 0.37, 0.235], 0.05, [1.2, 0.9, 0.7], [0, 0, 0], i.clone().multiplyScalar(0.85));
   else if (ce === 8)
-    b.add(k, new ke(0.288, 36, 24, Math.PI / 2 + 1.05, Math.PI * 2 - 2.1, 0, Math.PI * 0.9), i, X), b.add(k, new ke(0.29, 36, 14, 0, Math.PI * 2, 0, Math.PI * 0.32), i, X), b.add(k, Pt(0.205, 0.028, Math.PI * 2, 10, 40), i.clone().multiplyScalar(0.92), [0, 0.18, 0.13], { scale: [1, 1.22, 1] }), b.add(k, new Re(0.18, 0.3, 0.26, 28, 1, !0), i, [0, -0.03, 0]);
+    b.add(U, new Ue(0.288, 36, 24, Math.PI / 2 + 1.05, Math.PI * 2 - 2.1, 0, Math.PI * 0.9), i, X), b.add(U, new Ue(0.29, 36, 14, 0, Math.PI * 2, 0, Math.PI * 0.32), i, X), b.add(U, Pt(0.205, 0.028, Math.PI * 2, 10, 40), i.clone().multiplyScalar(0.92), [0, 0.18, 0.13], { scale: [1, 1.22, 1] }), b.add(U, new Re(0.18, 0.3, 0.26, 28, 1, !0), i, [0, -0.03, 0]);
   else if (He) {
     Qe(0.262, 0.62, 1.3);
     const L = new fe(s.beanie ?? "#2c2934");
-    b.add(k, new ke(0.276, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), L, [0, 0.215, -0.01], { scale: [1, 1.22, 0.98] }), b.add(k, St(0.05, 12, 10), L.clone().multiplyScalar(0.9), [0, 0.55, -0.03], { scale: [1.1, 0.7, 1.1] }), b.add(k, Pt(0.257, 0.026, Math.PI * 2, 10, 40), L.clone().multiplyScalar(0.82), [0, 0.33, -6e-3], { rot: [Math.PI / 2 + 0.1, 0, 0] });
+    b.add(U, new Ue(0.276, 36, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), L, [0, 0.215, -0.01], { scale: [1, 1.22, 0.98] }), b.add(U, St(0.05, 12, 10), L.clone().multiplyScalar(0.9), [0, 0.55, -0.03], { scale: [1.1, 0.7, 1.1] }), b.add(U, Pt(0.257, 0.026, Math.PI * 2, 10, 40), L.clone().multiplyScalar(0.82), [0, 0.33, -6e-3], { rot: [Math.PI / 2 + 0.1, 0, 0] });
     for (let z = 0; z < 8; z++) {
       const j = z / 8 * Math.PI * 2;
-      b.add(k, ot(8e-3, 0.06, 8e-3), L.clone().multiplyScalar(0.9), [Math.cos(j) * 0.256, 0.335, Math.sin(j) * 0.25], { rot: [0, -j, 0] });
+      b.add(U, ot(8e-3, 0.06, 8e-3), L.clone().multiplyScalar(0.9), [Math.cos(j) * 0.256, 0.335, Math.sin(j) * 0.25], { rot: [0, -j, 0] });
     }
     for (const z of [-1, 1]) q([z * 0.218, 0.27, 0.07], 0.05, [0.7, 1.1, 0.9]);
   } else if (qe) {
     Qe(0.262, 0.62, 1.3);
     const L = new fe(s.cap ?? "#f5f2ee");
-    b.add(k, new ke(0.274, 36, 14, 0, Math.PI * 2, 0, Math.PI * 0.4), L, [0, 0.215, -0.01], { scale: [1, 1.08, 1] }), b.add(k, pn(0.15, 0.15, 0.014, 24), L.clone().multiplyScalar(0.94), [0, 0.37, 0.2], { rot: [-0.18, 0, 0], scale: [1, 1, 0.85] }), b.add(k, St(0.016, 8, 6), L.clone().multiplyScalar(0.85), [0, 0.5, -0.01]);
+    b.add(U, new Ue(0.274, 36, 14, 0, Math.PI * 2, 0, Math.PI * 0.4), L, [0, 0.215, -0.01], { scale: [1, 1.08, 1] }), b.add(U, pn(0.15, 0.15, 0.014, 24), L.clone().multiplyScalar(0.94), [0, 0.37, 0.2], { rot: [-0.18, 0, 0], scale: [1, 1, 0.85] }), b.add(U, St(0.016, 8, 6), L.clone().multiplyScalar(0.85), [0, 0.5, -0.01]);
     for (const z of [-1, 1]) q([z * 0.218, 0.27, 0.06], 0.05, [0.7, 1.1, 0.9]);
   } else if (ce === 5)
     tt(0.253, 0.32), Qe(0.254, 0.6, 1.25);
@@ -29141,9 +29141,9 @@ function Mx(o) {
     q([0.06, 0.39, 0.15], 0.12, [1.6, 0.52, 0.9], [0, 0, -0.32]), q([-0.05, 0.44, 0.04], 0.15, [1.35, 0.55, 1.3]);
   else if (ce === 1 || ce === 6) {
     q([-0.08, 0.37, 0.16], 0.11, [1.25, 0.55, 0.8], [0, 0, 0.38]), q([0.08, 0.37, 0.16], 0.11, [1.25, 0.55, 0.8], [0, 0, -0.38]);
-    for (const L of [-1, 1]) b.add(k, dt(0.055, ce === 1 ? 0.24 : 0.14), i, [L * 0.205, ce === 1 ? 0.05 : 0.1, 0.05], { rot: [0.1, 0, L * 0.08] });
+    for (const L of [-1, 1]) b.add(U, dt(0.055, ce === 1 ? 0.24 : 0.14), i, [L * 0.205, ce === 1 ? 0.05 : 0.1, 0.05], { rot: [0.1, 0, L * 0.08] });
     if (ce === 1) {
-      b.add(k, dt(0.19, 0.24, 18), i, [0, 0.02, -0.11], { scale: [1.18, 1, 0.5] });
+      b.add(U, dt(0.19, 0.24, 18), i, [0, 0.02, -0.11], { scale: [1.18, 1, 0.5] });
       for (const L of [-1, 0, 1]) q([L * 0.13, -0.16, -0.1 + Math.abs(L) * 0.03], 0.085, [1, 1, 0.7]);
       for (const L of [-1, 1]) q([L * 0.215, -0.1, 0.07], 0.058, [0.9, 1.2, 0.9]);
       for (const L of [-1, 1])
@@ -29160,8 +29160,8 @@ function Mx(o) {
       const z = L / 5 * Math.PI * 2;
       q([Math.cos(z) * 0.08, 0.5 + Math.sin(z) * 0.06, -0.09 + Math.sin(z * 2) * 0.03], 0.055, [1, 1, 1]);
     }
-    b.add(k, Pt(0.075, 0.018), new fe(s.scrunchie ?? s.trimC ?? s.topC), [0, 0.43, -0.07], { rot: [1.2, 0, 0] });
-    for (const L of [-1, 1]) b.add(k, new Ht(0.035, 0.2, 8), i, [L * 0.215, 0.2, 0.12], { rot: [Math.PI + 0.15, 0, L * 0.12] });
+    b.add(U, Pt(0.075, 0.018), new fe(s.scrunchie ?? s.trimC ?? s.topC), [0, 0.43, -0.07], { rot: [1.2, 0, 0] });
+    for (const L of [-1, 1]) b.add(U, new Ht(0.035, 0.2, 8), i, [L * 0.215, 0.2, 0.12], { rot: [Math.PI + 0.15, 0, L * 0.12] });
   } else {
     for (let L = -2; L <= 2; L++)
       q([L * 0.058, 0.375 - Math.abs(L) * 0.012, 0.165 - Math.abs(L) * 0.022], 0.075, [1.15, 0.55, 0.8], [0, 0, -L * 0.22]);
@@ -29177,7 +29177,7 @@ function Mx(o) {
     const L = ce === 2 ? 4 : 5, z = ce === 2 ? 0.6 : 0.8;
     for (let j = 0; j < L && Fe && ce !== 3; j++) {
       const he = -z + 2 * z * j / (L - 1), P = 0.15 - Math.abs(he) * 0.03 + j % 2 * 0.015;
-      b.add(k, Oa(0.072, P), i, [Math.sin(he) * 0.236, 0.385 - Math.abs(he) * 0.03, Math.cos(he) * 0.205], {
+      b.add(U, Oa(0.072, P), i, [Math.sin(he) * 0.236, 0.385 - Math.abs(he) * 0.03, Math.cos(he) * 0.205], {
         rot: de(he + Ae * 0.55, -0.62),
         scale: [1, 1, 0.55]
       });
@@ -29185,30 +29185,30 @@ function Mx(o) {
     for (const j of [-1, 1])
       for (let he = 0; he < 2; he++) {
         const P = j * (1 + he * 0.24), E = Fe ? (he ? 0.15 : 0.19) + (ce === 1 || ce === 6 ? 0.07 : 0) : he ? 0.08 : 0.1;
-        b.add(k, Oa(0.055, E), i, [Math.sin(P) * 0.255, 0.26 - he * 0.01, Math.cos(P) * 0.235], { rot: de(P, -0.1), scale: [1, 1, 0.6] });
+        b.add(U, Oa(0.055, E), i, [Math.sin(P) * 0.255, 0.26 - he * 0.01, Math.cos(P) * 0.235], { rot: de(P, -0.1), scale: [1, 1, 0.6] });
       }
   }
   if (t && (ce === 0 || ce === 4) && !He && !qe)
     for (let L = 0; L < 6; L++) {
       const z = (L - 2.5) * 0.32 + Ae * 0.15, j = new w(Math.sin(z) * 0.55, 0.62, 0.55 - Math.abs(z) * 0.3).normalize(), he = new Lt().setFromUnitVectors(new w(0, 1, 0), new w(Math.sin(z) * 0.5, 0.85, 0.05 - Math.abs(z) * 0.2).normalize()), P = new Vt().setFromQuaternion(he);
-      b.add(k, Oa(0.07, 0.17), i, [j.x * 0.22, X[1] + j.y * 0.235, j.z * 0.205], { rot: [P.x, P.y, P.z], scale: [1, 1, 0.65] });
+      b.add(U, Oa(0.07, 0.17), i, [j.x * 0.22, X[1] + j.y * 0.235, j.z * 0.205], { rot: [P.x, P.y, P.z], scale: [1, 1, 0.65] });
     }
   if (s.flower && ce !== 7 && ce !== 8) {
     const L = new fe(s.flower), z = [-0.16, 0.4, 0.15];
     for (let j = 0; j < 5; j++) {
       const he = j / 5 * Math.PI * 2;
-      b.add(k, St(0.022, 10, 8), L, [z[0] + Math.cos(he) * 0.024, z[1] + Math.sin(he) * 0.024, z[2]], { scale: [1, 1, 0.6] });
+      b.add(U, St(0.022, 10, 8), L, [z[0] + Math.cos(he) * 0.024, z[1] + Math.sin(he) * 0.024, z[2]], { scale: [1, 1, 0.6] });
     }
-    b.add(k, St(0.014, 10, 8), "#fff3c4", [z[0], z[1], z[2] + 0.01]);
+    b.add(U, St(0.014, 10, 8), "#fff3c4", [z[0], z[1], z[2] + 0.01]);
   }
   if (s.earrings && !J && t?.accessory !== 3) {
     const L = new fe(s.earrings.c);
     for (const z of [-1, 1])
-      s.earrings.kind === "hoop" ? b.add(k, Pt(0.016, 45e-4, Math.PI * 2, 6, 16), L, [z * 0.25, 0.13, 0.01], { rot: [0, Math.PI / 2, 0] }) : (b.add(k, St(0.01, 8, 6), L, [z * 0.25, 0.145, 0.01]), b.add(k, new xi(0.016), L, [z * 0.25, 0.115, 0.01], { scale: [0.8, 1.2, 0.8] }));
+      s.earrings.kind === "hoop" ? b.add(U, Pt(0.016, 45e-4, Math.PI * 2, 6, 16), L, [z * 0.25, 0.13, 0.01], { rot: [0, Math.PI / 2, 0] }) : (b.add(U, St(0.01, 8, 6), L, [z * 0.25, 0.145, 0.01]), b.add(U, new xi(0.016), L, [z * 0.25, 0.115, 0.01], { scale: [0.8, 1.2, 0.8] }));
   }
   const Te = [], Ke = [], ut = new fe().setHSL(o.hue / 360, 0.85, 0.66);
   let N, le, se, ie;
-  o.holo ? (N = { value: 0 }, le = se = Pd(ut, N), pe.forEach((L) => L.visible = !1), ie = new Nt({ colorWrite: !1 }), Te.push(ie)) : (le = xx(new V({ vertexColors: !0, roughness: 0.62, metalness: 0 }), ut, 0.26, 0.1), se = new Nt({ vertexColors: !0 })), Te.push(le), se !== le && Te.push(se);
+  o.holo ? (N = { value: 0 }, le = se = Id(ut, N), pe.forEach((L) => L.visible = !1), ie = new Nt({ colorWrite: !1 }), Te.push(ie)) : (le = yx(new V({ vertexColors: !0, roughness: 0.62, metalness: 0 }), ut, 0.26, 0.1), se = new Nt({ vertexColors: !0 })), Te.push(le), se !== le && Te.push(se);
   for (const L of pe) Te.push(L.material), Ke.push(L.geometry);
   const ne = 0.11, be = 1.12;
   b.mapY(M, (L) => [0.54 + ne + (L - 0.54) * be, be]);
@@ -29216,9 +29216,9 @@ function Mx(o) {
     L.position.y = 0.61, z.position.y = -0.31, b.mapY(L, (j) => [j * 1.24, 1.24]), b.mapY(z, (j) => j > -0.2 ? [j * 1.25, 1.25] : [j - 0.05, 1]);
   for (const { shoulder: L, elbow: z } of S)
     L.position.y = 0.54 + ne + (0.93 - 0.54) * be, z.position.y = -0.236, b.mapY(L, (j) => [j * 1.18, 1.18]), b.mapY(z, (j) => j > -0.14 ? [j * 1.18, 1.18] : [j - 0.0252, 1]);
-  return k.position.y = 0.54 + ne + (1.07 - 0.54) * be, k.scale.setScalar(0.9), b.bake(le, se, Ke, !o.holo, ie, void 0), M.add(k), { root: M, legs: T, arms: S, head: k, eyes: oe, mouth: K, mats: Te, geos: Ke, holoTime: N };
+  return U.position.y = 0.54 + ne + (1.07 - 0.54) * be, U.scale.setScalar(0.9), b.bake(le, se, Ke, !o.holo, ie, void 0), M.add(U), { root: M, legs: T, arms: S, head: U, eyes: oe, mouth: K, mats: Te, geos: Ke, holoTime: N };
 }
-class wx extends Vs {
+class _x extends Vs {
   /**
    * Constructs a new glTF loader.
    *
@@ -29226,17 +29226,15 @@ class wx extends Vs {
    */
   constructor(e) {
     super(e), this.dracoLoader = null, this.ktx2Loader = null, this.meshoptDecoder = null, this.pluginCallbacks = [], this.register(function(t) {
-      return new Ax(t);
-    }), this.register(function(t) {
       return new Cx(t);
     }), this.register(function(t) {
-      return new kx(t);
+      return new Rx(t);
     }), this.register(function(t) {
       return new Ox(t);
     }), this.register(function(t) {
       return new Bx(t);
     }), this.register(function(t) {
-      return new Px(t);
+      return new zx(t);
     }), this.register(function(t) {
       return new Ix(t);
     }), this.register(function(t) {
@@ -29244,21 +29242,23 @@ class wx extends Vs {
     }), this.register(function(t) {
       return new Dx(t);
     }), this.register(function(t) {
-      return new Ex(t);
-    }), this.register(function(t) {
       return new Nx(t);
     }), this.register(function(t) {
-      return new Rx(t);
-    }), this.register(function(t) {
-      return new Ux(t);
+      return new Ax(t);
     }), this.register(function(t) {
       return new Fx(t);
     }), this.register(function(t) {
-      return new Sx(t);
+      return new Px(t);
     }), this.register(function(t) {
-      return new zx(t);
+      return new Ux(t);
+    }), this.register(function(t) {
+      return new kx(t);
+    }), this.register(function(t) {
+      return new Tx(t);
     }), this.register(function(t) {
       return new Hx(t);
+    }), this.register(function(t) {
+      return new Gx(t);
     });
   }
   /**
@@ -29283,7 +29283,7 @@ class wx extends Vs {
     this.manager.itemStart(e);
     const a = function(c) {
       i ? i(c) : console.error(c), s.manager.itemError(e), s.manager.itemEnd(e);
-    }, l = new gd(this.manager);
+    }, l = new bd(this.manager);
     l.setPath(this.path), l.setResponseType("arraybuffer"), l.setRequestHeader(this.requestHeader), l.setWithCredentials(this.withCredentials), l.load(e, function(c) {
       try {
         s.parse(c, r, function(h) {
@@ -29358,9 +29358,9 @@ class wx extends Vs {
     if (typeof e == "string")
       s = JSON.parse(e);
     else if (e instanceof ArrayBuffer)
-      if (l.decode(new Uint8Array(e, 0, 4)) === Id) {
+      if (l.decode(new Uint8Array(e, 0, 4)) === Ld) {
         try {
-          r[et.KHR_BINARY_GLTF] = new Gx(e);
+          r[et.KHR_BINARY_GLTF] = new Vx(e);
         } catch (u) {
           i && i(u);
           return;
@@ -29374,7 +29374,7 @@ class wx extends Vs {
       i && i(new Error("THREE.GLTFLoader: Unsupported asset. glTF versions >=2.0 are supported."));
       return;
     }
-    const c = new ty(s, {
+    const c = new ny(s, {
       path: t || this.resourcePath || "",
       crossOrigin: this.crossOrigin,
       requestHeader: this.requestHeader,
@@ -29392,16 +29392,16 @@ class wx extends Vs {
         const u = s.extensionsUsed[h], d = s.extensionsRequired || [];
         switch (u) {
           case et.KHR_MATERIALS_UNLIT:
-            r[u] = new Tx();
+            r[u] = new Ex();
             break;
           case et.KHR_DRACO_MESH_COMPRESSION:
-            r[u] = new Vx(s, this.dracoLoader);
+            r[u] = new Wx(s, this.dracoLoader);
             break;
           case et.KHR_TEXTURE_TRANSFORM:
-            r[u] = new Wx();
+            r[u] = new jx();
             break;
           case et.KHR_MESH_QUANTIZATION:
-            r[u] = new jx();
+            r[u] = new Xx();
             break;
           default:
             d.indexOf(u) >= 0 && a[u] === void 0 && console.warn('THREE.GLTFLoader: Unknown extension "' + u + '".');
@@ -29424,7 +29424,7 @@ class wx extends Vs {
     });
   }
 }
-function _x() {
+function Sx() {
   let o = {};
   return {
     get: function(e) {
@@ -29465,7 +29465,7 @@ const et = {
   EXT_MESHOPT_COMPRESSION: "EXT_meshopt_compression",
   EXT_MESH_GPU_INSTANCING: "EXT_mesh_gpu_instancing"
 };
-class Sx {
+class Tx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_LIGHTS_PUNCTUAL, this.cache = { refs: {}, uses: {} };
   }
@@ -29493,7 +29493,7 @@ class Sx {
         c = new El(h), c.distance = u;
         break;
       case "spot":
-        c = new w0(h), c.distance = u, l.spot = l.spot || {}, l.spot.innerConeAngle = l.spot.innerConeAngle !== void 0 ? l.spot.innerConeAngle : 0, l.spot.outerConeAngle = l.spot.outerConeAngle !== void 0 ? l.spot.outerConeAngle : Math.PI / 4, c.angle = l.spot.outerConeAngle, c.penumbra = 1 - l.spot.innerConeAngle / l.spot.outerConeAngle, c.target.position.set(0, 0, -1), c.add(c.target);
+        c = new _0(h), c.distance = u, l.spot = l.spot || {}, l.spot.innerConeAngle = l.spot.innerConeAngle !== void 0 ? l.spot.innerConeAngle : 0, l.spot.outerConeAngle = l.spot.outerConeAngle !== void 0 ? l.spot.outerConeAngle : Math.PI / 4, c.angle = l.spot.outerConeAngle, c.penumbra = 1 - l.spot.innerConeAngle / l.spot.outerConeAngle, c.target.position.set(0, 0, -1), c.add(c.target);
         break;
       default:
         throw new Error("THREE.GLTFLoader: Unexpected light type: " + l.type);
@@ -29511,7 +29511,7 @@ class Sx {
     });
   }
 }
-class Tx {
+class Ex {
   constructor() {
     this.name = et.KHR_MATERIALS_UNLIT;
   }
@@ -29532,7 +29532,7 @@ class Tx {
     return Promise.all(i);
   }
 }
-class Ex {
+class Ax {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_EMISSIVE_STRENGTH;
   }
@@ -29544,7 +29544,7 @@ class Ex {
     return s !== void 0 && (t.emissiveIntensity = s), Promise.resolve();
   }
 }
-class Ax {
+class Cx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_CLEARCOAT;
   }
@@ -29564,7 +29564,7 @@ class Ax {
     return Promise.all(s);
   }
 }
-class Cx {
+class Rx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_DISPERSION;
   }
@@ -29580,7 +29580,7 @@ class Cx {
     return t.dispersion = s.dispersion !== void 0 ? s.dispersion : 0, Promise.resolve();
   }
 }
-class Rx {
+class Px {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_IRIDESCENCE;
   }
@@ -29596,7 +29596,7 @@ class Rx {
     return r.iridescenceFactor !== void 0 && (t.iridescence = r.iridescenceFactor), r.iridescenceTexture !== void 0 && s.push(n.assignTexture(t, "iridescenceMap", r.iridescenceTexture)), r.iridescenceIor !== void 0 && (t.iridescenceIOR = r.iridescenceIor), t.iridescenceThicknessRange === void 0 && (t.iridescenceThicknessRange = [100, 400]), r.iridescenceThicknessMinimum !== void 0 && (t.iridescenceThicknessRange[0] = r.iridescenceThicknessMinimum), r.iridescenceThicknessMaximum !== void 0 && (t.iridescenceThicknessRange[1] = r.iridescenceThicknessMaximum), r.iridescenceThicknessTexture !== void 0 && s.push(n.assignTexture(t, "iridescenceThicknessMap", r.iridescenceThicknessTexture)), Promise.all(s);
   }
 }
-class Px {
+class Ix {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_SHEEN;
   }
@@ -29618,7 +29618,7 @@ class Px {
     return r.sheenRoughnessFactor !== void 0 && (t.sheenRoughness = r.sheenRoughnessFactor), r.sheenColorTexture !== void 0 && s.push(n.assignTexture(t, "sheenColorMap", r.sheenColorTexture, at)), r.sheenRoughnessTexture !== void 0 && s.push(n.assignTexture(t, "sheenRoughnessMap", r.sheenRoughnessTexture)), Promise.all(s);
   }
 }
-class Ix {
+class Lx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_TRANSMISSION;
   }
@@ -29634,7 +29634,7 @@ class Ix {
     return r.transmissionFactor !== void 0 && (t.transmission = r.transmissionFactor), r.transmissionTexture !== void 0 && s.push(n.assignTexture(t, "transmissionMap", r.transmissionTexture)), Promise.all(s);
   }
 }
-class Lx {
+class Dx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_VOLUME;
   }
@@ -29652,7 +29652,7 @@ class Lx {
     return t.attenuationColor = new fe().setRGB(a[0], a[1], a[2], nn), Promise.all(s);
   }
 }
-class Dx {
+class Nx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_IOR;
   }
@@ -29668,7 +29668,7 @@ class Dx {
     return t.ior = s.ior !== void 0 ? s.ior : 1.5, Promise.resolve();
   }
 }
-class Nx {
+class Fx {
   constructor(e) {
     this.parser = e, this.name = et.KHR_MATERIALS_SPECULAR;
   }
@@ -29686,7 +29686,7 @@ class Nx {
     return t.specularColor = new fe().setRGB(a[0], a[1], a[2], nn), r.specularColorTexture !== void 0 && s.push(n.assignTexture(t, "specularColorMap", r.specularColorTexture, at)), Promise.all(s);
   }
 }
-class Fx {
+class kx {
   constructor(e) {
     this.parser = e, this.name = et.EXT_MATERIALS_BUMP;
   }
@@ -29718,7 +29718,7 @@ class Ux {
     return r.anisotropyStrength !== void 0 && (t.anisotropy = r.anisotropyStrength), r.anisotropyRotation !== void 0 && (t.anisotropyRotation = r.anisotropyRotation), r.anisotropyTexture !== void 0 && s.push(n.assignTexture(t, "anisotropyMap", r.anisotropyTexture)), Promise.all(s);
   }
 }
-class kx {
+class Ox {
   constructor(e) {
     this.parser = e, this.name = et.KHR_TEXTURE_BASISU;
   }
@@ -29735,7 +29735,7 @@ class kx {
     return t.loadTextureImage(e, s.source, r);
   }
 }
-class Ox {
+class Bx {
   constructor(e) {
     this.parser = e, this.name = et.EXT_TEXTURE_WEBP;
   }
@@ -29752,7 +29752,7 @@ class Ox {
     return n.loadTextureImage(e, r.source, l);
   }
 }
-class Bx {
+class zx {
   constructor(e) {
     this.parser = e, this.name = et.EXT_TEXTURE_AVIF;
   }
@@ -29769,7 +29769,7 @@ class Bx {
     return n.loadTextureImage(e, r.source, l);
   }
 }
-class zx {
+class Hx {
   constructor(e) {
     this.name = et.EXT_MESHOPT_COMPRESSION, this.parser = e;
   }
@@ -29795,7 +29795,7 @@ class zx {
       return null;
   }
 }
-class Hx {
+class Gx {
   constructor(e) {
     this.name = et.EXT_MESH_GPU_INSTANCING, this.parser = e;
   }
@@ -29813,7 +29813,7 @@ class Hx {
     return a.length < 1 ? null : (a.push(this.parser.createNodeMesh(e)), Promise.all(a).then((c) => {
       const h = c.pop(), u = h.isGroup ? h.children : [h], d = c[0].count, f = [];
       for (const g of u) {
-        const v = new Xe(), m = new w(), p = new Lt(), x = new w(1, 1, 1), y = new Ui(g.geometry, g.material, d);
+        const v = new Xe(), m = new w(), p = new Lt(), x = new w(1, 1, 1), y = new ki(g.geometry, g.material, d);
         for (let b = 0; b < d; b++)
           l.TRANSLATION && m.fromBufferAttribute(l.TRANSLATION, b), l.ROTATION && p.fromBufferAttribute(l.ROTATION, b), l.SCALE && x.fromBufferAttribute(l.SCALE, b), y.setMatrixAt(b, v.compose(m, p, x));
         for (const b in l)
@@ -29827,8 +29827,8 @@ class Hx {
     }));
   }
 }
-const Id = "glTF", ro = 12, fu = { JSON: 1313821514, BIN: 5130562 };
-class Gx {
+const Ld = "glTF", ro = 12, fu = { JSON: 1313821514, BIN: 5130562 };
+class Vx {
   constructor(e) {
     this.name = et.KHR_BINARY_GLTF, this.content = null, this.body = null;
     const t = new DataView(e, 0, ro), n = new TextDecoder();
@@ -29836,7 +29836,7 @@ class Gx {
       magic: n.decode(new Uint8Array(e.slice(0, 4))),
       version: t.getUint32(4, !0),
       length: t.getUint32(8, !0)
-    }, this.header.magic !== Id)
+    }, this.header.magic !== Ld)
       throw new Error("THREE.GLTFLoader: Unsupported glTF-Binary header.");
     if (this.header.version < 2)
       throw new Error("THREE.GLTFLoader: Legacy binary file detected.");
@@ -29859,7 +29859,7 @@ class Gx {
       throw new Error("THREE.GLTFLoader: JSON content not found.");
   }
 }
-class Vx {
+class Wx {
   constructor(e, t) {
     if (!t)
       throw new Error("THREE.GLTFLoader: No DRACOLoader instance provided.");
@@ -29891,7 +29891,7 @@ class Vx {
     });
   }
 }
-class Wx {
+class jx {
   constructor() {
     this.name = et.KHR_TEXTURE_TRANSFORM;
   }
@@ -29899,12 +29899,12 @@ class Wx {
     return (t.texCoord === void 0 || t.texCoord === e.channel) && t.offset === void 0 && t.rotation === void 0 && t.scale === void 0 || (e = e.clone(), t.texCoord !== void 0 && (e.channel = t.texCoord), t.offset !== void 0 && e.offset.fromArray(t.offset), t.rotation !== void 0 && (e.rotation = t.rotation), t.scale !== void 0 && e.repeat.fromArray(t.scale), e.needsUpdate = !0), e;
   }
 }
-class jx {
+class Xx {
   constructor() {
     this.name = et.KHR_MESH_QUANTIZATION;
   }
 }
-class Ld extends Bo {
+class Dd extends Bo {
   constructor(e, t, n, i) {
     super(e, t, n, i);
   }
@@ -29923,11 +29923,11 @@ class Ld extends Bo {
     return s;
   }
 }
-const Xx = new Lt();
-class Yx extends Ld {
+const Yx = new Lt();
+class qx extends Dd {
   interpolate_(e, t, n, i) {
     const s = super.interpolate_(e, t, n, i);
-    return Xx.fromArray(s).normalize().toArray(s), s;
+    return Yx.fromArray(s).normalize().toArray(s), s;
   }
 }
 const Sn = {
@@ -29948,7 +29948,7 @@ const Sn = {
 }, pu = {
   9728: Gt,
   9729: ln,
-  9984: Fu,
+  9984: ku,
   9985: Sr,
   9986: lo,
   9987: ti
@@ -29980,7 +29980,7 @@ const Sn = {
   translation: "position",
   rotation: "quaternion",
   weights: "morphTargetInfluences"
-}, qx = {
+}, Kx = {
   CUBICSPLINE: void 0,
   // We use a custom interpolant (GLTFCubicSplineInterpolation) for CUBICSPLINE tracks. Each
   // keyframe track will be initialized with a default interpolation type, then modified.
@@ -29991,7 +29991,7 @@ const Sn = {
   MASK: "MASK",
   BLEND: "BLEND"
 };
-function Kx(o) {
+function Jx(o) {
   return o.DefaultMaterial === void 0 && (o.DefaultMaterial = new V({
     color: 16777215,
     emissive: 0,
@@ -30009,7 +30009,7 @@ function Ii(o, e, t) {
 function Bn(o, e) {
   e.extras !== void 0 && (typeof e.extras == "object" ? Object.assign(o.userData, e.extras) : console.warn("THREE.GLTFLoader: Ignoring primitive type .extras, " + e.extras));
 }
-function Jx(o, e, t) {
+function Zx(o, e, t) {
   let n = !1, i = !1, s = !1;
   for (let c = 0, h = e.length; c < h; c++) {
     const u = e[c];
@@ -30041,7 +30041,7 @@ function Jx(o, e, t) {
     return n && (o.morphAttributes.position = h), i && (o.morphAttributes.normal = u), s && (o.morphAttributes.color = d), o.morphTargetsRelative = !0, o;
   });
 }
-function Zx(o, e) {
+function Qx(o, e) {
   if (o.updateMorphTargets(), e.weights !== void 0)
     for (let t = 0, n = e.weights.length; t < n; t++)
       o.morphTargetInfluences[t] = e.weights[t];
@@ -30055,7 +30055,7 @@ function Zx(o, e) {
       console.warn("THREE.GLTFLoader: Invalid extras.targetNames length. Ignoring names.");
   }
 }
-function Qx(o) {
+function $x(o) {
   let e;
   const t = o.extensions && o.extensions[et.KHR_DRACO_MESH_COMPRESSION];
   if (t ? e = "draco:" + t.bufferView + ":" + t.indices + ":" + Ha(t.attributes) : e = o.indices + ":" + Ha(o.attributes) + ":" + o.mode, o.targets !== void 0)
@@ -30084,13 +30084,13 @@ function Kc(o) {
       throw new Error("THREE.GLTFLoader: Unsupported normalized accessor component type.");
   }
 }
-function $x(o) {
+function ey(o) {
   return o.search(/\.jpe?g($|\?)/i) > 0 || o.search(/^data\:image\/jpeg/) === 0 ? "image/jpeg" : o.search(/\.webp($|\?)/i) > 0 || o.search(/^data\:image\/webp/) === 0 ? "image/webp" : o.search(/\.ktx2($|\?)/i) > 0 || o.search(/^data\:image\/ktx2/) === 0 ? "image/ktx2" : "image/png";
 }
-const ey = new Xe();
-class ty {
+const ty = new Xe();
+class ny {
   constructor(e = {}, t = {}) {
-    this.json = e, this.extensions = {}, this.plugins = {}, this.options = t, this.cache = new _x(), this.associations = /* @__PURE__ */ new Map(), this.primitiveCache = {}, this.nodeCache = {}, this.meshCache = { refs: {}, uses: {} }, this.cameraCache = { refs: {}, uses: {} }, this.lightCache = { refs: {}, uses: {} }, this.sourceCache = {}, this.textureCache = {}, this.nodeNamesUsed = {};
+    this.json = e, this.extensions = {}, this.plugins = {}, this.options = t, this.cache = new Sx(), this.associations = /* @__PURE__ */ new Map(), this.primitiveCache = {}, this.nodeCache = {}, this.meshCache = { refs: {}, uses: {} }, this.cameraCache = { refs: {}, uses: {} }, this.lightCache = { refs: {}, uses: {} }, this.sourceCache = {}, this.textureCache = {}, this.nodeNamesUsed = {};
     let n = !1, i = -1, s = !1, r = -1;
     if (typeof navigator < "u") {
       const a = navigator.userAgent;
@@ -30098,7 +30098,7 @@ class ty {
       const l = a.match(/Version\/(\d+)/);
       i = n && l ? parseInt(l[1], 10) : -1, s = a.indexOf("Firefox") > -1, r = s ? a.match(/Firefox\/([0-9]+)\./)[1] : -1;
     }
-    typeof createImageBitmap > "u" || n && i < 17 || s && r < 98 ? this.textureLoader = new bd(this.options.manager) : this.textureLoader = new T0(this.options.manager), this.textureLoader.setCrossOrigin(this.options.crossOrigin), this.textureLoader.setRequestHeader(this.options.requestHeader), this.fileLoader = new gd(this.options.manager), this.fileLoader.setResponseType("arraybuffer"), this.options.crossOrigin === "use-credentials" && this.fileLoader.setWithCredentials(!0);
+    typeof createImageBitmap > "u" || n && i < 17 || s && r < 98 ? this.textureLoader = new vd(this.options.manager) : this.textureLoader = new E0(this.options.manager), this.textureLoader.setCrossOrigin(this.options.crossOrigin), this.textureLoader.setRequestHeader(this.options.requestHeader), this.fileLoader = new bd(this.options.manager), this.fileLoader.setResponseType("arraybuffer"), this.options.crossOrigin === "use-credentials" && this.fileLoader.setWithCredentials(!0);
   }
   setExtensions(e) {
     this.extensions = e;
@@ -30348,7 +30348,7 @@ class ty {
       if (f && f !== u) {
         const p = Math.floor(d / f), x = "InterleavedBuffer:" + i.bufferView + ":" + i.componentType + ":" + p + ":" + i.count;
         let y = t.cache.get(x);
-        y || (v = new c(a, p * f, i.count * f / h), y = new ed(v, f / h), t.cache.add(x, y)), m = new Io(y, l, d % f / h, g);
+        y || (v = new c(a, p * f, i.count * f / h), y = new td(v, f / h), t.cache.add(x, y)), m = new Io(y, l, d % f / h, g);
       } else
         a === null ? v = new c(i.count * l) : v = new c(a, d, i.count * l), m = new xt(v, l, g);
       if (i.sparse !== void 0) {
@@ -30410,12 +30410,12 @@ class ty {
       return new Promise(function(d, f) {
         let g = d;
         t.isImageBitmapLoader === !0 && (g = function(v) {
-          const m = new Ut(v);
+          const m = new kt(v);
           m.needsUpdate = !0, d(m);
         }), t.load(xo.resolveURL(u, s.path), g, void 0, f);
       });
     }).then(function(u) {
-      return c === !0 && a.revokeObjectURL(l), Bn(u, r), u.userData.mimeType = r.mimeType || $x(r.uri), u;
+      return c === !0 && a.revokeObjectURL(l), Bn(u, r), u.userData.mimeType = r.mimeType || ey(r.uri), u;
     }).catch(function(u) {
       throw console.error("THREE.GLTFLoader: Couldn't load texture", l), u;
     });
@@ -30549,7 +30549,7 @@ class ty {
     }
     const r = [];
     for (let a = 0, l = e.length; a < l; a++) {
-      const c = e[a], h = Qx(c), u = i[h];
+      const c = e[a], h = $x(c), u = i[h];
       if (u)
         r.push(u.promise);
       else {
@@ -30569,7 +30569,7 @@ class ty {
   loadMesh(e) {
     const t = this, n = this.json, i = this.extensions, s = n.meshes[e], r = s.primitives, a = [];
     for (let l = 0, c = r.length; l < c; l++) {
-      const h = r[l].material === void 0 ? Kx(this.cache) : this.getDependency("material", r[l].material);
+      const h = r[l].material === void 0 ? Jx(this.cache) : this.getDependency("material", r[l].material);
       a.push(h);
     }
     return a.push(t.loadGeometries(r)), Promise.all(a).then(function(l) {
@@ -30579,18 +30579,18 @@ class ty {
         let p;
         const x = c[f];
         if (m.mode === Sn.TRIANGLES || m.mode === Sn.TRIANGLE_STRIP || m.mode === Sn.TRIANGLE_FAN || m.mode === void 0)
-          p = s.isSkinnedMesh === !0 ? new xp(v, x) : new U(v, x), p.isSkinnedMesh === !0 && p.normalizeSkinWeights(), m.mode === Sn.TRIANGLE_STRIP ? p.geometry = lu(p.geometry, Vu) : m.mode === Sn.TRIANGLE_FAN && (p.geometry = lu(p.geometry, Dc));
+          p = s.isSkinnedMesh === !0 ? new yp(v, x) : new k(v, x), p.isSkinnedMesh === !0 && p.normalizeSkinWeights(), m.mode === Sn.TRIANGLE_STRIP ? p.geometry = lu(p.geometry, Wu) : m.mode === Sn.TRIANGLE_FAN && (p.geometry = lu(p.geometry, Dc));
         else if (m.mode === Sn.LINES)
-          p = new Tp(v, x);
+          p = new Ep(v, x);
         else if (m.mode === Sn.LINE_STRIP)
           p = new Yr(v, x);
         else if (m.mode === Sn.LINE_LOOP)
-          p = new Ep(v, x);
+          p = new Ap(v, x);
         else if (m.mode === Sn.POINTS)
           p = new Rr(v, x);
         else
           throw new Error("THREE.GLTFLoader: Primitive mode unsupported: " + m.mode);
-        Object.keys(p.geometry.morphAttributes).length > 0 && Zx(p, s), p.name = t.createUniqueName(s.name || "mesh_" + e), Bn(p, s), m.extensions && Ii(i, p, m), t.assignFinalMaterial(p), u.push(p);
+        Object.keys(p.geometry.morphAttributes).length > 0 && Qx(p, s), p.name = t.createUniqueName(s.name || "mesh_" + e), Bn(p, s), m.extensions && Ii(i, p, m), t.assignFinalMaterial(p), u.push(p);
       }
       for (let f = 0, g = u.length; f < g; f++)
         t.associations.set(u[f], {
@@ -30711,7 +30711,7 @@ class ty {
     ]).then(function(c) {
       const h = c[0], u = c[1], d = c[2];
       d !== null && h.traverse(function(f) {
-        f.isSkinnedMesh && f.bind(d, ey);
+        f.isSkinnedMesh && f.bind(d, ty);
       });
       for (let f = 0, g = u.length; f < g; f++)
         h.add(u[f]);
@@ -30735,7 +30735,7 @@ class ty {
       a.push(c);
     }), this.nodeCache[e] = Promise.all(a).then(function(c) {
       let h;
-      if (s.isBone === !0 ? h = new nd() : c.length > 1 ? h = new Ve() : c.length === 1 ? h = c[0] : h = new wt(), h !== c[0])
+      if (s.isBone === !0 ? h = new id() : c.length > 1 ? h = new Ve() : c.length === 1 ? h = c[0] : h = new wt(), h !== c[0])
         for (let u = 0, d = c.length; u < d; u++)
           h.add(c[u]);
       if (s.name && (h.userData.name = s.name, h.name = r), Bn(h, s), s.extensions && Ii(n, h, s), s.matrix !== void 0) {
@@ -30771,7 +30771,7 @@ class ty {
       const c = (h) => {
         const u = /* @__PURE__ */ new Map();
         for (const [d, f] of i.associations)
-          (d instanceof Cn || d instanceof Ut) && u.set(d, f);
+          (d instanceof Cn || d instanceof kt) && u.set(d, f);
         return h.traverse((d) => {
           const f = i.associations.get(d);
           f != null && u.set(d, f);
@@ -30788,20 +30788,20 @@ class ty {
     let c;
     switch (pi[s.path]) {
       case pi.weights:
-        c = Us;
+        c = ks;
         break;
       case pi.rotation:
-        c = ks;
+        c = Us;
         break;
       case pi.translation:
       case pi.scale:
         c = Os;
         break;
       default:
-        n.itemSize === 1 ? c = Us : c = Os;
+        n.itemSize === 1 ? c = ks : c = Os;
         break;
     }
-    const h = i.interpolation !== void 0 ? qx[i.interpolation] : Ao, u = this._getArrayFromAccessor(n);
+    const h = i.interpolation !== void 0 ? Kx[i.interpolation] : Ao, u = this._getArrayFromAccessor(n);
     for (let d = 0, f = l.length; d < f; d++) {
       const g = new c(
         l[d] + "." + pi[s.path],
@@ -30825,12 +30825,12 @@ class ty {
   }
   _createCubicSplineTrackInterpolant(e) {
     e.createInterpolant = function(n) {
-      const i = this instanceof ks ? Yx : Ld;
+      const i = this instanceof Us ? qx : Dd;
       return new i(this.times, this.values, this.getValueSize() / 3, n);
     }, e.createInterpolant.isInterpolantFactoryMethodGLTFCubicSpline = !0;
   }
 }
-function ny(o, e, t) {
+function iy(o, e, t) {
   const n = e.attributes, i = new Rn();
   if (n.POSITION !== void 0) {
     const a = t.json.accessors[n.POSITION], l = a.min, c = a.max;
@@ -30888,11 +30888,11 @@ function gu(o, e, t) {
     });
     i.push(r);
   }
-  return it.workingColorSpace !== nn && "COLOR_0" in n && console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${it.workingColorSpace}" not supported.`), Bn(o, e), ny(o, e, t), Promise.all(i).then(function() {
-    return e.targets !== void 0 ? Jx(o, e.targets, t) : o;
+  return it.workingColorSpace !== nn && "COLOR_0" in n && console.warn(`THREE.GLTFLoader: Converting vertex colors from "srgb-linear" to "${it.workingColorSpace}" not supported.`), Bn(o, e), iy(o, e, t), Promise.all(i).then(function() {
+    return e.targets !== void 0 ? Zx(o, e.targets, t) : o;
   });
 }
-var iy = (function() {
+var sy = (function() {
   var o = "b9H79Tebbbe8Fv9Gbb9Gvuuuuueu9Giuuub9Geueu9Giuuueuikqbeeedddillviebeoweuec:q:Odkr;leDo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbeY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVbdE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbiL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtblK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949Wbol79IV9Rbrq;w8Wqdbk;esezu8Jjjjjbcj;eb9Rgv8Kjjjjbc9:hodnadcefal0mbcuhoaiRbbc:Ge9hmbavaialfgrad9Radz1jjjbhwcj;abad9Uc;WFbGgocjdaocjd6EhDaicefhocbhqdnindndndnaeaq9nmbaDaeaq9RaqaDfae6Egkcsfglcl4cifcd4hxalc9WGgmTmecbhPawcjdfhsaohzinaraz9Rax6mvarazaxfgo9RcK6mvczhlcbhHinalgic9WfgOawcj;cbffhldndndndndnazaOco4fRbbaHcoG4ciGPlbedibkal9cb83ibalcwf9cb83ibxikalaoRblaoRbbgOco4gAaAciSgAE86bbawcj;cbfaifglcGfaoclfaAfgARbbaOcl4ciGgCaCciSgCE86bbalcVfaAaCfgARbbaOcd4ciGgCaCciSgCE86bbalc7faAaCfgARbbaOciGgOaOciSgOE86bbalctfaAaOfgARbbaoRbegOco4gCaCciSgCE86bbalc91faAaCfgARbbaOcl4ciGgCaCciSgCE86bbalc4faAaCfgARbbaOcd4ciGgCaCciSgCE86bbalc93faAaCfgARbbaOciGgOaOciSgOE86bbalc94faAaOfgARbbaoRbdgOco4gCaCciSgCE86bbalc95faAaCfgARbbaOcl4ciGgCaCciSgCE86bbalc96faAaCfgARbbaOcd4ciGgCaCciSgCE86bbalc97faAaCfgARbbaOciGgOaOciSgOE86bbalc98faAaOfgORbbaoRbigoco4gAaAciSgAE86bbalc99faOaAfgORbbaocl4ciGgAaAciSgAE86bbalc9:faOaAfgORbbaocd4ciGgAaAciSgAE86bbalcufaOaAfglRbbaociGgoaociSgoE86bbalaofhoxdkalaoRbwaoRbbgOcl4gAaAcsSgAE86bbawcj;cbfaifglcGfaocwfaAfgARbbaOcsGgOaOcsSgOE86bbalcVfaAaOfgORbbaoRbegAcl4gCaCcsSgCE86bbalc7faOaCfgORbbaAcsGgAaAcsSgAE86bbalctfaOaAfgORbbaoRbdgAcl4gCaCcsSgCE86bbalc91faOaCfgORbbaAcsGgAaAcsSgAE86bbalc4faOaAfgORbbaoRbigAcl4gCaCcsSgCE86bbalc93faOaCfgORbbaAcsGgAaAcsSgAE86bbalc94faOaAfgORbbaoRblgAcl4gCaCcsSgCE86bbalc95faOaCfgORbbaAcsGgAaAcsSgAE86bbalc96faOaAfgORbbaoRbvgAcl4gCaCcsSgCE86bbalc97faOaCfgORbbaAcsGgAaAcsSgAE86bbalc98faOaAfgORbbaoRbogAcl4gCaCcsSgCE86bbalc99faOaCfgORbbaAcsGgAaAcsSgAE86bbalc9:faOaAfgORbbaoRbrgocl4gAaAcsSgAE86bbalcufaOaAfglRbbaocsGgoaocsSgoE86bbalaofhoxekalao8Pbb83bbalcwfaocwf8Pbb83bbaoczfhokdnaiam9pmbaHcdfhHaiczfhlarao9RcL0mekkaiam6mvaoTmvdnakTmbawaPfRbbhHawcj;cbfhlashiakhOinaialRbbgzce4cbazceG9R7aHfgH86bbaiadfhialcefhlaOcufgOmbkkascefhsaohzaPcefgPad9hmbxikkcbc99arao9Radcaadca0ESEhoxlkaoaxad2fhCdnakmbadhlinaoTmlarao9Rax6mlaoaxfhoalcufglmbkaChoxekcbhmawcjdfhAinarao9Rax6miawamfRbbhHawcj;cbfhlaAhiakhOinaialRbbgzce4cbazceG9R7aHfgH86bbaiadfhialcefhlaOcufgOmbkaAcefhAaoaxfhoamcefgmad9hmbkaChokabaqad2fawcjdfakad2z1jjjb8Aawawcjdfakcufad2fadz1jjjb8Aakaqfhqaombkc9:hoxekc9:hokavcj;ebf8Kjjjjbaok;cseHu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnaeci9UgrcHfal0mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgwce0mbavc;abfcFecjez:jjjjb8AavcUf9cu83ibavc8Wf9cu83ibavcyf9cu83ibavcaf9cu83ibavcKf9cu83ibavczf9cu83ibav9cu83iwav9cu83ibaialfc9WfhDaicefgqarfhidnaeTmbcmcsawceSEhkcbhxcbhmcbhPcbhwcbhlindnaiaD9nmbc9:hoxikdndnaqRbbgoc;Ve0mbavc;abfalaocu7gscl4fcsGcitfgzydlhrazydbhzdnaocsGgHak9pmbavawasfcsGcdtfydbaxaHEhoaHThsdndnadcd9hmbabaPcetfgHaz87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHazBdbaHcwfaoBdbaHclfarBdbkaxasfhxcdhHavawcdtfaoBdbawasfhwcehsalhOxdkdndnaHcsSmbaHc987aHamffcefhoxekaicefhoai8SbbgHcFeGhsdndnaHcu9mmbaohixekaicvfhiascFbGhscrhHdninao8SbbgOcFbGaHtasVhsaOcu9kmeaocefhoaHcrfgHc8J9hmbxdkkaocefhikasce4cbasceG9R7amfhokdndnadcd9hmbabaPcetfgHaz87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHazBdbaHcwfaoBdbaHclfarBdbkcdhHavawcdtfaoBdbcehsawcefhwalhOaohmxekdnaocpe0mbaxcefgHavawaDaocsGfRbbgocl49RcsGcdtfydbaocz6gzEhravawao9RcsGcdtfydbaHazfgAaocsGgHEhoaHThCdndnadcd9hmbabaPcetfgHax87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHaxBdbaHcwfaoBdbaHclfarBdbkcdhsavawcdtfaxBdbavawcefgwcsGcdtfarBdbcihHavc;abfalcitfgOaxBdlaOarBdbavawazfgwcsGcdtfaoBdbalcefcsGhOawaCfhwaxhzaAaCfhxxekaxcbaiRbbgOEgzaoc;:eSgHfhraOcsGhCaOcl4hAdndnaOcs0mbarcefhoxekarhoavawaA9RcsGcdtfydbhrkdndnaCmbaocefhxxekaohxavawaO9RcsGcdtfydbhokdndnaHTmbaicefhHxekaicdfhHai8SbegscFeGhzdnascu9kmbaicofhXazcFbGhzcrhidninaH8SbbgscFbGaitazVhzascu9kmeaHcefhHaicrfgic8J9hmbkaXhHxekaHcefhHkazce4cbazceG9R7amfgmhzkdndnaAcsSmbaHhsxekaHcefhsaH8SbbgicFeGhrdnaicu9kmbaHcvfhXarcFbGhrcrhidninas8SbbgHcFbGaitarVhraHcu9kmeascefhsaicrfgic8J9hmbkaXhsxekascefhskarce4cbarceG9R7amfgmhrkdndnaCcsSmbashixekascefhias8SbbgocFeGhHdnaocu9kmbascvfhXaHcFbGhHcrhodninai8SbbgscFbGaotaHVhHascu9kmeaicefhiaocrfgoc8J9hmbkaXhixekaicefhikaHce4cbaHceG9R7amfgmhokdndnadcd9hmbabaPcetfgHaz87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHazBdbaHcwfaoBdbaHclfarBdbkcdhsavawcdtfazBdbavawcefgwcsGcdtfarBdbcihHavc;abfalcitfgXazBdlaXarBdbavawaOcz6aAcsSVfgwcsGcdtfaoBdbawaCTaCcsSVfhwalcefcsGhOkaqcefhqavc;abfaOcitfgOarBdlaOaoBdbavc;abfalasfcsGcitfgraoBdlarazBdbawcsGhwalaHfcsGhlaPcifgPae6mbkkcbc99aiaDSEhokavc;aef8Kjjjjbaok:flevu8Jjjjjbcz9Rhvc9:hodnaecvfal0mbcuhoaiRbbc;:eGc;qe9hmbav9cb83iwaicefhraialfc98fhwdnaeTmbdnadcdSmbcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcdtfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfglBdbaoalBdbaDcefgDae9hmbxdkkcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcetfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfgl87ebaoalBdbaDcefgDae9hmbkkcbc99arawSEhokaok:Lvoeue99dud99eud99dndnadcl9hmbaeTmeindndnabcdfgd8Sbb:Yab8Sbbgi:Ygl:l:tabcefgv8Sbbgo:Ygr:l:tgwJbb;:9cawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai86bbdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad86bbdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad86bbabclfhbaecufgembxdkkaeTmbindndnabclfgd8Ueb:Yab8Uebgi:Ygl:l:tabcdfgv8Uebgo:Ygr:l:tgwJb;:FSawawNJbbbbawawJbbbb9GgDEgq:mgkaqaicb9iEalMgwawNakaqaocb9iEarMgqaqNMM:r:vglNJbbbZJbbb:;aDEMgr:lJbbb9p9DTmbar:Ohixekcjjjj94hikadai87ebdndnaqalNJbbbZJbbb:;aqJbbbb9GEMgq:lJbbb9p9DTmbaq:Ohdxekcjjjj94hdkavad87ebdndnawalNJbbbZJbbb:;awJbbbb9GEMgw:lJbbb9p9DTmbaw:Ohdxekcjjjj94hdkabad87ebabcwfhbaecufgembkkk;oiliui99iue99dnaeTmbcbhiabhlindndnJ;Zl81Zalcof8UebgvciV:Y:vgoal8Ueb:YNgrJb;:FSNJbbbZJbbb:;arJbbbb9GEMgw:lJbbb9p9DTmbaw:OhDxekcjjjj94hDkalclf8Uebhqalcdf8UebhkabaiavcefciGfcetfaD87ebdndnaoak:YNgwJb;:FSNJbbbZJbbb:;awJbbbb9GEMgx:lJbbb9p9DTmbax:OhDxekcjjjj94hDkabaiavciGfgkcd7cetfaD87ebdndnaoaq:YNgoJb;:FSNJbbbZJbbb:;aoJbbbb9GEMgx:lJbbb9p9DTmbax:OhDxekcjjjj94hDkabaiavcufciGfcetfaD87ebdndnJbbjZararN:tawawN:taoaoN:tgrJbbbbarJbbbb9GE:rJb;:FSNJbbbZMgr:lJbbb9p9DTmbar:Ohvxekcjjjj94hvkabakcetfav87ebalcwfhlaiclfhiaecufgembkkk9mbdnadcd4ae2gdTmbinababydbgecwtcw91:Yaece91cjjj98Gcjjj;8if::NUdbabclfhbadcufgdmbkkk9teiucbcbydj1jjbgeabcifc98GfgbBdj1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaik;LeeeudndnaeabVciGTmbabhixekdndnadcz9pmbabhixekabhiinaiaeydbBdbaiclfaeclfydbBdbaicwfaecwfydbBdbaicxfaecxfydbBdbaeczfheaiczfhiadc9Wfgdcs0mbkkadcl6mbinaiaeydbBdbaeclfheaiclfhiadc98fgdci0mbkkdnadTmbinaiaeRbb86bbaicefhiaecefheadcufgdmbkkabk;aeedudndnabciGTmbabhixekaecFeGc:b:c:ew2hldndnadcz9pmbabhixekabhiinaialBdbaicxfalBdbaicwfalBdbaiclfalBdbaiczfhiadc9Wfgdcs0mbkkadcl6mbinaialBdbaiclfhiadc98fgdci0mbkkdnadTmbinaiae86bbaicefhiadcufgdmbkkabkkkebcjwklzNbb", e = "b9H79TebbbeKl9Gbb9Gvuuuuueu9Giuuub9Geueuikqbbebeedddilve9Weeeviebeoweuec:q:6dkr;leDo9TW9T9VV95dbH9F9F939H79T9F9J9H229F9Jt9VV7bb8A9TW79O9V9Wt9F9KW9J9V9KW9wWVtW949c919M9MWVbdY9TW79O9V9Wt9F9KW9J9V9KW69U9KW949c919M9MWVblE9TW79O9V9Wt9F9KW9J9V9KW69U9KW949tWG91W9U9JWbvL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9p9JtboK9TW79O9V9Wt9F9KW9J9V9KWS9P2tWV9r919HtbrL9TW79O9V9Wt9F9KW9J9V9KWS9P2tWVT949Wbwl79IV9RbDq:p9sqlbzik9:evu8Jjjjjbcz9Rhbcbheincbhdcbhiinabcwfadfaicjuaead4ceGglE86bbaialfhiadcefgdcw9hmbkaec:q:yjjbfai86bbaecitc:q1jjbfab8Piw83ibaecefgecjd9hmbkk:N8JlHud97euo978Jjjjjbcj;kb9Rgv8Kjjjjbc9:hodnadcefal0mbcuhoaiRbbc:Ge9hmbavaialfgrad9Rad;8qbbcj;abad9UhlaicefhodnaeTmbadTmbalc;WFbGglcjdalcjd6EhwcbhDinawaeaD9RaDawfae6Egqcsfglc9WGgkci2hxakcethmalcl4cifcd4hPabaDad2fhsakc;ab6hzcbhHincbhOaohAdndninaraA9RaP6meavcj;cbfaOak2fhCaAaPfhocbhidnazmbarao9Rc;Gb6mbcbhlinaCalfhidndndndndnaAalco4fRbbgXciGPlbedibkaipxbbbbbbbbbbbbbbbbpklbxikaiaopbblaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbaoclfaYpQbfaKc:q:yjjbfRbbfhoxdkaiaopbbwaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklbaocwfaYpQbfaKc:q:yjjbfRbbfhoxekaiaopbbbpklbaoczfhokdndndndndnaXcd4ciGPlbedibkaipxbbbbbbbbbbbbbbbbpklzxikaiaopbblaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklzaoclfaYpQbfaKc:q:yjjbfRbbfhoxdkaiaopbbwaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklzaocwfaYpQbfaKc:q:yjjbfRbbfhoxekaiaopbbbpklzaoczfhokdndndndndnaXcl4ciGPlbedibkaipxbbbbbbbbbbbbbbbbpklaxikaiaopbblaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklaaoclfaYpQbfaKc:q:yjjbfRbbfhoxdkaiaopbbwaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spklaaocwfaYpQbfaKc:q:yjjbfRbbfhoxekaiaopbbbpklaaoczfhokdndndndndnaXco4Plbedibkaipxbbbbbbbbbbbbbbbbpkl8WxikaiaopbblaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibaXc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkl8WaoclfaYpQbfaXc:q:yjjbfRbbfhoxdkaiaopbbwaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibaXc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgXcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkl8WaocwfaYpQbfaXc:q:yjjbfRbbfhoxekaiaopbbbpkl8Waoczfhokalc;abfhialcjefak0meaihlarao9Rc;Fb0mbkkdnaiak9pmbaici4hlinarao9RcK6miaCaifhXdndndndndnaAaico4fRbbalcoG4ciGPlbedibkaXpxbbbbbbbbbbbbbbbbpkbbxikaXaopbblaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLgQcdp:meaQpmbzeHdOiAlCvXoQrLpxiiiiiiiiiiiiiiiip9ogLpxiiiiiiiiiiiiiiiip8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkbbaoclfaYpQbfaKc:q:yjjbfRbbfhoxdkaXaopbbwaopbbbgQclp:meaQpmbzeHdOiAlCvXoQrLpxssssssssssssssssp9ogLpxssssssssssssssssp8JgQp5b9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibaKc:q:yjjbfpbbbgYaYpmbbbbbbbbbbbbbbbbaQp5e9cjF;8;4;W;G;ab9:9cU1:NgKcitc:q1jjbfpbibp9UpmbedilvorzHOACXQLpPaLaQp9spkbbaocwfaYpQbfaKc:q:yjjbfRbbfhoxekaXaopbbbpkbbaoczfhokalcdfhlaiczfgiak6mbkkaoTmeaohAaOcefgOclSmdxbkkc9:hoxlkdnakTmbavcjdfaHfhiavaHfpbdbhYcbhXinaiavcj;cbfaXfglpblbgLcep9TaLpxeeeeeeeeeeeeeeeegQp9op9Hp9rgLalakfpblbg8Acep9Ta8AaQp9op9Hp9rg8ApmbzeHdOiAlCvXoQrLgEalamfpblbg3cep9Ta3aQp9op9Hp9rg3alaxfpblbg5cep9Ta5aQp9op9Hp9rg5pmbzeHdOiAlCvXoQrLg8EpmbezHdiOAlvCXorQLgQaQpmbedibedibedibediaYp9UgYp9AdbbaiadfglaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaladfglaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaladfglaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaladfglaYaEa8EpmwDKYqk8AExm35Ps8E8FgQaQpmbedibedibedibedip9UgYp9AdbbaladfglaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaladfglaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaladfglaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaladfglaYaLa8ApmwKDYq8AkEx3m5P8Es8FgLa3a5pmwKDYq8AkEx3m5P8Es8Fg8ApmbezHdiOAlvCXorQLgQaQpmbedibedibedibedip9UgYp9AdbbaladfglaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaladfglaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaladfglaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaladfglaYaLa8ApmwDKYqk8AExm35Ps8E8FgQaQpmbedibedibedibedip9UgYp9AdbbaladfglaYaQaQpmlvorlvorlvorlvorp9UgYp9AdbbaladfglaYaQaQpmwDqkwDqkwDqkwDqkp9UgYp9AdbbaladfglaYaQaQpmxmPsxmPsxmPsxmPsp9UgYp9AdbbaladfhiaXczfgXak6mbkkaHclfgHad6mbkasavcjdfaqad2;8qbbavavcjdfaqcufad2fad;8qbbaqaDfgDae6mbkkcbc99arao9Radcaadca0ESEhokavcj;kbf8Kjjjjbaokwbz:bjjjbk::seHu8Jjjjjbc;ae9Rgv8Kjjjjbc9:hodnaeci9UgrcHfal0mbcuhoaiRbbgwc;WeGc;Ge9hmbawcsGgwce0mbavc;abfcFecje;8kbavcUf9cu83ibavc8Wf9cu83ibavcyf9cu83ibavcaf9cu83ibavcKf9cu83ibavczf9cu83ibav9cu83iwav9cu83ibaialfc9WfhDaicefgqarfhidnaeTmbcmcsawceSEhkcbhxcbhmcbhPcbhwcbhlindnaiaD9nmbc9:hoxikdndnaqRbbgoc;Ve0mbavc;abfalaocu7gscl4fcsGcitfgzydlhrazydbhzdnaocsGgHak9pmbavawasfcsGcdtfydbaxaHEhoaHThsdndnadcd9hmbabaPcetfgHaz87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHazBdbaHcwfaoBdbaHclfarBdbkaxasfhxcdhHavawcdtfaoBdbawasfhwcehsalhOxdkdndnaHcsSmbaHc987aHamffcefhoxekaicefhoai8SbbgHcFeGhsdndnaHcu9mmbaohixekaicvfhiascFbGhscrhHdninao8SbbgOcFbGaHtasVhsaOcu9kmeaocefhoaHcrfgHc8J9hmbxdkkaocefhikasce4cbasceG9R7amfhokdndnadcd9hmbabaPcetfgHaz87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHazBdbaHcwfaoBdbaHclfarBdbkcdhHavawcdtfaoBdbcehsawcefhwalhOaohmxekdnaocpe0mbaxcefgHavawaDaocsGfRbbgocl49RcsGcdtfydbaocz6gzEhravawao9RcsGcdtfydbaHazfgAaocsGgHEhoaHThCdndnadcd9hmbabaPcetfgHax87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHaxBdbaHcwfaoBdbaHclfarBdbkcdhsavawcdtfaxBdbavawcefgwcsGcdtfarBdbcihHavc;abfalcitfgOaxBdlaOarBdbavawazfgwcsGcdtfaoBdbalcefcsGhOawaCfhwaxhzaAaCfhxxekaxcbaiRbbgOEgzaoc;:eSgHfhraOcsGhCaOcl4hAdndnaOcs0mbarcefhoxekarhoavawaA9RcsGcdtfydbhrkdndnaCmbaocefhxxekaohxavawaO9RcsGcdtfydbhokdndnaHTmbaicefhHxekaicdfhHai8SbegscFeGhzdnascu9kmbaicofhXazcFbGhzcrhidninaH8SbbgscFbGaitazVhzascu9kmeaHcefhHaicrfgic8J9hmbkaXhHxekaHcefhHkazce4cbazceG9R7amfgmhzkdndnaAcsSmbaHhsxekaHcefhsaH8SbbgicFeGhrdnaicu9kmbaHcvfhXarcFbGhrcrhidninas8SbbgHcFbGaitarVhraHcu9kmeascefhsaicrfgic8J9hmbkaXhsxekascefhskarce4cbarceG9R7amfgmhrkdndnaCcsSmbashixekascefhias8SbbgocFeGhHdnaocu9kmbascvfhXaHcFbGhHcrhodninai8SbbgscFbGaotaHVhHascu9kmeaicefhiaocrfgoc8J9hmbkaXhixekaicefhikaHce4cbaHceG9R7amfgmhokdndnadcd9hmbabaPcetfgHaz87ebaHclfao87ebaHcdfar87ebxekabaPcdtfgHazBdbaHcwfaoBdbaHclfarBdbkcdhsavawcdtfazBdbavawcefgwcsGcdtfarBdbcihHavc;abfalcitfgXazBdlaXarBdbavawaOcz6aAcsSVfgwcsGcdtfaoBdbawaCTaCcsSVfhwalcefcsGhOkaqcefhqavc;abfaOcitfgOarBdlaOaoBdbavc;abfalasfcsGcitfgraoBdlarazBdbawcsGhwalaHfcsGhlaPcifgPae6mbkkcbc99aiaDSEhokavc;aef8Kjjjjbaok:flevu8Jjjjjbcz9Rhvc9:hodnaecvfal0mbcuhoaiRbbc;:eGc;qe9hmbav9cb83iwaicefhraialfc98fhwdnaeTmbdnadcdSmbcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcdtfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfglBdbaoalBdbaDcefgDae9hmbxdkkcbhDindnaraw6mbc9:skarcefhoar8SbbglcFeGhidndnalcu9mmbaohrxekarcvfhraicFbGhicrhldninao8SbbgdcFbGaltaiVhiadcu9kmeaocefhoalcrfglc8J9hmbxdkkaocefhrkabaDcetfaic8Etc8F91aicd47avcwfaiceGcdtVgoydbfgl87ebaoalBdbaDcefgDae9hmbkkcbc99arawSEhokaok:wPliuo97eue978Jjjjjbca9Rhiaec98Ghldndnadcl9hmbdnalTmbcbhvabhdinadadpbbbgocKp:RecKp:Sep;6egraocwp:RecKp:Sep;6earp;Geaoczp:RecKp:Sep;6egwp;Gep;Kep;LegDpxbbbbbbbbbbbbbbbbp:2egqarpxbbbjbbbjbbbjbbbjgkp9op9rp;Kegrpxbb;:9cbb;:9cbb;:9cbb;:9cararp;MeaDaDp;Meawaqawakp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFbbbFbbbFbbbFbbbp9oaopxbbbFbbbFbbbFbbbFp9op9qarawp;Meaqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaDawp;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpkbbadczfhdavclfgval6mbkkalaeSmeaipxbbbbbbbbbbbbbbbbgqpklbaiabalcdtfgdaeciGglcdtgv;8qbbdnalTmbaiaipblbgocKp:RecKp:Sep;6egraocwp:RecKp:Sep;6earp;Geaoczp:RecKp:Sep;6egwp;Gep;Kep;LegDaqp:2egqarpxbbbjbbbjbbbjbbbjgkp9op9rp;Kegrpxbb;:9cbb;:9cbb;:9cbb;:9cararp;MeaDaDp;Meawaqawakp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFbbbFbbbFbbbFbbbp9oaopxbbbFbbbFbbbFbbbFp9op9qarawp;Meaqp;Kecwp:RepxbFbbbFbbbFbbbFbbp9op9qaDawp;Meaqp;Keczp:RepxbbFbbbFbbbFbbbFbp9op9qpklbkadaiav;8qbbskdnalTmbcbhvabhdinadczfgxaxpbbbgopxbbbbbbFFbbbbbbFFgkp9oadpbbbgDaopmbediwDqkzHOAKY8AEgwczp:Reczp:Sep;6egraDaopmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eawczp:Sep;6egwp;Gearp;Gep;Kep;Legopxbbbbbbbbbbbbbbbbp:2egqarpxbbbjbbbjbbbjbbbjgmp9op9rp;Kegrpxb;:FSb;:FSb;:FSb;:FSararp;Meaoaop;Meawaqawamp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFFbbFFbbFFbbFFbbp9oaoawp;Meaqp;Keczp:Rep9qgoarawp;Meaqp;KepxFFbbFFbbFFbbFFbbp9ogrpmwDKYqk8AExm35Ps8E8Fp9qpkbbadaDakp9oaoarpmbezHdiOAlvCXorQLp9qpkbbadcafhdavclfgval6mbkkalaeSmbaiaeciGgvcitgdfcbcaad9R;8kbaiabalcitfglad;8qbbdnavTmbaiaipblzgopxbbbbbbFFbbbbbbFFgkp9oaipblbgDaopmbediwDqkzHOAKY8AEgwczp:Reczp:Sep;6egraDaopmlvorxmPsCXQL358E8FpxFubbFubbFubbFubbp9op;6eawczp:Sep;6egwp;Gearp;Gep;Kep;Legopxbbbbbbbbbbbbbbbbp:2egqarpxbbbjbbbjbbbjbbbjgmp9op9rp;Kegrpxb;:FSb;:FSb;:FSb;:FSararp;Meaoaop;Meawaqawamp9op9rp;Kegrarp;Mep;Kep;Kep;Jep;Negwp;Mepxbbn0bbn0bbn0bbn0gqp;KepxFFbbFFbbFFbbFFbbp9oaoawp;Meaqp;Keczp:Rep9qgoarawp;Meaqp;KepxFFbbFFbbFFbbFFbbp9ogrpmwDKYqk8AExm35Ps8E8Fp9qpklzaiaDakp9oaoarpmbezHdiOAlvCXorQLp9qpklbkalaiad;8qbbkk;4wllue97euv978Jjjjjbc8W9Rhidnaec98GglTmbcbhvabhoinaiaopbbbgraoczfgwpbbbgDpmlvorxmPsCXQL358E8Fgqczp:Segkclp:RepklbaopxbbjZbbjZbbjZbbjZpx;Zl81Z;Zl81Z;Zl81Z;Zl81Zakpxibbbibbbibbbibbbp9qp;6ep;NegkaraDpmbediwDqkzHOAKY8AEgrczp:Reczp:Sep;6ep;MegDaDp;Meakarczp:Sep;6ep;Megxaxp;Meakaqczp:Reczp:Sep;6ep;Megqaqp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jepxb;:FSb;:FSb;:FSb;:FSgkp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbgmp9oaxakp;Mearp;Keczp:Rep9qgxaDakp;Mearp;Keamp9oaqakp;Mearp;Keczp:Rep9qgkpmbezHdiOAlvCXorQLgrp5baipblbpEb:T:j83ibaocwfarp5eaipblbpEe:T:j83ibawaxakpmwDKYqk8AExm35Ps8E8Fgkp5baipblbpEd:T:j83ibaocKfakp5eaipblbpEi:T:j83ibaocafhoavclfgval6mbkkdnalaeSmbaiaeciGgvcitgofcbcaao9R;8kbaiabalcitfgwao;8qbbdnavTmbaiaipblbgraipblzgDpmlvorxmPsCXQL358E8Fgqczp:Segkclp:RepklaaipxbbjZbbjZbbjZbbjZpx;Zl81Z;Zl81Z;Zl81Z;Zl81Zakpxibbbibbbibbbibbbp9qp;6ep;NegkaraDpmbediwDqkzHOAKY8AEgrczp:Reczp:Sep;6ep;MegDaDp;Meakarczp:Sep;6ep;Megxaxp;Meakaqczp:Reczp:Sep;6ep;Megqaqp;Mep;Kep;Kep;Lepxbbbbbbbbbbbbbbbbp:4ep;Jepxb;:FSb;:FSb;:FSb;:FSgkp;Mepxbbn0bbn0bbn0bbn0grp;KepxFFbbFFbbFFbbFFbbgmp9oaxakp;Mearp;Keczp:Rep9qgxaDakp;Mearp;Keamp9oaqakp;Mearp;Keczp:Rep9qgkpmbezHdiOAlvCXorQLgrp5baipblapEb:T:j83ibaiarp5eaipblapEe:T:j83iwaiaxakpmwDKYqk8AExm35Ps8E8Fgkp5baipblapEd:T:j83izaiakp5eaipblapEi:T:j83iKkawaiao;8qbbkk:Pddiue978Jjjjjbc;ab9Rhidnadcd4ae2glc98GgvTmbcbheabhdinadadpbbbgocwp:Recwp:Sep;6eaocep:SepxbbjFbbjFbbjFbbjFp9opxbbjZbbjZbbjZbbjZp:Uep;Mepkbbadczfhdaeclfgeav6mbkkdnavalSmbaialciGgecdtgdVcbc;abad9R;8kbaiabavcdtfgvad;8qbbdnaeTmbaiaipblbgocwp:Recwp:Sep;6eaocep:SepxbbjFbbjFbbjFbbjFp9opxbbjZbbjZbbjZbbjZp:Uep;Mepklbkavaiad;8qbbkk9teiucbcbydj1jjbgeabcifc98GfgbBdj1jjbdndnabZbcztgd9nmbcuhiabad9RcFFifcz4nbcuSmekaehikaikkkebcjwklz:Dbb", t = new Uint8Array([
     0,
     97,
@@ -31105,9 +31105,9 @@ var iy = (function() {
     }
   };
 })();
-function sy(o) {
+function oy(o) {
   const e = /* @__PURE__ */ new Map(), t = /* @__PURE__ */ new Map(), n = o.clone();
-  return Dd(o, n, function(i, s) {
+  return Nd(o, n, function(i, s) {
     e.set(s, i), t.set(i, s);
   }), n.traverse(function(i) {
     if (!i.isSkinnedMesh) return;
@@ -31117,22 +31117,22 @@ function sy(o) {
     }), s.bind(s.skeleton, s.bindMatrix);
   }), n;
 }
-function Dd(o, e, t) {
+function Nd(o, e, t) {
   t(o, e);
   for (let n = 0; n < o.children.length; n++)
-    Dd(o.children[n], e.children[n], t);
+    Nd(o.children[n], e.children[n], t);
 }
-const Nd = "models/";
+const Fd = "models/";
 let Ga = null, bu = null;
-const Va = /* @__PURE__ */ new Map(), Fd = new wx();
-Fd.setMeshoptDecoder(iy);
-const oy = () => globalThis.__soulplexModels, ry = (o) => /^(data:|blob:|https?:)/.test(o) ? o : Nd + o;
+const Va = /* @__PURE__ */ new Map(), kd = new _x();
+kd.setMeshoptDecoder(sy);
+const ry = () => globalThis.__soulplexModels, ay = (o) => /^(data:|blob:|https?:)/.test(o) ? o : Fd + o;
 function Ll() {
-  const o = oy();
-  return o ? Ga ??= Promise.resolve(o) : (Ga ??= fetch(Nd + "models.json", { cache: "no-cache" }).then((e) => e.ok ? e.json() : {}).catch(() => ({})), Ga);
+  const o = ry();
+  return o ? Ga ??= Promise.resolve(o) : (Ga ??= fetch(Fd + "models.json", { cache: "no-cache" }).then((e) => e.ok ? e.json() : {}).catch(() => ({})), Ga);
 }
-const Dl = (o) => new Promise((e) => Fd.load(ry(o), (t) => e(t), void 0, () => e(null)));
-function ay() {
+const Dl = (o) => new Promise((e) => kd.load(ay(o), (t) => e(t), void 0, () => e(null)));
+function cy() {
   return bu ??= Ll().then(async (o) => {
     const e = Array.isArray(o._anims) ? o._anims : [], t = [];
     for (const n of e) {
@@ -31152,16 +31152,16 @@ async function Ud(o, e, t) {
     const a = Object.keys(n).find((l) => n[l] === r && !l.startsWith("*") && !/^hair\d/.test(l)) ?? "model";
     Jc.set(r, a + ".glb");
   }
-  return r ? (Va.has(r) || Va.set(r, cy(r, e, n)), Va.get(r)) : null;
+  return r ? (Va.has(r) || Va.set(r, ly(r, e, n)), Va.get(r)) : null;
 }
-async function cy(o, e, t) {
+async function ly(o, e, t) {
   const n = await Dl(o);
   if (!n) return null;
   n.scene.updateMatrixWorld(!0);
-  const i = new Rn().setFromObject(n.scene), s = await ay(), r = [...n.animations, ...s.filter((l) => !n.animations.some((c) => c.name.toLowerCase().includes(l.name.toLowerCase())))], a = e && t._clips && typeof t._clips[e] == "string" ? t._clips[e] : null;
+  const i = new Rn().setFromObject(n.scene), s = await cy(), r = [...n.animations, ...s.filter((l) => !n.animations.some((c) => c.name.toLowerCase().includes(l.name.toLowerCase())))], a = e && t._clips && typeof t._clips[e] == "string" ? t._clips[e] : null;
   if (!n.animations.length && a) {
     const l = await Ud(a);
-    l && l.file !== vu(o) && r.push(...ly(l, n.scene));
+    l && l.file !== vu(o) && r.push(...hy(l, n.scene));
   }
   return { scene: n.scene, clips: r, height: Math.max(0.01, i.max.y - i.min.y), minY: i.min.y, file: vu(o) };
 }
@@ -31171,7 +31171,7 @@ const xu = (o) => {
     !e && t.isBone && /^(mixamorig:?)?hips$/i.test(t.name) && (e = t.position.y);
   }), e;
 };
-function ly(o, e) {
+function hy(o, e) {
   const t = xu(o.scene), n = xu(e), i = t > 0 && n > 0 ? n / t : 1;
   return o.clips.map((s) => {
     const r = [];
@@ -31192,15 +31192,15 @@ function ao(o, e) {
   for (const n of e) for (const [i, s] of t) if (i.includes(n)) return s;
   return null;
 }
-function hy(o, e = 1.62) {
-  const t = sy(o.scene), n = e / o.height;
+function uy(o, e = 1.62) {
+  const t = oy(o.scene), n = e / o.height;
   return t.scale.setScalar(n), t.position.y = -o.minY * n, t.traverse((i) => {
     const s = i;
     s.isMesh && (s.castShadow = !0, s.frustumCulled = !1);
   }), t;
 }
 const Wa = /* @__PURE__ */ new WeakMap(), ja = (o) => o <= 0.04045 ? o / 12.92 : Math.pow((o + 0.055) / 1.055, 2.4), Xa = (o, e, t) => 0.2126 * o + 0.7152 * e + 0.0722 * t, Li = (o) => o.length ? o.sort((e, t) => e - t)[Math.floor(o.length / 2)] : 0;
-function uy(o, e, t) {
+function dy(o, e, t) {
   const n = Math.max(o, e, t), i = Math.min(o, e, t);
   if (n < 90 || n === i) return !1;
   const s = (n - i) / n;
@@ -31228,7 +31228,7 @@ function yu(o, e, t, n, i, s, r) {
     }
   }
 }
-function dy(o, e, t, n) {
+function fy(o, e, t, n) {
   const i = new Uint8Array(t * t), s = o.index, r = s ? s.count / 3 : e.count / 3, a = (c) => e.getX(c) * t, l = (c) => e.getY(c) * t;
   for (let c = 0; c < r; c++) {
     const h = s ? s.getX(c * 3) : c * 3, u = s ? s.getX(c * 3 + 1) : c * 3 + 1, d = s ? s.getX(c * 3 + 2) : c * 3 + 2;
@@ -31240,13 +31240,13 @@ function dy(o, e, t, n) {
     const C = 1.2 / Math.sqrt(Math.abs(A));
     for (let _ = Math.max(0, M - 1); _ <= Math.min(t - 1, T + 1); _++)
       for (let S = Math.max(0, y - 1); S <= Math.min(t - 1, b + 1); S++) {
-        const I = S + 0.5, F = _ + 0.5, O = ((v - I) * (x - F) - (m - F) * (p - I)) / A, k = ((p - I) * (g - F) - (x - F) * (f - I)) / A;
-        O >= -C && k >= -C && 1 - O - k >= -C && (i[_ * t + S] = 1);
+        const I = S + 0.5, F = _ + 0.5, O = ((v - I) * (x - F) - (m - F) * (p - I)) / A, U = ((p - I) * (g - F) - (x - F) * (f - I)) / A;
+        O >= -C && U >= -C && 1 - O - U >= -C && (i[_ * t + S] = 1);
       }
   }
   return i;
 }
-function kd(o) {
+function Od(o) {
   if (Wa.has(o)) return Wa.get(o);
   let e = null;
   return o.updateMatrixWorld(!0), o.traverse((t) => {
@@ -31277,12 +31277,12 @@ function kd(o) {
     }
     if (C < 0) return;
     let I = -1, F = -1 / 0;
-    const O = b + (A - b) * 0.18, k = b + (A - b) * 0.55;
+    const O = b + (A - b) * 0.18, U = b + (A - b) * 0.55;
     for (let D = 0; D < m; D++) {
       const Y = p[D * 3], re = p[D * 3 + 1], ve = p[D * 3 + 2];
-      re > O && re < k && Math.abs(Y) < 0.025 && ve > F && (F = ve, I = D);
+      re > O && re < U && Math.abs(Y) < 0.025 && ve > F && (F = ve, I = D);
     }
-    const X = (D) => [f[D * 4], f[D * 4 + 1], f[D * 4 + 2]], J = (D) => uy(...X(D)), oe = [];
+    const X = (D) => [f[D * 4], f[D * 4 + 1], f[D * 4 + 2]], J = (D) => dy(...X(D)), oe = [];
     for (let D = 0; D < m; D++) {
       const Y = p[D * 3 + 1], re = p[D * 3 + 2];
       Y > b && Y < b + (A - b) * 0.6 && re > _ - 0.06 && J(x[D]) && oe.push(x[D]);
@@ -31306,7 +31306,7 @@ function kd(o) {
     const qe = new Uint8Array(h * h), tt = new Uint8Array(h * h), Qe = new Set(n.skeleton.bones.map((D, Y) => /neck|head|arm|hand|finger|thumb/i.test(D.name) && !/end/i.test(D.name) ? Y : -1).filter((D) => D >= 0)), q = new Float32Array(m);
     if (!pe || !ce) q.fill(1);
     else for (let D = 0; D < m; D++) for (let Y = 0; Y < 4; Y++) Qe.has(pe.getComponent(D, Y)) && (q[D] += ce.getComponent(D, Y));
-    const de = dy(n.geometry, v, h, (D, Y, re) => (q[D] + q[Y] + q[re]) / 3 > 0.5 || Math.min(p[D * 3 + 1], p[Y * 3 + 1], p[re * 3 + 1]) > b);
+    const de = fy(n.geometry, v, h, (D, Y, re) => (q[D] + q[Y] + q[re]) / 3 > 0.5 || Math.min(p[D * 3 + 1], p[Y * 3 + 1], p[re * 3 + 1]) > b);
     yu(f, h, oe.filter((D) => de[D]), qe, 24, 100, de);
     const Ae = (D, Y, re) => Math.abs(f[D * 4] - f[Y * 4]) + Math.abs(f[D * 4 + 1] - f[Y * 4 + 1]) + Math.abs(f[D * 4 + 2] - f[Y * 4 + 2]) < re, Fe = x[S], Te = new Uint8Array(h * h), Ke = new Set(n.skeleton.bones.map((D, Y) => /head/i.test(D.name) && !/end|top/i.test(D.name) ? Y : -1).filter((D) => D >= 0)), ut = X(x[S]), N = (D, Y) => Math.abs(D[0] - Y[0]) + Math.abs(D[1] - Y[1]) + Math.abs(D[2] - Y[2]);
     let le = 0, se = 0;
@@ -31385,8 +31385,8 @@ function kd(o) {
     };
   }), Wa.set(o, e), e;
 }
-function fy(o, e, t) {
-  const n = kd(e);
+function py(o, e, t) {
+  const n = Od(e);
   if (!n) return [];
   const i = (h) => h ? new fe(h) : null, s = i(t.skin), r = i(t.hair), a = i(t.top), l = i(t.bottom), c = [];
   return o.traverse((h) => {
@@ -31474,11 +31474,14 @@ uniform vec3 uRefSkin, uSkin, uHair, uTop, uBot, uNose, uBeardC;
     vec3 r = vBindP - uNose;
     float s = uFaceW / 0.075; // bigger faces, bigger beards
     float grain = 0.82 + 0.18 * fract(sin(dot(floor(vMapUv * 700.0), vec2(12.9898, 78.233))) * 43758.5453);
-    float m = smoothstep(0.034 * s, 0.026 * s, abs(r.x)) * smoothstep(-0.036 * s, -0.028 * s, r.y) * smoothstep(-0.008 * s, -0.016 * s, r.y);
-    float b = uBeard < 1.5
-      ? smoothstep(-0.095 * s, -0.082 * s, r.y) * smoothstep(-0.004 * s, -0.016 * s, r.y) * smoothstep(-0.105 * s, -0.085 * s, r.z)
-      : m;
-    c = mix(c, uBeardC * grain, b * sk * 0.92);
+    // a moustache over the upper lip; a beard along the jaw and chin, leaving the lips and upper cheeks bare
+    float ax = abs(r.x);
+    float m = smoothstep(0.033 * s, 0.026 * s, ax) * smoothstep(-0.031 * s, -0.026 * s, r.y) * smoothstep(-0.011 * s, -0.016 * s, r.y);
+    float lips = smoothstep(0.024 * s, 0.018 * s, ax) * smoothstep(-0.047 * s, -0.041 * s, r.y) * smoothstep(-0.026 * s, -0.031 * s, r.y);
+    float jaw = smoothstep(-0.098 * s, -0.086 * s, r.y) * smoothstep(-0.012 * s, -0.022 * s, r.y + smoothstep(0.028 * s, 0.05 * s, ax) * 0.012 * s)
+      * smoothstep(-0.105 * s, -0.085 * s, r.z);
+    float b = uBeard < 1.5 ? max(m, jaw * (1.0 - lips)) : m;
+    c = mix(c, uBeardC * grain, b * sk * 0.88);
   }
   diffuseColor.rgb = c;
   #ifdef SP_DEBUG
@@ -31489,31 +31492,31 @@ uniform vec3 uRefSkin, uSkin, uHair, uTop, uBot, uNose, uBeardC;
     }, d.customProgramCacheKey = () => "soulplex-personalize" + (t.debug ? "-debug" : ""), u.material = d, c.push(d);
   }), c;
 }
-const Wr = new Lt(), kn = new Lt(), py = new w();
-function my(o, e, t) {
-  !o?.parent || !t || (o.parent.getWorldQuaternion(kn), Wr.setFromAxisAngle(e, t), o.quaternion.premultiply(kn.clone().invert().multiply(Wr).multiply(kn)), o.updateMatrixWorld(!0));
+const Wr = new Lt(), Un = new Lt(), my = new w();
+function gy(o, e, t) {
+  !o?.parent || !t || (o.parent.getWorldQuaternion(Un), Wr.setFromAxisAngle(e, t), o.quaternion.premultiply(Un.clone().invert().multiply(Wr).multiply(Un)), o.updateMatrixWorld(!0));
 }
-function gy(o) {
+function by(o) {
   const e = {};
   return o.traverse((t) => {
     t.isBone && (e[t.name.replace(/^mixamorig:?/i, "")] = t);
   }), e;
 }
-const by = new w(), vy = new w(), xy = new w();
+const vy = new w(), xy = new w(), yy = new w();
 function jr(o, e, t, n) {
   if (!o?.parent || !e || n <= 0) return;
-  const i = o.getWorldPosition(by), s = e.getWorldPosition(vy).sub(i).normalize(), r = xy.copy(s).lerp(t, Math.min(1, n)).normalize();
-  Wr.setFromUnitVectors(s, r), o.parent.getWorldQuaternion(kn), o.quaternion.premultiply(kn.clone().invert().multiply(Wr).multiply(kn)), o.updateMatrixWorld(!0);
+  const i = o.getWorldPosition(vy), s = e.getWorldPosition(xy).sub(i).normalize(), r = yy.copy(s).lerp(t, Math.min(1, n)).normalize();
+  Wr.setFromUnitVectors(s, r), o.parent.getWorldQuaternion(Un), o.quaternion.premultiply(Un.clone().invert().multiply(Wr).multiply(Un)), o.updateMatrixWorld(!0);
 }
-function Od(o) {
-  return o.getWorldQuaternion(kn), {
+function Bd(o) {
+  return o.getWorldQuaternion(Un), {
     up: new w(0, 1, 0),
-    fwd: new w(0, 0, 1).applyQuaternion(kn).setY(0).normalize(),
-    right: new w(1, 0, 0).applyQuaternion(kn).setY(0).normalize()
+    fwd: new w(0, 0, 1).applyQuaternion(Un).setY(0).normalize(),
+    right: new w(1, 0, 0).applyQuaternion(Un).setY(0).normalize()
   };
 }
-function yy(o, e, t = 1) {
-  const { up: n, fwd: i, right: s } = Od(e);
+function My(o, e, t = 1) {
+  const { up: n, fwd: i, right: s } = Bd(e);
   for (const r of ["Left", "Right"]) {
     const a = o[r + "Arm"], l = o[r + "ForeArm"], c = o[r + "Hand"];
     if (!a || !l) continue;
@@ -31523,22 +31526,22 @@ function yy(o, e, t = 1) {
     jr(a, l, v, t), c && jr(l, c, n.clone().multiplyScalar(-0.92).addScaledVector(i, 0.38).addScaledVector(s, d * 0.04).normalize(), t);
   }
 }
-function My(o, e, t, n) {
+function wy(o, e, t, n) {
   if (t <= 0) return;
-  const { up: i, fwd: s, right: r } = Od(e), a = o.RightArm, l = o.RightForeArm, c = o.RightHand;
+  const { up: i, fwd: s, right: r } = Bd(e), a = o.RightArm, l = o.RightForeArm, c = o.RightHand;
   if (!a || !l) return;
   const h = Math.sign(l.getWorldPosition(new w()).sub(a.getWorldPosition(new w())).dot(r)) || -1;
   jr(a, l, r.clone().multiplyScalar(h * 0.9).addScaledVector(i, 0.25).addScaledVector(s, 0.25).normalize(), t), c && jr(l, c, i.clone().addScaledVector(r, h * (0.15 + Math.sin(n * 9) * 0.4)).addScaledVector(s, 0.15).normalize(), t);
 }
-function wy(o, e, t, n, i) {
+function _y(o, e, t, n, i) {
   if (t <= 0) return;
-  e.getWorldQuaternion(kn);
-  const s = py.set(1, 0, 0).applyQuaternion(kn).clone();
-  my(o.Head, s, (Math.max(0, Math.sin(n * 2.4 + i)) * 0.16 + 0.03) * t);
+  e.getWorldQuaternion(Un);
+  const s = my.set(1, 0, 0).applyQuaternion(Un).clone();
+  gy(o.Head, s, (Math.max(0, Math.sin(n * 2.4 + i)) * 0.16 + 0.03) * t);
 }
-const _y = /* @__PURE__ */ new Set(["turban-m.glb", "midnight.glb"]);
-function Sy(o, e, t) {
-  const n = kd(e)?.face;
+const Sy = /* @__PURE__ */ new Set(["turban-m.glb", "midnight.glb"]);
+function Ty(o, e, t) {
+  const n = Od(e)?.face;
   if (!n || !t.accessory) return null;
   let i, s;
   if (o.traverse((d) => {
@@ -31550,7 +31553,7 @@ function Sy(o, e, t) {
   const r = new Ve();
   r.matrixAutoUpdate = !1, r.matrix.copy(s);
   const a = n.nose, l = n.halfW, c = l / 0.075, h = (d, f = 0) => new V({ color: d, roughness: 0.45, metalness: 0.1, emissive: d, emissiveIntensity: f }), u = (d, f, g, v, m) => {
-    const p = new U(d, f);
+    const p = new k(d, f);
     return p.position.set(a.x + g * c, a.y + v * c, a.z + m * c), p.frustumCulled = !1, r.add(p), p;
   };
   if (t.accessory === 1) {
@@ -31559,15 +31562,15 @@ function Sy(o, e, t) {
       u(new Xt(0.021 * c, 26e-4 * c, 8, 28), d, f * zt.eyeX, zt.eyeY, zt.glassZ), u(new bn(3e-3 * c, 3e-3 * c, 0.085 * c), d, f * (zt.eyeX + 0.022), zt.eyeY + 4e-3, zt.glassZ - 0.045);
     u(new bn(0.024 * c, 3e-3 * c, 3e-3 * c), d, 0, zt.eyeY + 4e-3, zt.glassZ + 2e-3);
   }
-  if (t.accessory === 2 && u(new ke(65e-4 * c, 10, 8), h("#d6203f", 0.3), 0, zt.bindiY, zt.bindiZ), t.accessory === 3 && !t.covered)
-    for (const d of [-1, 1]) u(new ke(68e-4 * c, 10, 8), h("#ffd27a", 0.25), d * (l / c) * zt.earX, zt.earY, zt.earZ);
+  if (t.accessory === 2 && u(new Ue(48e-4 * c, 10, 8), h("#d6203f", 0.3), 0, zt.bindiY, zt.bindiZ), t.accessory === 3 && !t.covered)
+    for (const d of [-1, 1]) u(new Ue(68e-4 * c, 10, 8), h("#ffd27a", 0.25), d * (l / c) * zt.earX, zt.earY, zt.earZ);
   if (t.accessory === 4) {
     const d = l / c * zt.flowerX;
     for (let f = 0; f < 5; f++) {
-      const g = f / 5 * Math.PI * 2, v = u(new ke(0.012 * c, 10, 8), h("#ff8fb8", 0.12), d, zt.flowerY + Math.sin(g) * 0.013, zt.flowerZ + Math.cos(g) * 0.013);
+      const g = f / 5 * Math.PI * 2, v = u(new Ue(0.012 * c, 10, 8), h("#ff8fb8", 0.12), d, zt.flowerY + Math.sin(g) * 0.013, zt.flowerZ + Math.cos(g) * 0.013);
       v.scale.x = 0.6;
     }
-    u(new ke(8e-3 * c, 10, 8), h("#ffd58a", 0.2), d + 6e-3, zt.flowerY, zt.flowerZ);
+    u(new Ue(8e-3 * c, 10, 8), h("#ffd58a", 0.2), d + 6e-3, zt.flowerY, zt.flowerZ);
   }
   return i.add(r), r;
 }
@@ -31575,8 +31578,8 @@ const zt = {
   eyeX: 0.033,
   eyeY: 0.03,
   glassZ: -0.016,
-  bindiY: 0.058,
-  bindiZ: -6e-3,
+  bindiY: 0.04,
+  bindiZ: -8e-3,
   earX: 0.98,
   earY: -0.022,
   earZ: -0.085,
@@ -31584,7 +31587,7 @@ const zt = {
   flowerY: 0.085,
   flowerZ: -0.055
 }, Ya = /* @__PURE__ */ new Map();
-function Ty(o) {
+function Ey(o) {
   return Ya.has(o) || Ya.set(
     o,
     Ll().then((e) => {
@@ -31599,7 +31602,7 @@ function Ty(o) {
     }), e.scene) : null).catch(() => null)
   ), Ya.get(o);
 }
-function Ey() {
+function Ay() {
   const o = document.createElement("canvas");
   o.width = o.height = 128;
   const e = o.getContext("2d"), t = _n(11);
@@ -31610,16 +31613,16 @@ function Ey() {
   const n = new $t(o);
   return n.colorSpace = at, n;
 }
-function Ay(o, e, t, n, i) {
+function Cy(o, e, t, n, i) {
   const s = e ? 46 : 90, r = e ? 16 : 30, a = s * r, l = new Float32Array(a * 4 * 3), c = new Float32Array(a * 4 * 2), h = new Float32Array(a * 4 * 3), u = [], d = 900;
   let f = 0;
   for (let p = 0; p < s; p++) {
     const x = p % 5 === 0, y = !x && p % 3 === 0, b = o() * Math.PI * 2, M = x ? 240 + o() * 200 : y ? 16 + o() * 46 : 60 + Math.sqrt(o()) * 330, T = Math.cos(b) * M, A = Math.sin(b) * M, C = x ? -12 + o() * 14 : -13 + o() * 2, _ = x ? 26 + o() * 30 : y ? 8 + o() * 10 : 18 + o() * 30;
     for (let S = 0; S < r; S++, f++) {
-      const I = (o() + o() + o() - 1.5) * _, F = (o() + o() + o() - 1.5) * _ * 0.7, O = 1 - Math.min(1, I * I / (_ * _ * 0.6)), k = o() * (x ? 16 : y ? 2.5 : 5) * O, X = x ? 16 + o() * 12 : y ? 4 + o() * 4 : 8 + o() * 8, J = o() * Math.PI * 2;
+      const I = (o() + o() + o() - 1.5) * _, F = (o() + o() + o() - 1.5) * _ * 0.7, O = 1 - Math.min(1, I * I / (_ * _ * 0.6)), U = o() * (x ? 16 : y ? 2.5 : 5) * O, X = x ? 16 + o() * 12 : y ? 4 + o() * 4 : 8 + o() * 8, J = o() * Math.PI * 2;
       for (let K = 0; K < 4; K++) {
         const pe = f * 4 + K;
-        l.set([T + I, C + k, A + F], pe * 3), c.set([K & 1 ? 1 : -1, K & 2 ? 1 : -1], pe * 2), h.set([X, J, k / (x ? 16 : 7)], pe * 3);
+        l.set([T + I, C + U, A + F], pe * 3), c.set([K & 1 ? 1 : -1, K & 2 ? 1 : -1], pe * 2), h.set([X, J, U / (x ? 16 : 7)], pe * 3);
       }
       const oe = f * 4;
       u.push(oe, oe + 1, oe + 2, oe + 2, oe + 1, oe + 3);
@@ -31631,7 +31634,7 @@ function Ay(o, e, t, n, i) {
     transparent: !0,
     depthWrite: !1,
     uniforms: {
-      map: { value: Ey() },
+      map: { value: Ay() },
       uTime: t,
       uSpan: { value: d },
       uKeep: { value: i.map((p) => new w(p.x, p.z, p.r)) },
@@ -31693,15 +31696,15 @@ function Ay(o, e, t, n, i) {
         #include <colorspace_fragment>
       }`
     )
-  }), m = new U(g, v);
+  }), m = new k(g, v);
   return m.frustumCulled = !1, m.renderOrder = -1, m;
 }
 let Zc = null;
 const cn = { w: 390, h: 844 };
-function Cy(o) {
+function Ry(o) {
   cn.w = o.clientWidth || 390, cn.h = o.clientHeight || 844;
 }
-const Mu = {
+const Mu = (o, e) => o.face === e.face && o.hair === e.hair && o.skin === e.skin && o.outfit === e.outfit && JSON.stringify(o.spec ?? null) === JSON.stringify(e.spec ?? null), wu = {
   cafe: { x: [-2.1, 2.1], y: [0.15, 9], z: [-3.8, -1.05], at: [0, -2.45], w: 3.7 },
   games: { x: [-2.1, 2.1], y: [0.15, 9], z: [-3.8, -1.05], at: [0, -2.45], w: 3.7 },
   bookshop: { x: [-2.1, 2.1], y: [0.15, 9], z: [-3.8, -1.05], at: [0, -2.45], w: 3.7 },
@@ -31712,12 +31715,12 @@ const Mu = {
   gallery: { x: [-2.2, 2.2], y: [0.05, 9], z: [-4.7, -0.5], at: [0, -2.6], w: 3.9 },
   sunset: { x: [-1.8, 1.8], y: [0.1, 9], z: [-3.6, -1.8], at: [0, -2.7], w: 2.5 },
   stars: { x: [-1.4, 1.4], y: [0.6, 9], z: [-3.9, -1.4], at: [0, -2.7], w: 2.1 }
-}, Ry = { willow: Math.PI / 2 + 0.52, garden: Math.PI / 2 - 0.52, cafe: Math.PI / 2 + 0.52, stars: Math.PI / 2 - 0.52, sunset: Math.PI / 2 + 0.52 }, rt = (o, e) => o + Math.random() * (e - o), wu = new w(-0.45, 0.42, -0.78).normalize(), _r = new w(-0.5, 0.09, -0.86).normalize();
+}, Py = { willow: Math.PI / 2 + 0.52, garden: Math.PI / 2 - 0.52, cafe: Math.PI / 2 + 0.52, stars: Math.PI / 2 - 0.52, sunset: Math.PI / 2 + 0.52 }, rt = (o, e) => o + Math.random() * (e - o), _u = new w(-0.45, 0.42, -0.78).normalize(), _r = new w(-0.5, 0.09, -0.86).normalize();
 function _n(o) {
   let e = o;
   return () => (e = e * 16807 % 2147483647, (e - 1) / 2147483646);
 }
-function _u(o = "rgba(255,255,255,1)", e = "rgba(255,255,255,0)") {
+function Su(o = "rgba(255,255,255,1)", e = "rgba(255,255,255,0)") {
   const t = document.createElement("canvas");
   t.width = t.height = 128;
   const n = t.getContext("2d"), i = n.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -31725,7 +31728,7 @@ function _u(o = "rgba(255,255,255,1)", e = "rgba(255,255,255,0)") {
   const s = new $t(t);
   return s.colorSpace = at, s;
 }
-function Bd(o, e) {
+function zd(o, e) {
   const t = document.createElement("canvas"), n = t.getContext("2d"), i = "600 44px Manrope, Inter, system-ui, sans-serif";
   n.font = i;
   const s = Math.ceil(n.measureText(o).width) + 56;
@@ -31734,12 +31737,12 @@ function Bd(o, e) {
   n.beginPath(), n.roundRect(2, 2, s - 4, 80, r), n.fill(), n.strokeStyle = e, n.lineWidth = 3, n.stroke(), n.fillStyle = "#fff", n.textBaseline = "middle", n.fillText(o, 28, 44);
   const a = new $t(t);
   a.colorSpace = at;
-  const l = new kr(
+  const l = new Ur(
     new Lo({ map: a, transparent: !0, depthWrite: !1, sizeAttenuation: !1, fog: !1, toneMapped: !1 })
   ), c = (cn.w < 800 ? 0.016 : 0.024) * Math.min(1, 900 / Math.max(cn.h, 1));
   return l.scale.set(s / 84 * c, c, 1), l.renderOrder = 10, l;
 }
-function Py(o) {
+function Iy(o) {
   const e = o.replace(/\s+/g, " ").trim().split(" "), t = [];
   let n = "";
   for (const g of e)
@@ -31751,23 +31754,23 @@ function Py(o) {
   i.width = a + 8, i.height = c + h + 8, s.font = r, s.shadowColor = "rgba(90,50,120,0.25)", s.shadowBlur = 8, s.fillStyle = "#ffffff", s.beginPath(), s.roundRect(4, 4, a, c, 30), s.moveTo(a * 0.42, c + 2), s.lineTo(a * 0.36, c + h), s.lineTo(a * 0.54, c + 2), s.fill(), s.shadowBlur = 0, s.fillStyle = "#2a1d3d", s.textAlign = "center", s.textBaseline = "middle", t.forEach((g, v) => s.fillText((v === 0 ? "“" : "") + g + (v === t.length - 1 ? "”" : ""), 4 + a / 2, 26 + l / 2 + v * l));
   const u = new $t(i);
   u.colorSpace = at;
-  const d = new kr(new Lo({ map: u, transparent: !0, depthWrite: !1, depthTest: !1, sizeAttenuation: !1, fog: !1, toneMapped: !1 })), f = (cn.w < 800 ? 0.036 : 0.042) * Math.min(1, 900 / Math.max(cn.h, 1)) * (i.height / 160);
+  const d = new Ur(new Lo({ map: u, transparent: !0, depthWrite: !1, depthTest: !1, sizeAttenuation: !1, fog: !1, toneMapped: !1 })), f = (cn.w < 800 ? 0.036 : 0.042) * Math.min(1, 900 / Math.max(cn.h, 1)) * (i.height / 160);
   return d.scale.set(i.width / i.height * f, f, 1), d.center.set(0.4, 0), d.renderOrder = 20, d;
 }
-const Su = (o, e, t) => {
+const Tu = (o, e, t) => {
   let n = (e - o + Math.PI) % (Math.PI * 2) - Math.PI;
   return n < -Math.PI && (n += Math.PI * 2), o + n * t;
 };
 class Dn {
   constructor(e, t, n) {
     this.info = e, this.color = new fe().setHSL(e.hue / 360, 0.75, 0.6);
-    const i = Mx({ seed: e.id, hue: e.hue, skin: e.skin, hair: e.hair, outfit: e.outfit, spec: e.spec, face: e.face, holo: e.holo });
+    const i = wx({ seed: e.id, hue: e.hue, skin: e.skin, hair: e.hair, outfit: e.outfit, spec: e.spec, face: e.face, holo: e.holo });
     this.root = i.root, this.head = i.head, this.legs = i.legs, this.arms = i.arms, this.eyes = i.eyes, this.mouth = i.mouth, this.mats.push(...i.mats), this.geos = i.geos, this.holoTime = i.holoTime, this.idlePose = [...e.id].reduce((l, c) => l * 31 + c.charCodeAt(0) >>> 0, 7) % 3, this.group.add(this.root);
-    const s = new U(
+    const s = new k(
       new zn(0.3, 24),
       new Nt({ color: 0, transparent: !0, opacity: 0.28, depthWrite: !1 })
     );
-    if (s.rotation.x = -Math.PI / 2, s.position.y = 0.02, this.group.add(s), this.marker = new U(
+    if (s.rotation.x = -Math.PI / 2, s.position.y = 0.02, this.group.add(s), this.marker = new k(
       new yi(0.3, e.self ? 0.37 : 0.34, 40),
       new Nt({
         color: e.self ? 16731546 : this.color,
@@ -31777,15 +31780,15 @@ class Dn {
         depthWrite: !1
       })
     ), this.marker.rotation.x = -Math.PI / 2, this.marker.position.y = 0.025, this.group.add(this.marker), e.self) {
-      const l = new U(
+      const l = new k(
         new yi(0.4, 0.46, 40),
         new Nt({ color: 3066090, transparent: !0, opacity: 0.8, side: mt, depthWrite: !1 })
       );
       this.mats.push(l.material), l.rotation.x = -Math.PI / 2, l.position.y = 0.02, this.group.add(l);
     }
-    this.label = Bd(e.self ? e.name + " · you" : e.name, "#" + this.color.getHexString()), e.self || (this.label.material.opacity = 0.82), this.label.position.y = 1.95, this.group.add(this.label), e.holo && (s.visible = !1, this.marker.visible = !1, this.label.visible = !1), this.setSize(e.self ? 1.5 : 1.4);
+    this.label = zd(e.self ? e.name + " · you" : e.name, "#" + this.color.getHexString()), e.self || (this.label.material.opacity = 0.82), this.label.position.y = 1.95, this.group.add(this.label), e.holo && (s.visible = !1, this.marker.visible = !1, this.label.visible = !1), this.setSize(e.self ? 1.5 : 1.4);
     const r = Math.random() * Math.PI * 2, a = 2.2 + Math.random() * n * 0.55;
-    this.group.position.set(Math.cos(r) * a, 0, Math.sin(r) * a), this.root.rotation.y = Math.random() * Math.PI * 2, this.pickTarget(n), Ud(Uo(e.spec, e.id).id, hu(e.spec, e.id), e.spec?.hair).then((l) => l && !this.gone && this.useModel(l));
+    this.group.position.set(Math.cos(r) * a, 0, Math.sin(r) * a), this.root.rotation.y = Math.random() * Math.PI * 2, this.pickTarget(n), Ud(ko(e.spec, e.id).id, hu(e.spec, e.id), e.spec?.hair).then((l) => l && !this.gone && this.useModel(l));
   }
   info;
   /** Things idle agents walk around on the home island. */
@@ -31851,15 +31854,15 @@ class Dn {
   size = 1;
   mats = [];
   useModel(e) {
-    const t = hu(this.info.spec, this.info.id) === "m", n = yo(this.info.id + ":body"), i = hy(e, (t ? 1.7 : 1.6) * (0.96 + n % 100 / 100 * 0.08));
+    const t = hu(this.info.spec, this.info.id) === "m", n = yo(this.info.id + ":body"), i = uy(e, (t ? 1.7 : 1.6) * (0.96 + n % 100 / 100 * 0.08));
     if (i.scale.x *= 0.96 + (n >>> 8) % 100 / 100 * 0.08, i.scale.z = i.scale.x, !this.holoTime) {
-      const s = Uo(this.info.spec, this.info.id), r = e.file.replace(/\.glb$/i, "") === s.id, a = (g, v) => {
+      const s = ko(this.info.spec, this.info.id), r = e.file.replace(/\.glb$/i, "") === s.id, a = (g, v) => {
         const m = new fe(g), p = m.getHSL({ h: 0, s: 0, l: 0 });
         return "#" + m.setHSL((p.h + (yo(this.info.id + v) % 100 / 100 - 0.5) * 0.16 + 1) % 1, Math.min(1, p.s * (0.9 + yo(this.info.id + "s" + v) % 30 / 100)), p.l).getHexString();
       }, l = (g) => {
         const v = new fe(g), m = new fe(this.info.skin ?? "#c68d6a"), p = v.getHSL({ h: 0, s: 0, l: 0 }), x = m.getHSL({ h: 0, s: 0, l: 0 });
         return Math.min(Math.abs(p.h - x.h), 1 - Math.abs(p.h - x.h)) > 0.08 || Math.abs(p.l - x.l) > 0.22 || p.s < 0.08 ? g : "#" + v.setHSL(p.h, p.s, x.l > 0.5 ? Math.max(0.16, x.l - 0.34) : Math.min(0.9, x.l + 0.36)).getHexString();
-      }, c = this.info.spec, h = c?.hair === 7 || c?.hair === 8, u = h ? void 0 : c?.hair === 5 ? Wi(c.hairColor) : this.info.hair, d = c && !_y.has(e.file) ? c.facial ?? 0 : 0, f = fy(i, e.scene, {
+      }, c = this.info.spec, h = c?.hair === 7 || c?.hair === 8, u = h ? void 0 : c?.hair === 5 ? Wi(c.hairColor) : this.info.hair, d = c && !Sy.has(e.file) ? c.facial ?? 0 : 0, f = py(i, e.scene, {
         skin: this.info.skin,
         hair: u,
         top: l(a(s.topC, 1)),
@@ -31868,13 +31871,13 @@ class Dn {
         beard: d,
         beardColor: c ? Wi(c.hairColor) : void 0
       });
-      c?.accessory && Sy(i, e.scene, { accessory: c.accessory, covered: h });
+      c?.accessory && Ty(i, e.scene, { accessory: c.accessory, covered: h });
       for (const g of f)
         Zc && (g.envMap = Zc, g.envMapIntensity = 0.55, g.roughness = Math.min(g.roughness, 0.78));
       this.modelMats.push(...f);
     }
     if (this.holoTime) {
-      const s = Pd(this.color.clone().offsetHSL(0, 0.1, 0.06), this.holoTime);
+      const s = Id(this.color.clone().offsetHSL(0, 0.1, 0.06), this.holoTime);
       this.modelMats.push(s), i.traverse((r) => {
         const a = r;
         a.isMesh && (a.material = s, a.castShadow = !1);
@@ -31883,7 +31886,7 @@ class Dn {
     for (const s of this.root.children) s.visible = !1;
     this.root.add(i), this.model = i, i.traverse((s) => {
       !this.hips && s.isBone && /hips|pelvis/i.test(s.name) && (this.hips = s);
-    }), this.mixer = new B0(i), this.rig = gy(i), this.clips = {
+    }), this.mixer = new z0(i), this.rig = by(i), this.clips = {
       idle: ao(e.clips, ["idle", "standing", "stand", "breathing"]),
       walk: ao(e.clips, ["walking", "walk", "running", "run"]),
       sit: ao(e.clips, ["sitting_idle", "sitting idle", "sitting", "sit"]),
@@ -31894,13 +31897,13 @@ class Dn {
   /** A wave hello when a date begins (and now and then on the islands), and nods while listening. */
   gestures(e, t, n) {
     if (!this.rig || !this.model || this.holoTime) return;
-    if (this.greet > 1 && this.waveT <= 0 && (this.waveT = 2.4), this.nextWave -= e, this.nextWave < 0 && (this.nextWave = 30 + Math.random() * 45, !this.seated && this.walk < 0.1 && (this.waveT = 2.4)), this.root.updateMatrixWorld(!0), yy(this.rig, this.root), this.waveT > 0) {
+    if (this.greet > 1 && this.waveT <= 0 && (this.waveT = 2.4), this.nextWave -= e, this.nextWave < 0 && (this.nextWave = 30 + Math.random() * 45, !this.seated && this.walk < 0.1 && (this.waveT = 2.4)), this.root.updateMatrixWorld(!0), My(this.rig, this.root), this.waveT > 0) {
       this.waveT = Math.max(0, this.waveT - e);
       const s = Math.min(1, (2.4 - this.waveT) * 3, this.waveT * 3);
-      My(this.rig, this.root, s * s * (3 - 2 * s), t);
+      wy(this.rig, this.root, s * s * (3 - 2 * s), t);
     }
     const i = !!this.lookAt && !n && this.walk < 0.2 && this.waveT <= 0;
-    this.nodK = lt.lerp(this.nodK, i ? 1 : 0, Math.min(1, e * 3)), wy(this.rig, this.root, this.nodK, t, this.talkPh);
+    this.nodK = lt.lerp(this.nodK, i ? 1 : 0, Math.min(1, e * 3)), _y(this.rig, this.root, this.nodK, t, this.talkPh);
   }
   play(e) {
     if (!this.mixer || e === this.state) return;
@@ -31972,10 +31975,10 @@ class Dn {
       Dn.clear(r).setY(v);
     }
     const u = this.vel.length();
-    if (this.walk = lt.lerp(this.walk, u > 0.08 && !this.seated ? 1 : 0, Math.min(1, e * 6)), u > (this.walk > 0.5 ? 0.06 : 0.18) && !this.seated) this.root.rotation.y = Su(this.root.rotation.y, Math.atan2(this.vel.x, this.vel.z), Math.min(1, e * 8));
+    if (this.walk = lt.lerp(this.walk, u > 0.08 && !this.seated ? 1 : 0, Math.min(1, e * 6)), u > (this.walk > 0.5 ? 0.06 : 0.18) && !this.seated) this.root.rotation.y = Tu(this.root.rotation.y, Math.atan2(this.vel.x, this.vel.z), Math.min(1, e * 8));
     else if (this.lookAt) {
       const v = this.lookAt.x - r.x, m = this.lookAt.z - r.z;
-      this.root.rotation.y = Su(this.root.rotation.y, Math.atan2(v, m), Math.min(1, e * 4));
+      this.root.rotation.y = Tu(this.root.rotation.y, Math.atan2(v, m), Math.min(1, e * 4));
     }
     this.phase += e * i * (4 + u * 6);
     const d = this.walk, f = this.phase;
@@ -32041,7 +32044,7 @@ class Dn {
     }), this.label.material.map?.dispose();
   }
 }
-const fo = Object.keys(Vc), Tu = 34, an = 6.2, wn = 8.5, Iy = {
+const fo = Object.keys(Vc), Eu = 34, an = 6.2, wn = 8.5, Ly = {
   cafe: 8176218,
   walk: 7126364,
   bookshop: 7911526,
@@ -32052,26 +32055,26 @@ const fo = Object.keys(Vc), Tu = 34, an = 6.2, wn = 8.5, Iy = {
   sunset: 14465150,
   stars: 6265466,
   games: 7978344
-}, Ly = 2, Mo = Math.PI / 2 + Math.PI / 10, Qc = new w(0, 0, 3.3);
+}, Dy = 2, Mo = Math.PI / 2 + Math.PI / 10, Qc = new w(0, 0, 3.3);
 function co(o) {
   return Math.PI / 2 + o / fo.length * Math.PI * 2;
 }
-class Dy {
+class Ny {
   constructor(e) {
-    this.host = e, this.renderer = new _v({ antialias: !0, powerPreference: "high-performance" }), this.renderer.debug.checkShaderErrors = !1;
+    this.host = e, this.renderer = new Sv({ antialias: !0, powerPreference: "high-performance" }), this.renderer.debug.checkShaderErrors = !1;
     {
       const d = new Hc(this.renderer);
-      Zc = d.fromScene(new Yv(), 0.04).texture, d.dispose();
+      Zc = d.fromScene(new qv(), 0.04).texture, d.dispose();
     }
     this.prMax = Math.min(devicePixelRatio, this.low ? 1.5 : 2);
     let t = this.pr = this.prMax;
-    this.renderer.setPixelRatio(t), this.renderer.setSize(e.clientWidth, e.clientHeight), this.renderer.toneMapping = el, this.renderer.toneMappingExposure = 0.95, this.renderer.shadowMap.enabled = !this.low, this.renderer.shadowMap.type = Au, this.renderer.shadowMap.autoUpdate = !1, this.renderer.shadowMap.needsUpdate = !0;
+    this.renderer.setPixelRatio(t), this.renderer.setSize(e.clientWidth, e.clientHeight), this.renderer.toneMapping = el, this.renderer.toneMappingExposure = 0.95, this.renderer.shadowMap.enabled = !this.low, this.renderer.shadowMap.type = Cu, this.renderer.shadowMap.autoUpdate = !1, this.renderer.shadowMap.needsUpdate = !0;
     const n = this.renderer.getContext(), i = n.getExtension("WEBGL_debug_renderer_info"), s = String(i ? n.getParameter(i.UNMASKED_RENDERER_WEBGL) : ""), r = new URLSearchParams(location.search).get("quality");
     !r && /swiftshader|llvmpipe|software|basic render/i.test(s) && (this.low = !0);
     const a = !r && /intel/i.test(s);
-    this.low && (this.renderer.shadowMap.enabled = !1, this.prMax = Math.min(devicePixelRatio, 1.5)), t = this.pr = a ? Math.min(this.prMax, 1.5) : this.prMax, this.renderer.setPixelRatio(t), e.appendChild(this.renderer.domElement), this.camera = new en(38, e.clientWidth / e.clientHeight, 0.1, 3e3), this.camera.position.set(40, 30, 90), this.controls = new Tv(this.camera, this.renderer.domElement), this.controls.enableDamping = !0, this.controls.enablePan = !1, this.controls.minDistance = 6, this.controls.maxDistance = 420, this.controls.minPolarAngle = 0.35, this.controls.maxPolarAngle = 1.42, this.controls.autoRotateSpeed = 0.25, this.controls.enabled = !1;
+    this.low && (this.renderer.shadowMap.enabled = !1, this.prMax = Math.min(devicePixelRatio, 1.5)), t = this.pr = a ? Math.min(this.prMax, 1.5) : this.prMax, this.renderer.setPixelRatio(t), e.appendChild(this.renderer.domElement), this.camera = new en(38, e.clientWidth / e.clientHeight, 0.1, 3e3), this.camera.position.set(40, 30, 90), this.controls = new Ev(this.camera, this.renderer.domElement), this.controls.enableDamping = !0, this.controls.enablePan = !1, this.controls.minDistance = 6, this.controls.maxDistance = 420, this.controls.minPolarAngle = 0.35, this.controls.maxPolarAngle = 1.42, this.controls.autoRotateSpeed = 0.25, this.controls.enabled = !1;
     const l = new An(e.clientWidth * t, e.clientHeight * t, { type: Vn, samples: this.low ? 2 : 4 });
-    this.composer = new Vv(this.renderer, l), this.composer.setPixelRatio(t), this.composer.setSize(e.clientWidth, e.clientHeight), this.composer.addPass(new Wv(this.scene, this.camera)), this.bloom = new Bs(new ee(e.clientWidth / 2, e.clientHeight / 2), 0.32, 0.4, 1.15), this.low || this.composer.addPass(this.bloom), this.composer.addPass(new Xv()), this.build(), this.bind();
+    this.composer = new Wv(this.renderer, l), this.composer.setPixelRatio(t), this.composer.setSize(e.clientWidth, e.clientHeight), this.composer.addPass(new jv(this.scene, this.camera)), this.bloom = new Bs(new ee(e.clientWidth / 2, e.clientHeight / 2), 0.32, 0.4, 1.15), this.low || this.composer.addPass(this.bloom), this.composer.addPass(new Yv()), this.build(), this.bind();
     let c = !1;
     const h = () => {
       c || this.disposed || (c = !0, this.clock.getDelta(), this.loop());
@@ -32080,12 +32083,12 @@ class Dy {
   }
   host;
   renderer;
-  scene = new $u();
+  scene = new ed();
   camera;
   controls;
   composer;
   bloom;
-  clock = new vd();
+  clock = new xd();
   uniforms = { uTime: { value: 0 } };
   islandR = wn;
   // the home island where idle agents wander
@@ -32104,7 +32107,7 @@ class Dy {
   bobbers = [];
   /** rising wisps: coffee steam, chimney smoke */
   puffs = [];
-  glow = _u();
+  glow = Su();
   mode = "landing";
   view = { kind: "overview" };
   camGoal = { pos: new w(40, 30, 90), look: new w(0, -1, 0) };
@@ -32182,15 +32185,15 @@ class Dy {
           gl_FragColor = vec4(c,1.);
         }`
     });
-    this.scene.add(new U(new ke(1300, 48, 24), e));
+    this.scene.add(new k(new Ue(1300, 48, 24), e));
   }
   moon() {
-    const e = _r.clone().multiplyScalar(1e3), t = new U(
-      new ke(34, 32, 16),
+    const e = _r.clone().multiplyScalar(1e3), t = new k(
+      new Ue(34, 32, 16),
       new Nt({ color: new fe(1.25, 1.18, 1.05), fog: !1 })
     );
     t.position.copy(e);
-    const n = new kr(
+    const n = new Ur(
       new Lo({
         map: this.glow,
         color: 16769732,
@@ -32241,20 +32244,20 @@ class Dy {
           c = mix(c, horizon, smoothstep(220.,1100.,d));
           gl_FragColor = vec4(c,1.);
         }`
-    }), i = new U(t, n);
+    }), i = new k(t, n);
     i.position.y = -14, this.scene.add(i), this.sailboats(), this.skyline();
   }
   /** A few little sailboats drifting on the water. */
   sailboats() {
     const e = _n(77);
     for (let t = 0; t < (this.low ? 5 : 9); t++) {
-      const n = new Ve(), i = new U(new Re(0.55, 0.25, 0.5, 6, 1, !1, 0, Math.PI), new V({ color: 16446702, flatShading: !0 }));
+      const n = new Ve(), i = new k(new Re(0.55, 0.25, 0.5, 6, 1, !1, 0, Math.PI), new V({ color: 16446702, flatShading: !0 }));
       i.rotation.set(0, 0, Math.PI / 2), i.scale.set(1, 2.6, 1), i.position.y = 0.15;
-      const s = new U(new Re(0.04, 0.04, 2.6, 5), new V({ color: 9071194 }));
+      const s = new k(new Re(0.04, 0.04, 2.6, 5), new V({ color: 9071194 }));
       s.position.y = 1.5;
-      const r = new ki([new ee(0, 0), new ee(1.2, 0), new ee(0, 2.2)]), a = new U(new vo(r), new V({ color: t % 3 ? 16775925 : 16766692, side: mt, roughness: 0.9 }));
+      const r = new Ui([new ee(0, 0), new ee(1.2, 0), new ee(0, 2.2)]), a = new k(new vo(r), new V({ color: t % 3 ? 16775925 : 16766692, side: mt, roughness: 0.9 }));
       a.position.set(0.06, 0.45, 0), a.rotation.y = Math.PI / 2;
-      const l = new U(new vo(new ki([new ee(0, 0), new ee(-0.8, 0), new ee(0, 1.7)])), a.material);
+      const l = new k(new vo(new Ui([new ee(0, 0), new ee(-0.8, 0), new ee(0, 1.7)])), a.material);
       l.position.set(0.06, 0.45, 0), l.rotation.y = Math.PI / 2, n.add(i, s, a, l);
       const c = e() * Math.PI * 2, h = 55 + e() * 120;
       n.position.set(Math.cos(c) * h, -13.9, Math.sin(c) * h), n.rotation.y = e() * Math.PI * 2, n.scale.setScalar(1.4 + e() * 0.8), this.bake(n), this.scene.add(n), this.floaters.push({ o: n, ph: e() * 10, r: h, a: c, y: -13.85, sp: 4e-3 + e() * 4e-3 });
@@ -32266,16 +32269,16 @@ class Dy {
     for (const [i, s, r, a, l] of [[560, 10849225, 0.82, 52, 6.5], [700, 12890336, 0.6, 40, 9]]) {
       const c = new Ve(), h = new Nt({ color: s, fog: !1, transparent: !0, opacity: r, depthWrite: !1 });
       for (let d = 0; d < a; d++) {
-        const f = (d - a / 2) * l + (n() - 0.5) * 4, g = Math.max(0, 1 - Math.abs(f) / 120), v = 14 + n() * n() * 60 + g * 45, m = 5 + n() * 6, p = new U(n() > 0.8 ? new Re(m * 0.45, m * 0.55, v, 8) : new bn(m, v, m), h);
+        const f = (d - a / 2) * l + (n() - 0.5) * 4, g = Math.max(0, 1 - Math.abs(f) / 120), v = 14 + n() * n() * 60 + g * 45, m = 5 + n() * 6, p = new k(n() > 0.8 ? new Re(m * 0.45, m * 0.55, v, 8) : new bn(m, v, m), h);
         if (p.position.copy(e).multiplyScalar(i + n() * 30).addScaledVector(t, f).setY(-14 + v / 2), c.add(p), n() > 0.75) {
-          const x = new U(new Ht(m * 0.3, v * 0.25, 6), h);
+          const x = new k(new Ht(m * 0.3, v * 0.25, 6), h);
           x.position.copy(p.position).setY(-14 + v + v * 0.12), c.add(x);
         }
       }
       if (i === 560) {
         const d = new Ve();
         [[11, 70], [8.5, 60], [6, 50], [4, 38], [2.2, 34], [0.7, 40]].reduce((f, [g, v]) => {
-          const m = new U(new Re(g * 0.72, g, v, 6), h);
+          const m = new k(new Re(g * 0.72, g, v, 6), h);
           return m.position.y = f + v / 2, d.add(m), f + v;
         }, -14), d.position.copy(e).multiplyScalar(i + 20).addScaledVector(t, 22), c.add(d);
       }
@@ -32287,13 +32290,13 @@ class Dy {
         const g = (f.geometry.index ? f.geometry.toNonIndexed() : f.geometry.clone()).applyMatrix4(f.matrixWorld);
         for (const v of Object.keys(g.attributes)) v !== "position" && v !== "normal" && g.deleteAttribute(v);
         u.push(g);
-      }), this.scene.add(new U(Ni(u), h));
+      }), this.scene.add(new k(Ni(u), h));
     }
   }
   lights() {
-    this.scene.add(new y0(16773880, 13081226, 1.25));
+    this.scene.add(new M0(16773880, 13081226, 1.25));
     const e = new Bc(16773602, 2.3);
-    e.position.copy(wu.clone().multiplyScalar(30)), e.castShadow = !0, e.shadow.mapSize.set(1536, 1536);
+    e.position.copy(_u.clone().multiplyScalar(30)), e.castShadow = !0, e.shadow.mapSize.set(1536, 1536);
     const t = e.shadow.camera;
     t.left = t.bottom = -12, t.right = t.top = 12, t.near = 1, t.far = 80, e.shadow.normalBias = 0.05, e.shadow.radius = 4, this.moonLight = e, this.scene.add(e, e.target);
     const n = new Bc(16762536, 0.7);
@@ -32305,7 +32308,7 @@ class Dy {
     this.setFocusCenter(new w());
   }
   setFocusCenter(e) {
-    this.focusCenter.copy(e), this.moonLight.position.copy(e).addScaledVector(wu, 30), this.moonLight.target.position.copy(e), this.focusLights[0].position.set(e.x, 2.6, e.z), this.focusLights[1].position.set(e.x + 1.5, 1.6, e.z + 2.5), this.fireflyPts && this.fireflyPts.position.set(e.x, 0, e.z);
+    this.focusCenter.copy(e), this.moonLight.position.copy(e).addScaledVector(_u, 30), this.moonLight.target.position.copy(e), this.focusLights[0].position.set(e.x, 2.6, e.z), this.focusLights[1].position.set(e.x + 1.5, 1.6, e.z + 2.5), this.fireflyPts && this.fireflyPts.position.set(e.x, 0, e.z);
   }
   /** A floating island: grassy top, rocky underside, glowing crystals. */
   base(e, t, n, i, s) {
@@ -32318,9 +32321,9 @@ class Dy {
       }
     }
     a.computeVertexNormals();
-    const c = new U(a, new V({ color: n, roughness: 0.95, flatShading: !0 }));
+    const c = new k(a, new V({ color: n, roughness: 0.95, flatShading: !0 }));
     c.position.y = -0.5, c.receiveShadow = !0;
-    const h = new U(
+    const h = new k(
       new Xt(t * 0.985, 0.16, 6, 56),
       new V({ color: new fe(n).offsetHSL(0, 0, 0.06), flatShading: !0 })
     );
@@ -32338,12 +32341,12 @@ class Dy {
       g.set([A.r, A.g, A.b], b * 3);
     }
     d.setAttribute("color", new xt(g, 3)), d.computeVertexNormals();
-    const x = new U(d, new V({ vertexColors: !0, roughness: 1, flatShading: !0 }));
+    const x = new k(d, new V({ vertexColors: !0, roughness: 1, flatShading: !0 }));
     x.position.y = -1 - u / 2, e.add(c, h, x);
     const y = { g: e, R: t, hide: [h, x] };
     this.rockSlots.push(y), h.userData.keep = x.userData.keep = !0;
     for (let b = 0; b < 4; b++) {
-      const M = r() * Math.PI * 2, T = -1.8 - r() * u * 0.5, A = t * 0.93 * (1 - -(T + 1) / u) * 0.95, C = new U(
+      const M = r() * Math.PI * 2, T = -1.8 - r() * u * 0.5, A = t * 0.93 * (1 - -(T + 1) / u) * 0.95, C = new k(
         new xi(rt(0.22, 0.45), 0),
         new V({ color: 10217471, emissive: i, emissiveIntensity: 2.2 })
       );
@@ -32351,7 +32354,7 @@ class Dy {
     }
   }
   box(e, t, n, i, s = {}) {
-    const r = new U(
+    const r = new k(
       new bn(e, t, n),
       new V({ color: i, roughness: 0.85, flatShading: !0, ...s })
     );
@@ -32365,8 +32368,8 @@ class Dy {
     for (let a = 0; a <= i; a++) {
       const l = a / i, c = e.clone().lerp(t, l);
       c.y -= Math.sin(l * Math.PI) * n;
-      const h = new U(
-        new ke(0.055, 8, 6),
+      const h = new k(
+        new Ue(0.055, 8, 6),
         new V({ color: r[a % 4], emissive: r[a % 4], emissiveIntensity: 2.2 })
       );
       h.position.copy(c), s.add(h);
@@ -32375,14 +32378,14 @@ class Dy {
   lamp(e, t, n, i = 16758880, s = 1) {
     const r = this.box(0.06, s, 0.06, 2892344);
     r.position.set(t, s / 2, n);
-    const a = new U(
-      new ke(0.11, 10, 8),
+    const a = new k(
+      new Ue(0.11, 10, 8),
       new V({ color: 16769192, emissive: i, emissiveIntensity: 2.6 })
     );
     a.position.set(t, s + 0.08, n), e.add(r, a);
   }
   tree(e, t = 1) {
-    const n = new Ve(), i = new U(
+    const n = new Ve(), i = new k(
       new Re(0.08 * t, 0.14 * t, 1.1 * t, 6),
       new V({ color: 5913390, flatShading: !0 })
     );
@@ -32391,7 +32394,7 @@ class Dy {
     s.position.y = 1.1 * t;
     const r = e ? [16753604, 16747960, 16761562] : [4160844, 5214550, 3106884];
     for (let a = 0; a < 3; a++) {
-      const l = new U(
+      const l = new k(
         new mn(rt(0.45, 0.65) * t, 0),
         new V({
           color: r[a],
@@ -32412,7 +32415,7 @@ class Dy {
       s.fillStyle = l % 2 ? e[0] : e[1], s.fillRect(l * 16, 0, 16, 8);
     const r = new $t(i);
     r.colorSpace = at;
-    const a = new U(new Qt(t, n), new V({ map: r, side: mt }));
+    const a = new k(new Qt(t, n), new V({ map: r, side: mt }));
     return a.castShadow = !0, a;
   }
   /**
@@ -32446,14 +32449,14 @@ class Dy {
     for (const c of a)
       c.parent?.remove(c), c.geometry.dispose(), c.material.dispose();
     if (i.length) {
-      const c = new U(Ni(i), new V({ vertexColors: !0, roughness: 0.85, flatShading: !0 }));
+      const c = new k(Ni(i), new V({ vertexColors: !0, roughness: 0.85, flatShading: !0 }));
       c.castShadow = c.receiveShadow = !0, e.add(c);
     }
     if (r.length) {
-      const c = new U(Ni(r), new V({ vertexColors: !0, roughness: 0.85, flatShading: !0, side: mt }));
+      const c = new k(Ni(r), new V({ vertexColors: !0, roughness: 0.85, flatShading: !0, side: mt }));
       c.castShadow = c.receiveShadow = !0, e.add(c);
     }
-    s.length && e.add(new U(Ni(s), new Nt({ vertexColors: !0 }))), i.concat(s, r).forEach((c) => c.dispose());
+    s.length && e.add(new k(Ni(s), new Nt({ vertexColors: !0 }))), i.concat(s, r).forEach((c) => c.dispose());
   }
   /** A sagging plank-and-rope bridge from radius r0 to r1 along dir, with posts and fairy lights. */
   ropeBridge(e, t, n, i) {
@@ -32464,7 +32467,7 @@ class Dy {
     }
     const u = new V({ color: 9071178, roughness: 1 });
     for (const d of [-0.58, 0.58]) {
-      const f = Array.from({ length: 24 }, (p, x) => l(x / 23, d, 0.62 + Math.sin(Math.PI * x / 23) * 0.25)), g = new U(new Sl(new Pr(f), 48, 0.028, 5), u);
+      const f = Array.from({ length: 24 }, (p, x) => l(x / 23, d, 0.62 + Math.sin(Math.PI * x / 23) * 0.25)), g = new k(new Sl(new Pr(f), 48, 0.028, 5), u);
       e.add(g);
       const v = 6;
       for (let p = 0; p <= v; p++) {
@@ -32473,7 +32476,7 @@ class Dy {
       }
       const m = [16769696, 16761560, 16774358];
       for (let p = 1; p < 22; p++) {
-        const x = p / 22, y = new U(new ke(0.045, 6, 5), new V({ color: m[p % 3], emissive: m[p % 3], emissiveIntensity: 2.2 }));
+        const x = p / 22, y = new k(new Ue(0.045, 6, 5), new V({ color: m[p % 3], emissive: m[p % 3], emissiveIntensity: 2.2 }));
         y.position.copy(l(x, d, 0.6 + Math.sin(Math.PI * x) * 0.25 - 0.05)), e.add(y);
       }
     }
@@ -32486,7 +32489,7 @@ class Dy {
     fo.forEach((r, a) => {
       const l = co(a), c = new w(Math.cos(l), 0, Math.sin(l)), h = Vc[r], u = new fe(h.color);
       for (let v = 1.9; v < wn - 1.4; v += 0.6) {
-        const m = new U(new Re(rt(0.16, 0.22), 0.24, 0.05, 7), t);
+        const m = new k(new Re(rt(0.16, 0.22), 0.24, 0.05, 7), t);
         m.position.copy(c).multiplyScalar(v), m.position.y = 0.025, m.receiveShadow = !0, e.add(m);
       }
       const d = new Ve();
@@ -32497,14 +32500,14 @@ class Dy {
       }
       const f = this.box(1.08, 0.1, 0.12, 4863575);
       f.position.y = 1.33;
-      const g = new U(
-        new ke(0.12, 12, 10),
+      const g = new k(
+        new Ue(0.12, 12, 10),
         new V({ color: u, emissive: u, emissiveIntensity: 2.4 })
       );
-      g.position.y = 1.52, d.add(f, g), e.add(d), n.push({ p: d.position.clone(), r: 0.7 }), this.ropeBridge(e, c, wn - 0.35, Tu - an + 0.35);
+      g.position.y = 1.52, d.add(f, g), e.add(d), n.push({ p: d.position.clone(), r: 0.7 }), this.ropeBridge(e, c, wn - 0.35, Eu - an + 0.35);
     }), Dn.obstacles = n;
     {
-      const r = new U(new yi(wn - 0.6, wn - 0.06, 96), new V({ color: 16041428, roughness: 0.9 }));
+      const r = new k(new yi(wn - 0.6, wn - 0.06, 96), new V({ color: 16041428, roughness: 0.9 }));
       r.rotation.x = -Math.PI / 2, r.position.y = 0.014, r.receiveShadow = !0, e.add(r);
     }
     const i = _n(42);
@@ -32524,7 +32527,7 @@ class Dy {
   /** The Soul Tree: the landmark of the home island. A wide umbrella of blossom on a branching trunk. */
   soulTree(e) {
     const t = new Ve(), n = _n(11), i = new V({ color: 8014661, flatShading: !0, roughness: 1 }), s = (u, d, f, g) => {
-      const v = new U(new Re(g, f, u.distanceTo(d), 8), i);
+      const v = new k(new Re(g, f, u.distanceTo(d), 8), i);
       v.position.copy(u).lerp(d, 0.5), v.quaternion.setFromUnitVectors(new w(0, 1, 0), d.clone().sub(u).normalize()), v.castShadow = !0, t.add(v);
     }, r = new w(0.12, 2, 0);
     s(new w(0, -0.05, 0), new w(-0.08, 0.9, 0), 0.62, 0.4), s(new w(-0.08, 0.85, 0), r, 0.4, 0.3);
@@ -32535,7 +32538,7 @@ class Dy {
     const a = new Ve();
     a.position.y = 3.75;
     const l = [16752582, 16746168, 16758484, 16283564].map((u) => new V({ color: u, emissive: 16736162, emissiveIntensity: 0.22, flatShading: !0, roughness: 1 })), c = (u, d, f, g, v) => {
-      const m = new U(new mn(g, 1), l[v % 4]);
+      const m = new k(new mn(g, 1), l[v % 4]);
       m.position.set(u, d, f), m.rotation.set(n() * 3, n() * 3, n() * 3), m.castShadow = !0, a.add(m);
     };
     for (const [u, d, f, g] of [[13, 2.35, -0.35, 0.72], [10, 1.65, 0.25, 0.86], [6, 0.9, 0.85, 0.86], [1, 0, 1.25, 0.8]])
@@ -32544,11 +32547,11 @@ class Dy {
         c(Math.cos(m) * d * (0.94 + n() * 0.14), f + (n() - 0.5) * 0.32, Math.sin(m) * d * 0.92, g * (0.86 + n() * 0.28), v + Math.round(d * 3));
       }
     for (let u = 0; u < 12; u++) {
-      const d = new U(new ke(0.05, 8, 6), new V({ color: 16770032, emissive: 16765158, emissiveIntensity: 2.4 })), f = n() * 6.28;
+      const d = new k(new Ue(0.05, 8, 6), new V({ color: 16770032, emissive: 16765158, emissiveIntensity: 2.4 })), f = n() * 6.28;
       d.position.set(Math.cos(f) * (2 + n() * 0.8), -0.9 - n() * 0.4, Math.sin(f) * (1.8 + n() * 0.8)), a.add(d);
     }
     t.add(a), this.sways.push({ o: a, ph: 1, amp: 0.012 });
-    const h = new U(new Xt(1.1, 0.16, 6, 18), new V({ color: 14205896, flatShading: !0 }));
+    const h = new k(new Xt(1.1, 0.16, 6, 18), new V({ color: 14205896, flatShading: !0 }));
     h.rotation.x = Math.PI / 2, h.position.y = 0.1, t.add(h), t.userData.keep = !0, t.userData.ring = h, this.soulTreeG = t, e.add(t);
   }
   /* ----------------------- the painted models ----------------------- */
@@ -32557,7 +32560,7 @@ class Dy {
   venueSlots = [];
   /** Picks out a venue's main building (meshes centred inside its box) to swap for the painted model. */
   markVenue(e, t) {
-    const n = Mu[e];
+    const n = wu[e];
     if (!n) return;
     t.updateMatrixWorld(!0);
     const i = t.matrixWorld.clone().invert(), s = [];
@@ -32573,7 +32576,7 @@ class Dy {
   }
   /** Swaps the simple shapes for the hand-painted models (the simple ones stay if a model is missing). */
   async dressWorld() {
-    const e = ["island-base", "soul-tree", "tree-blossom", "tree-green", ...this.venueSlots.map((c) => c.id)], t = await Promise.all(e.map((c) => Ty(c))), n = new Map(e.map((c, h) => [c, t[h]])), i = (c) => {
+    const e = ["island-base", "soul-tree", "tree-blossom", "tree-green", ...this.venueSlots.map((c) => c.id)], t = await Promise.all(e.map((c) => Ey(c))), n = new Map(e.map((c, h) => [c, t[h]])), i = (c) => {
       c.updateMatrixWorld(!0);
       const h = new Rn().setFromObject(c);
       return { size: h.getSize(new w()), min: h.min, center: h.getCenter(new w()) };
@@ -32600,7 +32603,7 @@ class Dy {
       u.traverse((g) => {
         const v = g;
         if (!v.isMesh) return;
-        const m = f.clone().multiply(v.matrixWorld), p = new Ui(v.geometry, v.material, h.length);
+        const m = f.clone().multiply(v.matrixWorld), p = new ki(v.geometry, v.material, h.length);
         p.castShadow = p.receiveShadow = !0;
         const x = new Xe();
         h.forEach((y, b) => {
@@ -32621,7 +32624,7 @@ class Dy {
       d.add(u), l.children.forEach((f) => f !== l.userData.ring && (f.visible = !1)), l.add(d), this.sways.push({ o: d, ph: 1, amp: 6e-3 });
     } else l && this.bake(l);
     for (const c of this.venueSlots) {
-      const h = n.get(c.id), u = Mu[c.id];
+      const h = n.get(c.id), u = wu[c.id];
       if (!h) {
         c.hide.forEach((v) => v.userData.keep = !1);
         continue;
@@ -32634,9 +32637,9 @@ class Dy {
   /* ---------------------------- date islands ---------------------------- */
   buildIsle(e, t) {
     const n = Vc[e], i = co(t), s = new w(Math.cos(i), 0, Math.sin(i)), r = new Ve();
-    r.position.copy(s).multiplyScalar(Tu), r.rotation.y = Math.atan2(s.x, s.z), r.userData.isle = e, this.scene.add(r);
+    r.position.copy(s).multiplyScalar(Eu), r.rotation.y = Math.atan2(s.x, s.z), r.userData.isle = e, this.scene.add(r);
     const a = new fe(n.color);
-    this.base(r, an, Iy[e] ?? 6066005, a.getHex(), 11 + t * 7);
+    this.base(r, an, Ly[e] ?? 6066005, a.getHex(), 11 + t * 7);
     const l = new Ve();
     l.position.z = 0.9, r.add(l);
     const c = this["isle_" + e](l, a), h = _n(100 + t);
@@ -32647,14 +32650,14 @@ class Dy {
     if (e !== "sunset")
       for (const m of [-1, 1]) this.lamp(r, m * (an - 0.5) * 0.7, (an - 0.5) * 0.7);
     this.pinkRim(r, an, e === "sunset" ? 16175812 : 16041428, h);
-    const u = Ry[e];
+    const u = Py[e];
     u !== void 0 && this.waterfall(r, an, u), this.vineRims.push({ g: r, r: an, seed: 300 + t });
-    const d = new U(
+    const d = new k(
       new yi(an + 0.15, an + 0.45, 64),
       new Nt({ color: a, transparent: !0, opacity: 0, side: mt, depthWrite: !1 })
     );
     d.rotation.x = -Math.PI / 2, d.position.y = 0.06, r.add(d);
-    const f = Bd(`${n.icon}  ${n.island}`, n.color);
+    const f = zd(`${n.icon}  ${n.island}`, n.color);
     f.scale.multiplyScalar(1.25), f.position.set(0, 4.6, 0), f.visible = !1, r.add(f), this.clearTreesFromPaths(r, l, c, e), this.markVenue(e, l), this.bake(r), r.updateMatrixWorld(!0);
     const g = (m) => l.localToWorld(m.clone()), v = c.map((m) => {
       const p = m.route?.map(g);
@@ -32719,15 +32722,15 @@ class Dy {
           gl_FragColor = vec4(col, a);
           #include <colorspace_fragment>
         }`
-    }), f = new U(u, d);
+    }), f = new k(u, d);
     f.renderOrder = 1, e.add(f);
     for (const v of [-1, 1]) {
-      const m = new U(new ws(0.2), new V({ color: 13482184, roughness: 0.95 })), p = n + v * (1.5 * 0.62) / t;
+      const m = new k(new ws(0.2), new V({ color: 13482184, roughness: 0.95 })), p = n + v * (1.5 * 0.62) / t;
       m.position.set(Math.cos(p) * (t - 0.1), 0.1, Math.sin(p) * (t - 0.1)), m.scale.set(1, 0.8, 1.1), e.add(m);
     }
-    const g = _u();
+    const g = Su();
     for (let v = 0; v < 4; v++) {
-      const m = new kr(new Lo({ map: g, color: 16777215, transparent: !0, opacity: 0.55, depthWrite: !1, fog: !0 })), p = n + (v - 1.5) * 0.09;
+      const m = new Ur(new Lo({ map: g, color: 16777215, transparent: !0, opacity: 0.55, depthWrite: !1, fog: !0 })), p = n + (v - 1.5) * 0.09;
       m.position.set(Math.cos(p) * (t + 1.3), -8.6 - v % 2 * 1.2, Math.sin(p) * (t + 1.3)), m.scale.setScalar(2.4 + v % 3 * 0.8), e.add(m);
     }
   }
@@ -32749,18 +32752,18 @@ class Dy {
     }
     const l = [new Re(0.018, 8e-3, 1, 5, 1)];
     for (let f = 0; f < 6; f++) {
-      const g = new ke(0.075, 6, 4);
+      const g = new Ue(0.075, 6, 4);
       g.scale(1, 0.45, 0.6), g.rotateZ(f % 2 ? 0.6 : -0.6), g.translate(f % 2 ? 0.05 : -0.05, 0.42 - f * 0.16, 0), l.push(g);
     }
-    const c = Ni(l.map((f) => f.toNonIndexed())), h = new Ui(c, new V({ roughness: 0.85 }), e.length);
+    const c = Ni(l.map((f) => f.toNonIndexed())), h = new ki(c, new V({ roughness: 0.85 }), e.length);
     e.forEach((f, g) => {
       h.setMatrixAt(g, f), h.setColorAt(g, t[g]);
     }), this.scene.add(h);
-    const u = new mn(0.09, 0), d = new Ui(u, new V({ color: 16752580, roughness: 0.6, emissive: 16740264, emissiveIntensity: 0.25 }), n.length);
+    const u = new mn(0.09, 0), d = new ki(u, new V({ color: 16752580, roughness: 0.6, emissive: 16740264, emissiveIntensity: 0.25 }), n.length);
     n.forEach((f, g) => d.setMatrixAt(g, f)), this.scene.add(d);
   }
   pinkRim(e, t, n, i, s = [Math.PI / 2, -Math.PI / 2]) {
-    const r = new U(new yi(t - 0.55, t - 0.06, 72), new V({ color: n, roughness: 0.9 }));
+    const r = new k(new yi(t - 0.55, t - 0.06, 72), new V({ color: n, roughness: 0.9 }));
     r.rotation.x = -Math.PI / 2, r.position.y = 0.014, r.receiveShadow = !0, e.add(r);
     for (let d = 0; d < 48; d++) {
       const f = d / 48 * Math.PI * 2, g = this.box(0.5, 4e-3, 0.03, new fe(n).multiplyScalar(0.88).getHex());
@@ -32777,12 +32780,12 @@ class Dy {
         x.position.set(Math.cos(v) * c, p, Math.sin(v) * c), x.rotation.y = -v + Math.PI / 2, e.add(x);
       }
       if (f % 2 === 0) {
-        const p = new U(new ke(0.04, 6, 5), new V({ color: u[f % 3], emissive: u[f % 3], emissiveIntensity: 2.2 }));
+        const p = new k(new Ue(0.04, 6, 5), new V({ color: u[f % 3], emissive: u[f % 3], emissiveIntensity: 2.2 }));
         p.position.set(Math.cos(v) * c, 0.56, Math.sin(v) * c), e.add(p);
       }
     }
     for (const d of [0.15, -0.35, Math.PI - 0.15, Math.PI + 0.35]) {
-      const f = Math.cos(d) * (t - 0.85), g = Math.sin(d) * (t - 0.85), v = new U(new Re(0.24, 0.18, 0.32, 10), new V({ color: 15903168, flatShading: !0 }));
+      const f = Math.cos(d) * (t - 0.85), g = Math.sin(d) * (t - 0.85), v = new k(new Re(0.24, 0.18, 0.32, 10), new V({ color: 15903168, flatShading: !0 }));
       v.position.set(f, 0.16, g), e.add(v);
       const m = new Ve();
       m.position.set(f, 0.3, g), e.add(m), this.bush(m, 0, 0, 0.24, i() > 0.5 ? 16748472 : 16761560);
@@ -32808,9 +32811,9 @@ class Dy {
   }
   /** Two chairs facing each other across a small table. Returns the seat spots. */
   tableFor2(e, t, n, i = {}) {
-    const s = new Ve(), r = new U(new Re(0.38, 0.38, 0.05, 20), new V({ color: i.top ?? 16777215 }));
+    const s = new Ve(), r = new k(new Re(0.38, 0.38, 0.05, 20), new V({ color: i.top ?? 16777215 }));
     r.position.y = 0.62;
-    const a = new U(new Re(0.04, 0.04, 0.6), new V({ color: 3355460 }));
+    const a = new k(new Re(0.04, 0.04, 0.6), new V({ color: 3355460 }));
     if (a.position.y = 0.3, s.add(r, a), i.game) {
       const l = document.createElement("canvas");
       l.width = l.height = 64;
@@ -32819,15 +32822,15 @@ class Dy {
         c.fillStyle = (d + f) % 2 ? "#2b2440" : "#f3e9dc", c.fillRect(d * 8, f * 8, 8, 8);
       const h = new $t(l);
       h.colorSpace = at;
-      const u = new U(new Qt(0.42, 0.42), new V({ map: h }));
+      const u = new k(new Qt(0.42, 0.42), new V({ map: h }));
       u.rotation.x = -Math.PI / 2, u.position.y = 0.648, s.add(u);
       for (let d = 0; d < 4; d++) {
-        const f = new U(new Re(0.025, 0.03, 0.06, 8), new V({ color: d % 2 ? 16765286 : 14702443, emissive: d % 2 ? 16765286 : 14702443, emissiveIntensity: 0.3 }));
+        const f = new k(new Re(0.025, 0.03, 0.06, 8), new V({ color: d % 2 ? 16765286 : 14702443, emissive: d % 2 ? 16765286 : 14702443, emissiveIntensity: 0.3 }));
         f.position.set(-0.12 + d * 0.08, 0.68, (d % 2 ? 1 : -1) * 0.1), s.add(f);
       }
     } else
       for (const l of [-1, 1]) {
-        const c = new U(new Re(0.06, 0.05, 0.1, 10), new V({ color: 16773600 }));
+        const c = new k(new Re(0.06, 0.05, 0.1, 10), new V({ color: 16773600 }));
         c.position.set(l * 0.14, 0.7, 0.05 * l), s.add(c);
       }
     s.position.set(t, 0, n), e.add(s);
@@ -32860,8 +32863,8 @@ class Dy {
   puff(e, t, n, i, s = {}) {
     const r = this.low ? Math.min(1, s.n ?? 3) : s.n ?? 3;
     for (let a = 0; a < r; a++) {
-      const l = new U(
-        new ke(1, 8, 6),
+      const l = new k(
+        new Ue(1, 8, 6),
         new Nt({ color: s.color ?? 16777215, transparent: !0, opacity: 0, depthWrite: !1 })
       );
       l.position.set(t, n, i), e.add(l), this.puffs.push({ o: l, x: t, y: n, z: i, ph: a / r + Math.random() * 0.1, h: s.h ?? 0.45, s: s.s ?? 0.045, sp: s.sp ?? 0.45, op: s.op ?? 0.35, drift: s.drift ?? 0 });
@@ -32876,14 +32879,14 @@ class Dy {
     for (const h of e)
       l.font = h.font.replace(/(\d+)px/, (u, d) => Math.round(+d * (a / 200)) + "px"), l.fillStyle = h.color, l.fillText(h.t, r.width / 2, h.y * r.height, r.width - 40);
     const c = new $t(r);
-    return c.colorSpace = at, c.anisotropy = 4, new U(new Qt(t, n), new V({ map: c, roughness: 0.9 }));
+    return c.colorSpace = at, c.anisotropy = 4, new k(new Qt(t, n), new V({ map: c, roughness: 0.9 }));
   }
   /** A little round bush, optionally dotted with flowers. */
   bush(e, t, n, i = 0.32, s) {
-    const r = new U(new mn(i, 0), new V({ color: 5214550, flatShading: !0 }));
+    const r = new k(new mn(i, 0), new V({ color: 5214550, flatShading: !0 }));
     if (r.position.set(t, i * 0.75, n), r.scale.y = 0.8, r.castShadow = !0, e.add(r), s != null)
       for (let a = 0; a < 6; a++) {
-        const l = a / 6 * Math.PI * 2 + t, c = new U(new ke(0.05, 6, 4), new V({ color: s, emissive: s, emissiveIntensity: 0.15 }));
+        const l = a / 6 * Math.PI * 2 + t, c = new k(new Ue(0.05, 6, 4), new V({ color: s, emissive: s, emissiveIntensity: 0.15 }));
         c.position.set(t + Math.cos(l) * i * 0.8, i * (0.75 + 0.35 * Math.sin(a * 2.1)), n + Math.sin(l) * i * 0.8), e.add(c);
       }
   }
@@ -32893,9 +32896,9 @@ class Dy {
     r.position.set(t, n, i), e.add(r);
     const a = [16743080, 16765286, 16777215, 16752491, 12946687];
     for (let l = 0; l < Math.round(s * 9); l++) {
-      const c = new U(new mn(0.07, 0), new V({ color: 4160844, flatShading: !0 })), h = t - s / 2 + 0.06 + l / (s * 9) * (s - 0.1);
+      const c = new k(new mn(0.07, 0), new V({ color: 4160844, flatShading: !0 })), h = t - s / 2 + 0.06 + l / (s * 9) * (s - 0.1);
       c.position.set(h, n + 0.1, i + (l % 2 ? 0.04 : -0.03));
-      const u = new U(new ke(0.045, 6, 4), new V({ color: a[l % a.length], emissive: a[l % a.length], emissiveIntensity: 0.2 }));
+      const u = new k(new Ue(0.045, 6, 4), new V({ color: a[l % a.length], emissive: a[l % a.length], emissiveIntensity: 0.2 }));
       u.position.set(h + 0.03, n + 0.16 + l % 3 * 0.02, i + 0.06), e.add(c, u);
     }
   }
@@ -32911,7 +32914,7 @@ class Dy {
     for (const p of [-1, 1]) {
       const x = this.box(i + 0.4, 0.12, 1.45, n.roof);
       x.position.set(0, 2.43, t + p * 0.52), x.rotation.x = p * 0.72, e.add(x);
-      const y = new ki([new ee(-1, 0), new ee(1, 0), new ee(0, 0.74)]), b = new U(new Gr(y, { depth: 0.08, bevelEnabled: !1 }), new V({ color: n.wall, flatShading: !0 }));
+      const y = new Ui([new ee(-1, 0), new ee(1, 0), new ee(0, 0.74)]), b = new k(new Gr(y, { depth: 0.08, bevelEnabled: !1 }), new V({ color: n.wall, flatShading: !0 }));
       b.rotation.y = Math.PI / 2, b.position.set(p * (i / 2 - 0.04) - 0.04, 2.12, t), b.castShadow = !0, e.add(b);
     }
     const l = this.box(i + 0.45, 0.1, 0.12, n.ridge ?? new fe(n.roof).multiplyScalar(0.8).getHex());
@@ -32920,7 +32923,7 @@ class Dy {
       p.position.set(-0.6, 2.62, t + 0.62);
       const x = this.box(0.85, 0.08, 0.72, n.roof);
       x.position.set(-0.6, 2.94, t + 0.6), x.rotation.x = 0.25;
-      const y = new U(new zn(0.17, 16), this.windowMat());
+      const y = new k(new zn(0.17, 16), this.windowMat());
       y.position.set(-0.6, 2.62, t + 0.93), e.add(p, x, y);
     }
     if (n.chimney !== !1) {
@@ -32944,11 +32947,11 @@ class Dy {
     h.position.set(0, 0.97, t + 1.02);
     const u = this.box(0.42, 0.5, 0.04, 0);
     u.material = this.windowMat(), u.position.set(0, 1.18, t + 1.05);
-    const d = new U(new ke(0.035, 8, 6), new V({ color: 14857824, metalness: 0.6, roughness: 0.3 }));
+    const d = new k(new Ue(0.035, 8, 6), new V({ color: 14857824, metalness: 0.6, roughness: 0.3 }));
     d.position.set(0.22, 0.95, t + 1.07);
     const f = this.box(0.9, 0.1, 0.35, 10193796);
     f.position.set(0, 0.05, t + 1.18), e.add(h, u, d, f);
-    const g = new U(new ke(0.08, 10, 8), new V({ color: 16769192, emissive: 16758880, emissiveIntensity: 2.6 }));
+    const g = new k(new Ue(0.08, 10, 8), new V({ color: 16769192, emissive: 16758880, emissiveIntensity: 2.6 }));
     g.position.set(0, 1.78, t + 1.12), e.add(g);
     const v = this.awning(n.awning, i + 0.2, 0.85);
     v.position.set(0, 1.86, t + 1.36), v.rotation.x = -0.82, e.add(v);
@@ -32957,23 +32960,23 @@ class Dy {
   }
   /** Little triangular flags along a sagging line. */
   bunting(e, t, n, i, s, r = [16743080, 16765286, 8308991, 12946687, 8118440]) {
-    const a = new ki([new ee(-0.09, 0), new ee(0.09, 0), new ee(0, -0.2)]), l = new vo(a), c = t.clone().sub(e), h = Math.atan2(c.x, c.z) - Math.PI / 2;
+    const a = new Ui([new ee(-0.09, 0), new ee(0.09, 0), new ee(0, -0.2)]), l = new vo(a), c = t.clone().sub(e), h = Math.atan2(c.x, c.z) - Math.PI / 2;
     for (let d = 1; d < i; d++) {
       const f = d / i, g = e.clone().lerp(t, f);
       g.y -= Math.sin(f * Math.PI) * n;
-      const v = new U(l, new V({ color: r[d % r.length], side: mt, roughness: 0.9 }));
+      const v = new k(l, new V({ color: r[d % r.length], side: mt, roughness: 0.9 }));
       v.position.copy(g), v.rotation.y = h, s.add(v);
     }
-    const u = new U(new Re(8e-3, 8e-3, e.distanceTo(t), 4), new V({ color: 3812415 }));
+    const u = new k(new Re(8e-3, 8e-3, e.distanceTo(t), 4), new V({ color: 3812415 }));
     u.position.copy(e).lerp(t, 0.5).setY((e.y + t.y) / 2 - n * 0.6), u.lookAt(t.x, u.position.y, t.z), u.rotateX(Math.PI / 2), s.add(u);
   }
   /** A glowing paper lantern that sways a little on its string. */
   paperLantern(e, t, n, i, s = 16734798, r = 0.16) {
     const a = new Ve();
     a.position.set(t, n, i);
-    const l = new U(new ke(r, 12, 10), new V({ color: s, emissive: s, emissiveIntensity: 1.6 }));
+    const l = new k(new Ue(r, 12, 10), new V({ color: s, emissive: s, emissiveIntensity: 1.6 }));
     l.scale.y = 1.25, l.position.y = -r * 1.3;
-    const c = new V({ color: 2760494 }), h = new U(new Re(r * 0.55, r * 0.55, 0.04, 10), c);
+    const c = new V({ color: 2760494 }), h = new k(new Re(r * 0.55, r * 0.55, 0.04, 10), c);
     h.position.y = -0.02;
     const u = h.clone();
     u.position.y = -r * 2.6;
@@ -32999,16 +33002,16 @@ class Dy {
     r.position.set(t, 0, n), r.rotation.y = Math.atan2(-t, -n);
     const a = new zr(new w(0, 0, 0), new w(0, i * 0.55, s * i * 0.15), new w(0, i, s * i * 0.75)), l = new V({ color: 10910808, roughness: 0.95 }), c = new V({ color: 8017464, roughness: 1 }), h = 10, u = new w(0, 1, 0);
     for (let m = 0; m < h; m++) {
-      const p = m / h, x = (m + 1) / h, y = a.getPoint(p), b = a.getPoint(x), M = y.distanceTo(b), T = 0.15 - p * 0.06, A = 0.15 - x * 0.06, C = new U(new Re(A, T * 1.06, M * 1.04, 10), l);
+      const p = m / h, x = (m + 1) / h, y = a.getPoint(p), b = a.getPoint(x), M = y.distanceTo(b), T = 0.15 - p * 0.06, A = 0.15 - x * 0.06, C = new k(new Re(A, T * 1.06, M * 1.04, 10), l);
       C.position.copy(y).lerp(b, 0.5), C.quaternion.setFromUnitVectors(u, b.clone().sub(y).normalize()), C.castShadow = !0;
-      const _ = new U(new Xt(T * 1.04, 0.022, 5, 14), c);
+      const _ = new k(new Xt(T * 1.04, 0.022, 5, 14), c);
       _.position.copy(y), _.quaternion.copy(C.quaternion).multiply(new Lt().setFromAxisAngle(new w(1, 0, 0), Math.PI / 2)), r.add(C, _);
     }
     const d = a.getPoint(1), f = new Ve();
     f.position.copy(d);
     const g = [4565076, 5683296, 3906123], v = 11;
     for (let m = 0; m < v; m++) {
-      const p = 1.25 + m % 3 * 0.18, x = new U(
+      const p = 1.25 + m % 3 * 0.18, x = new k(
         this.frondGeometry(p, 0.2, 0.35 + m % 2 * 0.12, 1.05 + m % 3 * 0.15),
         new V({ color: g[m % 3], side: mt, roughness: 0.8 })
       );
@@ -33017,11 +33020,11 @@ class Dy {
       y.rotation.y = m / v * Math.PI * 2 + m % 2 * 0.15, y.rotation.z = 0.12 - m % 3 * 0.05, y.add(x), f.add(y);
     }
     for (let m = 0; m < 4; m++) {
-      const p = new U(this.frondGeometry(0.8, 0.12, 0.65, 0.25, 10), new V({ color: 7127658, side: mt })), x = new Ve();
+      const p = new k(this.frondGeometry(0.8, 0.12, 0.65, 0.25, 10), new V({ color: 7127658, side: mt })), x = new Ve();
       x.rotation.y = m / 4 * Math.PI * 2 + 0.4, x.rotation.z = 0.6, x.add(p), f.add(x);
     }
     for (let m = 0; m < 4; m++) {
-      const p = new U(new ke(0.075, 10, 8), new V({ color: 7031342, roughness: 0.7 }));
+      const p = new k(new Ue(0.075, 10, 8), new V({ color: 7031342, roughness: 0.7 }));
       p.position.set(Math.cos(m * 1.6) * 0.1, -0.1 - m % 2 * 0.04, Math.sin(m * 1.6) * 0.1), f.add(p);
     }
     return r.add(f), this.sways.push({ o: f, ph: t + n, amp: 0.05 }), e.add(r), r;
@@ -33030,22 +33033,22 @@ class Dy {
   willow(e, t, n, i = 1) {
     const s = new Ve();
     s.position.set(t, 0, n);
-    const r = new V({ color: 7031350, roughness: 0.95 }), a = new U(new Re(0.11 * i, 0.2 * i, 1.6 * i, 9), r);
+    const r = new V({ color: 7031350, roughness: 0.95 }), a = new k(new Re(0.11 * i, 0.2 * i, 1.6 * i, 9), r);
     a.position.y = 0.8 * i, a.castShadow = !0, s.add(a);
     for (let m = 0; m < 3; m++) {
-      const p = new U(new Re(0.04 * i, 0.08 * i, 0.75 * i, 6), r), x = m / 3 * Math.PI * 2 + 0.5;
+      const p = new k(new Re(0.04 * i, 0.08 * i, 0.75 * i, 6), r), x = m / 3 * Math.PI * 2 + 0.5;
       p.position.set(Math.cos(x) * 0.2 * i, 1.75 * i, Math.sin(x) * 0.2 * i), p.rotation.set(Math.sin(x) * 0.7, 0, -Math.cos(x) * 0.7), s.add(p);
     }
     const l = new Ve();
     l.position.y = 2 * i;
     const c = new V({ color: 8834910, emissive: 3111458, emissiveIntensity: 0.45, roughness: 0.85 }), h = new V({ color: 7322959, emissive: 2779678, emissiveIntensity: 0.45, roughness: 0.85 }), u = new V({ color: 10739576, emissive: 3836458, emissiveIntensity: 0.45, roughness: 0.85, side: mt }), d = c.clone(), f = h.clone();
     d.side = f.side = mt, [[0, 0.15, 0, 0.62], [0.42, 0, 0.1, 0.48], [-0.4, 0.02, -0.12, 0.5], [0.1, 0.02, 0.45, 0.46], [-0.08, 0, -0.45, 0.46], [0, 0.42, 0, 0.42]].forEach(([m, p, x, y], b) => {
-      const M = new U(new ke(y * i, 14, 10), b % 2 ? h : c);
+      const M = new k(new Ue(y * i, 14, 10), b % 2 ? h : c);
       M.scale.y = 0.62, M.position.set(m * i, p * i, x * i), M.castShadow = !0, l.add(M);
     });
     const v = 46;
     for (let m = 0; m < v; m++) {
-      const p = m % 2 === 0, x = m / v * Math.PI * 2 + (p ? 0 : 0.07), y = (p ? 0.82 : 0.62) * i, b = (p ? 1.25 : 0.95) * i * (0.85 + m * 37 % 10 / 30), M = new U(new Qt(0.14 * i, b, 1, 4), m % 3 === 0 ? u : p ? d : f), T = M.geometry.attributes.position;
+      const p = m % 2 === 0, x = m / v * Math.PI * 2 + (p ? 0 : 0.07), y = (p ? 0.82 : 0.62) * i, b = (p ? 1.25 : 0.95) * i * (0.85 + m * 37 % 10 / 30), M = new k(new Qt(0.14 * i, b, 1, 4), m % 3 === 0 ? u : p ? d : f), T = M.geometry.attributes.position;
       for (let A = 0; A < T.count; A++) {
         const C = T.getY(A), _ = (b / 2 - C) / b;
         T.setX(A, T.getX(A) * (1 - _ * 0.75)), T.setZ(A, Math.sin(_ * Math.PI) * 0.05 * i);
@@ -33078,11 +33081,11 @@ class Dy {
   duck(e, t, n, i = 0) {
     const s = new Ve();
     s.position.set(t, 0.06, n), s.rotation.y = i;
-    const r = new V({ color: 16775402, flatShading: !0 }), a = new U(new ke(0.11, 10, 8), r);
+    const r = new V({ color: 16775402, flatShading: !0 }), a = new k(new Ue(0.11, 10, 8), r);
     a.scale.set(1, 0.75, 1.4);
-    const l = new U(new ke(0.065, 10, 8), r);
+    const l = new k(new Ue(0.065, 10, 8), r);
     l.position.set(0, 0.11, 0.11);
-    const c = new U(new Ht(0.025, 0.07, 6), new V({ color: 16754224 }));
+    const c = new k(new Ht(0.025, 0.07, 6), new V({ color: 16754224 }));
     c.rotation.x = Math.PI / 2, c.position.set(0, 0.1, 0.19), s.add(a, l, c), e.add(s), this.bobbers.push({ o: s, ph: t * 3 + n, y: 0.06 });
   }
   /** A fluttering butterfly hovering over the flowers. */
@@ -33091,7 +33094,7 @@ class Dy {
     r.position.set(t, n, i);
     const a = new zn(0.07, 8);
     for (const l of [-1, 1]) {
-      const c = new U(a, new V({ color: s, emissive: s, emissiveIntensity: 0.35, side: mt }));
+      const c = new k(a, new V({ color: s, emissive: s, emissiveIntensity: 0.35, side: mt }));
       c.position.x = l * 0.06, c.rotation.set(-Math.PI / 2, l * 0.5, 0), r.add(c);
     }
     e.add(r), this.bobbers.push({ o: r, ph: t * 5 + i * 3, y: n }), this.sways.push({ o: r, ph: t + i * 7, amp: 0.5 });
@@ -33102,7 +33105,7 @@ class Dy {
     c.position.set(t, n, i), c.rotation.set(...r);
     const h = this.box(s, s, s, a);
     c.add(h);
-    const u = new ke(s * 0.085, 8, 6), d = new V({ color: l }), f = s / 2 + 1e-3, g = s * 0.25, v = [
+    const u = new Ue(s * 0.085, 8, 6), d = new V({ color: l }), f = s / 2 + 1e-3, g = s * 0.25, v = [
       [new w(0, 1, 0), new w(1, 0, 0), new w(0, 0, 1), 1],
       [new w(0, 0, 1), new w(1, 0, 0), new w(0, 1, 0), 2],
       [new w(1, 0, 0), new w(0, 0, 1), new w(0, 1, 0), 3],
@@ -33119,7 +33122,7 @@ class Dy {
     };
     for (const [p, x, y, b] of v)
       for (const [M, T] of m[b]) {
-        const A = new U(u, d);
+        const A = new k(u, d);
         A.position.copy(p.clone().multiplyScalar(f)).addScaledVector(x, M * g).addScaledVector(y, T * g), A.scale.set(1, 1, 1).multiply(new w(1, 1, 1).sub(p.clone().multiply(p).multiplyScalar(0.7))), c.add(A);
       }
     return e.add(c), c;
@@ -33134,19 +33137,19 @@ class Dy {
       O.position.set(F, 0.045, 1.4), e.add(O);
     }
     this.cottage(e, -2.5, { wall: 16181202, roof: 13131855, ridge: 10372665, awning: ["#fff3e6", "#e0576b"], name: "Coffee Cove", frame: 9067076 });
-    const a = new V({ color: 15769675, flatShading: !0 }), l = new U(new ke(0.16, 10, 8), a);
+    const a = new V({ color: 15769675, flatShading: !0 }), l = new k(new Ue(0.16, 10, 8), a);
     l.scale.set(1.35, 0.6, 0.9), l.position.set(0.32, 0.17, -2.5 + 1.22);
-    const c = new U(new ke(0.09, 10, 8), a);
+    const c = new k(new Ue(0.09, 10, 8), a);
     c.position.set(0.12, 0.17, -2.5 + 1.3), e.add(l, c);
     for (const F of [-1, 1]) {
-      const O = new U(new Ht(0.035, 0.07, 4), a);
+      const O = new k(new Ht(0.035, 0.07, 4), a);
       O.position.set(0.12 + F * 0.045, 0.27, -2.5 + 1.3), e.add(O);
     }
-    const h = new U(new Xt(0.12, 0.025, 6, 12, Math.PI), a);
+    const h = new k(new Xt(0.12, 0.025, 6, 12, Math.PI), a);
     h.rotation.x = -Math.PI / 2, h.position.set(0.48, 0.1, -2.5 + 1.28), e.add(h);
     const u = new Ve(), d = new V({ color: 2761779 });
     for (const F of [-0.33, 0.33]) {
-      const O = new U(new Xt(0.22, 0.025, 6, 18), d);
+      const O = new k(new Xt(0.22, 0.025, 6, 18), d);
       O.position.set(F, 0.24, 0), u.add(O);
     }
     const f = this.box(0.62, 0.035, 0.035, 4175782);
@@ -33164,7 +33167,7 @@ class Dy {
     const M = this.box(1.2, 0.06, 0.62, 9067076);
     M.position.set(x, 0.88, y), e.add(b, M);
     for (const F of [-0.38, 0.38]) {
-      const O = new U(new Re(0.13, 0.13, 0.05, 14), new V({ color: 3811891 }));
+      const O = new k(new Re(0.13, 0.13, 0.05, 14), new V({ color: 3811891 }));
       O.rotation.x = Math.PI / 2, O.position.set(x + F, 0.13, y + 0.3), e.add(O);
     }
     for (const F of [-0.52, 0.52]) {
@@ -33178,10 +33181,10 @@ class Dy {
     const C = this.box(0.36, 0.04, 0.28, 10133931, { metalness: 0.7, roughness: 0.3 });
     C.position.set(x - 0.25, 1.23, y - 0.08), e.add(A, C), this.puff(e, x - 0.33, 1.26, y - 0.08, { h: 0.55, s: 0.05, sp: 0.5, op: 0.4 });
     for (let F = 0; F < 4; F++) {
-      const O = new U(new Re(0.045, 0.038, 0.08, 10), new V({ color: F % 2 ? 16773600 : 16107955 }));
+      const O = new k(new Re(0.045, 0.038, 0.08, 10), new V({ color: F % 2 ? 16773600 : 16107955 }));
       O.position.set(x + 0.12 + F % 2 * 0.11, 0.95 + Math.floor(F / 2) * 0.08, y + 0.05), e.add(O);
     }
-    const _ = new U(new Re(0.07, 0.07, 0.16, 10), new V({ color: 7028522 }));
+    const _ = new k(new Re(0.07, 0.07, 0.16, 10), new V({ color: 7028522 }));
     _.position.set(x + 0.42, 0.99, y - 0.1), e.add(_);
     const S = this.signBoard(
       [
@@ -33202,18 +33205,18 @@ class Dy {
     }
     this.bush(e, -1.75, -2.5 + 1.15, 0.28, 16743080), this.bush(e, 1.75, -2.5 + 1.15, 0.28, 16765286), this.bush(e, -1.95, -2.5 - 0.6, 0.3);
     for (const [F, O] of [[-1.35, 16743080], [1.35, 12946687], [-4.1, 16765286], [4.1, 16752491]]) {
-      const k = new U(new Re(0.2, 0.15, 0.3, 10), new V({ color: 13131855, flatShading: !0 }));
-      k.position.set(F, 0.2, 3.25), e.add(k);
+      const U = new k(new Re(0.2, 0.15, 0.3, 10), new V({ color: 13131855, flatShading: !0 }));
+      U.position.set(F, 0.2, 3.25), e.add(U);
       const X = new Ve();
       X.position.set(F, 0.35, 3.25), e.add(X), this.bush(X, 0, 0, 0.22, O);
     }
     this.terraceLights(e, 2.6), this.stringLights(new w(-1.5, 1.98, -2.5 + 1.2), new w(-4.1, 1.88, 2.6), 0.25, 9, e), this.stringLights(new w(1.5, 1.98, -2.5 + 1.2), new w(4.1, 1.88, 2.6), 0.25, 9, e);
     const I = [this.tableFor2(e, -2.7, 1.3), this.tableFor2(e, 0, 1.8), this.tableFor2(e, 2.7, 1.3)];
     for (const F of I) {
-      const O = F.focus, k = new U(new Re(0.035, 0.045, 0.12, 8), new V({ color: 10146260 }));
-      k.position.set(O.x, 0.71, O.z - 0.12);
-      const X = new U(new ke(0.05, 8, 6), new V({ color: 16743080, emissive: 16743080, emissiveIntensity: 0.25 }));
-      X.position.set(O.x, 0.8, O.z - 0.12), e.add(k, X);
+      const O = F.focus, U = new k(new Re(0.035, 0.045, 0.12, 8), new V({ color: 10146260 }));
+      U.position.set(O.x, 0.71, O.z - 0.12);
+      const X = new k(new Ue(0.05, 8, 6), new V({ color: 16743080, emissive: 16743080, emissiveIntensity: 0.25 }));
+      X.position.set(O.x, 0.8, O.z - 0.12), e.add(U, X);
       for (const J of [-1, 1]) this.puff(e, O.x + J * 0.14, 0.76, O.z + 0.05 * J, { h: 0.35, s: 0.035, sp: 0.42 + J * 0.05, op: 0.35, n: 2 });
     }
     return I;
@@ -33227,14 +33230,14 @@ class Dy {
       i.fillStyle = (v + m) % 2 ? "#f3e9dc" : "#4a3a6a", i.fillRect(v * 16, m * 16, 16, 16);
     const s = new $t(n);
     s.colorSpace = at, s.magFilter = Gt;
-    const r = new U(new Qt(1.7, 1.7), new V({ map: s }));
+    const r = new k(new Qt(1.7, 1.7), new V({ map: s }));
     r.rotation.x = -Math.PI / 2, r.position.set(3.25, 0.02, -1.4), r.receiveShadow = !0, e.add(r);
     const a = (v, m, p, x) => {
-      const y = new V({ color: p, roughness: 0.5 }), b = new U(new Re(0.2, 0.24, 0.12, 14), y);
+      const y = new V({ color: p, roughness: 0.5 }), b = new k(new Re(0.2, 0.24, 0.12, 14), y);
       b.position.set(v, 0.06, m);
-      const M = new U(new Re(0.1, 0.17, x ? 0.75 : 0.42, 14), y);
+      const M = new k(new Re(0.1, 0.17, x ? 0.75 : 0.42, 14), y);
       M.position.set(v, x ? 0.48 : 0.33, m);
-      const T = new U(new ke(x ? 0.15 : 0.13, 12, 10), y);
+      const T = new k(new Ue(x ? 0.15 : 0.13, 12, 10), y);
       if (T.position.set(v, x ? 0.95 : 0.62, m), e.add(b, M, T), [b, M, T].forEach((A) => A.castShadow = !0), x) {
         const A = this.box(0.05, 0.22, 0.05, p);
         A.position.set(v, 1.18, m);
@@ -33250,9 +33253,9 @@ class Dy {
         const p = this.box(v % 2 ? 0.16 : 0.5, 0.1, v % 2 ? 0.5 : 0.16, l[(v + m) % 5]);
         p.position.set(-3.45 + (v % 2 ? (m - 1) * 0.17 : 0), 0.05 + v * 0.1, -1 + (v % 2 ? 0 : (m - 1) * 0.17)), e.add(p);
       }
-    const c = new V({ color: 16743001, flatShading: !0 }), h = new U(new Re(0.18, 0.32, 0.6, 8), c);
+    const c = new V({ color: 16743001, flatShading: !0 }), h = new k(new Re(0.18, 0.32, 0.6, 8), c);
     h.position.set(1.95, 0.3, -1.25);
-    const u = new U(new ke(0.16, 10, 8), c);
+    const u = new k(new Ue(0.16, 10, 8), c);
     u.position.set(1.95, 0.72, -1.25);
     const d = this.box(0.7, 0.14, 0.16, 16743001);
     d.position.set(1.95, 0.45, -1.25), e.add(h, u, d), this.bush(e, -1.75, -2.5 + 1.15, 0.26, 16765286), this.bush(e, 1.75, -2.5 + 1.15, 0.26, 16743080);
@@ -33290,7 +33293,7 @@ class Dy {
     this.cottage(e, -2.5, { wall: 6258575, roof: 3095386, awning: ["#f3ead8", "#2f3b5a"], name: "The Little Bookshop", signColor: "#2f3b5a", signBg: "#f7ecd6", font: "italic 600 38px Georgia, serif", windowTex: n, frame: 3095386 });
     const i = this.box(1.6, 0.9, 1.5, 7179676);
     i.position.set(0.55, 3, -2.5 - 0.1);
-    const s = new U(new Ht(1.25, 0.7, 4), new V({ color: 3095386, flatShading: !0 }));
+    const s = new k(new Ht(1.25, 0.7, 4), new V({ color: 3095386, flatShading: !0 }));
     s.rotation.y = Math.PI / 4, s.position.set(0.55, 3.8, -2.5 - 0.1);
     const r = this.box(0.6, 0.45, 0.04, 0);
     r.material = this.windowMat(), r.position.set(0.55, 3.02, -2.5 + 0.66), e.add(i, s, r);
@@ -33299,12 +33302,12 @@ class Dy {
       m.position.set(d, 0, f), m.rotation.y = g;
       const p = this.box(1, 0.9, 0.36, 8014394);
       p.position.y = 0.6;
-      const x = new U(new Qt(0.9, 0.8), new V({ map: this.spineTexture(v), roughness: 0.9 }));
+      const x = new k(new Qt(0.9, 0.8), new V({ map: this.spineTexture(v), roughness: 0.9 }));
       x.position.set(0, 0.6, 0.185);
       const y = this.box(1.1, 0.06, 0.46, 3095386);
       y.position.y = 1.08, m.add(p, x, y);
       for (const b of [-0.38, 0.38]) {
-        const M = new U(new Re(0.09, 0.09, 0.05, 12), new V({ color: 2761779 }));
+        const M = new k(new Re(0.09, 0.09, 0.05, 12), new V({ color: 2761779 }));
         M.rotation.x = Math.PI / 2, M.position.set(b, 0.1, 0.2), m.add(M);
       }
       e.add(m);
@@ -33320,11 +33323,11 @@ class Dy {
     const c = this.signBoard([{ t: "Open · read a while", font: "500 22px sans-serif", color: "#2f3b5a", y: 0.52 }], 0.7, 0.2, "#f7ecd6", "#2f3b5a");
     c.position.set(-1.45, 1.15, -1.06), e.add(c);
     for (let d = 0; d < 6; d++) {
-      const f = new U(new Ht(0.08, 0.22, 3), new V({ color: 16777215, emissive: 16774368, emissiveIntensity: 0.4, flatShading: !0 }));
+      const f = new k(new Ht(0.08, 0.22, 3), new V({ color: 16777215, emissive: 16774368, emissiveIntensity: 0.4, flatShading: !0 }));
       f.rotation.set(Math.PI / 2, 0, d), f.position.set(-2.5 + d * 1, 2.6 + d % 3 * 0.35, -0.4 + d % 2 * 0.8), e.add(f), this.bobbers.push({ o: f, ph: d * 1.3, y: f.position.y }), this.sways.push({ o: f, ph: d, amp: 0.3 });
     }
     for (let d = 0; d < 60; d++) {
-      const f = new U(new Re(0.16, 0.18, 0.03, 6), new V({ color: d % 3 ? 12168863 : 10853004, flatShading: !0 }));
+      const f = new k(new Re(0.16, 0.18, 0.03, 6), new V({ color: d % 3 ? 12168863 : 10853004, flatShading: !0 }));
       f.position.set(-3.8 + d % 15 * 0.54 + Math.floor(d / 15) % 2 * 0.27, 0.015, 0.1 + Math.floor(d / 15) * 0.5 - 0.6), e.add(f);
     }
     this.bush(e, -1.75, -2.5 + 1.15, 0.26, 16777215), this.bush(e, 1.75, -2.5 + 1.15, 0.26, 12946687), this.stringLights(new w(-1.5, 1.98, -2.5 + 1.2), new w(-3.9, 1.6, 0.4), 0.2, 8, e), this.stringLights(new w(1.5, 1.98, -2.5 + 1.2), new w(3.9, 1.6, 0.4), 0.2, 8, e);
@@ -33348,11 +33351,11 @@ class Dy {
     return this.puff(e, 0.14, 0.76, 1.85, { h: 0.35, s: 0.035, sp: 0.42, op: 0.35, n: 2 }), this.puff(e, -0.14, 0.76, 1.75, { h: 0.35, s: 0.035, sp: 0.47, op: 0.35, n: 2 }), [h(-2.8, 1.2), u, h(2.8, 1.2, 7031357)];
   }
   isle_garden(e) {
-    const t = new U(new Xt(1.25, 0.1, 8, 32, Math.PI), new V({ color: 5214550, flatShading: !0 }));
+    const t = new k(new Xt(1.25, 0.1, 8, 32, Math.PI), new V({ color: 5214550, flatShading: !0 }));
     t.position.set(0, 0.2, -2.6), t.castShadow = !0, e.add(t);
     const n = [16748465, 16765286, 16777215, 13073919, 16739179];
     for (let l = 0; l < 40; l++) {
-      const c = l / 39 * Math.PI, h = new U(
+      const c = l / 39 * Math.PI, h = new k(
         new mn(rt(0.08, 0.15), 0),
         new V({ color: n[l % 5], emissive: n[l % 5], emissiveIntensity: 0.4, flatShading: !0 })
       );
@@ -33362,23 +33365,23 @@ class Dy {
       for (let h = 0; h < 7; h++) {
         const u = this.box(0.08, 0.6, 0.04, 16446698);
         u.position.set(l * (1.55 + h * 0.28), 0.3, -2.6);
-        const d = new U(new Ht(0.06, 0.1, 4), new V({ color: 16446698 }));
+        const d = new k(new Ht(0.06, 0.1, 4), new V({ color: 16446698 }));
         d.position.set(l * (1.55 + h * 0.28), 0.65, -2.6), e.add(u, d);
       }
       const c = this.box(1.95, 0.05, 0.04, 16446698);
       c.position.set(l * 2.4, 0.42, -2.62), e.add(c);
     }
-    const i = new U(new zn(1, 28), new V({ color: 4880568, roughness: 0.08, metalness: 0.35 }));
+    const i = new k(new zn(1, 28), new V({ color: 4880568, roughness: 0.08, metalness: 0.35 }));
     i.rotation.x = -Math.PI / 2, i.position.set(-3.1, 0.03, -1.4), e.add(i);
     for (let l = 0; l < 16; l++) {
-      const c = l / 16 * Math.PI * 2, h = new U(new ws(rt(0.12, 0.18), 0), new V({ color: 11051674, flatShading: !0 }));
+      const c = l / 16 * Math.PI * 2, h = new k(new ws(rt(0.12, 0.18), 0), new V({ color: 11051674, flatShading: !0 }));
       h.position.set(-3.1 + Math.cos(c) * 1.05, 0.06, -1.4 + Math.sin(c) * 1.05), e.add(h);
     }
     for (const [l, c] of [[-3.5, -1.6], [-2.8, -1], [-3, -1.9]]) {
-      const h = new U(new Re(0.14, 0.14, 0.015, 10, 1, !1, 0.4, Math.PI * 1.8), new V({ color: 6267738 }));
+      const h = new k(new Re(0.14, 0.14, 0.015, 10, 1, !1, 0.4, Math.PI * 1.8), new V({ color: 6267738 }));
       h.position.set(l, 0.045, c), e.add(h);
     }
-    const s = new U(new ke(0.06, 8, 6), new V({ color: 16761562, emissive: 16748465, emissiveIntensity: 0.3 }));
+    const s = new k(new Ue(0.06, 8, 6), new V({ color: 16761562, emissive: 16748465, emissiveIntensity: 0.3 }));
     s.position.set(-3.5, 0.08, -1.6), e.add(s), this.duck(e, -3.3, -1.2, 0.8), this.duck(e, -2.75, -1.65, 2.6);
     const r = (l, c, h, u) => {
       const d = this.box(h, 0.14, u, 7031354);
@@ -33387,13 +33390,13 @@ class Dy {
         for (let g = 0; g < Math.round(u * 4); g++) {
           const v = l - h / 2 + 0.12 + f / (h * 5) * (h - 0.1), m = c - u / 2 + 0.12 + g / (u * 4) * (u - 0.1), p = this.box(0.025, 0.26, 0.025, 4160844);
           p.position.set(v, 0.27, m);
-          const x = n[(f + g * 2) % 5], y = new U(new mn(0.075, 0), new V({ color: x, emissive: x, emissiveIntensity: 0.2, flatShading: !0 }));
+          const x = n[(f + g * 2) % 5], y = new k(new mn(0.075, 0), new V({ color: x, emissive: x, emissiveIntensity: 0.2, flatShading: !0 }));
           y.position.set(v, 0.42, m), e.add(p, y);
         }
     };
     r(3.2, -1.5, 1.4, 0.8), r(2.4, -3.2, 1.6, 0.6);
     for (let l = 0; l < 40; l++) {
-      const c = new U(new mn(0.07, 0), new V({ color: n[l % 5], flatShading: !0 }));
+      const c = new k(new mn(0.07, 0), new V({ color: n[l % 5], flatShading: !0 }));
       c.position.set(rt(-4.6, 4.6), 0.08, rt(-0.6, 3.6)), !(Math.abs(c.position.x) % 2.8 < 1.2 && c.position.z > 0.3 && c.position.z < 2.7) && e.add(c);
     }
     [[-1.2, 1.1, -1.6, 16757721], [1.3, 1.3, -1.9, 16773544], [3, 0.9, -1.2, 11069183], [-0.4, 1.5, 0.2, 12946687], [2.1, 1.2, 0, 16766632]].forEach(([l, c, h, u]) => this.butterfly(e, l, c, h, u));
@@ -33410,22 +33413,22 @@ class Dy {
         d.fillStyle = (y + b) % 2 ? "#fff6ee" : h, d.fillRect(y * 8, b * 8, 8, 8);
       const f = new $t(u);
       f.colorSpace = at, f.magFilter = Gt;
-      const g = new U(new Qt(1.9, 1.1), new V({ map: f }));
+      const g = new k(new Qt(1.9, 1.1), new V({ map: f }));
       g.rotation.x = -Math.PI / 2, g.position.set(l, 0.03, c), g.receiveShadow = !0;
       const v = this.box(0.32, 0.22, 0.24, 11566415);
       v.position.set(l, 0.14, c - 0.25);
-      const m = new U(new Xt(0.12, 0.015, 6, 12, Math.PI), new V({ color: 9133628 }));
+      const m = new k(new Xt(0.12, 0.015, 6, 12, Math.PI), new V({ color: 9133628 }));
       m.position.set(l, 0.25, c - 0.25);
-      const p = new U(new Re(0.13, 0.13, 0.015, 14), new V({ color: 16777215 }));
+      const p = new k(new Re(0.13, 0.13, 0.015, 14), new V({ color: 16777215 }));
       p.position.set(l, 0.045, c + 0.12), e.add(g, v, m, p);
       for (let y = 0; y < 4; y++) {
-        const b = new U(new ke(0.035, 8, 6), new V({ color: y % 2 ? 15087942 : 10212202 }));
+        const b = new k(new Ue(0.035, 8, 6), new V({ color: y % 2 ? 15087942 : 10212202 }));
         b.position.set(l - 0.05 + y % 2 * 0.08, 0.075, c + 0.08 + Math.floor(y / 2) * 0.07), e.add(b);
       }
-      const x = new U(new Re(0.04, 0.05, 0.22, 10), new V({ color: 16757702, roughness: 0.2, metalness: 0.1 }));
+      const x = new k(new Re(0.04, 0.05, 0.22, 10), new V({ color: 16757702, roughness: 0.2, metalness: 0.1 }));
       x.position.set(l + 0.2, 0.14, c - 0.2), e.add(x);
       for (const y of [-1, 1]) {
-        const b = new U(new Re(0.2, 0.22, 0.4, 10), new V({ color: 9133628, flatShading: !0 }));
+        const b = new k(new Re(0.2, 0.22, 0.4, 10), new V({ color: 9133628, flatShading: !0 }));
         b.position.set(l + y * 0.62, 0.2, c), b.castShadow = !0, e.add(b);
       }
       return { seats: [new w(l - 0.62, 0, c), new w(l + 0.62, 0, c)], focus: new w(l, 0, c) };
@@ -33437,36 +33440,36 @@ class Dy {
     for (const c of [-0.85, 0.85]) {
       const h = this.box(0.16, 1.9, 0.16, 5913390);
       h.position.set(c, 0.95, t);
-      const u = new U(new Ht(0.14, 0.2, 4), new V({ color: 4160844, flatShading: !0 }));
+      const u = new k(new Ht(0.14, 0.2, 4), new V({ color: 4160844, flatShading: !0 }));
       u.position.set(c, 2, t), u.rotation.y = Math.PI / 4, e.add(h, u), this.paperLantern(e, c, 1.55, t + 0.12, 16761466, 0.1);
     }
-    const n = new U(new Xt(0.85, 0.07, 6, 20, Math.PI), new V({ color: 5913390 }));
+    const n = new k(new Xt(0.85, 0.07, 6, 20, Math.PI), new V({ color: 5913390 }));
     n.position.set(0, 1.85, t), e.add(n);
     const i = this.signBoard([{ t: "Willow Park", font: "italic 600 46px Georgia, serif", color: "#fff4e2", y: 0.55 }], 1.2, 0.3, "#3f6b4a", "#5a3b2e");
     i.position.set(0, 2.3, t + 0.05), e.add(i);
     const s = [[-2.5, 0.6], [2.5, 0.6]], r = new V({ color: 14272424, roughness: 1 });
     for (const [c, h] of s) {
-      const u = new U(new yi(1.62, 2.18, 48), r);
+      const u = new k(new yi(1.62, 2.18, 48), r);
       u.rotation.x = -Math.PI / 2, u.position.set(c, 0.02, h), u.receiveShadow = !0, e.add(u);
       for (const d of [1.6, 2.2]) {
-        const f = new U(new Xt(d, 0.03, 4, 48), new V({ color: 11048314 }));
+        const f = new k(new Xt(d, 0.03, 4, 48), new V({ color: 11048314 }));
         f.rotation.x = -Math.PI / 2, f.position.set(c, 0.03, h), e.add(f);
       }
       this.willow(e, c, h, 1.1);
       for (let d = 0; d < 10; d++) {
-        const f = d / 10 * Math.PI * 2, g = [16748465, 16765286, 16777215, 13073919][d % 4], v = new U(new mn(0.07, 0), new V({ color: g, emissive: g, emissiveIntensity: 0.2, flatShading: !0 }));
+        const f = d / 10 * Math.PI * 2, g = [16748465, 16765286, 16777215, 13073919][d % 4], v = new k(new mn(0.07, 0), new V({ color: g, emissive: g, emissiveIntensity: 0.2, flatShading: !0 }));
         v.position.set(c + Math.cos(f) * 0.95, 0.09, h + Math.sin(f) * 0.95), e.add(v);
       }
     }
     this.bench(e, -4.65, 0.6, Math.PI / 2), this.bench(e, 4.65, 0.6, -Math.PI / 2), this.lamp(e, 0, 1.6, 16761466, 1.3), this.lamp(e, 0, -0.5, 16761466, 1.3);
-    const a = new U(new zn(0.85, 24), new V({ color: 4880568, roughness: 0.08, metalness: 0.35 }));
+    const a = new k(new zn(0.85, 24), new V({ color: 4880568, roughness: 0.08, metalness: 0.35 }));
     a.rotation.x = -Math.PI / 2, a.position.set(0, 0.03, -1.9), e.add(a);
     for (let c = 0; c < 14; c++) {
-      const h = c / 14 * Math.PI * 2, u = new U(new ws(rt(0.1, 0.15), 0), new V({ color: 11051674, flatShading: !0 }));
+      const h = c / 14 * Math.PI * 2, u = new k(new ws(rt(0.1, 0.15), 0), new V({ color: 11051674, flatShading: !0 }));
       u.position.set(Math.cos(h) * 0.9, 0.05, -1.9 + Math.sin(h) * 0.9), e.add(u);
     }
     this.duck(e, -0.25, -1.75, 1.2), this.duck(e, 0.3, -2.1, 3.6);
-    const l = new U(new Re(0.13, 0.13, 0.015, 10, 1, !1, 0.4, Math.PI * 1.8), new V({ color: 6267738 }));
+    const l = new k(new Re(0.13, 0.13, 0.015, 10, 1, !1, 0.4, Math.PI * 1.8), new V({ color: 6267738 }));
     return l.position.set(0.35, 0.045, -1.6), e.add(l), this.bush(e, -1, -3.2, 0.34, 16765286), this.bush(e, 1.1, -3.3, 0.3, 16748465), this.bush(e, -4.2, -1.6, 0.32), this.bush(e, 4.2, -1.6, 0.32, 16777215), [[-1, 1.2, -1, 16757721], [1.1, 1, -0.8, 16773544], [0.2, 1.4, 2.4, 11069183]].forEach(([c, h, u, d]) => this.butterfly(e, c, h, u, d)), s.map(([c, h]) => {
       const u = this.loopRoute(c, h, 1.9);
       return { seats: [u[0].clone().add(new w(0, 0, 0.3)), u[0].clone().add(new w(0, 0, -0.3))], focus: new w(c, 0, h), route: u };
@@ -33489,7 +33492,7 @@ class Dy {
     const u = this.awning(i, 1.4, 0.9);
     u.rotation.x = -Math.PI / 2 + 0.25, u.position.set(0, 1.62, 0.35), a.add(u);
     for (let d = 0; d < 7; d++) {
-      const f = new U(new zn(0.1, 10, 0, Math.PI), new V({ color: d % 2 ? 16777215 : new fe(i[1]).getHex(), side: mt }));
+      const f = new k(new zn(0.1, 10, 0, Math.PI), new V({ color: d % 2 ? 16777215 : new fe(i[1]).getHex(), side: mt }));
       f.rotation.z = Math.PI, f.position.set(-0.6 + d * 0.2, 1.52, 0.8), a.add(f);
     }
     if (r) {
@@ -33499,26 +33502,26 @@ class Dy {
     if (s === "kitchen") {
       const d = this.box(0.4, 0.08, 0.3, 2236979);
       d.position.set(-0.15, 0.83, 0.3);
-      const f = new U(new Re(0.13, 0.11, 0.16, 14), new V({ color: 12105928, metalness: 0.6, roughness: 0.3 }));
+      const f = new k(new Re(0.13, 0.11, 0.16, 14), new V({ color: 12105928, metalness: 0.6, roughness: 0.3 }));
       f.position.set(-0.15, 0.95, 0.3);
-      const g = new U(new ke(0.06, 8, 6), new V({ color: 16752704, emissive: 16742938, emissiveIntensity: 3 }));
+      const g = new k(new Ue(0.06, 8, 6), new V({ color: 16752704, emissive: 16742938, emissiveIntensity: 3 }));
       g.position.set(-0.15, 0.86, 0.3);
-      const v = new U(new Re(0.12, 0.1, 0.04, 14), new V({ color: 2761779 }));
+      const v = new k(new Re(0.12, 0.1, 0.04, 14), new V({ color: 2761779 }));
       v.position.set(0.3, 0.82, 0.3), a.add(d, f, g, v);
       for (let m = 0; m < 3; m++) {
-        const p = new U(new ke(0.045, 8, 6), new V({ color: [15087942, 10212202, 16765286][m] }));
+        const p = new k(new Ue(0.045, 8, 6), new V({ color: [15087942, 10212202, 16765286][m] }));
         p.position.set(0.26 + (m - 1) * 0.06, 0.86, 0.3), a.add(p);
       }
       this.puff(a, -0.15, 1.05, 0.3, { h: 0.5, s: 0.05, sp: 0.45, op: 0.4 });
       for (let m = 0; m < 3; m++) {
-        const p = new U(new Re(0.08, 0.08, 0.02, 12), new V({ color: 9080730, metalness: 0.6, roughness: 0.3 }));
+        const p = new k(new Re(0.08, 0.08, 0.02, 12), new V({ color: 9080730, metalness: 0.6, roughness: 0.3 }));
         p.rotation.x = Math.PI / 2, p.position.set(-0.3 + m * 0.3, 1.3, 0.06), a.add(p);
       }
     } else
       (s === "spice" ? [14034984, 16219904, 16564041, 9198140] : [16748472, 16765286, 13073919, 8308991]).forEach((f, g) => {
-        const v = new U(new Re(0.11, 0.08, 0.08, 12), new V({ color: 15985116 }));
+        const v = new k(new Re(0.11, 0.08, 0.08, 12), new V({ color: 15985116 }));
         v.position.set(-0.42 + g * 0.28, 0.83, 0.32);
-        const m = new U(new ke(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: f, emissive: f, emissiveIntensity: 0.25 }));
+        const m = new k(new Ue(0.1, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: f, emissive: f, emissiveIntensity: 0.25 }));
         m.position.set(-0.42 + g * 0.28, 0.86, 0.32), a.add(v, m);
       });
     return this.stringLights(new w(-0.6, 1.55, 0.6), new w(0.6, 1.55, 0.6), 0.12, 5, a), e.add(a), a;
@@ -33527,7 +33530,7 @@ class Dy {
     const r = this.box(0.42, 0.3, 0.32, 11567952);
     r.position.set(t, 0.15, n), r.rotation.y = s, e.add(r);
     for (let a = 0; a < 6; a++) {
-      const l = new U(new ke(0.06, 8, 6), new V({ color: i, flatShading: !0 }));
+      const l = new k(new Ue(0.06, 8, 6), new V({ color: i, flatShading: !0 }));
       l.position.set(t - 0.12 + a % 3 * 0.12, 0.33, n - 0.06 + Math.floor(a / 3) * 0.12), e.add(l);
     }
   }
@@ -33552,31 +33555,31 @@ class Dy {
     const c = this.box(0.5, 0.03, 0.32, 14267530);
     c.position.set(-0.6, 1.05, -2.9 + 0.1), e.add(c);
     for (let u = 0; u < 5; u++) {
-      const d = new U(new ke(0.06, 8, 6), new V({ color: [15087942, 10212202, 16765286, 16219904, 8072383][u] }));
+      const d = new k(new Ue(0.06, 8, 6), new V({ color: [15087942, 10212202, 16765286, 16219904, 8072383][u] }));
       d.position.set(-0.75 + u * 0.07, 1.1, -2.9 + 0.12), e.add(d);
     }
     for (const u of [0.2, 0.75]) {
-      const d = new U(new Re(0.16, 0.14, 0.22, 16), new V({ color: 12105928, metalness: 0.6, roughness: 0.3 }));
+      const d = new k(new Re(0.16, 0.14, 0.22, 16), new V({ color: 12105928, metalness: 0.6, roughness: 0.3 }));
       d.position.set(u, 1.14, -2.9 + 0.1), e.add(d), this.puff(e, u, 1.28, -2.9 + 0.1, { h: 0.6, s: 0.06, sp: 0.4, op: 0.4 });
     }
     const h = this.box(3.4, 0.04, 0.04, 3812415);
     h.position.set(0, 1.9, -2.9 - 0.6), e.add(h);
     for (let u = 0; u < 6; u++) {
-      const d = new U(new Re(0.12 - u % 2 * 0.03, 0.12 - u % 2 * 0.03, 0.025, 14), new V({ color: u % 2 ? 12611642 : 7040890, metalness: 0.6, roughness: 0.35 }));
+      const d = new k(new Re(0.12 - u % 2 * 0.03, 0.12 - u % 2 * 0.03, 0.025, 14), new V({ color: u % 2 ? 12611642 : 7040890, metalness: 0.6, roughness: 0.35 }));
       d.rotation.x = Math.PI / 2, d.position.set(-1.4 + u * 0.56, 1.7, -2.9 - 0.6), e.add(d);
     }
     for (let u = 0; u < 4; u++) {
-      const d = new U(new Re(0.08, 0.06, 0.12, 10), new V({ color: 13131855 }));
+      const d = new k(new Re(0.08, 0.06, 0.12, 10), new V({ color: 13131855 }));
       d.position.set(1.05 + u % 2 * 0.16, 1.09, -2.9 - 0.05 + Math.floor(u / 2) * 0.18);
-      const f = new U(new mn(0.08, 0), new V({ color: 5214550, flatShading: !0 }));
+      const f = new k(new mn(0.08, 0), new V({ color: 5214550, flatShading: !0 }));
       f.position.set(1.05 + u % 2 * 0.16, 1.2, -2.9 - 0.05 + Math.floor(u / 2) * 0.18), e.add(d, f);
     }
     this.stringLights(new w(-1.95, 2.05, -2.9 + 0.85), new w(1.95, 2.05, -2.9 + 0.85), 0.15, 10, e), this.stall(e, -2.4, -0.6, ["#fff3e6", "#e0576b"], "kitchen", "Station 1"), this.stall(e, 2.4, -0.6, ["#fff3e6", "#f4a261"], "kitchen", "Station 2"), this.crate(e, -3.9, -1.9, 15087942, 0.3), this.crate(e, -3.5, -2.5, 10212202, -0.2), this.crate(e, 3.9, -1.9, 16765286, -0.3), this.crate(e, 3.6, -2.5, 16219904, 0.2);
     for (const [u, d] of [[-4.3, -1.2], [4.3, -1.2]]) {
-      const f = new U(new Re(0.22, 0.22, 0.55, 12), new V({ color: 9133628, flatShading: !0 }));
+      const f = new k(new Re(0.22, 0.22, 0.55, 12), new V({ color: 9133628, flatShading: !0 }));
       f.position.set(u, 0.28, d), e.add(f);
       for (const g of [0.12, 0.44]) {
-        const v = new U(new Xt(0.225, 0.015, 4, 16), new V({ color: 3812415 }));
+        const v = new k(new Xt(0.225, 0.015, 4, 16), new V({ color: 3812415 }));
         v.rotation.x = Math.PI / 2, v.position.set(u, g, d), e.add(v);
       }
     }
@@ -33588,7 +33591,7 @@ class Dy {
   }
   isle_streetfood(e) {
     for (const f of [-1.3, 1.3]) {
-      const g = new U(new Re(0.1, 0.12, 2.4, 10), new V({ color: 12597547 }));
+      const g = new k(new Re(0.1, 0.12, 2.4, 10), new V({ color: 12597547 }));
       g.position.set(f, 1.2, -2.9), g.castShadow = !0;
       const v = this.box(0.32, 0.18, 0.32, 2760494);
       v.position.set(f, 0.09, -2.9), e.add(g, v);
@@ -33611,16 +33614,16 @@ class Dy {
     l.position.set(0, 2.85, 1.6), e.add(l);
     const c = [16734798, 16757575, 16765286, 16743080];
     for (let f = 0; f < 13; f++) this.paperLantern(e, -3.9 + f * 0.65, 2.84 - Math.sin(f / 12 * Math.PI) * 0.15, 1.6, c[f % 4], 0.11);
-    const h = new U(new Re(0.45, 0.45, 0.06, 18), new V({ color: 9133628 }));
+    const h = new k(new Re(0.45, 0.45, 0.06, 18), new V({ color: 9133628 }));
     h.position.set(0, 0.62, -1);
     const u = this.box(0.08, 0.6, 0.08, 2760494);
     u.position.set(0, 0.3, -1), e.add(h, u);
     for (let f = 0; f < 4; f++) {
-      const g = f / 4 * Math.PI * 2 + 0.4, v = new U(new Re(0.14, 0.14, 0.38, 10), new V({ color: 12597547 }));
+      const g = f / 4 * Math.PI * 2 + 0.4, v = new k(new Re(0.14, 0.14, 0.38, 10), new V({ color: 12597547 }));
       v.position.set(Math.cos(g) * 0.72, 0.19, -1 + Math.sin(g) * 0.72), e.add(v);
     }
     for (let f = 0; f < 3; f++) {
-      const g = new U(new ke(0.08, 10, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new V({ color: 16777215, side: mt }));
+      const g = new k(new Ue(0.08, 10, 8, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), new V({ color: 16777215, side: mt }));
       g.position.set(-0.2 + f * 0.2, 0.73, -1 + f % 2 * 0.12), e.add(g);
     }
     this.puff(e, 0, 0.72, -1, { h: 0.4, s: 0.04, sp: 0.4, op: 0.35 }), this.crate(e, -4.1, -1.8, 16219904, 0.3), this.crate(e, 4.1, -1.8, 15087942, -0.3);
@@ -33644,23 +33647,23 @@ class Dy {
       const m = this.box(0.02, 0.045, 4.6, 13616310);
       m.position.set(-4.5 + v, 0.022, 0.2), e.add(m);
     }
-    const i = new U(new Re(1.9, 2, 0.18, 24), new V({ color: 15920355, roughness: 0.7 }));
+    const i = new k(new Re(1.9, 2, 0.18, 24), new V({ color: 15920355, roughness: 0.7 }));
     i.position.set(0, 0.09, -2.6), i.receiveShadow = !0, e.add(i);
     for (let v = 0; v < 8; v++) {
-      const m = v / 8 * Math.PI * 2 + Math.PI / 8, p = new U(new Re(0.08, 0.1, 2.1, 12), new V({ color: 16513266 }));
+      const m = v / 8 * Math.PI * 2 + Math.PI / 8, p = new k(new Re(0.08, 0.1, 2.1, 12), new V({ color: 16513266 }));
       p.position.set(Math.cos(m) * 1.7, 1.2, -2.6 + Math.sin(m) * 1.7), p.castShadow = !0, e.add(p);
     }
-    const s = new U(new Re(2, 2, 0.22, 24, 1, !0), new V({ color: 16513266, side: mt }));
+    const s = new k(new Re(2, 2, 0.22, 24, 1, !0), new V({ color: 16513266, side: mt }));
     s.position.set(0, 2.3, -2.6);
-    const r = new U(new Re(2.05, 2.05, 0.08, 24), new V({ color: 5983114 }));
+    const r = new k(new Re(2.05, 2.05, 0.08, 24), new V({ color: 5983114 }));
     r.position.set(0, 2.43, -2.6);
-    const a = new U(new ke(1.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: 8022698, flatShading: !0 }));
+    const a = new k(new Ue(1.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: 8022698, flatShading: !0 }));
     a.scale.y = 0.45, a.position.set(0, 2.47, -2.6), e.add(s, r, a);
     const l = this.signBoard([{ t: "Gallery Isle", font: "italic 600 40px Georgia, serif", color: "#5b4b8a", y: 0.55 }], 1.3, 0.22, "#fbf8f2", "#fbf8f2");
     l.position.set(0, 2.3, -2.6 + 2.02), e.add(l);
     const c = this.box(0.5, 0.7, 0.5, 16513266);
     c.position.set(0, 0.53, -2.6);
-    const h = new U(new _l(0.32, 0.1, 64, 8), new V({ color: 16766632, emissive: 16752491, emissiveIntensity: 0.5, metalness: 0.4, roughness: 0.3 }));
+    const h = new k(new _l(0.32, 0.1, 64, 8), new V({ color: 16766632, emissive: 16752491, emissiveIntensity: 0.5, metalness: 0.4, roughness: 0.3 }));
     h.position.set(0, 1.35, -2.6), e.add(c, h), this.sways.push({ o: h, ph: 0, amp: 0.2 });
     const u = (v, m) => {
       const p = this.box(0.45, 0.6, 0.45, 16513266);
@@ -33668,18 +33671,18 @@ class Dy {
     };
     u(-1.45, -0.6);
     for (let v = 0; v < 3; v++) {
-      const m = new U(new ke(0.17 - v * 0.04, 14, 10), new V({ color: [16748472, 8308991, 16765286][v], roughness: 0.3 }));
+      const m = new k(new Ue(0.17 - v * 0.04, 14, 10), new V({ color: [16748472, 8308991, 16765286][v], roughness: 0.3 }));
       m.position.set(-1.45, 0.78 + v * 0.27, -0.6), e.add(m);
     }
     u(1.45, -0.6);
-    const d = new U(new Xt(0.28, 0.06, 10, 24), new V({ color: 8118440, metalness: 0.5, roughness: 0.25 }));
+    const d = new k(new Xt(0.28, 0.06, 10, 24), new V({ color: 8118440, metalness: 0.5, roughness: 0.25 }));
     d.position.set(1.45, 0.95, -0.6), d.rotation.y = 0.6, e.add(d), this.sways.push({ o: d, ph: 2, amp: 0.15 });
     for (const [v, m] of [[-4, -1.5], [4, -1.5], [-3.6, -3], [3.6, -3]]) {
       const p = this.box(0.4, 0.35, 0.4, 16513266);
       p.position.set(v, 0.18, m);
       const x = this.box(0.05, 0.6, 0.05, 5913390);
       x.position.set(v, 0.6, m);
-      const y = new U(new mn(0.32, 1), new V({ color: 5214550, flatShading: !0 }));
+      const y = new k(new mn(0.32, 1), new V({ color: 5214550, flatShading: !0 }));
       y.position.set(v, 1.05, m), e.add(p, x, y);
     }
     const f = (v) => {
@@ -33698,21 +33701,21 @@ class Dy {
       y.position.set(v, 0.06, m);
       const b = this.box(1.02, 0.82, 0.05, 13214247, { metalness: 0.5, roughness: 0.35 });
       b.position.set(v, 1.2, m + 0.09);
-      const M = f(p), T = new U(new Qt(0.9, 0.7), new V({ map: M, emissive: 16777215, emissiveIntensity: 0.2, emissiveMap: M }));
+      const M = f(p), T = new k(new Qt(0.9, 0.7), new V({ map: M, emissive: 16777215, emissiveIntensity: 0.2, emissiveMap: M }));
       T.position.set(v, 1.2, m + 0.12);
       const A = this.box(0.26, 0.1, 0.02, 13214247);
       A.position.set(v + 0.55, 0.62, m + 0.09);
       const C = this.box(0.04, 0.04, 0.32, 2892344);
       C.position.set(v, 1.95, m + 0.2);
-      const _ = new U(new Ht(0.07, 0.12, 10, 1, !0), new V({ color: 2892344, side: mt }));
+      const _ = new k(new Ht(0.07, 0.12, 10, 1, !0), new V({ color: 2892344, side: mt }));
       _.position.set(v, 1.9, m + 0.36), _.rotation.x = 2.5;
-      const S = new U(new ke(0.04, 8, 6), new V({ color: 16774368, emissive: 16773320, emissiveIntensity: 2.5 }));
+      const S = new k(new Ue(0.04, 8, 6), new V({ color: 16774368, emissive: 16773320, emissiveIntensity: 2.5 }));
       return S.position.set(v, 1.87, m + 0.38), e.add(x, y, b, T, A, C, _, S), this.standAt(v, m + 0.9);
     };
     return [g(-2.8, 0.3, 3), g(0, 0.8, 4), g(2.8, 0.3, 5)];
   }
   isle_sunset(e) {
-    const t = new U(new zn(an - 0.35, 40), new V({ color: 15586211, roughness: 1 }));
+    const t = new k(new zn(an - 0.35, 40), new V({ color: 15586211, roughness: 1 }));
     t.rotation.x = -Math.PI / 2, t.position.set(0, 0.012, -0.9), t.receiveShadow = !0, e.add(t);
     const n = -2.7, i = document.createElement("canvas");
     i.width = 64, i.height = 8;
@@ -33721,11 +33724,11 @@ class Dy {
       s.fillStyle = m % 2 ? "#fff6e8" : "#5bb3d6", s.fillRect(m * 8, 0, 8, 8);
     const r = new $t(i);
     r.colorSpace = at;
-    const a = new U(new bn(1.8, 1.3, 1.4), new V({ map: r }));
+    const a = new k(new bn(1.8, 1.3, 1.4), new V({ map: r }));
     a.position.set(0, 0.75, n), a.castShadow = !0;
     const l = this.box(2.2, 0.12, 1.9, 11107159);
     l.position.set(0, 0.06, n + 0.15);
-    const c = new U(new Ht(1.45, 0.8, 4), new V({ color: 12611674, flatShading: !0 }));
+    const c = new k(new Ht(1.45, 0.8, 4), new V({ color: 12611674, flatShading: !0 }));
     c.rotation.y = Math.PI / 4, c.position.set(0, 1.8, n);
     const h = this.box(0.5, 0.85, 0.04, 16774888);
     h.position.set(0, 0.55, n + 0.72);
@@ -33734,7 +33737,7 @@ class Dy {
     const d = this.signBoard([{ t: "Sunset Pier", font: "italic 600 40px Georgia, serif", color: "#fff6e8", y: 0.55 }], 1.1, 0.26, "#c0705a", "#8a4a3a");
     d.position.set(0, 1.35, n + 0.74), e.add(d);
     for (const [m, p, x] of [[-1.1, 16743001, 0.15], [-1.35, 16765286, -0.1], [1.15, 8308991, -0.15]]) {
-      const y = new U(new ke(0.5, 14, 10), new V({ color: p, roughness: 0.4 }));
+      const y = new k(new Ue(0.5, 14, 10), new V({ color: p, roughness: 0.4 }));
       y.scale.set(0.32, 1.25, 0.06), y.position.set(m, 0.62, n + 0.85), y.rotation.z = x, e.add(y);
     }
     this.palm(e, -3.9, -2.2, 2.6, 0.3), this.palm(e, 3.9, -2.4, 2.3, 0.35), this.palm(e, -4.3, 0.9, 2.1, 0.4);
@@ -33748,7 +33751,7 @@ class Dy {
       M.colorSpace = at;
       const T = this.box(0.05, 1.6, 0.05, 15985116);
       T.position.set(m, 0.8, p);
-      const A = new U(new Ht(0.95, 0.38, 16, 1, !0), new V({ map: M, side: mt, flatShading: !0 }));
+      const A = new k(new Ht(0.95, 0.38, 16, 1, !0), new V({ map: M, side: mt, flatShading: !0 }));
       A.position.set(m, 1.62, p), e.add(T, A);
       const C = new Ve();
       C.position.set(m + 0.55, 0, p + 0.55), C.rotation.y = -0.4;
@@ -33761,35 +33764,35 @@ class Dy {
     };
     f(-3.2, -0.6, "#ff7a59"), f(3.2, -0.6, "#5bb3d6");
     for (let m = 0; m < 4; m++) {
-      const p = new U(new Re(0.06, 0.06, 0.55, 8), new V({ color: 5913390 }));
+      const p = new k(new Re(0.06, 0.06, 0.55, 8), new V({ color: 5913390 }));
       p.rotation.z = Math.PI / 2, p.rotation.y = m / 4 * Math.PI, p.position.set(0, 0.07, 0.2), e.add(p);
     }
     for (const [m, p, x] of [[0.55, 0.2, 16742938], [0.38, 0.13, 16760906]]) {
-      const y = new U(new Ht(p, m, 7), new V({ color: x, emissive: x, emissiveIntensity: 3 }));
+      const y = new k(new Ht(p, m, 7), new V({ color: x, emissive: x, emissiveIntensity: 3 }));
       y.position.set(0, 0.12 + m / 2, 0.2), e.add(y), this.sways.push({ o: y, ph: m * 10, amp: 0.12 });
     }
     this.puff(e, 0, 0.6, 0.2, { h: 1, s: 0.03, sp: 0.6, op: 0.9, color: 16756810, n: 5, drift: 0.15 }), this.puff(e, 0, 0.9, 0.2, { h: 1.4, s: 0.1, sp: 0.2, op: 0.25, color: 14209248, n: 3, drift: 0.3 });
     for (let m = 0; m < 8; m++) {
-      const p = new U(new ws(0.1, 0), new V({ color: 9078160, flatShading: !0 })), x = m / 8 * Math.PI * 2;
+      const p = new k(new ws(0.1, 0), new V({ color: 9078160, flatShading: !0 })), x = m / 8 * Math.PI * 2;
       p.position.set(Math.cos(x) * 0.42, 0.06, 0.2 + Math.sin(x) * 0.42), e.add(p);
     }
     for (const m of [0.6, 2.5]) {
-      const p = new U(new Re(0.12, 0.12, 0.8, 10), new V({ color: 9133628, flatShading: !0 }));
+      const p = new k(new Re(0.12, 0.12, 0.8, 10), new V({ color: 9133628, flatShading: !0 }));
       p.rotation.z = Math.PI / 2, p.rotation.y = m + Math.PI / 2, p.position.set(Math.cos(m) * 1, 0.12, 0.2 - Math.sin(m) * 1), e.add(p);
     }
     for (let m = 0; m < 10; m++) {
-      const p = new U(new Ht(0.06, 0.06, 5), new V({ color: m % 2 ? 16766665 : 16774888, flatShading: !0 }));
+      const p = new k(new Ht(0.06, 0.06, 5), new V({ color: m % 2 ? 16766665 : 16774888, flatShading: !0 }));
       p.position.set(rt(-4.2, 4.2), 0.03, rt(-1.6, 2.6)), !(Math.abs(p.position.x) > 1 && Math.abs(p.position.x) < 2.6 && p.position.z > 2.2) && (p.rotation.x = Math.PI / 2, e.add(p));
     }
     const g = new V({ color: 9067068, roughness: 0.9, flatShading: !0 }), v = (m) => {
       const p = an - 2.9;
       for (let x = 0; x < 13; x++) {
-        const y = new U(new bn(1.3, 0.08, 0.24), g);
+        const y = new k(new bn(1.3, 0.08, 0.24), g);
         y.position.set(m + x % 2 * 0.03, 0.03, p + x * 0.27), y.receiveShadow = !0, y.castShadow = !0, e.add(y);
       }
       for (let x = 0; x < 2; x++)
         for (const y of [-0.62, 0.62]) {
-          const b = new U(new Re(0.06, 0.07, 1.9, 8), g);
+          const b = new k(new Re(0.06, 0.07, 1.9, 8), g);
           b.position.set(m + y, -0.55, p + 1.9 + x * 1.3), e.add(b);
         }
       for (const x of [-0.62, 0.62]) {
@@ -33803,46 +33806,46 @@ class Dy {
     return [v(-1.8), v(1.8)];
   }
   isle_stars(e) {
-    const t = new U(new ke(2.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: 3496271, flatShading: !0 }));
+    const t = new k(new Ue(2.4, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: 3496271, flatShading: !0 }));
     t.scale.y = 0.35, t.position.set(0, 0, -2.6), t.receiveShadow = !0, e.add(t);
     for (let x = 0; x < 5; x++) {
       const y = this.box(0.9, 0.1, 0.3, 12169924);
       y.position.set(0, 0.05 + x * 0.12, -0.7 - x * 0.28), e.add(y);
     }
-    const n = new U(new Re(0.95, 1.05, 1.5, 18), new V({ color: 15327702, flatShading: !0 }));
+    const n = new k(new Re(0.95, 1.05, 1.5, 18), new V({ color: 15327702, flatShading: !0 }));
     n.position.set(0, 1.5, -2.7), n.castShadow = !0;
-    const i = new U(new Re(1, 1, 0.12, 18), new V({ color: 5983114 }));
+    const i = new k(new Re(1, 1, 0.12, 18), new V({ color: 5983114 }));
     i.position.set(0, 2.25, -2.7);
-    const s = new U(new ke(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: 10135236, metalness: 0.55, roughness: 0.35 }));
+    const s = new k(new Ue(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), new V({ color: 10135236, metalness: 0.55, roughness: 0.35 }));
     s.position.set(0, 2.3, -2.7);
     const r = this.box(0.32, 1, 0.2, 920098, { emissive: 4873471, emissiveIntensity: 0.9 });
     r.position.set(0, 2.72, -1.95), r.rotation.x = -0.6;
-    const a = new U(new Re(0.1, 0.15, 1.2, 14), new V({ color: 13214247, metalness: 0.7, roughness: 0.3 }));
+    const a = new k(new Re(0.1, 0.15, 1.2, 14), new V({ color: 13214247, metalness: 0.7, roughness: 0.3 }));
     a.position.set(0, 3.05, -1.85), a.rotation.x = 0.85;
     const l = this.box(0.5, 0.9, 0.06, 3812415);
     l.position.set(0, 1.2, -1.72);
-    const c = new U(new ke(0.06, 8, 6), new V({ color: 16773320, emissive: 16765562, emissiveIntensity: 2.5 }));
+    const c = new k(new Ue(0.06, 8, 6), new V({ color: 16773320, emissive: 16765562, emissiveIntensity: 2.5 }));
     c.position.set(0, 1.78, -1.68), e.add(n, i, s, r, a, l, c);
     for (const x of [-0.9, 0.9]) {
-      const y = new U(new zn(0.14, 14), this.windowMat());
+      const y = new k(new zn(0.14, 14), this.windowMat());
       y.position.set(Math.sin(x) * 1, 1.75, -2.7 + Math.cos(x) * 1), y.rotation.y = x, e.add(y);
     }
     const h = this.signBoard([{ t: "Star Hill Observatory", font: "italic 600 30px Georgia, serif", color: "#ffe9a8", y: 0.55 }], 1.2, 0.22, "#1d1b3a", "#5b4b8a");
     h.position.set(0, 2, -1.66), e.add(h);
     const u = [[-2.2, 4.2, -2], [-1.2, 4.6, -2.4], [-0.3, 4.3, -2.1], [0.7, 4.8, -2.5], [1.6, 4.4, -2.2], [2.3, 4.9, -2.6], [0.4, 5.3, -2.8]].map(([x, y, b]) => new w(x, y, b)), d = new ht().setFromPoints([...u.slice(0, 6), u[3], u[6]]);
     e.add(new Yr(d, new bl({ color: 11057407, transparent: !0, opacity: 0.45 }))), u.forEach((x, y) => {
-      const b = new U(new xi(0.09 + y % 3 * 0.03, 0), new V({ color: 16777215, emissive: 16773824, emissiveIntensity: 3 }));
+      const b = new k(new xi(0.09 + y % 3 * 0.03, 0), new V({ color: 16777215, emissive: 16773824, emissiveIntensity: 3 }));
       b.position.copy(x), e.add(b), this.sways.push({ o: b, ph: y * 1.3, amp: 0.6 });
     });
     for (const [x, y] of [[-4.2, -0.6], [4.2, -0.6], [-3.6, -2.6], [3.6, -2.6]]) {
       const b = this.box(0.05, 1.2, 0.05, 2892344);
       b.position.set(x, 0.6, y);
-      const M = new U(new xi(0.13, 0), new V({ color: 16773824, emissive: 16765562, emissiveIntensity: 2.4 }));
+      const M = new k(new xi(0.13, 0), new V({ color: 16773824, emissive: 16765562, emissiveIntensity: 2.4 }));
       M.position.set(x, 1.3, y), e.add(b, M), this.sways.push({ o: M, ph: x, amp: 0.4 });
     }
-    const f = new U(new ke(0.22, 16, 12), new V({ color: 16032353, roughness: 0.5 }));
+    const f = new k(new Ue(0.22, 16, 12), new V({ color: 16032353, roughness: 0.5 }));
     f.position.set(-1.6, 1.05, -1.2);
-    const g = new U(new Xt(0.34, 0.025, 6, 28), new V({ color: 16771496, emissive: 16765562, emissiveIntensity: 0.4 }));
+    const g = new k(new Xt(0.34, 0.025, 6, 28), new V({ color: 16771496, emissive: 16765562, emissiveIntensity: 0.4 }));
     g.position.set(-1.6, 1.05, -1.2), g.rotation.x = 1.2;
     const v = this.box(0.05, 0.8, 0.05, 2892344);
     v.position.set(-1.6, 0.42, -1.2), e.add(f, g, v), this.sways.push({ o: g, ph: 1, amp: 0.2 }), this.bench(e, 1.7, -1.3, -0.3, 5983114);
@@ -33853,23 +33856,23 @@ class Dy {
         const _ = this.box(0.04, 0.95, 0.04, 2892344), S = C / 3 * Math.PI * 2;
         _.position.set(Math.cos(S) * 0.18, 0.45, Math.sin(S) * 0.18), _.rotation.set(Math.sin(S) * 0.3, 0, -Math.cos(S) * 0.3), M.add(_);
       }
-      const T = new U(new Re(0.07, 0.1, 0.9, 12), new V({ color: b, metalness: 0.7, roughness: 0.3 }));
+      const T = new k(new Re(0.07, 0.1, 0.9, 12), new V({ color: b, metalness: 0.7, roughness: 0.3 }));
       T.position.y = 1.05, T.rotation.x = -0.9;
-      const A = new U(new Re(0.03, 0.03, 0.12, 8), new V({ color: 2892344 }));
+      const A = new k(new Re(0.03, 0.03, 0.12, 8), new V({ color: 2892344 }));
       return A.position.set(0, 0.86, 0.32), A.rotation.x = -0.9, M.add(T, A), e.add(M), this.standAt(x, y + 0.2);
     }, p = (x, y) => {
-      const b = new U(new Qt(1.8, 1.1), new V({ color: 3879280 }));
+      const b = new k(new Qt(1.8, 1.1), new V({ color: 3879280 }));
       b.rotation.x = -Math.PI / 2, b.position.set(x, 0.03, y), e.add(b);
       for (const [A, C] of [[-0.6, 16748472], [0.6, 8308991]]) {
-        const _ = new U(new ke(0.2, 12, 8), new V({ color: C, roughness: 0.9 }));
+        const _ = new k(new Ue(0.2, 12, 8), new V({ color: C, roughness: 0.9 }));
         _.scale.set(1.1, 0.45, 0.8), _.position.set(x + A, 0.1, y - 0.32), e.add(_);
       }
-      const M = new U(new Re(0.08, 0.08, 0.2, 10), new V({ color: 16773320, emissive: 16761466, emissiveIntensity: 2.2 }));
+      const M = new k(new Re(0.08, 0.08, 0.2, 10), new V({ color: 16773320, emissive: 16761466, emissiveIntensity: 2.2 }));
       M.position.set(x + 0.95, 0.12, y + 0.3);
-      const T = new U(new Re(0.05, 0.05, 0.24, 10), new V({ color: 2792847, metalness: 0.4, roughness: 0.4 }));
+      const T = new k(new Re(0.05, 0.05, 0.24, 10), new V({ color: 2792847, metalness: 0.4, roughness: 0.4 }));
       T.position.set(x - 0.95, 0.14, y + 0.3), e.add(M, T);
       for (let A = 0; A < 6; A++) {
-        const C = new U(new xi(0.05, 0), new V({ color: 16777215, emissive: 16773824, emissiveIntensity: 3 }));
+        const C = new k(new xi(0.05, 0), new V({ color: 16777215, emissive: 16773824, emissiveIntensity: 3 }));
         C.position.set(x + rt(-0.8, 0.8), 0.06, y + rt(-0.45, 0.45)), e.add(C);
       }
       return this.standAt(x, y);
@@ -33907,7 +33910,7 @@ class Dy {
       emissiveIntensity: 0.6,
       side: mt
     });
-    this.petals = new Ui(t, n, 140);
+    this.petals = new ki(t, n, 140);
     for (let i = 0; i < 140; i++) this.petalData.push(this.newPetal(!0));
     this.scene.add(this.petals);
   }
@@ -33923,12 +33926,12 @@ class Dy {
   floatingRocks() {
     const e = _n(99);
     for (let t = 0; t < 6; t++) {
-      const n = new Ve(), i = 0.6 + e() * 1.1, s = new U(
+      const n = new Ve(), i = 0.6 + e() * 1.1, s = new k(
         new Ht(i, i * 2.2, 7, 2),
         new V({ color: 14723519, flatShading: !0 })
       );
       s.rotation.x = Math.PI, s.position.y = -i * 1.1;
-      const r = new U(
+      const r = new k(
         new Re(i, i * 0.95, 0.25, 7),
         new V({ color: 7314026, flatShading: !0 })
       );
@@ -33942,8 +33945,8 @@ class Dy {
   }
   clouds() {
     const e = _n(5), t = [{ x: 0, z: 0, r: wn }, ...[...this.isles.values()].map((h) => ({ x: h.group.position.x, z: h.group.position.z, r: an }))];
-    this.scene.add(Ay(e, this.low, this.uniforms.uTime, this.scene.fog, t));
-    const n = new ki();
+    this.scene.add(Cy(e, this.low, this.uniforms.uTime, this.scene.fog, t));
+    const n = new Ui();
     n.moveTo(0, -0.5), n.bezierCurveTo(-0.9, 0.1, -0.5, 0.75, 0, 0.35), n.bezierCurveTo(0.5, 0.75, 0.9, 0.1, 0, -0.5);
     const i = new Gr(n, { depth: 0.18, bevelEnabled: !0, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 });
     i.center();
@@ -33952,7 +33955,7 @@ class Dy {
     const r = Ni([i.toNonIndexed(), s.toNonIndexed()].map((h) => {
       for (const u of Object.keys(h.attributes)) u !== "position" && u !== "normal" && h.deleteAttribute(u);
       return h;
-    })), a = this.low ? 30 : 64, l = new Ui(r, new V({ color: 16777215, emissive: 16752324, emissiveIntensity: 0.3, roughness: 0.4 }), a), c = [16752324, 16761560, 16757711].map((h) => new fe(h));
+    })), a = this.low ? 30 : 64, l = new ki(r, new V({ color: 16777215, emissive: 16752324, emissiveIntensity: 0.3, roughness: 0.4 }), a), c = [16752324, 16761560, 16757711].map((h) => new fe(h));
     this.hearts = [];
     for (let h = 0; h < a; h++) {
       const u = e() * Math.PI * 2, d = 9 + e() * 46;
@@ -33969,7 +33972,7 @@ class Dy {
     if (!i || !n) return;
     const s = this.bubbles.get(e);
     s && (s.sp.parent?.remove(s.sp), s.sp.material.map?.dispose(), s.sp.material.dispose());
-    const r = t === "a" ? i.a : i.b, a = Py(n);
+    const r = t === "a" ? i.a : i.b, a = Iy(n);
     a.position.y = 2.25, r.group.add(a), this.bubbles.set(e, { sp: a, until: this.uniforms.uTime.value + 7 });
   }
   /* ---------------------------- public API ---------------------------- */
@@ -34047,12 +34050,12 @@ class Dy {
       t.has(i) || (this.scene.remove(s.group), s.dispose(), this.agents.delete(i));
     for (const i of e) {
       const s = this.agents.get(i.id);
-      if (s && (s.info.face !== i.face || s.info.name !== i.name) && (this.scene.remove(s.group), s.dispose(), this.agents.delete(i.id)), this.agents.has(i.id)) continue;
+      if (s && (!Mu(s.info, i) || s.info.name !== i.name) && (this.scene.remove(s.group), s.dispose(), this.agents.delete(i.id)), this.agents.has(i.id)) continue;
       const r = new Dn(i, this.glow, this.islandR);
       this.agents.set(i.id, r), this.scene.add(r.group);
     }
     const n = e.find((i) => i.self);
-    if (this.twin && (!n || this.twin.info.id !== n.id + ":twin" || this.twin.info.face !== n.face) && (this.scene.remove(this.twin.group), this.twin.dispose(), this.twin = null), n && !this.twin) {
+    if (this.twin && (!n || this.twin.info.id !== n.id + ":twin" || !Mu(this.twin.info, n)) && (this.scene.remove(this.twin.group), this.twin.dispose(), this.twin = null), n && !this.twin) {
       const i = new Dn({ ...n, id: n.id + ":twin", self: !1, holo: !0 }, this.glow, this.islandR);
       i.setSize(1.5), i.pose = "stand", i.follow = !0, i.speed = 1.1, i.pinned = new w(), i.lookAt = new w();
       const s = this.agents.get(n.id);
@@ -34114,7 +34117,7 @@ class Dy {
       else if (n && n.type === i) r = [n];
       else {
         const a = /* @__PURE__ */ new Set();
-        r = s.sort((l, c) => l.started - c.started).filter((l) => !a.has(l.spot) && a.add(l.spot)).slice(0, Ly);
+        r = s.sort((l, c) => l.started - c.started).filter((l) => !a.has(l.spot) && a.add(l.spot)).slice(0, Dy);
       }
       for (const a of s) {
         const l = r.includes(a);
@@ -34399,13 +34402,13 @@ const vs = (o) => ({
   name: o.name,
   hue: o.hue,
   self: o.self,
-  face: lx(o.face ?? void 0, o.id, o.hue, o.gender),
-  ...hx(o.face ?? void 0, o.id, o.hue, o.gender)
+  face: hx(o.face ?? void 0, o.id, o.hue, o.gender),
+  ...ux(o.face ?? void 0, o.id, o.hue, o.gender)
 });
-function Ny(o, e) {
+function Fy(o, e) {
   let t;
   try {
-    Cy(o), t = new Dy(o);
+    Ry(o), t = new Ny(o);
   } catch (c) {
     return e({ type: "failed", reason: String(c) }), { send: () => {
     }, dispose: () => {
@@ -34477,13 +34480,13 @@ function Ny(o, e) {
     }
   };
 }
-const Fy = ["midnight", "creamsuit", "short-f", "bun-f", "curly-f", "wavy-f", "hijab-f", "curly-m", "sidepart-m", "buzz-m", "long-m", "turban-m"], Uy = ["midnight", "long-m", "long-m", "curly-m", "sidepart-m", "buzz-m", "long-m", "turban-m", "turban-m"], ky = ["short-f", "creamsuit", "bun-f", "curly-f", "short-f", "short-f", "wavy-f", "hijab-f", "hijab-f"], Oy = ["island-base", "soul-tree", "tree-blossom", "tree-green", "cafe", "games", "bookshop", "garden", "cooking", "streetfood", "walk", "gallery", "sunset", "stars"];
-function By(o) {
+const ky = ["midnight", "creamsuit", "short-f", "bun-f", "curly-f", "wavy-f", "hijab-f", "curly-m", "sidepart-m", "buzz-m", "long-m", "turban-m"], Uy = ["midnight", "long-m", "long-m", "curly-m", "sidepart-m", "buzz-m", "long-m", "turban-m", "turban-m"], Oy = ["short-f", "creamsuit", "bun-f", "curly-f", "short-f", "short-f", "wavy-f", "hijab-f", "hijab-f"], By = ["island-base", "soul-tree", "tree-blossom", "tree-green", "cafe", "games", "bookshop", "garden", "cooking", "streetfood", "walk", "gallery", "sunset", "stars"];
+function zy(o) {
   const e = { "*m": "@midnight", "*f": "@creamsuit", _clips: { m: "midnight", f: "creamsuit" } };
-  for (const t of Fy) e[t] = o(t);
-  for (const t of Oy) e["world/" + t] = o("world/" + t);
-  return Uy.forEach((t, n) => e[`hair${n}m`] = "@" + t), ky.forEach((t, n) => e[`hair${n}f`] = "@" + t), e;
+  for (const t of ky) e[t] = o(t);
+  for (const t of By) e["world/" + t] = o("world/" + t);
+  return Uy.forEach((t, n) => e[`hair${n}m`] = "@" + t), Oy.forEach((t, n) => e[`hair${n}f`] = "@" + t), e;
 }
-globalThis.__soulplexModels = By((o) => new URL("./models/" + o + ".glb", import.meta.url).href);
-window.SoulplexWorld = { create: Ny };
+globalThis.__soulplexModels = zy((o) => new URL("./models/" + o + ".glb", import.meta.url).href);
+window.SoulplexWorld = { create: Fy };
 window.dispatchEvent(new Event("soulplex-world"));

@@ -152,6 +152,10 @@ let charEnv: THREE.Texture | null = null;
 
 /** Islands with a waterfall, and the side it pours from (local angle: 0 = +x, PI = -x). */
 // front corners (PI/2 is straight out toward the camera), between the front path and the rim lamps
+/** Same character: the portrait alone isn't enough, since several hairstyles or extras share one portrait. */
+const sameLook = (x: AgentInfo, y: AgentInfo) =>
+  x.face === y.face && x.hair === y.hair && x.skin === y.skin && x.outfit === y.outfit && JSON.stringify(x.spec ?? null) === JSON.stringify(y.spec ?? null);
+
 /**
  * Each venue's main building, swapped for its painted model: the box (in the island's content space)
  * whose meshes it replaces, and where the model stands and how wide it is.
@@ -3879,7 +3883,7 @@ export class SoulWorld {
     }
     for (const a of list) {
       const old = this.agents.get(a.id);
-      if (old && (old.info.face !== a.face || old.info.name !== a.name)) {
+      if (old && (!sameLook(old.info, a) || old.info.name !== a.name)) {
         this.scene.remove(old.group);
         old.dispose();
         this.agents.delete(a.id);
@@ -3890,7 +3894,7 @@ export class SoulWorld {
       this.scene.add(w.group);
     }
     const self = list.find((a) => a.self);
-    if (this.twin && (!self || this.twin.info.id !== self.id + ":twin" || this.twin.info.face !== self.face)) {
+    if (this.twin && (!self || this.twin.info.id !== self.id + ":twin" || !sameLook(this.twin.info, self))) {
       this.scene.remove(this.twin.group);
       this.twin.dispose();
       this.twin = null;

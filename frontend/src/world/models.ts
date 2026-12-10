@@ -541,11 +541,14 @@ uniform vec3 uRefSkin, uSkin, uHair, uTop, uBot, uNose, uBeardC;
     vec3 r = vBindP - uNose;
     float s = uFaceW / 0.075; // bigger faces, bigger beards
     float grain = 0.82 + 0.18 * fract(sin(dot(floor(vMapUv * 700.0), vec2(12.9898, 78.233))) * 43758.5453);
-    float m = smoothstep(0.034 * s, 0.026 * s, abs(r.x)) * smoothstep(-0.036 * s, -0.028 * s, r.y) * smoothstep(-0.008 * s, -0.016 * s, r.y);
-    float b = uBeard < 1.5
-      ? smoothstep(-0.095 * s, -0.082 * s, r.y) * smoothstep(-0.004 * s, -0.016 * s, r.y) * smoothstep(-0.105 * s, -0.085 * s, r.z)
-      : m;
-    c = mix(c, uBeardC * grain, b * sk * 0.92);
+    // a moustache over the upper lip; a beard along the jaw and chin, leaving the lips and upper cheeks bare
+    float ax = abs(r.x);
+    float m = smoothstep(0.033 * s, 0.026 * s, ax) * smoothstep(-0.031 * s, -0.026 * s, r.y) * smoothstep(-0.011 * s, -0.016 * s, r.y);
+    float lips = smoothstep(0.024 * s, 0.018 * s, ax) * smoothstep(-0.047 * s, -0.041 * s, r.y) * smoothstep(-0.026 * s, -0.031 * s, r.y);
+    float jaw = smoothstep(-0.098 * s, -0.086 * s, r.y) * smoothstep(-0.012 * s, -0.022 * s, r.y + smoothstep(0.028 * s, 0.05 * s, ax) * 0.012 * s)
+      * smoothstep(-0.105 * s, -0.085 * s, r.z);
+    float b = uBeard < 1.5 ? max(m, jaw * (1.0 - lips)) : m;
+    c = mix(c, uBeardC * grain, b * sk * 0.88);
   }
   diffuseColor.rgb = c;
   #ifdef SP_DEBUG
@@ -689,7 +692,7 @@ export function headKit(obj: THREE.Object3D, source: THREE.Object3D, o: { access
     }
     add(new THREE.BoxGeometry(0.024 * s, 0.003 * s, 0.003 * s), frame, 0, KIT.eyeY + 0.004, KIT.glassZ + 0.002);
   }
-  if (o.accessory === 2) add(new THREE.SphereGeometry(0.0065 * s, 10, 8), mat("#d6203f", 0.3), 0, KIT.bindiY, KIT.bindiZ);
+  if (o.accessory === 2) add(new THREE.SphereGeometry(0.0048 * s, 10, 8), mat("#d6203f", 0.3), 0, KIT.bindiY, KIT.bindiZ);
   if (o.accessory === 3 && !o.covered)
     for (const sx of [-1, 1]) add(new THREE.SphereGeometry(0.0068 * s, 10, 8), mat("#ffd27a", 0.25), sx * (W / s) * KIT.earX, KIT.earY, KIT.earZ);
   if (o.accessory === 4) {
@@ -707,7 +710,7 @@ export function headKit(obj: THREE.Object3D, source: THREE.Object3D, o: { access
 /** Where the accessories sit, in metres from the tip of the nose (for a face 15 cm wide). */
 export const KIT = {
   eyeX: 0.033, eyeY: 0.03, glassZ: -0.016,
-  bindiY: 0.058, bindiZ: -0.006,
+  bindiY: 0.04, bindiZ: -0.008,
   earX: 0.98, earY: -0.022, earZ: -0.085,
   flowerX: 0.85, flowerY: 0.085, flowerZ: -0.055,
 };
