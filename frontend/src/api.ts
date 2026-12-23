@@ -18,11 +18,18 @@ export async function api<T = any>(path: string, method = "GET", data?: unknown)
       ...(method !== "GET" ? { "X-CSRF-Token": csrf } : {}),
     },
     body: data === undefined ? undefined : JSON.stringify(data),
+  }).catch(() => {
+    // Stays a TypeError: Twin Studio tells a lost connection from a refused answer by the type.
+    throw new TypeError("You seem to be offline. Check your connection and try again.");
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok)
     throw new Error(
-      typeof result.detail === "string" ? result.detail : "Please check the form and try again.",
+      typeof result.detail === "string"
+        ? result.detail
+        : response.status >= 500
+          ? "Soulplex is having trouble right now. Please try again in a moment."
+          : "Please check the form and try again.",
     );
   return result;
 }
@@ -52,8 +59,10 @@ export type User = {
   discovery: boolean;
   verified: boolean;
   email_verified: boolean;
+  photo_uploads?: boolean;
   age_verified?: boolean;
   /** The starter questions are answered (the deeper lifestyle profile also counts). */
+  studio?: {step?:string; voice_adjustment?: string};
   starter_done?: boolean;
   /** Matching and virtual dates are both allowed: without them the server refuses every date. */
   dates_allowed?: boolean;

@@ -68,12 +68,12 @@ def enqueue(db, user_id, kind, payload=None, coalesce=True, delay=0):
 
 def persona(db, user):
     """The full brief for this person's Mind, and a hash of it. Shareable facts only."""
-    from .domain import memories
+    from .domain import memories, owner_style
     from .personality import style_hints
 
     facts = memories(db, user.id, True)[:24]
     profile = db.get(PersonalityProfile, user.id)
-    style = style_hints(profile)
+    style = [*owner_style(db, user), *style_hints(profile)]
     name = minds.safe_name(user.name)
     lines = [
         f"SOULPLEX PERSONA for {name}. This message replaces every earlier Soulplex persona or fact message.",

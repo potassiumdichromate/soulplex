@@ -49,7 +49,7 @@ def test_new_member_is_blocked_until_email_and_face(client):
     assert r["blocked"] and "email" in r["reason"].lower()
     verify_email()
     r = client.get("/api/candidates").json()
-    assert r["blocked"] and "face" in r["reason"].lower()  # the automatic placeholder doesn't count
+    assert r["blocked"] and "appearance" in r["reason"].lower()  # the automatic placeholder doesn't count
 
 
 def approve():

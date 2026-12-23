@@ -16,8 +16,16 @@ jobs:
         with: {node-version-file: '.nvmrc', cache: npm, cache-dependency-path: frontend/package-lock.json}
       - run: npm install -g npm@11.21.3 && npm ci --ignore-scripts && npm run build
         working-directory: frontend
+      - name: Mobile web consent, recovery, replay and two-party boundaries
+        run: |
+          python -m pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+          python scripts/mobile_studio.py
+          python scripts/mobile_pair.py
+          TEST_INTERRUPTED_DATE=1 WIDTH=320 python scripts/mobile_pair.py
       - run: docker compose build
   postgres:
+    needs: test
     # The whole backend suite again on PostgreSQL, the production database: row locks, constraints and
     # concurrent writers behave differently from SQLite.
     runs-on: ubuntu-latest

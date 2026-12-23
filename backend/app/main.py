@@ -8,12 +8,13 @@ from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import select, delete, or_, and_, func, update
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout, OperationalError
 from sqlalchemy.orm import Session
 from .db import *
 from .version import VERSION
 from .security import *
 from .domain import *
+from .ai import private_detail, DETAIL_WARNING
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .about import plain_name
 from . import alerts, handles
@@ -29,7 +30,9 @@ from .minds_connect import may_host, usable_mind
 from .mind_sync import enqueue as enqueue_mind, pair_payload
 from .studio import cities_fit, external_allowed, reach
 from .places import valid_city
-from .auth_flow import mail_ready, issue_token, consume_token, send_auth_email
+from . import readahead
+from .auth_flow import mail_ready, issue_token, consume_token, send_auth_email, send_approval_email
+from .auth_flow import check_invite, invite_only, redeem_invite
 from .usage import KEEP_DAYS, log as usage_log, area as usage_area, route as usage_route, summary as usage_summary
 from .usage import flush as flush_usage, flush_forever as flush_usage_forever
 
@@ -63,6 +66,9 @@ async def lifespan(app):
 
     require_limit()
     init_db()
+    from .profile_upgrade import protect_legacy_facts
+    with SessionLocal.begin() as session:
+        protect_legacy_facts(session)
     handles.load()
     usage_log.info("%s service=web minds=%s", describe(), "on" if minds_enabled() else "off")
     flusher = asyncio.create_task(flush_usage_forever())
@@ -117,8 +123,12 @@ async def security_headers(request, call_next):
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         cap = BODY_CAPS.get(request.url.path, 32768)
         # Only a member may make the server hold a large body, and only a few at a time.
-        if cap > 32768 and not await asyncio.to_thread(_signed_in, request):
-            cap = 32768
+        if cap > 32768:
+            try:
+                if not await asyncio.to_thread(_signed_in, request):
+                    cap = 32768
+            except (PoolTimeout, OperationalError) as exc:
+                return await database_busy(request, exc)
         if int(request.headers.get("content-length", "0")) > cap:
             return JSONResponse({"detail": "Request is too large."}, status_code=413)
         gate = BIG_BODIES if cap > 1_000_000 else None
@@ -166,6 +176,14 @@ async def security_headers(request, call_next):
     return response
 
 
+@app.exception_handler(PoolTimeout)
+@app.exception_handler(OperationalError)
+async def database_busy(request, exc):
+    logging.warning("Database request unavailable (%s)", type(exc).__name__)
+    return JSONResponse({"detail": "Soulplex is busy or reconnecting. Please try again in a moment."},
+                        status_code=503, headers={"Retry-After": "5"})
+
+
 @app.exception_handler(ProviderError)
 async def ai_error(request, exc):
     return JSONResponse({"detail": str(exc)}, status_code=503)
@@ -200,6 +218,7 @@ class Register(Profile):
     email: str = Field(max_length=254)
     password: str = Field(min_length=12, max_length=128)
     consent: bool
+    invite: str = Field(default="", max_length=200)
 
 
 class Login(Strict):
@@ -321,12 +340,20 @@ def auth_limit(request, db, email=""):
     """Sign-in attempts. The tight limit is per visitor and address together, so a stranger guessing at someone's
     account uses up their own tries, not that person's."""
     ip = hashlib.sha256(client_ip(request).encode()).hexdigest()
-    quota(db, "auth:" + ip, 200)
-    if email:
-        who = hashlib.sha256(email.lower().encode()).hexdigest()
-        quota(db, f"auth-pair:{ip}:{who}", 15)
-        quota(db, "auth-email:" + who, 200)
-    db.commit()  # failed logins must still consume their quota
+    # Commit after each counter. Failed logins must still consume their quota, and a rejection must not leave an
+    # earlier counter's write lock behind: the next request would wait for it on the event loop thread.
+    try:
+        quota(db, "auth:" + ip, 200)
+        db.commit()
+        if email:
+            who = hashlib.sha256(email.lower().encode()).hexdigest()
+            quota(db, f"auth-pair:{ip}:{who}", 15)
+            db.commit()
+            quota(db, "auth-email:" + who, 200)
+            db.commit()
+    except HTTPException:
+        db.rollback()  # a refused attempt holds nothing; counters already committed stay counted
+        raise HTTPException(429, "Too many attempts today. Please try again tomorrow, or contact the Soulplex team.")
 
 
 @app.get("/api/health")
@@ -336,6 +363,7 @@ def health(db: Session = Depends(get_db)):
         "ok": True,
         "version": VERSION,
         "mode": "live",
+        "invite_only": invite_only(),
         "minds": minds_enabled(),
         "minds_circuit": minds_client.snapshot()["circuit"]["state"] if minds_enabled() else None,
         "match_line": match_line(),
@@ -364,12 +392,16 @@ async def register(
         raise HTTPException(422, "Enter a valid email.")
     if not mail_ready():
         raise HTTPException(503, "Email delivery is unavailable. Try again later.")
-    data = body.model_dump(exclude={"email", "password", "consent"})
+    invite = body.invite.strip()
+    check_invite(db, invite)
+    db.commit()  # no connection is held while the password is hashed
+    hashed = await asyncio.to_thread(hash_password, body.password)
+    data = body.model_dump(exclude={"email", "password", "consent", "invite"})
     data["discovery"] = False
     u = User(
         **data,
         email=email,
-        password=await asyncio.to_thread(hash_password, body.password),
+        password=hashed,
         email_verified=False,
         synthetic=False,
         auto_accept=False,
@@ -379,6 +411,7 @@ async def register(
         db.flush()
     except IntegrityError:
         raise HTTPException(409, "This account cannot be registered. Try signing in.")
+    redeem_invite(db, invite, u)  # any failure from here to the commit gives the code back
     from .faces import apply_auto_face
 
     apply_auto_face(u)
@@ -387,8 +420,16 @@ async def register(
     csrf = new_session(db, u, response)
     log(db, u, "service_consent_v1")
     db.commit()
-    send_auth_email(u.email, raw, "verify")
-    return {"user": own_profile(u), "csrf": csrf, "mode": "live"}
+    address, answer = u.email, {"user": own_profile(u), "csrf": csrf, "mode": "live"}
+    db.commit()
+    # Off the event loop, and after the account is safe: a slow mail server must not stall everyone, and a failed one
+    # must not show an error for an account that now exists. The member can ask for the link again.
+    try:
+        await asyncio.to_thread(send_auth_email, address, raw, "verify")
+        answer["mail_sent"] = True
+    except HTTPException:
+        answer["mail_sent"] = False
+    return answer
 
 
 @app.post("/api/auth/login")
@@ -398,6 +439,9 @@ async def login(
     auth_limit(request, db, body.email)
     u = db.scalar(select(User).where(User.email == body.email.lower()))
     encoded = u.password if u else DUMMY_HASH
+    # Give the connection back before waiting: a burst of sign-ins parked here with connections checked out would
+    # empty the pool and freeze the event loop on the next query.
+    db.commit()
     # Off the event loop: hashing takes long enough to stall every other request.
     if not await asyncio.to_thread(check_password, body.password, encoded) or not u or u.disabled:
         raise HTTPException(401, "Email or password is incorrect.")
@@ -579,7 +623,9 @@ async def set_about(
     u = me(request, db, True)
     about_rows = (Memory.user_id == u.id, Memory.source_id.like("about:%"))
     # A fact the owner made private stays private when the profile is saved again.
-    kept = dict(db.execute(select(Memory.source_id, Memory.visibility).where(*about_rows)).all())
+    kept = {(m.source_id, m.content): m.visibility for m in db.scalars(
+        select(Memory).where(*about_rows, Memory.status == "approved")
+    )}
     db.execute(delete(Memory).where(*about_rows))
     for key, category, sentence in facts(about):
         db.add(
@@ -590,7 +636,7 @@ async def set_about(
                 source_quote=sentence,
                 source_id="about:" + key,
                 status="approved",
-                visibility=kept.get("about:" + key, "shareable"),
+                visibility=kept.get(("about:" + key, sentence), "private"),
             )
         )
     # Keys the setup flow owns survive a profile edit.
@@ -612,6 +658,8 @@ def set_face(body: FaceInput, request: Request, db: Session = Depends(get_db)):
     from .faces import clean_spec, clean_image
 
     u = me(request, db, True)
+    if body.kind == "photo" and not photo_uploads_enabled():
+        raise HTTPException(403, "Photo uploads are paused. Choose an illustration instead.")
     quota(db, "face:" + u.id, 30)
     try:
         if body.kind == "illustrated":
@@ -670,18 +718,16 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
     # Without a model, the interview keeps exact quotes and needs no inference.
     quote_only = use_mind or (minds_enabled() and not os.getenv("AI_MODEL"))
     if quote_only:
+        db.commit()  # no connection is held while a model runs
         await moderate(body.message)
     history = db.scalars(
         select(Message).where(Message.user_id == u.id).order_by(Message.created)
     ).all()
     idx = sum(m.role == "user" for m in history)
-    result, tokens = await interview(
-        body.message,
-        [{"role": m.role, "content": m.content} for m in history],
-        [m.content for m in memories(db, u.id)[:16]],
-        idx,
-        mind=quote_only,
-    )
+    turns = [{"role": m.role, "content": m.content} for m in history]
+    known = [m.content for m in memories(db, u.id)[:16]]
+    db.commit()  # read what the model needs first, then let go of the connection
+    result, tokens = await interview(body.message, turns, known, idx, mind=quote_only)
     if use_mind:
         from .db import PersonalityProfile
         from .personality import style_hints
@@ -690,7 +736,8 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
             {"category": m.category, "content": m.content}
             for m in memories(db, u.id, True)[:16]
         ]
-        style = style_hints(db.get(PersonalityProfile, u.id))
+        from .domain import owner_style
+        style = [*owner_style(db, u), *style_hints(db.get(PersonalityProfile, u.id))]
         db.commit()
         spoken = await private_reply(u, body.message, approved, style)
         if spoken:
@@ -753,11 +800,18 @@ async def edit_memory(
         )
     if body.visibility == "shareable" and sharing_off(db, u.id):
         raise HTTPException(409, SHARING_OFF)
+    if body.visibility == "shareable" and private_detail(body.content, u):
+        raise HTTPException(422, DETAIL_WARNING)
     quota(db, "edit:" + u.id, 120)
     db.commit()
     await moderate(body.content)
     db.rollback()
     u = me(request, db, True)
+    if body.visibility == "shareable":
+        if private_detail(body.content, u):
+            raise HTTPException(422, DETAIL_WARNING)
+        if sharing_off(db, u.id):
+            raise HTTPException(409, SHARING_OFF)
     changed = db.execute(
         update(Memory)
         .where(
@@ -820,6 +874,8 @@ async def add_trait(
     u = me(request, db, True)
     if body.visibility == "shareable" and sharing_off(db, u.id):
         raise HTTPException(409, SHARING_OFF)
+    if body.visibility == "shareable" and private_detail(body.content, u):
+        raise HTTPException(422, DETAIL_WARNING)
     quota(db, "trait:" + u.id, 60)
     db.commit()
     if contains_contact(body.content):
@@ -830,6 +886,11 @@ async def add_trait(
     await moderate(body.content)
     db.rollback()
     u = me(request, db, True)
+    if body.visibility == "shareable":
+        if private_detail(body.content, u):
+            raise HTTPException(422, DETAIL_WARNING)
+        if sharing_off(db, u.id):
+            raise HTTPException(409, SHARING_OFF)
     content = body.content.strip()
     source_id = "quick:" + body.question_id if body.question_id else "owner-written"
     # One fact per question, and never the same sentence twice: update instead of stacking copies.
@@ -883,8 +944,9 @@ def delete_memory(mid: str, request: Request, db: Session = Depends(get_db)):
     return {"ok": True}
 
 
-def eligible_partners(db, u):
-    for p in db.scalars(
+def eligible_partners(db, u, ahead=False):
+    """`ahead` reads everyone's rows together. Only for a request that doesn't write (see readahead.py)."""
+    people = db.scalars(
         select(User)
         .where(
             User.city.in_(reach(u)),
@@ -895,7 +957,10 @@ def eligible_partners(db, u):
         )
         .order_by(User.created)
         .limit(300)
-    ):
+    ).all()
+    if ahead:
+        readahead.people(db, u, [p.id for p in people])
+    for p in people:
         if p.age_verified and eligible(db, u, p):
             # traits are optional: an agent without any keeps the date light and general
             yield p, memories(db, p.id, True)
@@ -907,7 +972,7 @@ def discovery_blocker(db, u):
     if not u.age_verified:
         return "Confirm that you're 18 or older first."
     if not has_face(u):
-        return "Give your twin a face: a photo or an illustration."
+        return "Choose your twin’s appearance."
     if not u.discovery:
         return "Turn on discovery in Settings so other twins can meet yours."
     if not matching_allowed(db, u) or not may_start_virtual(db, u):
@@ -935,9 +1000,10 @@ def candidates(request: Request, db: Session = Depends(get_db)):
     blocker = discovery_blocker(db, u)
     if blocker:
         return {"candidates": [], "reason": blocker, "blocked": True}
-    own = memories(db, u.id, True)
     result = []
-    for p, facts in eligible_partners(db, u):
+    partners = list(eligible_partners(db, u, ahead=True))
+    own = memories(db, u.id, True)
+    for p, facts in partners:
         common = preview_resonance(own, facts)
         result.append(
             {
@@ -1065,12 +1131,7 @@ def settings(body: SettingsInput, request: Request, db: Session = Depends(get_db
 def search(
     request: Request,
     q: str = "",
-    age_min: int = 18,
-    age_max: int = 100,
     intent: str = "",
-    diet: str = "",
-    family_plans: str = "",
-    religion: str = "",
     db: Session = Depends(get_db),
 ):
     """Search the local pool. Only people whose own preferences include you are ever shown.
@@ -1079,7 +1140,6 @@ def search(
     blocker = discovery_blocker(db, u)
     if blocker:
         return {"matches": [], "outside": [], "hidden": 0, "blocked": True, "reason": blocker}
-    from .about import VEG
 
     own = memories(db, u.id, True)
     q = q.strip().lower()[:60]
@@ -1096,18 +1156,11 @@ def search(
             hidden += 1  # their side (or a rule nobody can waive) says no: never shown
             continue
         facts = memories(db, p.id, True)
-        ab = p.about or {}
-        # What their twin may mention, never their name, job or hometown: those come with the profile, after consent.
-        text = " ".join([x["answer"] for x in ab.get("prompts", [])] + [m.content for m in facts]).lower()
-        if q and q not in text:
+        # The public search surface is deliberately limited to already visible intent
+        # and one current, shareable, screened fact. Never read the raw profile here.
+        if q and not any(q in fact.content.lower() for fact in facts):
             continue
-        if not age_min <= p.age <= age_max or (intent and p.intent != intent):
-            continue
-        if diet == "veg" and ab.get("diet") not in VEG:
-            continue
-        if family_plans and ab.get("family_plans") != family_plans:
-            continue
-        if religion and ab.get("religion") != religion:
+        if intent and p.intent != intent:
             continue
         common = preview_resonance(own, facts)
         card = {
@@ -1193,12 +1246,13 @@ def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
 def scenes(request: Request, db: Session = Depends(get_db)):
     u = me(request, db)
     result = []
-    for s in db.scalars(
+    rows = db.scalars(
         select(Scene)
         .where(or_(Scene.a == u.id, Scene.b == u.id))
         .order_by(Scene.created.desc())
         .limit(50)
-    ):
+    )
+    for s in readahead.scenes(db, u, rows):
         if scene_ok(db, s):
             result.append(scene_data(db, s, u))
     return result
@@ -1225,7 +1279,7 @@ def dates(
         query = query.where(Scene.status == status)
     rows = []
     q = q.strip().lower()
-    for s in db.scalars(query.order_by(Scene.created.desc()).limit(5000)):
+    for s in readahead.scenes(db, u, db.scalars(query.order_by(Scene.created.desc()).limit(5000))):
         if not scene_ok(db, s):
             continue
         d = scene_data(db, s, u)
@@ -1546,7 +1600,8 @@ def feedback(sid: str, body: Feedback, request: Request, db: Session = Depends(g
             Participation.scene_id == sid, Participation.user_id == u.id
         )
     )
-    p.feedback = body.model_dump()
+    db.refresh(p, with_for_update=True)
+    p.feedback = {**(p.feedback or {}), **body.model_dump()}
     log(db, u, "outcome_reported", sid)
     db.commit()
     return {"ok": True}
@@ -1624,7 +1679,7 @@ def insights(request: Request, db: Session = Depends(get_db)):
     feedbacks = [
         p.feedback
         for p in db.scalars(select(Participation).where(Participation.user_id == u.id))
-        if p.feedback
+        if p.feedback and "represented_accurately" in p.feedback
     ]
     return {
         "knowledge": knowledge,
@@ -1853,6 +1908,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
     pilot = pilot_metrics(db)
     reported = report_counts(db)
     return {
+        "owner_reviews": pilot["owner_reviews"],
         "members": [
             {
                 "id": u.id,
@@ -1931,7 +1987,7 @@ def analytics(request: Request, days: int = 30, db: Session = Depends(get_db)):
 
 @app.patch("/api/admin/users/{uid}")
 def admin_user(
-    uid: str, body: AdminEdit, request: Request, db: Session = Depends(get_db)
+    uid: str, body: AdminEdit, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)
 ):
     operator = admin(request, db, True)
     u = db.get(User, uid)
@@ -1941,6 +1997,7 @@ def admin_user(
         raise HTTPException(409, "Manage operators using the CLI.")
     if body.verified and not body.disabled and not u.email_verified:
         raise HTTPException(409, "The member must first verify their email.")
+    approved = body.verified and not body.disabled and not u.verified
     u.verified = body.verified
     u.disabled = body.disabled
     if body.identity_status:
@@ -1948,8 +2005,18 @@ def admin_user(
     if body.disabled:
         close_introductions(db, u.id)
     log(db, operator, "operator_verified_or_suspended", uid)
+    address = u.email
     db.commit()
+    if approved and mail_ready():
+        background.add_task(_send_approval, address)
     return {"ok": True}
+
+
+def _send_approval(address):
+    try:
+        send_approval_email(address)
+    except HTTPException:
+        logging.warning("Approval email could not be delivered.")
 
 
 @app.post("/api/admin/reports/{rid}/resolve")

@@ -5634,3 +5634,74 @@ textarea::placeholder {
 .confirm-box { display: grid; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255, 126, 126, 0.4); background: rgba(255, 126, 126, 0.07); font-size: 14px; }
 .withdraw-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .blocked-note { margin-top: 6px; }
+
+/* Keep the conversation readable even when no 3D canvas can be created. */
+.flat-world .world-host{display:none}
+.flat-world .date-panel{top:max(58px,calc(env(safe-area-inset-top) + 44px));left:50%;right:auto;translate:-50% 0;width:min(720px,calc(100vw - 16px));background:#fffafd}
+.flat-world .date-head{background:linear-gradient(118deg,#fff1dc,#f0e6ff);padding:14px;border-radius:20px}
+.fidelity-card,.voice-choice{border:1px solid #e6d5ed;border-radius:22px;background:#fffbff;padding:18px;min-width:0;color:#351943;text-align:left}
+.fidelity-card{display:grid;gap:13px;background:linear-gradient(150deg,#fff6ef,#f7f1ff);margin:14px 0}
+.fidelity-card h3{font:540 25px/1.15 var(--display);margin:0}
+.fidelity-card p,.voice-choice p{line-height:1.5;margin:5px 0}
+.fidelity-card summary,.voice-choice summary{cursor:pointer;font-size:15px;font-weight:720;line-height:1.45;padding:12px 0;min-height:44px}
+.fidelity-options,.review-saved{display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap}
+.fidelity-options button,.fidelity-lines button{flex:1;min-height:48px;border-radius:14px;background:#fff;color:#462253;border:1px solid #dccae7;padding:10px;font-size:15px;cursor:pointer}
+.fidelity-lines button{display:block;text-align:left;width:100%;margin-bottom:8px;line-height:1.5;overflow-wrap:anywhere}
+.fidelity-card button[aria-pressed=true]{background:#62327e;color:#fff;border-color:#62327e}
+.fidelity-card .voice-choice{padding:0 0 0;border:0;border-radius:0;border-top:1px solid #e4d5eb;background:none}
+.fidelity-extra label,.voice-choice label{display:block;font-size:14px;margin:12px 0;font-weight:620}
+.fidelity-extra select,.voice-choice select{min-height:46px;width:100%;font-size:16px;margin-top:6px;background:white;color:#381946;border-radius:14px;border:1px solid #decae7;padding:8px}
+.boundary-warning{font-size:15px;background:#fff8ea;color:#553a18;border-radius:16px;padding:14px}
+.boundary-warning button{display:block;min-height:44px}
+@media(max-width:400px){.fidelity-card,.voice-choice{padding:13px}.flat-world .date-head{padding:8px}.fidelity-options button{padding:9px 6px}}
+
+/* Nested answers and consent buttons must be able to wrap inside the phone sheet. */
+.your-turn,.share-step,.chat-step,.fidelity-card,.revealed-profile,.private-chat,.voice-choice{grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
+.your-turn .btn,.your-turn button.link{min-width:0;max-width:100%;height:auto;white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+.your-turn :is(select,input,textarea),.fidelity-card>*{min-width:0;max-width:100%}
+@media(max-width:480px){
+ .your-turn{padding:10px}
+ .your-turn .btn{min-height:46px;padding:12px 14px}
+ .fidelity-card{margin:4px -4px}
+ .fidelity-card .btn,.voice-choice .btn{width:100%}
+ .date-panel .panel-scroll{padding:16px 12px 26px}
+ .review-saved .link{min-height:44px}
+}
+
+.first-reply{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;border:1px solid #ecd8e3;border-radius:22px;padding:20px;background:linear-gradient(140deg,#fff4ec,#f4eaff);color:#38203f}
+.first-reply h3{font:540 27px/1.12 var(--display);letter-spacing:-.025em;margin:0}
+.first-reply p,.first-reply small{margin:0;line-height:1.55;overflow-wrap:anywhere}
+.first-reply label,.reply-note b{font-size:14px;font-weight:700}
+.first-reply textarea{font:inherit;font-weight:450;font-size:16px;margin-top:7px;background:#fff;width:100%;resize:vertical;max-height:30vh;scroll-margin:45px}
+.first-reply button{justify-content:center;white-space:normal;min-height:46px}
+.reply-note{padding:13px;border-radius:16px 16px 16px 3px;background:#ffffffdb}
+.reply-note.twin{background:#eaddfb;border-radius:16px 16px 3px 16px}
+.reply-note b{display:block;color:#6a387a;margin-bottom:5px}
+@media(max-width:400px){.first-reply{padding:14px;gap:10px}.first-reply p{font-size:15px}}
+.trait{grid-template-columns:minmax(0,1fr);min-width:0;overflow-wrap:anywhere}
+.trait-top{flex-wrap:wrap;gap:8px}
+.trait .vis{min-height:44px;padding:7px 12px;background:#fff}
+.memory-scope{border-radius:16px;background:#fff;padding:12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.memory-scope select{width:100%;min-height:46px;margin-top:6px;font-size:16px}
+.memory-scope small{line-height:1.5;font-size:14px}
+.memory-scope button{min-height:44px;white-space:normal;line-height:1.3}
+.replay-actions{display:grid;gap:8px;margin:10px 0 18px}
+.replay-actions>div{display:flex;align-items:center;justify-content:space-between;font-size:14px}
+.replay-actions button{min-height:44px;min-width:72px;justify-content:center}
+.tone-example{border-left:3px solid #ae6296;background:#fff6fa;border-radius:8px;margin:12px 0;padding:12px 14px;color:#402042}
+.tone-example p{margin:6px 0 0;line-height:1.5}
+@media(prefers-reduced-motion:reduce){.dialogue .line,.dialogue .typing,.first-reply{animation:none!important;transition:none!important}}
+
+/* Accessible contrast: the peach accent is 3.5:1 on the pale surfaces; small uppercase labels need 4.5:1. */
+.eyebrow {
+  color: #b8401a;
+}
+
+/* A long sign-up form scrolls; its button and fields keep their height. */
+.sheet > * {
+  flex-shrink: 0;
+}
+/* Notices sit above every control on the page. */
+.toasts {
+  z-index: 1000;
+}

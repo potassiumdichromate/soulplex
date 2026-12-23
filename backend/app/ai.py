@@ -126,6 +126,22 @@ def contains_contact(text):
     return bool(CONTACT.search(text))
 
 
+# A second screen for memory text, before it becomes available to another twin.
+# General interests and job titles can stay. Ask for a rewrite of identifying specifics.
+_DETAIL = re.compile(
+    r"\b(?:i\s+)?(?:work(?:ing)?|employed|study(?:ing)?|teach(?:ing)?)\s+(?:at|for)\s+\S|"
+    r"\b(?:i live|i stay|i am based|i['’]m based|my (?:home|flat|apartment|office) is)\s+(?:at|in|near|on)\s+\S|"
+    r"\b(?:my )?(?:neighbou?rhood|workplace|employer|address)\s*(?:is|:)\s*\S|"
+    r"(?:^|\s)@[\w.]+|\b(?:instagram|telegram|snapchat|insta|tiktok)\s*(?:is|:|@)\s*\S",
+    re.I,
+)
+DETAIL_WARNING = "Leave out names, workplaces, neighbourhoods and social handles. Try a general interest instead."
+
+
+def private_detail(text, user):
+    return bool(_DETAIL.search(text)) or identifying(text, {"real_name": user.name, "about": user.about})
+
+
 def role(job):
     """The work, without where: "a designer at Google" -> "a designer". What a twin may say before both share."""
     return _WORKPLACE.sub("", job or "").strip(" ,.-") or (job or "")
@@ -151,7 +167,7 @@ def identifying(text, person):
             before = text[: found.start()].rstrip()
             if (part == name and " " in name) or (before and before[-1] not in ".!?"):
                 return True
-    place = workplace((person.get("about") or {}).get("job", ""))
+    place = workplace(person.get("blocked_workplace") or (person.get("about") or {}).get("job", ""))
     return bool(len(place) >= 2 and re.search(r"(?<!\w)" + re.escape(place) + r"(?!\w)", text, re.I))
 
 

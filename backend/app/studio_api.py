@@ -1,6 +1,8 @@
 """Twin Studio routes. Frontend navigation never grants a permission by itself."""
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import Literal
+
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -93,8 +95,15 @@ class ReviewIn(BaseModel):
 
 
 class RepresentIn(BaseModel):
-    rating: str
-    note: str = ""
+    rating: Literal["yes", "somewhat", "no"]
+    note: str = Field(default="", max_length=600)
+    line: int | None = Field(default=None, ge=0, strict=True)
+    answers: dict[str, Literal["yes", "somewhat", "no", "unsure"]] = Field(default_factory=dict)
+
+
+class VoiceIn(BaseModel):
+    voice: Literal["warm", "direct", "playful", "slow", "curious", ""]
+    previous: str = Field(max_length=20)
 
 
 def _sync(db, user):
@@ -148,6 +157,7 @@ def _save_answer(db, user, field_id, body: AnswerIn):
         clean = validate_answer(field_id, body.option_ids, body.free_text, body.status)
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
+    old_lines = set(preview_lines(_answers(db, user.id)))
     row = db.scalar(
         select(StudioAnswer).where(StudioAnswer.user_id == user.id, StudioAnswer.field_id == field_id)
     )
@@ -155,6 +165,16 @@ def _save_answer(db, user, field_id, body: AnswerIn):
         row = StudioAnswer(user_id=user.id, field_id=field_id)
         db.add(row)
     else:
+        if (row.status, row.option_ids, row.free_text or "") == (clean["status"], clean["option_ids"], clean["free_text"]):
+            return row
+        # An old sharing choice cannot authorize a new answer, even after a skip.
+        linked = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + field_id))
+        if linked:
+            linked.visibility = "private"
+            linked.status = "rejected"
+            linked.version += 1
+            user.memory_version += 1
+        row.permission_scope = "private"
         row.answer_version += 1
     row.option_ids = clean["option_ids"]
     row.free_text = clean["free_text"]
@@ -164,7 +184,14 @@ def _save_answer(db, user, field_id, body: AnswerIn):
     row.permission_scope = row.permission_scope or "private"
     row.updated = now()
     db.flush()
-    apply_profile(user, _answers(db, user.id))
+    current = _answers(db, user.id)
+    apply_profile(user, current)
+    for line in old_lines - set(preview_lines(current)):
+        old = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + line[:80], Memory.content == line))
+        if old and old.status != "rejected":
+            old.status, old.visibility = "rejected", "private"
+            old.version += 1
+            user.memory_version += 1
     log(db, user, "studio_answer", field_id)
     return row
 
@@ -246,6 +273,36 @@ def save_answer(field_id: str, body: AnswerIn, request: Request, db: Session = D
     return answer_view(row)
 
 
+class PageIn(BaseModel):
+    step: str = Field(min_length=1, max_length=40)
+    answers: dict[str, AnswerIn] = Field(default_factory=dict, max_length=20)
+    age: int | None = Field(default=None, ge=18, le=100, strict=True)
+    area: RangeIn | None = None
+
+
+@router.put("/onboarding/page")
+def save_page(body: PageIn, request: Request, db: Session = Depends(get_db)):
+    """Commit the current screen and its next resume point together, or neither."""
+    user = _me(request, db, True)
+    if body.age is not None:
+        user.age = body.age
+        user.age_verified = True
+        log(db, user, "age_verified")
+    if not user.age_verified and (body.answers or body.area):
+        raise HTTPException(409, "Confirm your age first.")
+    if body.area:
+        if body.area.age_min > body.area.age_max or not valid_city(body.area.city):
+            raise HTTPException(422, "Check your city and age range.")
+        user.age_min, user.age_max, user.city = body.area.age_min, body.area.age_max, body.area.city
+    rows = [_save_answer(db, user, k, v) for k, v in body.answers.items()]
+    if rows or body.area:
+        _sync(db, user)
+    user.studio = {**(user.studio or {}), "step": body.step, "mode": "taps"}
+    log(db, user, "studio_resume", body.step)
+    db.commit()
+    return {"answers": [answer_view(row) for row in rows]}
+
+
 @router.post("/onboarding/preview")
 def make_preview(request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
@@ -278,6 +335,9 @@ def approve_preview(body: PreviewIn, request: Request, db: Session = Depends(get
             select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + text[:80])
         )
         if existing:
+            if existing.status == "rejected" and existing.content == text:
+                existing.status, existing.visibility = "approved", "private"
+                existing.version += 1
             saved.append(existing.id)
             continue
         memory = Memory(
@@ -301,6 +361,14 @@ def approve_preview(body: PreviewIn, request: Request, db: Session = Depends(get
 @router.put("/onboarding/facts/{field_id}")
 def fact_scope(field_id: str, body: ScopeIn, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
+    result = _assign_scope(db, user, field_id, body)
+    db.commit()
+    return result
+
+
+def _assign_scope(db, user, field_id, body):
+    if field_id != body.field_id:
+        raise HTTPException(422, "Check which detail you are changing.")
     if body.permission_scope not in ("private", "twin", "shareable"):
         raise HTTPException(422, "Choose private, twin only, or shareable.")
     if not granted(db, user, "allow_shareable_facts") and body.permission_scope == "shareable":
@@ -313,11 +381,17 @@ def fact_scope(field_id: str, body: ScopeIn, request: Request, db: Session = Dep
     from .studio import label_of
 
     text = ". ".join(label_of(field_id, option) for option in row.option_ids)
+    if "other" in row.option_ids and body.permission_scope != "private":
+        raise HTTPException(422, "Custom answers stay private here. Review a general version in your Twin tab.")
+    if body.permission_scope == "shareable":
+        from .ai import private_detail, DETAIL_WARNING
+        if private_detail(text, user):
+            raise HTTPException(422, DETAIL_WARNING)
     linked = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + field_id))
     if body.permission_scope == "private":
         if linked:
             linked.visibility = "private"
-            linked.status = "approved"
+            linked.version += 1
     else:
         if not linked:
             linked = Memory(
@@ -332,12 +406,13 @@ def fact_scope(field_id: str, body: ScopeIn, request: Request, db: Session = Dep
             db.add(linked)
         else:
             linked.visibility = body.permission_scope
-            linked.content = text
+            linked.content = linked.source_quote = text
+            linked.version += 1
             linked.status = "approved"
     log(db, user, "fact_scope", field_id)
     user.memory_version += 1
     _sync(db, user)
-    db.commit()
+    db.flush()
     return answer_view(row)
 
 
@@ -496,6 +571,12 @@ def get_permissions(request: Request, db: Session = Depends(get_db)):
 @router.put("/privacy/permissions")
 def put_permissions(body: ConsentIn, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
+    result = _set_permissions(db, user, body)
+    db.commit()
+    return result
+
+
+def _set_permissions(db, user, body):
     known = {purpose for purpose, _label in CONSENTS}
     sharing_was_off = sharing_off(db, user.id)
     for purpose, value in body.grants.items():
@@ -525,8 +606,43 @@ def put_permissions(body: ConsentIn, request: Request, db: Session = Depends(get
     studio["step"] = "permissions"
     user.studio = studio
     log(db, user, "consent_updated")
-    db.commit()
+    db.flush()
     return {"grants": {row.purpose: row.granted for row in consents_for(db, user.id)}}
+
+
+class ChoiceIn(BaseModel):
+    scope: str
+    version: int
+
+
+class ChoicesIn(ConsentIn):
+    facts: dict[str, ChoiceIn] = Field(default_factory=dict, max_length=20)
+    previous: dict[str, bool]
+
+
+@router.put("/onboarding/choices")
+def save_choices(body: ChoicesIn, request: Request, db: Session = Depends(get_db)):
+    """Apply explicitly changed permissions and fact scopes in the same transaction."""
+    from .db import User
+    user = _me(request, db, True)
+    db.scalar(select(User).where(User.id == user.id).with_for_update())
+    current = {c.purpose: c.granted for c in consents_for(db, user.id)}
+    conflict = "Your choices changed elsewhere. Close and reopen Twin Studio to review them."
+    if any(current.get(k) != body.previous.get(k) for k in body.grants):
+        raise HTTPException(409, conflict)
+    for key, choice in body.facts.items():
+        answer = db.scalar(select(StudioAnswer).where(
+            StudioAnswer.user_id == user.id, StudioAnswer.field_id == key
+        ).with_for_update())
+        if not answer or answer.answer_version != choice.version:
+            raise HTTPException(409, conflict)
+    result = _set_permissions(db, user, body) if body.grants else {"grants": current}
+    result["answers"] = [
+        _assign_scope(db, user, key, ScopeIn(field_id=key, permission_scope=choice.scope))
+        for key, choice in body.facts.items()
+    ]
+    db.commit()
+    return result
 
 
 @router.post("/privacy/revoke")
@@ -572,6 +688,13 @@ def authorize(request: Request, db: Session = Depends(get_db)):
         missing.append("matching")
     if not granted(db, user, "allow_virtual_interactions"):
         missing.append("virtual_dates")
+    from .domain import has_face
+    if not has_face(user):
+        missing.append("face")
+    if not user.discovery:
+        missing.append("discovery")
+    if not user.verified:
+        missing.append("pilot")
     runs = db.scalars(select(CalibrationRun).where(CalibrationRun.user_id == user.id)).all()
     # The calibration game is optional now; consent and verification decide readiness.
     mode = "ready" if not missing else "private_only"
@@ -596,41 +719,66 @@ def request_identity(request: Request, db: Session = Depends(get_db)):
     return {"identity_status": user.identity_status}
 
 
+@router.put("/twin/voice")
+def voice(body: VoiceIn, request: Request, db: Session = Depends(get_db)):
+    """Only an explicit owner action changes future tone. Ratings are never model input."""
+    user = _me(request, db, True)
+    db.refresh(user, with_for_update=True)
+    studio = dict(user.studio or {})
+    current = studio.get("voice_adjustment", "")
+    if current == body.voice:
+        return {"voice": current}
+    if current != body.previous:
+        raise HTTPException(409, "Your voice setting changed. Refresh and try again.")
+    if body.voice:
+        studio["voice_adjustment"] = body.voice
+    else:
+        studio.pop("voice_adjustment", None)
+    user.studio = studio
+    user.memory_version += 1
+    _sync(db, user)
+    log(db, user, "owner_voice_changed")
+    db.commit()
+    return {"voice": body.voice}
+
+
 @router.post("/scenes/{sid}/representation")
 def representation(sid: str, body: RepresentIn, request: Request, db: Session = Depends(get_db)):
-    user = _me(request, db, True)
-    from .domain import get_scene
+    from .domain import get_scene, stale
+    from .studio import REVIEW_FIELDS
+    from .ai import private_detail
 
-    if body.rating not in ("yes", "somewhat", "no"):
-        raise HTTPException(422, "Choose yes, somewhat, or no.")
-    scene, _a, _b = get_scene(db, sid, user)
-    if scene.status != "completed":
-        raise HTTPException(409, "Review a completed date.")
-    part = db.scalar(select(Participation).where(Participation.scene_id == sid, Participation.user_id == user.id))
+    user = _me(request, db, True)
+    scene, a, b = get_scene(db, sid, user)
+    if scene.status != "completed" or stale(db, scene, a, b) or scene.chat == "closed":
+        raise HTTPException(409, "This replay is no longer available for review.")
+    lines = (scene.output or {}).get("dialogue") or []
+    idx = body.line
+    if idx is not None and (idx >= len(lines) or lines[idx].get("speaker_id") != user.id):
+        raise HTTPException(422, "Choose a line spoken by your own twin.")
+    if set(body.answers) - set(REVIEW_FIELDS):
+        raise HTTPException(422, "Check the review questions.")
+    part = db.scalar(select(Participation).where(
+        Participation.scene_id == sid, Participation.user_id == user.id
+    ).with_for_update())
+    if part is None:
+        raise HTTPException(404)
     feedback = dict(part.feedback or {})
     feedback["represented"] = body.rating
+    feedback["review_version"] = 1
+    feedback["line"] = idx
+    feedback["answers"] = body.answers
+    # Legacy clients may propose a private correction. Never turn a date note into a fact.
     note = body.note.strip()
-    if note:
-        feedback["correction"] = note[:600]
-        db.add(
-            Memory(
-                user_id=user.id,
-                category="communication",
-                content=note[:600],
-                source_quote=note[:600],
-                source_id="date-correction:" + sid,
-                status="proposed",
-                visibility="private",
-            )
-        )
-    part.feedback = feedback
-    log(db, user, "representation_" + body.rating, sid)
+    if note and note != (part.contribution or "").strip() and note != feedback.get("correction"):
+        if private_detail(note, user):
+            raise HTTPException(422, "Leave out identifying details.")
+        feedback["correction"] = note
+        db.add(Memory(user_id=user.id, category="communication", content=note,
+                      source_quote=note, source_id="date-correction:" + sid,
+                      status="proposed", visibility="private"))
+    if part.feedback != feedback:
+        part.feedback = feedback
+        log(db, user, "representation_saved", sid)
     db.commit()
     return {"feedback": feedback}
-
-
-def scene_click(db, scene, user, partner, output):
-    if scene.status != "completed":
-        return None
-    lines = [line.get("text", "") for line in (output.get("dialogue") or [])]
-    return why_click(shareable_text(db, user.id), shareable_text(db, partner.id), lines)

@@ -1,3 +1,4 @@
+import { TwinReview } from "./TwinReview";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -323,6 +324,62 @@ function DateList() {
       </>
       )}
     </Panel>
+  );
+}
+
+/** Ask the same twin again. The server repeats every check, so this can also explain why it isn't possible any more. */
+function Retry({ s }: { s: Experience }) {
+  const { perform, busy, loadScenes, go } = useStore();
+  if (s.incoming)
+    return (
+      <button className="btn ghost" onClick={() => go("discover")}>
+        Find another date
+      </button>
+    );
+  return (
+    <button
+      className="btn primary"
+      disabled={busy}
+      onClick={() =>
+        perform(async () => {
+          const next = await api("/scenes", "POST", { partner_id: s.partner.id, venue: s.venue, waive: !!s.waived });
+          await loadScenes();
+          go("dates", next.id);
+        })
+      }
+    >
+      <RefreshCw size={16} /> {busy ? "One moment…" : "Try this date again"}
+    </button>
+  );
+}
+
+/** What to expect while the twins talk. If it drags on, say whether dates are running at all. */
+function WaitNote({ s }: { s: Experience }) {
+  const [late, setLate] = useState<"" | "slow" | "paused">("");
+  useEffect(() => {
+    let live = true;
+    const since = Date.now();
+    const check = async () => {
+      if (document.hidden || Date.now() - since < 60000) return;
+      const health = await api("/health").catch(() => null);
+      if (live && health) setLate(health.worker === "ok" ? "slow" : "paused");
+    };
+    const id = setInterval(check, 15000);
+    return () => {
+      live = false;
+      clearInterval(id);
+    };
+  }, [s.id, s.status]);
+  return (
+    <p className="fine" role="status">
+      {late === "paused"
+        ? s.status === "queued"
+          ? "Dates are paused for the moment. Yours is saved and will start when they're running again."
+          : "Dates are paused for the moment. If yours was interrupted, you can start it again from here."
+        : late === "slow"
+          ? "This one is taking a while. It's still in progress, and you don't need to wait here."
+          : "You can leave this page. We'll tell you here when your twin is back."}
+    </p>
   );
 }
 
@@ -653,7 +710,7 @@ function AfterMeeting({ s }: { s: Experience }) {
   const [again, setAgain] = useState(fb.wants_second_date === true ? "yes" : fb.wants_second_date === false ? "no" : "unknown");
   return (
     <details className="feedback">
-      <summary>After you meet: help your twin learn (private)</summary>
+      <summary>After you meet · Private feedback</summary>
       <label className="check">
         <input type="checkbox" checked={met} onChange={(e) => setMet(e.target.checked)} /> We met
       </label>
@@ -679,7 +736,7 @@ function AfterMeeting({ s }: { s: Experience }) {
               wants_second_date: again === "unknown" ? null : again === "yes",
             });
             await loadScenes();
-          }, "Private feedback saved. Your twin will use it to calibrate.")
+          }, "Private meeting feedback saved.")
         }
       >
         Save feedback
@@ -850,18 +907,7 @@ function NextSteps({ s }: { s: Experience }) {
       )}
       {!s.stale && (
         <>
-          <div className="studio-review">
-            <p className="eyebrow">Did your twin sound like you?</p>
-            <div className="w-chips">
-              {(["yes", "somewhat", "no"] as const).map((rating) => (
-                <button key={rating} type="button" onClick={() => perform(async () => {
-                  await api("/scenes/" + s.id + "/representation", "POST", { rating, note: s.mine.contribution });
-                }, rating === "yes" ? "Saved. Nothing new was invented from this." : "Saved as feedback. A correction stays private until you approve it.")}>
-                  {rating === "yes" ? "Yes" : rating === "somewhat" ? "Somewhat" : "Not like me"}
-                </button>
-              ))}
-            </div>
-          </div>
+          <TwinReview key={s.id} s={s} />
           <CoachCard trigger="post_date" />
         </>
       )}
@@ -960,26 +1006,79 @@ function Invitation({ s }: { s: Experience }) {
   );
 }
 
+/** An optional, in-memory reflection. No API, storage or analytics receives this draft.
+ * The complete replay has already been supplied to this authenticated client.
+ * This is an owner exercise, never a blinded research result. */
+function FirstReply({prompt, reply, play, skip}:{
+  prompt:string; reply:string; play:()=>void; skip:()=>void;
+}){
+  const [draft,write]=useState("");
+  const [step,move]=useState<"choose"|"answer"|"compare">("choose");
+  const title=useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{
+    if(step==="choose") return;
+    title.current?.focus({preventScroll:true});
+    title.current?.scrollIntoView({block:"nearest"});
+  },[step]);
+  return <section className="first-reply">
+    <span className="eyebrow">Private replay</span>
+    <h3 tabIndex={-1} ref={title}>{step==="choose"?"Your twin is back":step==="answer"?"What would you say?":"How close was that?"}</h3>
+    {step==="choose"?<>
+      <p>Watch the conversation or try answering one message before seeing your twin’s reply.</p>
+      <button className="btn primary" onClick={play}>Play the date</button>
+      <button className="btn ghost" onClick={()=>move("answer")}>Try a reply first</button>
+    </>:<>
+      <div className="reply-note"><b>From the other twin</b><p>{prompt}</p></div>
+      {step==="answer"?<>
+        <label>Your reply
+          <textarea value={draft} maxLength={360} rows={3} onChange={e=>write(e.target.value)}
+            placeholder="Say it your way…" autoComplete="off" spellCheck={false}/>
+        </label>
+        <small>Only on this screen. Soulplex won’t send or save what you type.</small>
+        <button className="btn primary" disabled={!draft.trim()} onClick={()=>move("compare")}>Show my twin’s reply</button>
+      </>:<>
+        <div className="reply-note"><b>You</b><p>{draft}</p></div>
+        <div className="reply-note twin"><b>Your twin</b><p>{reply}</p></div>
+        <p>Did it match your tone and respect your limits? You can adjust its voice after the replay.</p>
+      </>}
+      <button className="btn ghost" onClick={play}>Clear and play the date</button>
+    </>}
+    <button className="link" onClick={skip}>Skip to the recap</button>
+  </section>;
+}
+
 function DateDetail({ s }: { s: Experience }) {
   const { user, go } = useStore();
   const lines = s.output.dialogue ?? [];
   const animate = s.status === "completed" && !s.stale && !replayed.has(s.id);
+  const [started, start] = useState(false);
+  const [paused, pause] = useState(false);
+  const [reduced] = useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(()=>{
+    const stop=()=>{if(document.hidden)pause(true)};
+    document.addEventListener("visibilitychange",stop);
+    return ()=>document.removeEventListener("visibilitychange",stop);
+  },[]);
+  const firstReply = lines.findIndex((l,i)=>i>0 && l.speaker_id===user?.id && lines[i-1].speaker_id!==user?.id);
+  const choosing = animate && !started && !s.mine.reviewed && !s.mine.feedback?.review_version && firstReply > 0;
   const [shown, setShown] = useState(animate ? 0 : lines.length);
   const end = useRef<HTMLDivElement>(null);
   const done = s.status === "completed" && shown >= lines.length;
 
   useEffect(() => {
+    if (choosing || s.stale || s.status!=="completed") return;
     if (shown >= lines.length) {
       if (s.status === "completed") replayed.add(s.id);
       return;
     }
+    if (paused || document.hidden) return;
     const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 1500 : 2100);
     return () => clearTimeout(t);
-  }, [shown, lines.length, s.status, s.id]);
+  }, [shown, lines.length, s.status, s.id, choosing, s.stale, paused]);
 
   useEffect(() => {
-    if (shown > 0 && shown <= lines.length) end.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  }, [shown, lines.length]);
+    if (shown > 0 && shown <= lines.length) end.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "nearest" });
+  }, [shown, lines.length, reduced]);
 
   // drive the 3D scene (only once both sides have said yes to the date)
   const going = s.status !== "invited" && s.status !== "declined";
@@ -1044,14 +1143,16 @@ function DateDetail({ s }: { s: Experience }) {
         </div>
       </header>
 
-      {going && !s.stale && s.status !== "failed" && (
+      {choosing && <FirstReply prompt={lines[firstReply-1].text} reply={lines[firstReply].text}
+        play={()=>{start(true);pause(reduced);if(reduced)setShown(1)}} skip={()=>{start(true);setShown(lines.length)}}/>}
+      {going && !s.stale && !choosing && s.status !== "failed" && (
         <Process
           s={s}
           stage={s.status === "completed" ? (done ? 4 : (lines[Math.max(0, shown - 1)]?.stage ?? 0)) : s.status === "running" ? 0 : -1}
           lines={lines.slice(0, shown)}
         />
       )}
-      {s.status === "invited" && s.incoming ? (
+      {choosing ? null : s.status === "invited" && s.incoming ? (
         <Invitation s={s} />
       ) : s.status === "invited" ? (
         <div className="waiting">
@@ -1085,9 +1186,7 @@ function DateDetail({ s }: { s: Experience }) {
       ) : s.status === "failed" ? (
         <Empty icon={<RefreshCw />} title="This date didn't happen">
           <p>{s.error || "Something went wrong."}</p>
-          <button className="btn ghost" onClick={() => go("discover")}>
-            Try again
-          </button>
+          <Retry s={s} />
         </Empty>
       ) : s.status !== "completed" ? (
         <div className="waiting">
@@ -1098,11 +1197,12 @@ function DateDetail({ s }: { s: Experience }) {
           <h3>{s.status === "queued" ? "Your twins are walking over…" : "They're deep in conversation…"}</h3>
           <p className="fine">{v.blurb}</p>
           <Typing />
+          <WaitNote s={s} />
         </div>
       ) : (
         <>
           <p className="scene-premise">{v.blurb}</p>
-          <div className="dialogue">
+          <div className="dialogue" aria-label="Date conversation" role="log" aria-live="polite">
             {lines.slice(0, shown).map((l, i) => {
               const mine = l.speaker_id === user!.id;
               const st = l.stage ?? Math.floor(i / 2);
@@ -1127,8 +1227,8 @@ function DateDetail({ s }: { s: Experience }) {
                 </Fragment>
               );
             })}
-            {shown < lines.length && (
-              <div className={"line " + (lines[shown].speaker_id === user!.id ? "mine" : "theirs")}>
+            {!paused && shown < lines.length && (
+              <div aria-hidden="true" className={"line " + (lines[shown].speaker_id === user!.id ? "mine" : "theirs")}>
                 <Wisp hue={lines[shown].speaker_id === user!.id ? user!.hue : s.partner.hue} size={30} face={lines[shown].speaker_id === user!.id ? user!.face : s.partner.face} seed={lines[shown].speaker_id === user!.id ? user!.id : s.partner.id} gender={lines[shown].speaker_id === user!.id ? user!.gender : s.partner.gender} />
                 <div>
                   <Typing />
@@ -1138,9 +1238,15 @@ function DateDetail({ s }: { s: Experience }) {
             <div ref={end} />
           </div>
           {shown < lines.length && (
-            <button className="btn ghost sm skip" onClick={() => setShown(lines.length)}>
-              <FastForward size={14} /> Skip to the recap
-            </button>
+            <section className="replay-actions" aria-label="Replay controls">
+              <div><span role="status">{shown} of {lines.length} messages</span>
+                <button className="link" onClick={()=>pause(!paused)}>{paused?"Resume":"Pause"}</button>
+              </div>
+              {paused && <button className="btn primary sm" onClick={()=>setShown(n=>Math.min(lines.length,n+1))}>Next message</button>}
+              <button className="btn ghost sm" onClick={() => setShown(lines.length)}>
+                <FastForward size={14} /> Skip to the recap
+              </button>
+            </section>
           )}
           {done && <CoachCard trigger="cafe_bill" />}
           {done && s.output.assessment && <Recap s={s} />}
@@ -1148,7 +1254,7 @@ function DateDetail({ s }: { s: Experience }) {
           {done && s.output.evidence && (
             <details className="evidence">
               <summary>
-                <Check size={13} /> Every twin line is grounded in approved traits
+                <Check size={13} /> Approved details used for this date
               </summary>
               <ul>
                 {s.output.evidence.map((e) => (

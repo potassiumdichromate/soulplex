@@ -4,6 +4,7 @@ import time
 from sqlalchemy import select, update, or_, and_
 from sqlalchemy.orm import object_session
 from fastapi import HTTPException
+from . import readahead
 from .db import User, Memory, Block, Scene, Participation, PersonalityProfile
 from .faces import view as face_view, spec_for
 from .minds_connect import usable_mind
@@ -26,10 +27,16 @@ def memories(db, user_id, shareable=False):
     q = (
         select(Memory)
         .where(Memory.user_id == user_id, Memory.status == "approved")
-        .order_by(Memory.updated.desc())
+        .order_by(Memory.updated.desc(), Memory.id)
     )
     if shareable:
-        q = q.where(Memory.visibility == "shareable")
+        from .ai import private_detail
+        person = db.get(User, user_id)
+        if not person:
+            return []
+        ahead = readahead.found(db, "memories", user_id)
+        rows = db.scalars(q.where(Memory.visibility == "shareable")) if ahead is None else ahead
+        return [m for m in rows if m.visibility == "shareable" and not private_detail(m.content, person)]
     return db.scalars(q).all()
 
 
@@ -130,6 +137,11 @@ def dates_allowed(db, u):
     return bool(db and matching_allowed(db, u) and may_start_virtual(db, u))
 
 
+def photo_uploads_enabled():
+    import os
+    return os.getenv("ALLOW_PHOTO_UPLOADS", "0" if os.getenv("APP_ENV") == "production" else "1") == "1"
+
+
 def own_profile(u):
     return {
         **public_profile(u),
@@ -137,6 +149,7 @@ def own_profile(u):
         "about": dict(u.about or {}),
         "about_complete": completion(u.about or {}),
         "auto_accept": u.auto_accept is not False,
+        "photo_uploads": photo_uploads_enabled(),
         "age_verified": bool(getattr(u, "age_verified", False)),
         "identity_status": getattr(u, "identity_status", None) or "unverified",
         "studio": dict(getattr(u, "studio", None) or {}),
@@ -159,6 +172,9 @@ def own_profile(u):
 
 
 def blocked(db, a, b):
+    known = readahead.is_blocked(db, a, b)
+    if known is not None:
+        return known
     return (
         db.scalar(
             select(Block.id)
@@ -235,9 +251,41 @@ def base_ok(db, a, b):
     )
 
 
+# Fixed, non-overlapping adult cohorts. Never expand an owner's age limits,
+# even at a partial edge. This same rule governs both directions and invitations.
+AGE_BANDS = ((18, 21), (22, 25), (26, 29), (30, 32), (33, 35), (36, 38),
+             *[(n, n + 3) for n in range(39, 95, 4)], (95, 100))
+
+
+def age_fits(a, b):
+    return any(a.age_min <= lo <= b.age <= hi <= a.age_max for lo, hi in AGE_BANDS)
+
+
+def approved_about(db, person):
+    """Do not allow anonymous preference checks to query hidden profile columns."""
+    from .about import facts
+
+    approved = {(m.source_id, m.content) for m in memories(db, person.id, True)}
+    about = person.about or {}
+    return {k: about[k] for k, _, sentence in facts(about)
+            if k in about and ("about:" + k, sentence) in approved and k != "prompts"}
+
+
+def unmet(a, b):
+    rules = (a.about or {}).get("dealbreakers", [])
+    if not rules:
+        return []
+    db = object_session(b)
+    safe = approved_about(db, b) if db else {}
+    fields = {"veg_partner": "diet", "heavy_drinking": "drinking"}
+    # An unconfirmed must-have cannot silently count as a match.
+    return [key for key in rules if fields.get(key, key) not in safe or
+            violates({**a.about, "dealbreakers": [key]}, safe)]
+
+
 def prefs_ok(a, b):
     """a's own soft filters accept b: age range and must-haves."""
-    return a.age_min <= b.age <= a.age_max and not violates(a.about or {}, b.about or {})
+    return age_fits(a, b) and not unmet(a, b)
 
 
 def eligible(db, a, b, waived_by=None):
@@ -256,14 +304,42 @@ def scene_ok(db, s, a=None, b=None):
 
 def outside_reasons(a, b):
     """Why b falls outside a's own filters (only age range and must-haves)."""
-    from .about import violations, MUST_LABEL
+    from .about import MUST_LABEL
 
     out = []
-    if not a.age_min <= b.age <= a.age_max:
-        out.append(f"Outside your {a.age_min}–{a.age_max} age range")  # never their exact age
-    for d in violations(a.about or {}, b.about or {}):
-        out.append("Your must-have: " + MUST_LABEL[d])
+    if not age_fits(a, b):
+        out.append(f"Age band not fully within {a.age_min}–{a.age_max}")  # never their exact age
+    for d in unmet(a, b):
+        out.append("Could not confirm your preference for " + MUST_LABEL.get(d, "lifestyle"))
     return out
+
+
+VOICE = {
+    "warm": "Use a warm, easy tone. Acknowledge the other person before asking a question.",
+    "direct": "Use short, straightforward sentences without extra flourishes.",
+    "playful": "Use gentle, playful banter without teasing the other person.",
+    "slow": "Take things slowly. Leave room for uncertainty and avoid pushing for more.",
+    "curious": "Follow up on one specific thing they said before changing topics.",
+}
+
+
+def owner_style(db, u):
+    from .db import StudioAnswer
+
+    override = (u.studio or {}).get("voice_adjustment")
+    if override in VOICE:
+        return [VOICE[override]]
+    row = db.scalar(select(StudioAnswer).where(
+        StudioAnswer.user_id == u.id, StudioAnswer.field_id == "S01",
+        StudioAnswer.status == "answered", StudioAnswer.permission_scope.in_(("twin", "shareable"))
+    ))
+    linked = db.scalar(select(Memory).where(Memory.user_id == u.id, Memory.source_id == "studio:S01"))
+    if not row or not linked or linked.status != "approved" or linked.visibility != row.permission_scope:
+        return []
+    if linked.visibility == "shareable" and sharing_off(db, u.id):
+        return []
+    key = row.option_ids[0] if row.option_ids else None
+    return [VOICE[key]] if key in VOICE else []
 
 
 def actor_data(db, u):
@@ -272,7 +348,8 @@ def actor_data(db, u):
         "id": u.id,
         "name": pseudonym(u),  # "I'm Blue Cedar's twin": the real name reaches the other side only after consent
         "real_name": u.name,  # never put in a prompt: only for removing it from what a member's own Mind reads
-        "about": dict(u.about or {}),
+        "about": approved_about(db, u),
+        "blocked_workplace": (u.about or {}).get("job", ""),  # local output check only
         # Prompts and hand-written traits lead the conversation; vitals follow.
         "facts": [
             {"id": m.id, "content": m.content, "category": m.category}
@@ -286,7 +363,7 @@ def actor_data(db, u):
         "mind_id": usable_mind(db, u),
         "guidance": [item["content"] for item in guidance_text(db, u.id) if not item["disclose"]],
         # Tone guidance from the owner's own IPIP answers, and levels only if they opted into matching.
-        "style": style_hints(profile),
+        "style": [*owner_style(db, u), *style_hints(profile)],
         "personality": shared_levels(profile),
         "intent": u.intent,
         "city": u.city,
@@ -431,9 +508,9 @@ def shared_facts(evidence, user):
 def scene_data(db, s, user):
     a, b = db.get(User, s.a), db.get(User, s.b)
     changed = stale(db, s, a, b)
-    parts = db.scalars(
-        select(Participation).where(Participation.scene_id == s.id)
-    ).all()
+    parts = readahead.found(db, "parts", s.id)
+    if parts is None:
+        parts = db.scalars(select(Participation).where(Participation.scene_id == s.id)).all()
     mine = next(p for p in parts if p.user_id == user.id)
     other = next(p for p in parts if p.user_id != user.id)
     partner = b if user.id == a.id else a

@@ -2,6 +2,12 @@ import asyncio, json
 import httpx, pytest
 from app import ai
 
+@pytest.fixture(scope="module", autouse=True)
+def initialise_budget_schema():
+    """The real usage limiter reads quotas even with a mock provider."""
+    from app.db import init_db
+    init_db()
+
 
 def test_strict_provider_contract(monkeypatch):
     monkeypatch.setenv("AI_API_KEY", "test-key")

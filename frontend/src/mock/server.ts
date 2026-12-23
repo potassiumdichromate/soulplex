@@ -1,3 +1,4 @@
+import {bandFits} from "../ages";
 /*
  * In-browser Soulplex backend for the static live demo.
  * Mirrors the FastAPI contract (same paths, shapes and consent rules) so the
@@ -8,7 +9,7 @@
 
 type Id = string;
 type User = {
-  id: Id; email: string; password: string; name: string; age: number; city: string; gender: string;
+  studio?: {voice_adjustment?:string}; id: Id; email: string; password: string; name: string; age: number; city: string; gender: string;
   seeking: string[]; age_min: number; age_max: number; intent: string; contact: string; discovery: boolean;
   verified: boolean; email_verified: boolean; disabled: boolean; synthetic: boolean; role: string;
   memory_version: number; created: number; face: any; about: any; auto_accept?: boolean; public_dates?: boolean;
@@ -428,9 +429,9 @@ const unname = (x: any, name: string, alias: string): any =>
 const ownProfile = (u: User) => ({
   ...publicProfile(u),
   face: faceView(u.face, true),
-  about: { ...(u.about ?? {}) },
+  about: { ...(u.about ?? {}) }, studio: u.studio ?? {},
   about_complete: completion(u.about ?? {}),
-  starter_done: true, dates_allowed: true, // the demo has no setup or permission service, so it doesn't ask for them
+  age_verified:true, starter_done: true, dates_allowed: true, // the demo has no setup or permission service, so it doesn't ask for them
   auto_accept: u.auto_accept !== false, public_dates: !!u.public_dates, email: u.email, gender: u.gender, seeking: u.seeking, age_min: u.age_min, age_max: u.age_max,
   contact: u.contact, discovery: u.discovery, verified: u.verified, email_verified: u.email_verified, role: u.role, memory_version: u.memory_version,
 });
@@ -440,7 +441,7 @@ function baseOk(a?: User, b?: User) {
     a.age >= 18 && b.age >= 18 && a.city === b.city && Math.abs((STEP[a.intent] ?? 1) - (STEP[b.intent] ?? 1)) <= 1 &&
     a.seeking.includes(b.gender) && b.seeking.includes(a.gender) && !blocked(a.id, b.id));
 }
-const prefsOk = (a: User, b: User) => a.age_min <= b.age && b.age <= a.age_max && !violates(a.about ?? {}, b.about ?? {});
+const prefsOk = (a: User, b: User) => bandFits(a.age_min,a.age_max,b.age) && !violates(a.about ?? {}, b.about ?? {});
 function eligible(a?: User, b?: User, waivedBy?: string | null) {
   return !!(baseOk(a, b) && (prefsOk(a!, b!) || a!.id === waivedBy) && (prefsOk(b!, a!) || b!.id === waivedBy));
 }
@@ -448,7 +449,7 @@ const sceneOk = (s: Scene) => eligible(user(s.a), user(s.b), s.waived_by);
 const MUST: Record<string, string> = { smoking: "doesn't smoke", drinking: "doesn't drink", family_plans: "agrees on children", diet: "is vegetarian", religion: "shares your religion" };
 function outsideReasons(a: User, b: User) {
   const out: string[] = [];
-  if (!(a.age_min <= b.age && b.age <= a.age_max)) out.push(`Outside your ${a.age_min}–${a.age_max} age range`); // never their exact age
+  if (!(bandFits(a.age_min,a.age_max,b.age))) out.push(`Outside your ${a.age_min}–${a.age_max} age range`); // never their exact age
   for (const d of a.about?.dealbreakers ?? []) if (violates({ ...a.about, dealbreakers: [d] }, b.about ?? {})) out.push("Your must-have: " + MUST[d]);
   return out;
 }
@@ -710,8 +711,7 @@ function search(u: User, q: URLSearchParams) {
   if (bl) return { matches: [], outside: [], hidden: 0, blocked: true, reason: bl };
   const own = memories(u.id, true);
   const text = (q.get("q") ?? "").trim().toLowerCase();
-  const amin = +(q.get("age_min") || 18), amax = +(q.get("age_max") || 100);
-  const VEG = ["vegetarian", "eggetarian", "vegan", "jain"];
+
   const matches: any[] = [], outside: any[] = [];
   let hidden = 0;
   for (const p of [...db.users].sort((x, y) => x.created - y.created)) {
@@ -722,15 +722,8 @@ function search(u: User, q: URLSearchParams) {
     }
     const facts = memories(p.id, true);
     if (!facts.length) continue;
-    const ab = p.about ?? {};
-    // what their twin may mention, never their name, job or hometown: those come with the profile, after consent
-    const hay = [...(ab.prompts ?? []).map((x: any) => x.answer), ...facts.map((f) => f.content)].join(" ").toLowerCase();
-    if (text && !hay.includes(text)) continue;
-    if (p.age < amin || p.age > amax) continue;
+    if (text && !facts.some(f=>f.content.toLowerCase().includes(text))) continue;
     if (q.get("intent") && p.intent !== q.get("intent")) continue;
-    if (q.get("diet") === "veg" && !VEG.includes(ab.diet)) continue;
-    if (q.get("family_plans") && ab.family_plans !== q.get("family_plans")) continue;
-    if (q.get("religion") && ab.religion !== q.get("religion")) continue;
     const common = previewCommon(own, facts);
     const card = { ...anonymousProfile(p), preview: facts.slice(0, 2).map((f) => f.content), traits: facts.length, common, reason: common.length ? "Your twins may connect over " + common.join(", ") + "." : "" };
     const why = outsideReasons(u, p);
@@ -897,7 +890,7 @@ export function handle(path: string, method: string, body: Body): any {
 function route(path: string, method: string, b: Body): any {
   const m = (re: RegExp) => path.match(re);
   const M_ = method;
-  if (path === "/health") return { ok: true, version: "1.0.0", mode: "demo" };
+  if (path === "/health") return { ok: true, version: "1.2.1", mode: "demo" };
   if (path === "/me") {
     const u = me();
     return { user: ownProfile(u), csrf: "static", mode: "demo" };
@@ -955,7 +948,7 @@ function route(path: string, method: string, b: Body): any {
     db.memories = db.memories.filter((m) => !(m.user_id === u.id && m.source_id.startsWith("about:")));
     const t = now();
     for (const [k, category, content] of aboutFacts(about))
-      db.memories.push({ id: uid(), user_id: u.id, category, content, source_quote: content, source_id: "about:" + k, status: "approved", visibility: "shareable", version: 1, updated: t });
+      db.memories.push({ id: uid(), user_id: u.id, category, content, source_quote: content, source_id: "about:" + k, status: "approved", visibility: "private", version: 1, updated: t });
     u.about = about;
     bump(u);
     return ownProfile(u);
@@ -1145,11 +1138,21 @@ function route(path: string, method: string, b: Body): any {
       db.dms.push({ id: uid(), scene_id: s.id, sender_id: partnerId, content: DM_REPLIES[db.dms.filter((d) => d.scene_id === s.id).length % DM_REPLIES.length], created: now() + 3 });
     return view(msg);
   }
-  if ((x = m(/^\/scenes\/([\w-]+)\/representation$/))) return { ok: true };
+  if (path==="/twin/voice" && M_==="PUT"){
+    u.studio={...u.studio,voice_adjustment:b.voice};
+    return {voice:b.voice};
+  }
+  if ((x = m(/^\/scenes\/([\w-]+)\/representation$/))) {
+    const s=getScene(x[1],u);
+    const part=db.parts.find(p=>p.scene_id===s.id&&p.user_id===u.id)!;
+    part.feedback={...part.feedback,represented:b.rating,review_version:1,line:b.line,answers:b.answers};
+    return {feedback:part.feedback};
+  }
   if ((x = m(/^\/scenes\/([\w-]+)\/feedback$/))) {
     const s = getScene(x[1], u);
     if (!sceneData(s, u).revealed) fail(409, "Feedback opens after you both share your profiles.");
-    db.parts.find((p) => p.scene_id === s.id && p.user_id === u.id)!.feedback = { ...b };
+    const part=db.parts.find(p=>p.scene_id===s.id&&p.user_id===u.id)!;
+    part.feedback = { ...part.feedback,...b };
     return { ok: true };
   }
   if ((x = m(/^\/blocks\/([\w-]+)$/))) {

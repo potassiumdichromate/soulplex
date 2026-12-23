@@ -12,6 +12,7 @@ import re
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 
+from . import readahead
 from .ai import ProviderError, structured
 from .places import PLACES
 from .db import (
@@ -205,7 +206,7 @@ CONSENTS = [
     ("notice_ack", "I have read how Soulplex uses my answers and can manage them later."),
     ("allow_matching", "Use my approved matching preferences to find mutually eligible members."),
     ("allow_virtual_interactions", "Allow my twin to take part in virtual conversations within my boundaries."),
-    ("allow_shareable_facts", "Share only the individual facts I mark as shareable with matched twins."),
+    ("allow_shareable_facts", "Let eligible members find the facts I mark shareable in search and hear them on dates."),
     ("allow_episode_memory", "Remember my twin's simulated experiences to improve future virtual interactions."),
     ("allow_external_minds", "Allow approved, minimal information to be processed by the external Minds provider."),
     ("allow_partner_minds", "Let a Mind on the other person's own Hello Minds account hear what my twin says on our date. Soulplex cannot delete it there later."),
@@ -412,6 +413,15 @@ def apply_profile(user, answers):
         about["dealbreakers"] = musts
     if by.get("P03_active"):
         about["partner_active"] = by["P03_active"].option_ids[0] in ("active", "some")
+    skipped = {a.field_id for a in answers if a.status == "skipped"}
+    for fid, key in (("Q04", "partner_values"), ("Q05", "date_comfort"), ("P03_active", "partner_active")):
+        if fid in skipped:
+            about.pop(key, None)
+    for fid, key, *_ in HABITS:
+        if fid in skipped:
+            habits.pop(key, None)
+    if not habits:
+        about.pop("studio_habits", None)
     user.about = about
 
 
@@ -607,6 +617,9 @@ def _connect_ready():
 
 
 def consents_for(db, user_id):
+    rows = readahead.found(db, "consents", user_id)
+    if rows is not None:
+        return rows
     return db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == user_id)).all()
 
 
@@ -644,12 +657,13 @@ def partner_minds_allowed(db, user):
 
 
 def sharing_off(db, user_id):
-    """They turned "share the facts I marked" off. Marking a fact is itself a yes, so only a recorded no counts."""
-    return db.scalar(
-        select(ConsentRecord.id).where(
-            ConsentRecord.user_id == user_id, ConsentRecord.purpose == "allow_shareable_facts", ConsentRecord.granted == False
-        )
-    ) is not None
+    """Both the account and the detail must opt in, including legacy accounts."""
+    rows = readahead.found(db, "consents", user_id)
+    if rows is not None:
+        return not any(row.purpose == "allow_shareable_facts" and row.granted for row in rows)
+    return not bool(db.scalar(select(ConsentRecord.granted).where(
+        ConsentRecord.user_id == user_id, ConsentRecord.purpose == "allow_shareable_facts"
+    )))
 
 
 def answers_for(db, user_id):
@@ -716,6 +730,39 @@ def suspicious(user, report_count):
     return reasons
 
 
+REVIEW_FIELDS = ("natural", "values", "boundaries", "decision", "trust")
+
+
+def review_counts(members, completed, parts):
+    """One first eligible date per member per engine, with nonresponse visible.
+    Engine labels reflect routing, not proof of a live provider or of fidelity.
+    """
+    from collections import Counter
+
+    people = {u.id for u in members if not u.disabled and not u.email.endswith("@demo.soulplex.local")}
+    dates = {s.id: s for s in completed if s.a in people and s.b in people and (s.output or {}).get("dialogue")}
+    result = {}
+    first = {}
+    for part in parts:
+        scene = dates.get(part.scene_id)
+        if not scene or part.user_id not in (scene.a, scene.b):
+            continue
+        engine = "hellominds" if scene.model == "hellominds" and scene.output.get("engine") == "hellominds" else "other"
+        key = (engine, part.user_id)
+        if key not in first or (scene.created, scene.id) < first[key][:2]:
+            first[key] = (scene.created, scene.id, part.feedback or {})
+    for engine in ("hellominds", "other"):
+        rows = [data[2] for (name, _), data in first.items() if name == engine]
+        reviews = [r for r in rows if r.get("review_version") == 1]
+        counts = {"first_dates": len(rows), "reviewed": len(reviews)}
+        for key in ("represented", *REVIEW_FIELDS):
+            votes = Counter(r.get("represented") if key == "represented" else
+                            (r.get("answers") or {}).get(key) for r in reviews)
+            counts[key] = {label: votes[label] for label in ("yes", "somewhat", "no", "unsure")}
+        result[engine] = counts
+    return result
+
+
 def pilot_metrics(db):
     from .domain import date_ready  # domain imports this module
 
@@ -752,7 +799,8 @@ def pilot_metrics(db):
         "human_accepts": len(accepts),
         "mutual_accepts": len(mutual_ids),
         "confirmed_next_steps": sum(1 for p in parts if p.decision == "accept" and p.next_step),
-        "feedback": sum(1 for p in parts if p.feedback),
+        "feedback": sum(1 for p in parts if "represented_accurately" in (p.feedback or {})),
+        "owner_reviews": review_counts(members, completed, parts),
         "fidelity": fidelity(runs),
         "thin_pools": thin[:20],
     }
@@ -764,7 +812,9 @@ def shareable_text(db, user_id):
     rows = db.scalars(
         select(Memory).where(Memory.user_id == user_id, Memory.status == "approved", Memory.visibility == "shareable")
     ).all()
-    return [row.content for row in rows]
+    from .ai import private_detail
+    person = db.get(User, user_id)
+    return [row.content for row in rows if person and not private_detail(row.content, person)]
 
 
 def guidance_text(db, user_id):
@@ -776,7 +826,10 @@ def guidance_text(db, user_id):
         )
     ).all()
     open_ = not sharing_off(db, user_id)
-    return [{"id": row.id, "content": row.content, "disclose": open_ and row.visibility == "shareable"} for row in rows]
+    from .ai import private_detail
+    person = db.get(User, user_id)
+    return [{"id": row.id, "content": row.content, "disclose": row.visibility == "shareable"}
+            for row in rows if person and (open_ or row.visibility == "twin") and not private_detail(row.content, person)]
 
 
 def report_counts(db):

@@ -34,6 +34,9 @@ type Store = {
   setGuest: (g: boolean) => void;
   wantAuth: "" | "login" | "register";
   askAuth: (kind: "" | "login" | "register") => void;
+  /** Sign-up needs an invite code, and the code from the link the person opened. */
+  inviteOnly: boolean;
+  invite: string;
 };
 
 const Ctx = createContext<Store>(null as unknown as Store);
@@ -42,7 +45,7 @@ export const useStore = () => useContext(Ctx);
 function readHash() {
   if (STATIC) return ["home", ""];
   const h = location.hash.replace(/^#\/?/, "");
-  if (!h || h.startsWith("verify=") || h.startsWith("reset=")) return ["home", ""];
+  if (!h || h.startsWith("verify=") || h.startsWith("reset=") || h.startsWith("invite=")) return ["home", ""];
   const [p, a = ""] = h.split("/");
   return [p, decodeURIComponent(a)];
 }
@@ -64,6 +67,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [setup, setSetup] = useState<number | null>(null);
   const openSetup = useCallback((step: number | null = 0) => setSetup(step), []);
   const [guest, setGuest] = useState(false);
+  const [inviteOnly, setInviteOnly] = useState(false);
+  const [invite, setInvite] = useState("");
   const [wantAuth, setWantAuth] = useState<"" | "login" | "register">("");
   const askAuth = useCallback((kind: "" | "login" | "register") => {
     setWantAuth(kind);
@@ -86,8 +91,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const notify = useCallback((text: string, tone: "ok" | "err" = "ok") => {
     const id = Date.now() + Math.random();
-    // notifications stay until the person swipes them away (or taps ×); at most three stack up
-    setToasts((t) => [...t.slice(-2), { id, text, tone }]);
+    // Keep errors available for dismissal. Routine notices should not cover actions.
+    setToasts((t) => [...t.filter(x=>x.tone==="err").slice(-2), { id, text, tone }]);
+    if (tone==="ok") window.setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),4600);
   }, []);
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
@@ -124,6 +130,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setScenes([]);
     setMessages([]);
     setInsights(null);
+    setToasts([]);
     setUser(s.user);
     setGuest(false);
     setCsrf(s.csrf);
@@ -150,6 +157,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     await api("/auth/logout", "POST").catch(() => {});
     epoch.current++;
+    setToasts([]);
     setUser(null);
     setRoute(["home", ""]);
     if (!STATIC) location.hash = "";
@@ -158,22 +166,33 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // boot
   useEffect(() => {
     const returned = STATIC ? null : takeMindsReturn(); // back from signing in at Hello Minds
-    if (returned) notify(returned.text, returned.tone);
     (async () => {
+      // Said once the session is in place: starting a session clears old notices.
+      let checked = false;
+      let problem = "";
       try {
         const h = await api("/health");
         setMode(h.mode);
+        setInviteOnly(!!h.invite_only);
         const hash = location.hash;
+        if (hash.startsWith("#invite=")) {
+          setInvite(decodeURIComponent(hash.slice(8)).trim());
+          setWantAuth("register");
+          history.replaceState({}, "", location.pathname);
+        }
         if (hash.startsWith("#verify=")) {
           history.replaceState({}, "", location.pathname);
           await api("/auth/verify-email", "POST", { token: decodeURIComponent(hash.slice(8)) });
-          notify("Your email is verified. Sign in to continue.");
+          checked = true;
         }
       } catch (e) {
-        notify((e as Error).message, "err");
+        problem = (e as Error).message;
       } finally {
         const s = await api("/me").catch(() => null);
         if (s) applySession(s);
+        if (checked) notify(s ? "Your email is verified." : "Your email is verified. Sign in to continue.");
+        if (problem) notify(problem, "err");
+        if (returned) notify(returned.text, returned.tone);
         if (s && returned) go("settings", "minds");
         setLoading(false);
       }
@@ -188,9 +207,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const active = scenes.some((s) => s.status === "queued" || s.status === "running");
   useEffect(() => {
     if (!user) return;
-    const id = setInterval(() => loadScenes().catch(() => {}), active ? 2500 : 9000);
-    return () => clearInterval(id);
+    const refresh = () => void (document.hidden || loadScenes().catch(() => {}));
+    const id = setInterval(refresh, active ? 2500 : 9000);
+    document.addEventListener("visibilitychange", refresh); // catch up at once when they come back
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [user?.id, active, loadScenes]);
+
+  // While someone waits on their email check or the team's approval, notice it without a reload.
+  const waiting = !!user && (!user.verified || !user.email_verified);
+  const was = useRef({ verified: false, email: false });
+  was.current = { verified: !!user?.verified, email: !!user?.email_verified };
+  useEffect(() => {
+    if (!waiting) return;
+    const check = async () => {
+      if (document.hidden) return;
+      const e = epoch.current;
+      const me = await api("/me").catch(() => null);
+      if (!me || e !== epoch.current) return;
+      const approved = me.user.verified && !was.current.verified;
+      const confirmed = me.user.email_verified && !was.current.email;
+      if (!approved && !confirmed) return;
+      notify(approved ? "You're approved for the pilot." : "Your email is verified.");
+      await load().catch(() => {});
+    };
+    const id = setInterval(check, 20000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [user?.id, waiting, load, notify]);
 
   // tell the person when their twin comes back, when both shared their profiles, and when a chat opens
   const seen = useRef<Map<string, { status: string; revealed: boolean; chat: string }> | null>(null);
@@ -203,6 +252,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const next = new Map(scenes.map((s) => [s.id, { status: s.status, revealed: !!(s.revealed ?? s.mutual), chat: s.chat ?? "none" }]));
     if (prev) {
       for (const s of scenes) {
+        if (page === 'dates' && arg === s.id) continue;
         const before = prev.get(s.id);
         const now = next.get(s.id)!;
         if (before === undefined && s.incoming)
@@ -219,7 +269,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     }
     seen.current = next;
-  }, [scenes, user?.id, notify]);
+  }, [scenes, user?.id, notify, page, arg]);
 
   // whenever a date finishes (or a decision changes), refresh what the agent has learned
   const signature = scenes.map((s) => s.id + s.status + s.mine.decision + s.stale + (s.revealed ?? s.mutual)).join("|");
@@ -262,6 +312,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setGuest,
         wantAuth,
         askAuth,
+        inviteOnly,
+        invite,
       }}
     >
       {children}

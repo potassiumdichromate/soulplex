@@ -159,34 +159,30 @@ function Card({ c, initialVenue }: { c: Candidate; initialVenue: string }) {
 type Results = { matches: Candidate[]; outside: Candidate[]; hidden: number; blocked: boolean; reason: string };
 const FILTERS: { key: string; label: string; options: [string, string][] }[] = [
   { key: "intent", label: "Looking for", options: [["", "Any"], ["marriage", "Marriage"], ["relationship", "Relationship"], ["dating", "Dating"]] },
-  { key: "diet", label: "Food", options: [["", "Any"], ["veg", "Vegetarian"]] },
-  { key: "family_plans", label: "Kids", options: [["", "Any"], ["want", "Wants children"], ["open", "Open to children"]] },
-  {
-    key: "religion",
-    label: "Faith",
-    options: [["", "Any"], ["hindu", "Hindu"], ["muslim", "Muslim"], ["christian", "Christian"], ["sikh", "Sikh"], ["jain", "Jain"]],
-  },
 ];
 
 export function Discover() {
   const { user, arg, scenes } = useStore();
   const [q, setQ] = useState("");
   const [f, setF] = useState<Record<string, string>>({});
-  const [ages, setAges] = useState<[number, number]>([18, 70]);
+  const [failed, setFailed] = useState(false);
   const [res, setRes] = useState<Results | null>(null);
   const [showFilters, setShowFilters] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    setRes(null);
+    setFailed(false);
     const t = setTimeout(() => {
-      const params = new URLSearchParams({ q, age_min: String(ages[0]), age_max: String(ages[1]), ...f });
+      const params = new URLSearchParams({ q, ...f });
       api<Results>("/search?" + params.toString())
-        .then(setRes)
-        .catch(() => setRes({ matches: [], outside: [], hidden: 0, blocked: false, reason: "" }));
+        .then(data=>{if (active) setRes(data);})
+        .catch(()=>{if (active) setFailed(true);});
     }, 250);
-    return () => clearTimeout(t);
-  }, [q, f, ages, scenes.length, user?.memory_version]);
+    return () => {active=false;clearTimeout(t);};
+  }, [q, f, scenes.length, user?.memory_version]);
 
-  const active = Object.values(f).filter(Boolean).length + (ages[0] > 18 || ages[1] < 70 ? 1 : 0);
+  const active = Object.values(f).filter(Boolean).length;
   return (
     <Panel wide>
       <Head eyebrow={"Twins near you · " + user!.city} title={<>Who should your twin <em>meet?</em></>}>
@@ -220,21 +216,13 @@ export function Discover() {
               </div>
             </div>
           ))}
-          <div className="filter-row">
-            <span>
-              Age {ages[0]}–{ages[1]}
-            </span>
-            <div className="dual">
-              <input type="range" className="range" min={18} max={70} value={ages[0]} onChange={(e) => setAges([Math.min(+e.target.value, ages[1]), ages[1]])} />
-              <input type="range" className="range" min={18} max={70} value={ages[1]} onChange={(e) => setAges([ages[0], Math.max(+e.target.value, ages[0])])} />
-            </div>
-          </div>
+          <p className="fine">We use your saved age limits and match whole age bands. Search only finds details a twin is allowed to share.</p>
           {active > 0 && (
             <button
               className="link"
               onClick={() => {
                 setF({});
-                setAges([18, 70]);
+
               }}
             >
               Clear filters
@@ -243,7 +231,7 @@ export function Discover() {
         </div>
       )}
 
-      {!res ? (
+      {failed ? <p role="alert">Search couldn’t load. <button className="link" onClick={()=>setF({...f})}>Retry</button></p> : !res ? (
         <p className="fine">Searching the island…</p>
       ) : res.blocked ? (
         <>
@@ -255,7 +243,7 @@ export function Discover() {
       ) : (
         <>
           <section className="d-section">
-            <h4>
+            <h4 aria-level={2}>
               Your matches <b>{res.matches.length}</b>
               <small>Fit both ways. Your twin can meet theirs now. Everyone here is an anonymous twin; only café dates can lead to an introduction.</small>
             </h4>
@@ -267,16 +255,16 @@ export function Discover() {
               </div>
             ) : (
               <p className="fine">
-                {q || active ? "No matches for this search." : "No matches both ways yet. Soulplex is still small, so new people join every week. Check your age range and city, and your twin will meet them as soon as someone fits both ways. Your hard boundaries are never relaxed for you."}{" "}
-                {res.outside.length > 0 && "Some people below are close. They'd be happy to meet you, but they're outside your own filters."}
+                {q || active ? "No matches for this search." : "No mutual matches yet. Check your city and age limits in Settings. A must-have needs an approved detail to confirm it."}{" "}
+                {res.outside.length > 0 && "Other twins below fall outside your filters or have details you can’t confirm."}
               </p>
             )}
           </section>
           {res.outside.length > 0 && (
             <section className="d-section">
-              <h4>
+              <h4 aria-level={2}>
                 Outside your preferences <b>{res.outside.length}</b>
-                <small>Their preferences include you; your age range or must-haves don't include them. "Meet anyway" relaxes yours for one twin date.</small>
+                <small>Their preferences include you. “Meet anyway” makes a one-date exception to your own age or lifestyle filters.</small>
               </h4>
               <div className="people">
                 {res.outside.map((c) => (

@@ -72,6 +72,13 @@ def test_a_fact_taken_back_while_the_key_is_missing_is_taken_back_later(client, 
     if how == "profile cleared":
         assert client.put("/api/about", json={"job": "a lighthouse keeper"}).status_code == 200
         run(process_outbox())
+        assert "lighthouse keeper" not in texts(fake, "soul-" + me)[-1]
+        job = next(m for m in client.get("/api/memories").json() if m["source_id"] == "about:job")
+        assert job["visibility"] == "private"
+        assert client.patch("/api/memories/" + job["id"], json={
+            "content": job["content"], "status": "approved", "visibility": "shareable",
+            "expected_version": job["version"]}).status_code == 200
+        run(process_outbox())
         taken = "lighthouse keeper"
     else:
         m = next(x for x in client.get("/api/memories").json() if x["visibility"] == "shareable" and x["status"] == "approved")

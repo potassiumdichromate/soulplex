@@ -156,7 +156,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
                   <label>
                     Job title
                     <input id="w-job" placeholder="e.g. a product designer" maxLength={60} value={a.job ?? ""} onChange={(e) => set("job", e.target.value)} />
-                    <small className="fine">On dates your twin mentions only the work, not where. The whole line shows once you both share profiles.</small>
+                    <small className="fine">An approved work detail omits your workplace on dates. The whole line shows once you both share profiles.</small>
                   </label>
                   <label>
                     Hometown
@@ -381,7 +381,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
               ))}
               {!known.length && <li className="fine">Answer a question and watch your agent learn it here.</li>}
             </ul>
-            <p className="fine">These become traits your agent can share on dates. You can edit or hide any of them in My agent → Traits.</p>
+            <p className="fine">New and changed traits start private. Choose what your twin can mention in My twin → Things my twin knows. Your profile is visible after you both agree to share.</p>
           </aside>
         </div>
 

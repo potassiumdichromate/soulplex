@@ -198,6 +198,11 @@ def test_a_burst_of_saves_sends_one_persona_after_it_settles(client, login, fake
     monkeypatch.setenv("MINDS_SYNC_DELAY", "60")
     for job in ("a nurse", "a doctor", "a surgeon"):
         assert client.put("/api/about", json={"job": job}).status_code == 200
+        m = next(m for m in client.get("/api/memories").json() if m["source_id"] == "about:job")
+        assert m["visibility"] == "private"
+        assert client.patch("/api/memories/" + m["id"], json={
+            "content": m["content"], "status": "approved", "visibility": "shareable",
+            "expected_version": m["version"]}).status_code == 200
     with SessionLocal() as db:
         tasks = db.scalars(select(MindTask).where(MindTask.kind == "sync_persona", MindTask.status == "pending")).all()
         assert len(tasks) == 1 and tasks[0].next_at > tasks[0].updated + 50
@@ -326,3 +331,37 @@ def test_a_full_date_is_spoken_by_two_minds_over_the_stream(fake, monkeypatch):
     assert minds.METRICS["replies_stream"] == 8
     prompts = [c[2]["messageText"] for c in hits(fake, "POST", "/v1/messaging/message")]
     assert all("Be calm and unhurried." in p for p in prompts)
+
+
+def test_owner_tone_applies_to_the_next_mind_date_only_for_the_owner(client, login, fake, monkeypatch):
+    """Exercise the production adapter and simulated transport. No real inference is claimed."""
+    import app.ai as ai
+    from app.domain import actor_data, VOICE
+
+    async def clean(text):
+        return None
+
+    monkeypatch.setattr(ai, "moderate", clean)
+    login("maya")
+    def actors():
+        with SessionLocal() as db:
+            return [actor_data(db, db.scalar(select(User).where(User.name == name))) for name in ("Maya","Arjun")]
+
+    before = actors()
+    assert client.put("/api/twin/voice",json={"voice":"curious","previous":""}).status_code == 200
+    after = actors()
+    assert VOICE["curious"] not in before[0]["style"]
+    assert VOICE["curious"] in after[0]["style"] and VOICE["curious"] not in after[1]["style"]
+
+    async def play():
+        for actor in after:
+            actor["mind_id"], _ = await minds.awaken(actor["name"])
+        return await ai.run_dialogue("coffee", *after, "owner-test")
+
+    output, _ = run(play())
+    prompts = [c[2]["messageText"] for c in hits(fake,"POST","/v1/messaging/message")]
+    assert len(output["dialogue"]) == len(prompts) == 8
+    for line, text in zip(output["dialogue"], prompts):
+        assert (VOICE["curious"] in text) == (line["speaker_id"] == after[0]["id"])
+    assert client.put("/api/twin/voice",json={"voice":"","previous":"curious"}).status_code == 200
+    assert VOICE["curious"] not in actors()[0]["style"]

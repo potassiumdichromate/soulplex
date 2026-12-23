@@ -1,13 +1,23 @@
-# Soulplex · 1.0.0
+# Soulplex · 1.2.1
 
-Version 1.0.0. Built and tested with Node 24.23.0 (npm 11.21.3) and Python 3.12.16: see `.nvmrc`, `.python-version`,
+**1.2.1 · Launch candidate / supervised web pilot** · [Launch hardening](docs/RELEASE_1_2_1.md) · [1.2.0 history](docs/RELEASE_1_2_0.md) · [Deploy and roll back](docs/MOBILE-LAUNCH.md) · [What passed](docs/RELEASE_1_2_1_TESTS.md) · [Live acceptance](docs/LIVE_TEST_SCRIPT.md)
+
+Invite to `/` with `MOBILE_WEB_REDIRECT=0`. The Expo export at `/app` is older. Deploy API before worker. At first startup the API makes previously auto-shared, unedited About traits private, once per database. Take a backup first. A profile reveal still shares the limited profile with mutual consent. Review member-facing notices before inviting anyone.
+
+**Try the key experience.** Open a completed date for the first time and choose **Try a reply first**. Write what you would say before seeing your twin’s actual response. The text stays in the page until you clear or leave it. After the replay, choose an optional line and review accuracy, values, boundaries, decision support and trust. Use **Adjust my twin’s voice** to explicitly change future tone or reset it in **My twin**. Review ratings never train a model automatically. A private comparison in the browser is subjective. The complete transcript has already reached the member's device.
+
+Keep ALLOW_PHOTO_UPLOADS=0 during the pilot. This pauses new uploads. Review existing images separately. Replay now supports pausing, stepping through messages, and a scripted example before saving a tone change.
+
+Release documents, logs and reports about earlier versions in this repository are historical. Use the current release notes and live acceptance documents linked above for this revision.
+
+Version 1.2.1. The container pins Node 24.23.0 and Python 3.12.16. For exact configuration see `.nvmrc`, `.python-version`,
 the `engines` in `package.json` and the `Dockerfile`. Sections marked 0.5.0 below describe when a feature arrived.
 
 **A deployable full-stack pilot: your AI agent goes on the first date, learns how you'd click, and two real people choose whether to meet.**
 
-> **Free pilot v1 (Dubai):** only café dates lead to an introduction; other members see anonymous illustrated twins; dates need both members approved by an operator; owners read the exact conversation and a recap in words, with no score; profiles show only after both choose to share, and a chat opens only after both choose it; the pilot is free for members. Rules and API: [docs/PILOT_V1.md](docs/PILOT_V1.md). The resonance score below is still worked out internally but is no longer shown to anyone.
+> **Free pilot v1 (Dubai):** only café dates lead to an introduction; other members see anonymous illustrated twins; dates need both members approved by an operator; owners read the exact conversation and a recap in words, with no score; profiles show only after both choose to share, and a chat opens only after both choose it; the pilot is free for members. Rules and API: [docs/PILOT_V1.md](docs/PILOT_V1.md).
 >
-> **New in 0.5.0:** an immersive Three.js dusk world with wandering agent spirits, agent "dates" that play out at venues, a per-date **resonance score** across five dimensions, private **agent learnings** and growth tips, an **Insights** page, a **behaviour studio** for writing traits directly, and **"Send my agent out"** autonomous exploration. See [What changed in 0.5.0](#what-changed-in-050).
+> **New in 0.5.0:** an immersive Three.js dusk world with wandering agent spirits, agent "dates" that play out at venues, a plain-language recap, private **agent learnings** and growth tips, an **Insights** page, a **behaviour studio** for writing traits directly, and **"Send my agent out"** autonomous exploration. See [What changed in 0.5.0](#what-changed-in-050).
 
 Independent Web2 project. No blockchain, wallet, token or KULT integration. Local discovery cohorts: Dubai and Delhi NCR. Original procedural Three.js assets and original application code; no VoiceStudio or competitor source copied.
 
@@ -39,7 +49,7 @@ The database persists in a named volume across restarts. The default port is bou
 | Story interview         | Conversational backstory onboarding; server-side model adapter; private proposed memories with exact source quotes; optional explicit-upload voice transcription.                                                                                  |
 | Personal memory         | Owner approval, editing, rejection, private/shareable scope, deletion, optimistic revision checks. Current approved facts are reloaded into future prompts.                                                                                        |
 | Agent orchestration     | Two separately prompted representatives, six bounded turns, three scenario premises, evidence references, moderation and strict structured output validation. Durable database jobs use a unique snapshot key to prevent duplicate current scenes. |
-| Resonance & learning    | After each date: a 0–100 resonance score over values, lifestyle, communication, future and interests, each with a reason, plus a confidence level (thin profiles are pulled to neutral). Each person privately sees what their agent learned about the partner, what it noticed about them, and one growth tip. Live mode uses the model with a strict schema; demo or model failure uses a transparent keyword method that is labelled in the UI. |
+| Date reflection | Both people receive a plain-language recap. Each controls profile sharing and opening a chat separately. |
 | Insights                | Aggregates every date: how well the agent knows you (coverage of 7 trait categories), average resonance, radar of dimensions, strengths, best venue, shared themes, things worth exploring, what your agent discovered about others, growth tips, and real-meeting accuracy feedback. |
 | Autonomous exploration  | `POST /api/agent/explore` sends the agent to up to three eligible people it hasn't met at the current memory version, ordered by shared themes. Respects all eligibility, block and quota rules. |
 | Behaviour studio        | Write traits directly by category (owner-written, auto-approved, private or shareable) alongside the interview and proposal review. |
@@ -144,16 +154,16 @@ Soulplex combines the structured and conversational approaches and skips camera-
   7. Must-haves
 
   It opens after sign-up, from the home checklist, and from My agent → "Edit my profile". A side panel shows what the agent has learned so far.
-- **`PUT /api/about`** (`backend/app/about.py`): validates each answer against a fixed list of options. It regenerates owner-approved, shareable agent traits (`source_id = "about:<key>"`), so agents can quote them on dates and resonance uses them.
-- **Must-haves:** hard filters for smoking, drinking, family plans, vegetarian diet and religion. Unanswered questions never exclude anyone.
+- **`PUT /api/about`** (`backend/app/about.py`): validates each answer against a fixed list of options. New and changed traits start private. Only explicitly shareable current details can go into anonymous discovery.
+- **Must-haves:** hard filters for smoking, drinking, family plans, vegetarian diet and religion. A must-have needs a matching approved fact. An unconfirmed answer cannot be counted as a fit.
 - **Intentions:** marriage matches with a serious relationship, and a serious relationship matches with dating. Marriage and casual dating don't match.
 - **Resonance signals:** structured answers adjust the scores with a reason. Matching family plans or love language adds points; conflicts (one person wants children and the other doesn't, or one drinks and the other doesn't) become topics worth exploring.
 - **Not collected:** caste and income are never asked for or scored. Religion is optional, and "Prefer not to say" is respected.
-- **Display:** cards show vitals chips and the first prompt, and "View full profile" opens the rest. The schema migrates from v3 to v4 to add `users.about`.
+- **Display.** Anonymous results show limited twin details and approved previews. Full profile details require mutual consent. The schema migrates from v3 to v4 to add `users.about`.
 
 ## Search, "meet anyway" and invitations (0.5.0)
 
-- **Never a dead end.** Discover is a search (`GET /api/search?q=&age_min=&age_max=&intent=&diet=&family_plans=&religion=`) with two lists:
+- **Never a dead end.** Discover is a search (`GET /api/search?q=&intent=`) with two lists:
   - **Your matches:** people who fit both ways.
   - **Outside your preferences:** people whose own preferences include you, but who fall outside your age range or must-haves. Each shows the reason.
 - **Consent first.** Someone whose preferences exclude you is never shown, only counted ("3 people here, but their preferences don't include you yet"). Rules nobody can waive: verification, adults only, same city, orientation both ways, compatible intentions, blocks.

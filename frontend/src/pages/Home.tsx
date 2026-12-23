@@ -50,7 +50,7 @@ export function Readiness() {
     },
     {
       done: !!face.kind && !face.auto, // the automatic placeholder doesn't count
-      label: "Give your twin a face: a photo or an illustration",
+      label: "Choose your twin’s appearance",
       act: () => go("agent", "face"),
     },
   ];
@@ -58,8 +58,10 @@ export function Readiness() {
   // discovery switches on by itself once they're ready; only ask if they turned it off
   if (user?.email_verified && face.kind && !face.auto && !user?.discovery)
     required.push({ done: false, label: "Turn on discovery so other twins can meet yours", act: () => go("settings") });
+  required.push({ done: !!user?.verified, label: user?.verified ? "Approved for the pilot" : "Awaiting pilot approval", act: () => {} });
+  const resume = user?.studio?.step && !["welcome", "ready", "done"].includes(user.studio.step);
   const optional: Step[] = [
-    { done: !!user?.starter_done, label: "Answer the starter questions", act: () => openSetup(0) },
+    { done: !!user?.starter_done && !resume, label: resume?"Finish teaching your twin":"Answer the starter questions", cta: resume?"Resume":"Start", act: () => openSetup(0) },
     { done: shareable >= 3, label: `Mark 3 things your twin may share on dates (${Math.min(shareable, 3)}/3)`, act: () => go("agent") },
   ];
   if ([...required, ...optional].every((s) => s.done)) return null;
@@ -70,7 +72,7 @@ export function Readiness() {
         <li key={s.label} className={s.done ? "done" : ""}>
           <span className="tick">{s.done && <Check size={12} />}</span>
           <span>{s.label}</span>
-          {!s.done && (
+          {!s.done && s.label !== "Awaiting pilot approval" && (
             <button className="link" onClick={s.act}>
               {s.cta ?? "Do it"} <ChevronRight size={14} />
             </button>
@@ -81,7 +83,7 @@ export function Readiness() {
   );
   return (
     <div className="glass card ready-card">
-      <h3>
+      <h3 aria-level={2}>
         <Sparkles size={16} /> {ready ? "Your twin can go on dates" : "Get your twin ready"}
       </h3>
       <p className="ready-group">
@@ -100,14 +102,14 @@ type Essential = { done: boolean; label: string; cta: string; act: () => void };
 
 /** What a twin needs before it can date for you. A countable list, not a score. */
 export function useEssentials(): Essential[] {
-  const { user, memories, go, openSetup, perform } = useStore();
+  const { user, go, openSetup, perform } = useStore();
   const face = (user?.face ?? {}) as { kind?: string; auto?: boolean };
-  const known = memories.filter((m) => m.status === "approved").length;
+
   return [
     { done: !!user?.email_verified, label: "Email verified", cta: "Resend my link", act: () => perform(async () => void (await api("/auth/resend-verification", "POST")), "Verification link sent.") },
     { done: !!face.kind && !face.auto, label: "A face for your twin", cta: "Choose a face", act: () => go("agent", "face") },
-    { done: !!user?.starter_done, label: "Starter questions answered", cta: "Answer the starter questions", act: () => openSetup(0) },
-    { done: known >= 3, label: `3 things your twin knows (${Math.min(known, 3)}/3)`, cta: "Answer a quick question", act: () => go("agent") },
+    { done: !!user?.age_verified, label: "Adult age confirmed", cta: "Confirm age", act: () => openSetup(0) },
+    { done: !!user?.verified, label: user?.verified ? "Pilot approved" : "Awaiting pilot approval", cta: "", act: () => {} },
     { done: !!user?.dates_allowed, label: "Matching and virtual dates allowed", cta: "Allow virtual dates", act: () => go("settings", "permissions") },
     { done: !!user?.discovery, label: "Discovery switched on", cta: "Review discovery", act: () => go("settings") },
   ];
@@ -128,7 +130,7 @@ export function Essentials({ compact = false }: { compact?: boolean }) {
             <li key={e.label} className={e.done ? "done" : ""}>
               <span className="tick">{e.done && <Check size={12} />}</span>
               <span>{e.label}</span>
-              {!e.done && <button className="link" onClick={e.act}>{e.cta} <ChevronRight size={14} /></button>}
+              {!e.done && e.cta && <button className="link" onClick={e.act}>{e.cta} <ChevronRight size={14} /></button>}
             </li>
           ))}
         </ul>
@@ -139,7 +141,7 @@ export function Essentials({ compact = false }: { compact?: boolean }) {
 
 export function Home() {
   const { user, scenes, go, candidates, blocker } = useStore();
-  const nextStep = useEssentials().find((e) => !e.done);
+  const nextStep = useEssentials().find((e) => !e.done && e.cta);
   const d = useIslandActivity();
   const [island, setIsland] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -243,7 +245,7 @@ export function Home() {
               </>
             ) : (
               <>
-                <ExploreButton />
+                {user?.verified ? <ExploreButton /> : <p className="fine">Waiting for pilot approval</p>}
                 <button className="link" onClick={() => go("agent")}>
                   <Brain size={14} /> About your twin
                 </button>

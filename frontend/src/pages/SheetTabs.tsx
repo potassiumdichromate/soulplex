@@ -20,7 +20,8 @@ export function SheetTabs({
   onToggle: () => void;
 }) {
   return (
-    <div className="sheet-tabs glass" role="tablist">
+    <div className="sheet-tabs glass">
+      <div role="tablist" style={{ display: "contents" }}>
       {tabs.map(([id, label]) => (
         <button
           key={id}
@@ -32,6 +33,7 @@ export function SheetTabs({
           {label}
         </button>
       ))}
+      </div>
       <button className="sheet-fold" onClick={onToggle} aria-label={collapsed ? "Show panel" : "Hide panel to see the islands"}>
         {collapsed ? <ChevronUp size={17} /> : <ChevronDown size={17} />}
       </button>

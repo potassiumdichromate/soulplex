@@ -69,3 +69,13 @@ def test_a_failure_is_logged_and_reported(smtp, monkeypatch, caplog):
         auth_flow.send_auth_email("b@example.com", "token", "verify")
     assert err.value.status_code == 503
     assert "SMTPAuthenticationError" in caplog.text and "pw" not in caplog.text
+
+
+def test_smtp_response_is_private(smtp, monkeypatch, caplog):
+    def refuse(*args):
+        raise smtplib.SMTPRecipientsRefused({"private@example.test": (550, b"private-text")})
+    monkeypatch.setattr(FakeSMTP, "send_message", refuse)
+    with pytest.raises(HTTPException):
+        auth_flow.send_auth_email("private@example.test", "token", "verify")
+    assert "SMTPRecipientsRefused" in caplog.text
+    assert "private@example.test" not in caplog.text and "private-text" not in caplog.text

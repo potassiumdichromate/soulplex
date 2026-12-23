@@ -34,8 +34,22 @@ databases:
 envVarGroups:
   - name: soulplex
     envVars:
+      - key: ALLOW_PHOTO_UPLOADS
+        value: "0"
+      - key: MOBILE_WEB_REDIRECT
+        value: "0"
       - key: APP_ENV
         value: production
+      # Sign-up needs a one-use code from `python -m app.cli invite`.
+      - key: INVITE_ONLY
+        value: "1"
+      # Example pilot caps; confirm values with the operator and provider billing limits before invites.
+      - key: AI_DAILY_TOKEN_LIMIT
+        value: "2000000"
+      - key: MINDS_DAILY_DATE_LIMIT
+        value: "100"
+      - key: BACKUP_RETENTION_DAYS
+        value: "35"
       - key: PORT
         value: "8000"
       - key: AI_BASE_URL

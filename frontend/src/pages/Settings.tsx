@@ -1,3 +1,4 @@
+import {ageHint} from "../ages";
 import { useEffect, useRef, useState } from "react";
 import { Download, Trash2, LogOut, Mail, Save, ShieldCheck, Ban, Check, RotateCcw } from "lucide-react";
 import { api, STATIC } from "../api";
@@ -87,7 +88,7 @@ export function Settings() {
           }, "Saved.");
         }}
       >
-        <h3>Profile &amp; preferences</h3>
+        <h3 aria-level={2}>Profile &amp; preferences</h3>
         <div className="row2">
           <label>
             Name
@@ -149,6 +150,7 @@ export function Settings() {
             </select>
           </label>
         </div>
+        <p className="fine">{ageHint(p.age_min,p.age_max)}</p>
         <label>
           Private contact (optional)
           <input
@@ -173,7 +175,7 @@ export function Settings() {
       </form>
 
       <section className="glass card" ref={center}>
-        <h3>Twin Permission Center</h3>
+        <h3 aria-level={2}>Twin Permission Center</h3>
         <p className="fine">Optional uses stay off until you turn them on. Revoking stops new virtual dates.</p>
         {perms.map((c) => (
           <label key={c.id} className="switch big">
@@ -224,7 +226,7 @@ export function Settings() {
       )}
 
       <section className="glass card">
-        <h3>Invitations</h3>
+        <h3 aria-level={2}>Invitations</h3>
         <label className="switch big">
           <input
             type="checkbox"
@@ -245,7 +247,7 @@ export function Settings() {
       </section>
 
       <section className="glass card">
-        <h3>Who can watch my agent's dates</h3>
+        <h3 aria-level={2}>Who can watch my agent's dates</h3>
         <label className="switch big">
           <input
             type="checkbox"
@@ -270,7 +272,7 @@ export function Settings() {
       </section>
 
       <section className="glass card">
-        <h3>Account</h3>
+        <h3 aria-level={2}>Account</h3>
         <p className="fine">
           {user!.email} · {user!.email_verified ? "email verified" : "email not verified"}
         </p>
@@ -326,7 +328,7 @@ export function Settings() {
       </section>
 
       <section className="glass card danger-zone">
-        <h3>Delete account</h3>
+        <h3 aria-level={2}>Delete account</h3>
         <p className="fine">Permanently removes your profile, agent memory, chats and dates.</p>
         {linked && (
           <p className="fine">
@@ -372,7 +374,7 @@ type TwoStep = { enrolled: boolean; pending?: boolean; proven: boolean };
 /** Operators prove they hold their authenticator app before any operator page opens. Setting one up happens on the
  * server, so a stolen password can't enrol someone else's phone. */
 function TwoStepGate({ status, onProven }: { status: TwoStep; onProven: () => void }) {
-  const { perform } = useStore();
+  const { perform, busy } = useStore();
   const [code, setCode] = useState("");
   const verify = () =>
     perform(async () => {
@@ -403,6 +405,7 @@ function TwoStepGate({ status, onProven }: { status: TwoStep; onProven: () => vo
               }}
             >
               <input
+                required
                 inputMode="numeric"
                 autoComplete="one-time-code"
                 pattern="[0-9]{6}"
@@ -412,7 +415,7 @@ function TwoStepGate({ status, onProven }: { status: TwoStep; onProven: () => vo
                 value={code}
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
               />
-              <button className="btn primary" disabled={code.length !== 6}>
+              <button className="btn primary" disabled={busy || code.length !== 6}>
                 <Check size={16} /> Confirm
               </button>
             </form>
@@ -439,7 +442,7 @@ function PilotNumbers({ r }: { r: any }) {
   ];
   return (
     <section className="glass card">
-      <h3>Pilot numbers, last {r.days} days</h3>
+      <h3 aria-level={2}>Pilot numbers, last {r.days} days</h3>
       <div className="table">
         {rows.map(([label, big, small]) => (
           <div key={label} className="tr">
@@ -450,7 +453,7 @@ function PilotNumbers({ r }: { r: any }) {
           </div>
         ))}
       </div>
-      <h3>Coming back</h3>
+      <h3 aria-level={2}>Coming back</h3>
       <div className="table">
         {r.retention.map((w: any) => (
           <div key={w.week_starting} className="tr">
@@ -491,6 +494,16 @@ export function Operator() {
       <Head eyebrow="Pilot operations" title={<>Keep the island <em>safe.</em></>} />
       {d && (
         <>
+          {d.owner_reviews && <details className="voice-choice">
+            <summary>Does the twin sound like its owner?</summary>
+            <p className="fine">First completed replay per member on each route. Nonresponses stay in the denominator. Routing alone cannot prove live usage.</p>
+            {["hellominds","other"].map(route=>{
+              const count=d.owner_reviews[route];
+              return <section key={route}><h4 aria-level={3}>{route==="hellominds"?"Hello Minds route":"Other routes"} · {count.reviewed} reviews from {count.first_dates} members</h4>
+                {["represented","natural","values","boundaries","decision","trust"].map(key=><p className="fine" key={key}>{key} · {count[key].yes} yes · {count[key].somewhat} partly · {count[key].no} no · {count[key].unsure} unsure</p>)}
+              </section>;
+            })}
+          </details>}
           <div className="kpis four">
             {Object.entries(d.metrics).map(([k, v]) => (
               <div key={k} className="glass kpi">
@@ -503,7 +516,7 @@ export function Operator() {
           </div>
           {usage && (
             <section className="glass card">
-              <h3>AI usage, last {usage.days} days</h3>
+              <h3 aria-level={2}>AI usage, last {usage.days} days</h3>
               <p className="fine">
                 {usage.totals.calls} model calls · {usage.totals.total_tokens.toLocaleString()} tokens
                 {usage.totals.reasoning_tokens > 0 && <> · {usage.totals.reasoning_tokens.toLocaleString()} spent on hidden reasoning</>}
@@ -525,7 +538,7 @@ export function Operator() {
           )}
           {numbers && <PilotNumbers r={numbers} />}
           <section className="glass card">
-            <h3>Members</h3>
+            <h3 aria-level={2}>Members</h3>
             <div className="table">
               {d.members.map((m: any) => (
                 <div key={m.id} className="tr">
@@ -563,7 +576,7 @@ export function Operator() {
             </div>
           </section>
           <section className="glass card">
-            <h3>Reports</h3>
+            <h3 aria-level={2}>Reports</h3>
             {!d.reports.length && <p className="fine">No reports. 🌙</p>}
             {d.reports.map((r: any) => (
               <div key={r.id} className="tr">

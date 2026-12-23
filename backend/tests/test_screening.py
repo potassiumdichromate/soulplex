@@ -32,6 +32,9 @@ def openai(flagged=False):
 @pytest.fixture()
 def provider(monkeypatch, caplog):
     """answers(...) sets what the provider replies, in order; the last one repeats."""
+    from app.db import init_db
+
+    init_db()
     for name in SETTINGS:
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("AI_API_KEY", "sk-SECRET")
@@ -168,6 +171,9 @@ def test_thinking_before_the_answer_is_ignored(zero_g):
 
 
 def test_blank_settings_mean_not_set(provider, monkeypatch):
+    from app.db import init_db
+
+    init_db()
     for name in SETTINGS:
         monkeypatch.setenv(name, "  ")
     monkeypatch.setenv("AI_API_KEY", " sk-SECRET\n")

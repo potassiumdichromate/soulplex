@@ -1,4 +1,4 @@
-import os, uuid, time
+import asyncio, os, uuid, time
 from pathlib import Path
 from sqlalchemy import (
     create_engine,
@@ -17,6 +17,9 @@ from sqlalchemy import (
     text,
     func,
 )
+from sqlalchemy.pool import QueuePool
+from sqlalchemy.exc import TimeoutError as PoolTimeout
+from sqlalchemy.util import queue as sqla_queue
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
 
@@ -66,11 +69,47 @@ _load_dotenv()
 
 url = _postgres_url(os.getenv("DATABASE_URL", "sqlite:///./soulplex.db"))
 os.environ["DATABASE_URL"] = url
+
+
+class LoopSafePool(QueuePool):
+    """A connection pool the event loop never waits on.
+
+    A plain `def` endpoint runs in a thread, and its connection goes back only after the event loop finishes the
+    request. If the loop itself then waits here for a connection, nothing can hand one back: about fifteen people
+    opening a page together froze the whole API until the pool's 30-second timeout. So threads wait their turn as
+    usual, and the loop, when the pool is empty, opens at most two emergency connections, closed again after use. Beyond that, fail fast. Loop handlers let
+    go of theirs before every slow await, so these extras stay few.
+
+    Overrides a private method: SQLAlchemy is pinned, and tests/test_connection_release.py covers the behaviour."""
+
+    def _do_get(self):
+        if asyncio._get_running_loop() is None:
+            return super()._do_get()
+        try:
+            return self._pool.get(False)
+        except sqla_queue.Empty:
+            pass
+        with self._overflow_lock:
+            if self._max_overflow >= 0 and self._overflow >= self._max_overflow + 2:
+                raise PoolTimeout("Database connection capacity reached.")
+            self._overflow += 1
+        try:
+            return self._create_connection()
+        except BaseException:
+            self._dec_overflow()
+            raise
+
+
+# Per process. The site and the worker each have their own pool; keep the sum under the database's connection limit.
 engine = create_engine(
     url,
+    poolclass=LoopSafePool,
+    pool_size=10,
+    max_overflow=20,
+    pool_timeout=5,
     connect_args={"check_same_thread": False, "timeout": 30}
     if url.startswith("sqlite")
-    else {},
+    else {"connect_timeout": 3},
     pool_pre_ping=True,
 )
 if url.startswith("sqlite"):

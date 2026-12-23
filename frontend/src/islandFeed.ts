@@ -22,6 +22,7 @@ const agentInfo = (x: LiveAgent, seed: string) => ({
 });
 
 async function refresh() {
+  if (document.hidden && data) return; // nobody is looking: save the battery, the data and the server
   try {
     data = await api<IslandActivity>(source);
   } catch {

@@ -37,6 +37,7 @@ def ready(client):
     verify_email()
     pick_face(client)
     allow_dates(client)
+    assert client.put("/api/privacy/permissions", json={"grants": {"allow_shareable_facts": True}}).status_code == 200
     approve()
 
 
@@ -430,7 +431,7 @@ def test_resaving_the_profile_does_not_reshare_a_withdrawn_fact(client):
     assert client.patch("/api/memories/" + fact["id"], json=body).status_code == 200
     assert client.put("/api/about", json={**about, "sleep": "night_owl"}).status_code == 200
     seen = {m["source_id"]: m["visibility"] for m in client.get("/api/memories").json()}
-    assert seen["about:diet"] == "private" and seen["about:drinking"] == "shareable" and seen["about:sleep"] == "shareable"
+    assert seen["about:diet"] == "private" and seen["about:drinking"] == "private" and seen["about:sleep"] == "private"
 
 
 def test_upgrade_keeps_dates_that_were_already_out_of_date_closed(client, match):

@@ -5,7 +5,7 @@ import secrets
 import time
 from sqlalchemy import select
 from .db import init_db, SessionLocal, User, Invite
-from .security import digest
+from .security import ORIGIN, digest
 
 p = argparse.ArgumentParser()
 p.add_argument("command", choices=["init", "promote", "invite", "minds-check", "deletions-export", "deletions-apply"])
@@ -14,6 +14,7 @@ p.add_argument("--email", help="promote: the operator's account. minds-check: al
 p.add_argument("--mind", help="minds-check: also send one message to this Mind and wait for its reply (uses Cognition)")
 p.add_argument("--count", type=int, default=1)
 p.add_argument("--days", type=int, default=14)
+p.add_argument("--links", action="store_true", help="print sign-up links instead of bare codes")
 args = p.parse_args()
 init_db()
 if args.command == "promote":
@@ -33,7 +34,7 @@ elif args.command == "invite":
         for _ in range(args.count):
             raw = secrets.token_urlsafe(24)
             db.add(Invite(token=digest(raw), expires=time.time() + args.days * 86400))
-            print(raw)
+            print(f"{ORIGIN}/#invite={raw}" if args.links else raw)
         db.commit()
 elif args.command == "deletions-export":
     # Accounts deleted recently, as fingerprints only. Run on the live database before restoring a backup.

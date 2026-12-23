@@ -21,7 +21,7 @@ const lface = (n: string) => ({ kind: "illustrated" as const, spec: L[n][1] });
 const blank = {
   name: "",
   city: "",
-  gender: "woman",
+  gender: "",
   age_min: 25,
   age_max: 38,
   intent: "relationship",
@@ -30,10 +30,10 @@ const blank = {
 };
 
 export function Landing() {
-  const { busy, perform, applySession, notify, go, openSetup, setGuest, wantAuth, askAuth } = useStore();
+  const { busy, perform, applySession, notify, go, openSetup, setGuest, wantAuth, askAuth, inviteOnly, invite } = useStore();
   const [sheet, setSheet] = useState<"" | "login" | "register" | "reset">("");
   const [resetToken, setResetToken] = useState("");
-  const [f, setF] = useState({ ...blank, email: "", password: "", consent: false });
+  const [f, setF] = useState({ ...blank, email: "", password: "", consent: false, invite });
 
   useEffect(() => {
     withWorld((w) => {
@@ -95,13 +95,14 @@ export function Landing() {
       if (sheet === "register") {
         go("home");
         openSetup(0);
-        notify("Check your email for a verification link, then help your twin get to know you.");
+        if (s.mail_sent === false) notify("Your account is ready, but we couldn't send the verification email. Tap Resend link on the home screen.", "err");
+        else notify("Check your email for a verification link, then help your twin get to know you.");
       } else go("home");
     });
   };
 
   return (
-    <div className="landing">
+    <main className="landing">
       <header className="landing-top">
         <Brand />
         <nav>
@@ -149,8 +150,8 @@ export function Landing() {
             <span>messages in a twin date</span>
           </div>
           <div>
-            <strong>2 min</strong>
-            <span>of tap-to-answer setup</span>
+            <strong>5 steps</strong>
+            <span>to get started, with more to add whenever you like</span>
           </div>
           <div>
             <strong>0</strong>
@@ -170,7 +171,7 @@ export function Landing() {
         </div>
         <div className="lp-steps">
           <article className="glass step">
-            <span className="step-n">01</span>
+            <span className="step-n" aria-hidden="true">01</span>
             <Brain />
             <h3>Help your twin get to know you</h3>
             <p>
@@ -179,7 +180,7 @@ export function Landing() {
             </p>
           </article>
           <article className="glass step">
-            <span className="step-n">02</span>
+            <span className="step-n" aria-hidden="true">02</span>
             <Coffee />
             <h3>It goes on dates</h3>
             <p>
@@ -188,7 +189,7 @@ export function Landing() {
             </p>
           </article>
           <article className="glass step">
-            <span className="step-n">03</span>
+            <span className="step-n" aria-hidden="true">03</span>
             <HeartHandshake />
             <h3>You decide to meet</h3>
             <p>
@@ -296,6 +297,26 @@ export function Landing() {
             )}
             {sheet === "register" && (
               <>
+                {(inviteOnly || f.invite) && (
+                  <label>
+                    Invite code
+                    <input
+                      required={inviteOnly}
+                      maxLength={200}
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      value={f.invite}
+                      onChange={(e) => setF({ ...f, invite: e.target.value.trim() })}
+                    />
+                    <small>
+                      {invite && f.invite === invite
+                        ? "Filled in from your invite link. It works once."
+                        : "The pilot is invite-only. Use the code the Soulplex team sent you."}
+                    </small>
+                  </label>
+                )}
                 <label>
                   First name or nickname
                   <input required maxLength={40} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
@@ -306,7 +327,8 @@ export function Landing() {
                 </div>
                 <label>
                   I am
-                  <select value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>
+                  <select required value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>
+                    <option value="" disabled>Choose your gender</option>
                     <option value="woman">Woman</option>
                     <option value="man">Man</option>
                     <option value="nonbinary">Non-binary</option>
@@ -379,6 +401,6 @@ export function Landing() {
           </form>
         </div>
       )}
-    </div>
+    </main>
   );
 }

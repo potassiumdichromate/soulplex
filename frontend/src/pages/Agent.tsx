@@ -1,3 +1,4 @@
+import { VoiceChoice } from "./TwinReview";
 import { useState } from "react";
 import { Trash2, Check, Globe2, Lock, ListChecks, Inbox, Pencil, X, Smile, Camera, ChevronLeft, ChevronRight, HelpCircle } from "lucide-react";
 import { api, CATEGORIES, type Memory } from "../api";
@@ -10,7 +11,9 @@ import { FaceStudio } from "./FaceStudio";
 import { CoachCard } from "./Studio";
 
 function TraitCard({ m }: { m: Memory }) {
-  const { perform, load, openSetup } = useStore();
+  const { perform, load, go, busy } = useStore();
+  const [choosing, chooseScope] = useState(false);
+  const [scope, setScope] = useState(m.visibility);
   const fromProfile = m.source_id.startsWith("about:");
   const fromQuestion = m.source_id.startsWith("quick:");
   const [edit, setEdit] = useState(false);
@@ -28,23 +31,35 @@ function TraitCard({ m }: { m: Memory }) {
         <span className="cat">
           {cat?.icon} {cat?.label ?? m.category}
         </span>
-        <button
-          className={"vis " + m.visibility}
-          title={m.visibility === "shareable" ? "An eligible twin may hear this" : m.visibility === "twin" ? "Only your twin uses this" : "Private"}
-          onClick={() => save(m.visibility === "private" ? "twin" : m.visibility === "twin" ? "shareable" : "private", "approved", m.content)}
-        >
+        <button className={"vis " + m.visibility} aria-expanded={choosing} disabled={edit||busy}
+          onClick={() => {setScope(m.visibility);chooseScope(!choosing)}}>
           {m.visibility === "shareable" ? <Globe2 size={13} /> : <Lock size={13} />}
-          {m.visibility === "shareable" ? "Shareable" : m.visibility === "twin" ? "Twin only" : "Private"}
+          {m.status==="proposed" ? "Review" : m.visibility === "shareable" ? "Shareable" : m.visibility === "twin" ? "Twin only" : "Private"} ▾
         </button>
       </div>
+      {choosing && <div className="memory-scope">
+        <label>Who can use this?
+          <select value={scope} onChange={e=>setScope(e.target.value)}>
+            <option value="private">Private</option>
+            <option value="twin">Twin only</option>
+            <option value="shareable">Search and dates</option>
+          </select>
+        </label>
+        <small>{scope==="shareable"?"Eligible members may find this in search and hear it on a date. Remove names, workplaces and handles first.":scope==="twin"?"Guidance for your twin. It must not quote this detail on dates.":"Keep this memory off dates and out of search."}</small>
+        {fromProfile && <small>Your lifestyle profile is separate. Review it in Settings before sharing profiles.</small>}
+        <div className="btn-row"><button className="btn primary sm" disabled={busy || (m.status==="approved" && m.visibility===scope)}
+          onClick={()=>save(scope,"approved",m.content)}>{scope==="shareable"?"Allow search and dates":scope==="twin"?"Use as guidance":"Keep private"}</button>
+          <button className="link" onClick={()=>chooseScope(false)}>Cancel</button></div>
+        {scope==="shareable" && <button className="link" onClick={()=>go("settings","permissions")}>Check sharing permission</button>}
+      </div>}
       {edit ? (
         <textarea value={text} maxLength={600} onChange={(e) => setText(e.target.value)} autoFocus />
       ) : (
         <p>{m.content}</p>
       )}
       {fromProfile && (
-        <button className="from-profile" onClick={() => openSetup(0)}>
-          From your profile · edit there
+        <button className="from-profile" onClick={() => go("settings","permissions")}>
+          From your lifestyle profile · Open Settings
         </button>
       )}
       {!fromProfile && !fromQuestion && m.source_id !== "owner-written" && m.source_quote !== m.content && (
@@ -53,14 +68,14 @@ function TraitCard({ m }: { m: Memory }) {
           <q>{m.source_quote}</q>
         </details>
       )}
-      <div className="trait-actions">
+      <div className="trait-actions" style={{display:choosing?"none":undefined}}>
         {m.status === "proposed" ? (
           <>
             <button className="btn primary sm" onClick={() => save("private")}>
               <Check size={14} /> Approve (private)
             </button>
-            <button className="btn ghost sm" onClick={() => save("shareable")}>
-              <Globe2 size={14} /> Approve and share
+            <button className="btn ghost sm" onClick={() => {setScope("shareable");chooseScope(true)}}>
+              <Globe2 size={14} /> Review sharing
             </button>
             <button className="link" onClick={() => save(m.visibility, "rejected", m.content)}>
               Reject
@@ -107,7 +122,7 @@ function QuickQuestions() {
   const [share, setShare] = useState(false);
   const q = QUICK_QUESTIONS[at];
   const done = QUICK_QUESTIONS.filter((x) => answered.has(x.id)).length;
-  const go = (n: number) => { setOther(null); setAt((n + QUICK_QUESTIONS.length) % QUICK_QUESTIONS.length); };
+  const go = (n: number) => { setShare(false); setOther(null); setAt((n + QUICK_QUESTIONS.length) % QUICK_QUESTIONS.length); };
   const save = (answer: string) =>
     perform(async () => {
       await api("/memories", "POST", { category: q.category, content: sentence(q, answer), visibility: share ? "shareable" : "private", question_id: q.id });
@@ -125,7 +140,7 @@ function QuickQuestions() {
           <button className="icon-btn" aria-label="Next question" onClick={() => go(at + 1)}><ChevronRight size={16} /></button>
         </span>
       </div>
-      <h3>{q.ask}</h3>
+      <h3 aria-level={2}>{q.ask}</h3>
       {current && <p className="fine">Your answer: “{current.content}” Tap another to change it.</p>}
       <div className="w-chips big four">
         {q.options.map((o) => (
@@ -142,7 +157,8 @@ function QuickQuestions() {
       <label className="switch">
         <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
         <i />
-        <span>{share ? "My twin may mention this on dates" : "Private: only helps my twin know me"}</span>
+        <span>{share ? "Allow search and dates" : "Private · Off dates and search"}</span>
+        {share && <small>Leave out your name, workplace, neighbourhood and social handles.</small>}
       </label>
     </section>
   );
@@ -160,9 +176,10 @@ export function Agent() {
     <Panel wide>
       <Head eyebrow="Your twin" title={<>Help your twin <em>get to know you.</em></>}>
         <button className="btn ghost" onClick={() => openSetup(0)}>
-          Redo the starter questions
+          {user?.studio?.step && !["welcome","ready","done"].includes(user.studio.step)?"Resume Twin Studio":"Review my answers"}
         </button>
       </Head>
+      {tab!=="face" && <VoiceChoice key={user?.studio?.voice_adjustment || "original"}/>}
       <CoachCard trigger="pre_introduction" />
       <CoachCard trigger="agent" />
       <div className="studio-hero">
@@ -197,7 +214,7 @@ export function Agent() {
         (groups.length ? (
           groups.map((g) => (
             <section key={g.id} className="trait-group">
-              <h4>
+              <h4 aria-level={3}>
                 {g.icon} {g.label}
               </h4>
               <div className="trait-grid">

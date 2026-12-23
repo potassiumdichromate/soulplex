@@ -359,13 +359,13 @@ def test_turning_off_sharing_silences_the_twin_everywhere(client, login):
         assert actor_data(db, person(db, "maya"))["facts"]
 
 
-def test_never_having_been_asked_about_sharing_is_not_a_no(client):
+def test_legacy_missing_sharing_consent_stays_off(client):
     with SessionLocal() as db:
         maya = person(db, "maya")
         for row in db.scalars(select(ConsentRecord).where(ConsentRecord.user_id == maya.id, ConsentRecord.purpose == "allow_shareable_facts")):
             db.delete(row)
         db.commit()
-        assert actor_data(db, maya)["facts"]
+        assert actor_data(db, maya)["facts"] == []
 
 
 def test_what_someone_wants_in_a_partner_is_never_shown(client, login):

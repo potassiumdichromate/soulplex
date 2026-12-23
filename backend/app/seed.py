@@ -144,15 +144,16 @@ def seed():
             "rahul": dict(skin=3, hair=0, hairColor=0, eyes=2, brows=1, mouth=0, facial=1, accessory=0, outfit=5),
             "kabir": dict(skin=4, hair=0, hairColor=0, eyes=0, brows=1, mouth=1, facial=1, accessory=0, outfit=0),
         }
+        # Only test accounts use a shared fictional credential. Hash it anew per cast.
+        fixture = os.getenv("SOULPLEX_FIXTURE_PASSWORD")
+        cast_hash = hash_password(fixture) if fixture else None
         for key, name, age, city, gender, seeking, facts in people:
             email = key + "@demo.soulplex.local"
             if db.scalar(select(User).where(User.email == email)):
                 continue
             u = User(
                 email=email,
-                password=hash_password(
-                    os.getenv("SOULPLEX_FIXTURE_PASSWORD", secrets.token_urlsafe(32))
-                ),
+                password=cast_hash or hash_password(secrets.token_urlsafe(32)),
                 name=name,
                 age=age,
                 city=city,

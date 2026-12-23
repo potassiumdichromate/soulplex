@@ -54,7 +54,7 @@ export function Insights() {
       ) : (
         <div className="ins-grid">
           <section className="glass card">
-            <h3>
+            <h3 aria-level={2}>
               <MessageCircle size={16} /> What your twin talked about
             </h3>
             {d.discussed.length ? (
@@ -78,7 +78,7 @@ export function Insights() {
           </section>
 
           <section className="glass card">
-            <h3>
+            <h3 aria-level={2}>
               <Lightbulb size={16} /> How to show up better
             </h3>
             <ol className="tips">
@@ -92,7 +92,7 @@ export function Insights() {
           </section>
 
           <section className="glass card">
-            <h3>
+            <h3 aria-level={2}>
               <Eye size={16} /> What your twin learned on its dates
             </h3>
             <ul className="learned-list">
@@ -105,7 +105,7 @@ export function Insights() {
           </section>
 
           <section className="glass card">
-            <h3>
+            <h3 aria-level={2}>
               <Sparkles size={16} /> Themes you keep sharing
             </h3>
             <div className="chips">
@@ -121,7 +121,7 @@ export function Insights() {
             </div>
             {d.explore.length > 0 && (
               <>
-                <h4>
+                <h4 aria-level={3}>
                   <Compass size={14} /> Often worth exploring
                 </h4>
                 <ul className="small-list">
@@ -134,7 +134,7 @@ export function Insights() {
           </section>
 
           <section className="glass card span2">
-            <h3>
+            <h3 aria-level={2}>
               <Heart size={16} /> Every date, at a glance
             </h3>
             <ul className="learned-list">
@@ -156,7 +156,7 @@ export function Insights() {
       )}
 
       <section className="glass card coverage-card">
-        <h3>
+        <h3 aria-level={2}>
           <ShieldCheck size={16} /> How completely your twin can represent you
         </h3>
         <div className="cov-bars">

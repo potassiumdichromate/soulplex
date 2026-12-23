@@ -171,7 +171,7 @@ def spec_for(gender: str, seed: str) -> dict:
 def apply_auto_face(user) -> bool:
     """Give an account a gender-matched illustration until they choose their own."""
     face = user.face or {}
-    if face.get("kind") == "photo":
+    if face.get("kind") in ("photo", "cast"):
         return False
     if face.get("kind") == "illustrated" and not face.get("auto"):
         return False

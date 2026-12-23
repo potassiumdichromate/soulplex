@@ -10,10 +10,10 @@ from email.message import EmailMessage
 from urllib.parse import quote
 
 from fastapi import HTTPException
-from sqlalchemy import delete
+from sqlalchemy import delete, select, update
 
-from .db import AuthToken, User
-from .security import ORIGIN, digest
+from .db import AuthToken, Invite, User
+from .security import ORIGIN, PRODUCTION, digest
 
 log = logging.getLogger("soulplex.mail")
 
@@ -40,6 +40,34 @@ def issue_token(db, user, purpose):
         )
     )
     return raw
+
+
+INVITE_REFUSED = "This invite code isn't valid. It may have been used or expired. Ask the Soulplex team for a new one."
+
+
+def invite_only():
+    """Sign-up needs an unused code. On in production unless INVITE_ONLY=0; off locally unless INVITE_ONLY=1."""
+    return os.getenv("INVITE_ONLY", "1" if PRODUCTION else "0").strip().lower() not in ("0", "false", "off", "no")
+
+
+def _open_invite(raw):
+    return (Invite.token == digest(raw), Invite.used_by.is_(None), Invite.expires >= time.time())
+
+
+def check_invite(db, raw):
+    """Refuse a missing, used or expired code before any slow work. This doesn't use the code up."""
+    if not raw:
+        if invite_only():
+            raise HTTPException(403, "Soulplex is invite-only for now. Enter the invite code you were given.")
+        return
+    if not db.scalar(select(Invite.token).where(*_open_invite(raw))):
+        raise HTTPException(403, INVITE_REFUSED)
+
+
+def redeem_invite(db, raw, user):
+    """Use the code up in the same transaction as the new account. The conditional update lets only one sign-up win."""
+    if raw and not db.execute(update(Invite).where(*_open_invite(raw)).values(used_by=user.id)).rowcount:
+        raise HTTPException(403, INVITE_REFUSED)
 
 
 def consume_token(db, raw, purpose):
@@ -81,13 +109,31 @@ def send_auth_email(address, raw, purpose):
             "reset",
         )
     link = f"{ORIGIN}/#{fragment}={quote(raw)}"
+    _deliver(
+        address,
+        subject,
+        f"{instruction}: {link}\n\nThis link expires soon. If you did not request it, you can ignore this email.",
+    )
+
+
+def send_approval_email(address):
+    """The app tells members "We'll let you know" while they wait for approval. This is that message."""
+    if not mail_ready():
+        raise HTTPException(503, "Email delivery is unavailable. Try again later.")
+    _deliver(
+        address,
+        "You're approved for the Soulplex pilot",
+        f"The Soulplex team approved your account. Sign in to see what's left before your twin can date: {ORIGIN}/\n\n"
+        "You're receiving this because you signed up for the Soulplex pilot.",
+    )
+
+
+def _deliver(address, subject, text):
     message = EmailMessage()
     message["From"] = os.environ["SMTP_FROM"]
     message["To"] = address
     message["Subject"] = subject
-    message.set_content(
-        f"{instruction}: {link}\n\nThis link expires soon. If you did not request it, you can ignore this email."
-    )
+    message.set_content(text)
     try:
         port = int(os.getenv("SMTP_PORT", "587"))
         context = ssl.create_default_context()
@@ -105,8 +151,7 @@ def send_auth_email(address, raw, purpose):
     except (OSError, smtplib.SMTPException, KeyError, ValueError) as exc:
         # The reason only, never the message or credentials.
         log.warning(
-            "SMTP delivery to %s:%s failed: %s: %s",
-            os.getenv("SMTP_HOST"), os.getenv("SMTP_PORT", "587"), type(exc).__name__, exc,
+            "SMTP delivery failed (%s)", type(exc).__name__,
         )
         raise HTTPException(
             503, "Email delivery is unavailable. Try again later."

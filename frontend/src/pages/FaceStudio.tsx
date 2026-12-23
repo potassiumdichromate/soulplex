@@ -198,7 +198,8 @@ export function FaceStudio() {
   const { user, setUser, perform, busy, load } = useStore();
   const u = user!;
   const current = u.face as any;
-  const [mode, setMode] = useState<"illustrated" | "photo">(current?.kind === "photo" ? "photo" : "illustrated");
+  const photos = u.photo_uploads === true;
+  const [mode, setMode] = useState<"illustrated" | "photo">(photos && current?.kind === "photo" ? "photo" : "illustrated");
   const [spec, setSpec] = useState<FaceSpec>(() => ({ ...defaultSpec(u.id, u.gender), ...(current?.kind === "illustrated" ? current.spec : {}) }));
   const [photo, setPhoto] = useState<{ photo: string; public: string; style: PhotoStyle } | null>(null);
   // In the pilot a real photo shows only to someone you both chose to share with. Everyone else sees an illustrated twin.
@@ -250,10 +251,11 @@ export function FaceStudio() {
           <button type="button" className={mode === "illustrated" ? "on" : ""} onClick={() => setMode("illustrated")}>
             <Palette size={14} /> Illustrated
           </button>
-          <button type="button" className={mode === "photo" ? "on" : ""} onClick={() => setMode("photo")}>
+          {photos && <button type="button" className={mode === "photo" ? "on" : ""} onClick={() => setMode("photo")}>
             <ImageIcon size={14} /> My photo
-          </button>
+          </button>}
         </div>
+        {!photos && <p className="fine">Photo uploads are paused for this pilot. {current?.kind==="photo" ? "Saving an illustration will replace your existing photo." : "Choose an illustration for your twin."}</p>}
 
         {mode === "illustrated" ? (
           <>

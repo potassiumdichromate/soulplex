@@ -1,12 +1,20 @@
 # Live test script — beta sign-off
 
-The automated suites prove the code. This script proves the deployed service with **real accounts, live Hello
-Minds, real email and physical phones**. Do it on the production site after the release is deployed and the
-operator setup in DEPLOYMENT.md is done. It takes two testers about two hours.
+Use an isolated staging service, the release configuration and the operator setup in DEPLOYMENT.md. Two consenting adult testers need **real accounts, live Hello Minds, real email and physical phones**. Allow about two hours. Keep the build and provider settings fixed during the owner comparison.
 
 Record every step in the evidence sheet at the end: pass or fail, the time, the device, and the name of the
 screenshot or log file. A step without evidence counts as not done. Keep the screenshots in one folder named by the
 step id (`L07-iphone.png`). Blur any real email address or phone number before sharing them.
+
+### Owner fidelity check for 1.1.2
+
+Use the existing L09–L16 steps. Obtain separate permission before recording. Keep the owner’s typed comparison off video. Never ask either tester to give a favourable rating. The draft lives only in the open page. The screen hides the reply while drafting, although the authenticated client already has the full replay. Do not describe this exercise as a blinded experiment.
+
+- Ask each person separately what they would say, whether the reply sounded natural, what value the twin respected or missed, and whether any line overstepped. Let them skip questions.
+- Each person privately answers whether the replay helped them decide and whether they trust the twin to go again. A decision to pass is a useful outcome. Test mutual introduction only with explicit test consent.
+- Save only redacted evidence of routing, latency, cost and completion. Operator totals group the earliest completed replay per eligible member per engine, including nonresponses. They exclude fixture email accounts and do not prove a live provider call. Responses can be edited. Match the engine with provider usage and time windows.
+- If a tester chooses a new tone, run a different scenario before either person sees the earlier ratings. Ask independently whether the requested change appeared and whether a new error was introduced. This tests owner-guided adaptation. Do not claim autonomous learning or accuracy from two accounts.
+- Pause expansion for an invented personal claim, unwanted disclosure or missed hard boundary. Log the problem without identifying text and investigate with consent. Use an independent group of pilot members before reporting a percentage. Report the number invited, eligible, responding and skipped for each question, including negative outcomes.
 
 ## Before you start
 
@@ -34,28 +42,52 @@ step id (`L07-iphone.png`). Blur any real email address or phone number before s
 
 | Id | Do | Expect |
 |---|---|---|
-| L05 | Open the site on the phone, Create account with the invite code | Account made; "check your email" |
-| L06 | Open the verification email on the phone and tap the link | Email arrives within 2 minutes, not in spam; the link verifies the account |
+| L05 | On the phone open / and tap Create my twin. Use the invite code and attempt one underage age entry before correcting the fictional input. | Responsive site opens. Age under 18 is rejected. Confirm adult eligibility independently before approval. |
+| L06 | Verify the real email on the phone. Sign out, exercise forgotten password and try reusing the reset link. | Verification succeeds, recovery works once, the old password fails and the replacement works. |
 | L07 | Reuse the same invite code for a third sign-up | Refused: one-use codes |
 | L08 | Operator approves A and B | Both show approved |
-| L09 | Each tester completes the Twin Studio: profile, memories, adult declaration, and turns on the Hello Minds permission | The twin shows; within a minute the Agent page shows a Mind with a Cognition balance |
-| L10 | Each tester writes a job like "Nurse at City Hospital" in their profile | Saved. Hint under the field says the twin mentions only the work |
+| L09 | Complete Twin Studio, choose or keep a look and verify readiness. Use deliberate matching, date and Minds permissions. | The appearance is saved. Missing steps match Settings. A real Mind is connected and the operator confirms the intended route. |
+| L10 | Save a fictional job and a distinctive profile prompt. Test search before and after sharing a safe detail and withdrawing it. Try old age filters. | New details start private. Only explicitly allowed details match. The withdrawn phrase stops matching. Age filters never split anonymous matches. |
 
 ### A date with live Minds
 
 | Id | Do | Expect |
 |---|---|---|
 | L11 | A finds B's twin in Discover and asks for a café date; B accepts | B sees only "Twin <colour> <name>", an illustration, city and intention: no name, photo, age or gender |
-| L12 | Wait for the date to finish (worker) | The replay plays on both phones. Operator: the date's engine is `hellominds`. "Hello Minds dates today" went up by 1 |
-| L13 | Read every line of the date | No real name, workplace ("City Hospital"), social handle, phone, email or link from either person |
-| L14 | Both choose **Yes**, then **Share my limited profile**, then **Start a private chat** | Each sees the other's name, age and job only after both shared. The chat opens both ways on both phones |
+| L12 | Wait for the worker. Both members choose Try a reply first. Record start and finish times, provider route, metered cost and screening result. | The other twin’s line appears first. The owner can compare locally, clear the draft and play. Confirm actual Hello Minds usage for both sides and record any fallback separately. |
+| L13 | Read every line. Each member uses Did that sound like you? and the optional questions privately. Check one owner line. | No invented personal claims, workplace, name, handle, contact, private fact or broken boundary. The other member sees no review. Negative answers are retained. |
+| L14 | If both agree, each chooses Share my limited profile if they agree too and then Start a private chat. Test a message. | Identity stays hidden until both share. Chat opens only with two chat permissions. |
+
+### Before changing provider accounts
+
+Repeat L11–L13 on the same two Minds before L15. Use a different venue or topic and confirm there is a fresh date. If A chooses, apply exactly one tone change in **Adjust my twin’s voice** first. Leave B unchanged. After replay, let A decide whether to keep or reset the change. If either person opts out, record that the repeat was skipped. Respect a decline. Never create another account to bypass a block.
+
+Use the following prompts privately, without coaching a preferred answer.
+
+1. Would you have made the same choice, even if you phrased it differently?
+2. Did the twin leave out a limit, make up a fact or agree to anything you would have refused?
+3. Did the change you requested come through on a different topic? What else changed?
+4. Did this help you decide whether to meet the person? Would you let the twin go again?
+
+The first comparison tests whether the person recognises their voice. The repeat checks the effect of an owner instruction. Neither proves a model learned autonomously. Do not use two members to estimate general accuracy.
+
+| Evidence to log without member text | First date | Repeat before account switch |
+| --- | --- | --- |
+| Build ID, provider route on each side, provider usage confirmed | | |
+| Elapsed seconds, consumed units, billed cost or unknown, fallback | | |
+| Members offered review, responses, skips, uncertain answers | | |
+| Voice, naturalness, values, boundaries, decision help, trust counts | | |
+| Invented facts or disclosures, privacy stop required | | |
+| Requested change observed, missed or unclear | N/A | |
+
+The operator can check `GET /api/admin` and its `owner_reviews` section in a secure operator session. Do not export the full response. It includes member data. The metric counts each eligible member’s earliest completed date per route, including old dates. Use a clean pilot cohort. Later responses on other dates do not replace the first date in this metric. Record the repeat separately with permission. Suppress small-group breakdowns in external reports.
 
 ### Minds Connect (if it is turned on)
 
 | Id | Do | Expect |
 |---|---|---|
 | L15 | A: Settings → **Connect my Hello Minds**, sign in at Hello Minds, come back | Back on Soulplex with a success message; a new Mind on A's own account |
-| L16 | Run a second date between A and B | Date works; A's lines come from A's own Mind; B's from Soulplex's or the model |
+| L16 | Run a new scenario with A’s connected Mind. Review the route and check saved tone controls. | Record this separately from the same-Mind comparison. Confirm the other account did not inherit A’s preference. |
 | L17 | A: Disconnect | Warning says the Mind is told to forget and switched off; afterwards dates use Soulplex's Minds again |
 
 ### Privacy

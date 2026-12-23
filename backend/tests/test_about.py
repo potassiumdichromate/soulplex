@@ -94,6 +94,12 @@ def test_step_by_step_saves_screen_only_new_text(client, login, monkeypatch):
 def test_profile_signals_reach_resonance(client, login):
     login("maya")
     client.put("/api/about", json={**ABOUT, "family_plans": "want"})
+    # The owner explicitly allows each fact that contributes to the recap.
+    for fact in client.get("/api/memories").json():
+        if fact["source_id"] in ("about:diet", "about:family_plans"):
+            assert client.patch("/api/memories/" + fact["id"], json={
+                "content": fact["content"], "visibility": "shareable", "status": "approved",
+                "expected_version": fact["version"]}).status_code == 200
     with SessionLocal() as db:
         karan_id = seen(uid("maya"), db.scalar(select(User.id).where(User.name == "Karan")))
     karan = next(c for c in client.get("/api/candidates").json()["candidates"] if c["id"] == karan_id)
