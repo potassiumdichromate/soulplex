@@ -9,13 +9,13 @@ import { FaceStudio } from "./FaceStudio";
 
 const STEPS = [
   { id: "you", title: "About you", hint: "The basics people look for first." },
-  { id: "looking", title: "What you want", hint: "Your agent only meets people who want the same thing." },
+  { id: "looking", title: "What you want", hint: "Your twin only meets people who want the same thing." },
   { id: "scene", title: "First scene", hint: "Where would you feel most yourself? We can always explore somewhere else later." },
   { id: "life", title: "Everyday life", hint: "Small habits make big differences." },
   { id: "heart", title: "Faith & love", hint: "Optional, but powerful for finding the right match." },
-  { id: "prompts", title: "Your voice", hint: "Answer up to three prompts. Your agent quotes them on dates." },
-  { id: "face", title: "Your face", hint: "How your agent looks on the island and on dates." },
-  { id: "musts", title: "Must-haves", hint: "Hard filters. Your agent won't meet anyone who doesn't fit them." },
+  { id: "prompts", title: "Your voice", hint: "Answer up to three prompts. Your twin quotes them on dates." },
+  { id: "face", title: "Your face", hint: "How your twin looks on the island and on dates." },
+  { id: "musts", title: "Must-haves", hint: "Hard filters. Your twin won't meet anyone who doesn't fit them." },
 ];
 
 function Choice({
@@ -95,7 +95,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
         notify(r.message);
         await loadScenes();
         go("home");
-      } else notify(`Your agent now knows ${known.length} things from your profile.`);
+      } else notify(`Your twin now knows ${known.length} things from your profile.`);
     });
 
   const prompts = a.prompts ?? [];
@@ -355,7 +355,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
                   <input type="checkbox" checked={p.discovery} onChange={(e) => setP({ ...p, discovery: e.target.checked })} />
                   <i />
                   <span>
-                    <b>Discovery on</b>: let my agent meet others
+                    <b>Discovery on</b>: let my twin meet others
                   </span>
                 </label>
               </>
@@ -366,7 +366,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
             <div className="w-agent">
               <Wisp hue={u.hue} size={72} self face={u.face} seed={u.id} />
               <div>
-                <strong>{p.name}'s agent</strong>
+                <strong>{p.name}'s twin</strong>
                 <span>
                   knows <b>{known.length}</b> things from your profile
                   {known.length > before && <em> · +{known.length - before} new</em>}
@@ -379,7 +379,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
                   <Sparkles size={12} /> {s}
                 </li>
               ))}
-              {!known.length && <li className="fine">Answer a question and watch your agent learn it here.</li>}
+              {!known.length && <li className="fine">Answer a question and watch your twin learn it here.</li>}
             </ul>
             <p className="fine">New and changed traits start private. Choose what your twin can mention in My twin → Things my twin knows. Your profile is visible after you both agree to share.</p>
           </aside>
@@ -406,7 +406,7 @@ export function ProfileEditor({ start = 0, onClose }: { start?: number; onClose:
                 Save
               </button>
               <button className="btn primary glow" disabled={busy} onClick={() => finish(true)}>
-                <Send size={16} /> Save &amp; send my agent out
+                <Send size={16} /> Save &amp; send my twin out
               </button>
             </div>
           )}

@@ -137,7 +137,7 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
             assert a.locator(".person").count() == 1
             assert "Arjun" not in a.locator(".person").first.inner_text()
             snap(a, "discover")
-            a.locator(".person select").first.select_option("cafe")
+            assert a.locator(".person select").first.input_value() == "cafe"  # the default can lead to an introduction
             a.get_by_role("button", name="Send on a date").first.click()
             a.wait_for_url("**/#/dates/*")
             date = a.url
@@ -210,7 +210,10 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
                 ).wait_for()
                 assert pg.locator(".dialogue .line").count() == 8
             assert a.locator(".date-panel").bounding_box()["y"] < 90
-            a.locator(".date-panel .back").scroll_into_view_if_needed()
+            # The highlighted moment is a line from this date, word for word.
+            said = [x.inner_text() for x in a.locator(".dialogue .line p").all()]
+            assert a.locator(".moment blockquote").inner_text() in said
+            a.locator(".recap-top").scroll_into_view_if_needed()
             snap(a, "recap")
             review = a.locator(".fidelity-card")
             review.get_by_role("button", name="Partly", exact=True).click()
@@ -224,6 +227,7 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
             review.locator("h3").evaluate("e=>e.scrollIntoView({block:'start'})")
             a.wait_for_timeout(500)
             snap(a, "review")
+            review.locator(".fidelity-better textarea").fill("I joke more than that.")
             review.get_by_text("Save my review").click()
             review.get_by_text("Edit review").wait_for()
             review.locator(".voice-choice summary").click()
@@ -264,6 +268,16 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
                 "Waiting for them to choose too.", exact=False
             ).first.wait_for()
             b.get_by_role("button", name="Start a private chat").click()
+            # An idea only fills the box, and Send stays a normal one-line button on the narrowest phones.
+            a.locator(".openers button").first.click()
+            assert "Our twins both" in a.get_by_label("Message to Arjun").input_value()
+            assert b.locator(".bubble").count() == 0
+            for pg, width in [(a, 320), (a, 360), (a, 390)]:
+                old = pg.viewport_size
+                pg.set_viewport_size({"width": width, "height": 844})
+                shape = pg.get_by_role("button", name="Send", exact=True).bounding_box()
+                assert shape["width"] > shape["height"] * 1.4 and shape["height"] < 60, (width, shape)
+                pg.set_viewport_size(old)
             a.get_by_label("Message to Arjun").fill("Hello from the local QA cafe")
             a.get_by_role("button", name="Send", exact=True).click()
             b.get_by_text("Hello from the local QA cafe", exact=True).wait_for(
@@ -275,7 +289,18 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
             a.get_by_role("button", name="Block", exact=True).click()
             b.get_by_label("Message to Maya").wait_for(state="hidden", timeout=25000)
             print("PASS block closes peer chat", flush=True)
-            a.get_by_role("button", name="My twin", exact=True).click()
+            a.locator("nav button, nav a").filter(has_text="My twin").locator("visible=true").first.click()  # may carry a badge
+            # A correction waits for approval, then guides the twin without being quoted.
+            a.get_by_role("tab", name="Review before sharing").click()
+            note = a.locator(".trait.proposed").filter(has_text="I joke more than that.")
+            assert "correction" in note.inner_text().lower()
+            note.get_by_role("button", name="Teach my twin this").click()
+            note.wait_for(state="hidden")
+            # "That's me" moves on to the next thing.
+            first = a.locator(".learned-card li p").first.inner_text()
+            a.locator(".learned-card li").first.get_by_role("button", name="That's me").click()
+            a.wait_for_function("t=>document.querySelector('.learned-card li p')?.innerText!==t", arg=first)
+            print("PASS correction approved and wording confirmed", flush=True)
             a.get_by_role("tab", name="Things my twin knows").click()
             # Choose a currently non-private fact, then follow THIS fact after reload.
             # Initial memory order varies and an already-private save is disabled.

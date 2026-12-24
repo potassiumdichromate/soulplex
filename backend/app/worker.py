@@ -5,7 +5,7 @@ from sqlalchemy import select, update
 from .db import SessionLocal, Scene, User, init_db
 from .domain import scene_ok, stale, withdrawn, actor_data
 from .ai import describe, run_dialogue, MindFailed, ProviderError
-from . import minds, minds_connect
+from . import updates, minds, minds_connect
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
 from .mind_sync import process_outbox
 from . import alerts, date_lease
@@ -127,7 +127,7 @@ async def _run_claim(sid, started):
             if not a or not b or not scene_ok(db, s, a, b) or stale(db, s, a, b) or withdrawn(db, output):
                 s.status = "failed"
                 s.dedupe_key = None
-                s.error = "Consent or memory changed during the experience."
+                s.error = "Something changed while they were talking, so this date was stopped and nothing from it was kept. Your twin can go again."
             else:
                 s.output = output
                 s.tokens = tokens
@@ -137,7 +137,10 @@ async def _run_claim(sid, started):
                 s.status = "completed"
                 log(db, a, "scene_completed", sid)
             date_lease.clear(db, sid)
+            mails = [updates.prepare(db, uid, "back", sid) for uid in (s.a, s.b)] if s.status == "completed" else []
             db.commit()
+        for mail in mails:
+            await asyncio.to_thread(updates.deliver, mail)
     except Exception as exc:
         date_lease.abandon(sid, started, str(exc) if isinstance(exc, ProviderError)
                            else "The experience could not complete. Please try again.")

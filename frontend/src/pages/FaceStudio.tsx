@@ -225,7 +225,7 @@ export function FaceStudio() {
       else throw new Error("Add a photo first, or switch to an illustrated face.");
       setUser(await api("/face", "PUT", body));
       await load();
-    }, "Your agent has a new face. You'll see it on the island and on every date.");
+    }, "Your twin has a new face. You'll see it on the island and on every date.");
 
   return (
     <div className="face-studio">
@@ -234,7 +234,7 @@ export function FaceStudio() {
           <Wisp hue={u.hue} size={150} self face={draft as any} seed={u.id} />
           <span className="face-body" />
         </div>
-        <strong>{u.name}'s agent</strong>
+        <strong>{u.name}'s twin</strong>
         {draft?.kind === "photo" && (
           <div className="others-see">
             <Wisp hue={u.hue} size={46} face={othersSee as any} seed={u.id} />
@@ -282,7 +282,7 @@ export function FaceStudio() {
 
         <div className="face-actions">
           <button className="btn primary" disabled={busy} onClick={save}>
-            <Save size={16} /> Save my agent's face
+            <Save size={16} /> Save my twin's face
           </button>
           {current?.kind && (
             <button
@@ -292,7 +292,7 @@ export function FaceStudio() {
                 perform(async () => {
                   setUser(await api("/face", "PUT", { kind: "none" }));
                   await load();
-                }, "Face removed. Your agent uses a generated face for now.")
+                }, "Face removed. Your twin uses a generated face for now.")
               }
             >
               <Trash2 size={14} /> Remove

@@ -1,6 +1,6 @@
 {
   "name": "soulplex-web",
-  "version": "1.2.1",
+  "version": "1.2.5",
   "packageManager": "npm@11.21.3",
   "engines": { "node": ">=24.23.0 <25", "npm": ">=11.21.3" },
   "private": true,

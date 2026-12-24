@@ -1,4 +1,4 @@
-import asyncio, os, uuid, time
+import asyncio, os, threading, uuid, time
 from pathlib import Path
 from sqlalchemy import (
     create_engine,
@@ -21,6 +21,9 @@ from sqlalchemy.pool import QueuePool
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 from sqlalchemy.util import queue as sqla_queue
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+
+aside = threading.local()  # .on in the threads of offloop.py
 
 
 def uid():
@@ -83,7 +86,8 @@ class LoopSafePool(QueuePool):
     Overrides a private method: SQLAlchemy is pinned, and tests/test_connection_release.py covers the behaviour."""
 
     def _do_get(self):
-        if asyncio._get_running_loop() is None:
+        # The loops in offloop.py may wait a little: the main loop stays free to hand connections back.
+        if asyncio._get_running_loop() is None or getattr(aside, "on", False):
             return super()._do_get()
         try:
             return self._pool.get(False)
@@ -118,6 +122,21 @@ if url.startswith("sqlite"):
     def pragmas(conn, record):
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute("PRAGMA foreign_keys=ON")
+
+
+if url.startswith("postgresql"):
+
+    @event.listens_for(engine, "connect")
+    def patience(conn, record):
+        """A last resort, so that no mistake can stop the site for good: a request gives up on a locked row (it
+        answers "busy, try again"), and an abandoned transaction lets go of what it holds."""
+        waits = ["SET idle_in_transaction_session_timeout = '120s'"]
+        if os.getenv("SOULPLEX_SERVICE") != "worker":  # the worker has nobody waiting, so it may wait its turn
+            waits.append("SET lock_timeout = '15s'")
+        with conn.cursor() as cursor:
+            for wait in waits:
+                cursor.execute(wait)
+        conn.commit()
 
 
 SessionLocal = sessionmaker(engine, expire_on_commit=False)
@@ -511,6 +530,8 @@ def init_db():
     # Transactional v1 -> v2 upgrade. Take a backup and stop old workers first.
     # Compose starts the API before the worker, so only the API migrates on boot.
     with engine.begin() as conn:
+        if conn.dialect.name == "postgresql":
+            conn.execute(text("SET LOCAL lock_timeout = 0"))  # an upgrade waits for the old version to finish
         if not inspect(conn).has_table("schema_version"):
             Base.metadata.create_all(conn)
             conn.execute(SchemaVersion.__table__.insert().values(version=SCHEMA))

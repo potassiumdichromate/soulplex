@@ -61,7 +61,7 @@ What changes with 0G:
 
 - **Base URL.** `https://router-api.0g.ai/v1` is used automatically. An OpenAI `AI_BASE_URL` left in the Render env group is ignored, so 0G keys are never sent to OpenAI.
 - **Moderation.** 0G has no moderation endpoint, so safety screening asks your model to classify each message and still fails closed. A dedicated moderation model is stronger: if you also have an OpenAI key, set `MODERATION_API_KEY` to it and screening goes back to OpenAI's free moderation endpoint while everything else stays on 0G.
-- **Cost.** Every screened message is one extra model call, and a date is 8 lines plus a reflection. Use a small model for `MODERATION_LLM_MODEL`.
+- **Cost.** Every screened message is one extra model call, and a date is 8 lines, each checked for invented claims, plus a recap and its check. Use a small model for `MODERATION_LLM_MODEL`. Measure the real cost with `python -m app.cli rehearse --count 40 --out rehearsal --price-in … --price-out …`.
 - **Errors.** An empty 0G balance is logged as `reason=no_balance`, and members see "Soulplex can't do this right now". Rate limits (429) are retried using `Retry-After`.
 
 Test with your chosen model before going live: send a chat message, run one date and one calibration, and confirm no "model request failed" errors appear in the logs.
@@ -73,7 +73,7 @@ Every model call is recorded with its feature, what started it and the tokens th
 - **Operator page.** The Operator tab (in the nav for operator accounts, or `/#/operator`) shows "AI usage, last 7 days": total calls and tokens, how many tokens went to hidden reasoning, and the top spenders by feature and request. `GET /api/admin/ai-usage?days=7` returns the same report as JSON (operators only).
 - **Render logs.** Each call also writes one line at once, on the web service or the worker: `ai_usage area='worker: date' feature=date_line model=... status=ok prompt=... completion=... reasoning=... total=...`.
 
-Features: `moderation` (safety checks), `chat` (agent interview), `date_line` (one line of a date), `date_score` (the reflection after a date), `calibration`, `studio`, `transcribe`. A large `reasoning` share means `AI_MODEL` or `MODERATION_LLM_MODEL` is a thinking model; pick a non-thinking one or lower `AI_MAX_TOKENS`. Hello Minds Cognition is billed by Hello Minds and is not in this report.
+Features: `moderation` (safety checks), `chat` (agent interview), `date_line` (one line of a date), `date_score` (the recap after a date; no score is shown to anyone), `claim_check` (nothing about a person is made up), `calibration`, `studio`, `transcribe`. A large `reasoning` share means `AI_MODEL` or `MODERATION_LLM_MODEL` is a thinking model; pick a non-thinking one or lower `AI_MAX_TOKENS`. Hello Minds Cognition is billed by Hello Minds and is not in this report.
 
 ### Optional
 
@@ -91,7 +91,7 @@ Features: `moderation` (safety checks), `chat` (agent interview), `date_line` (o
 | `MINDS_LANGUAGE` | `en` | Language passed when a Mind is awakened. |
 | `MINDS_REFRESH_DAYS` | `3` | Minds Connect: renew a sign-in that has not been used for this long, so it does not lapse. |
 | `MINDS_AUTH_BASE` | `https://api.oauth.hellominds.ai` | Minds Connect: the sign-in service. Must be https in production. |
-| `MATCH_SCORE_MIN` | `70` | Score line for offering a connection. |
+| `CLAIM_CHECK_MODEL` | `AI_MODEL` | The model that checks every line for claims a person never approved. Measure it with `python -m app.cli claims-check`. |
 | `TRANSCRIBE_MODEL` | empty | Turns on voice answers. Blank keeps typed chat working. |
 | `MODERATION_URL` / `MODERATION_MODEL` | OpenAI moderation | Errors fail closed. |
 | `MODERATION_API_KEY` | reuses `AI_API_KEY` | An OpenAI key. With `AI_PROVIDER=0g`, setting it moves screening back to OpenAI's moderation endpoint. |
@@ -130,7 +130,7 @@ Where a value goes matters:
 | `AI_BASE_URL` | group | delete, or leave as is | The blueprint sets OpenAI's URL. With `AI_PROVIDER=0g` it is ignored, so 0G keys never go to OpenAI. |
 | `MODERATION_LLM_MODEL` | group | a small 0G model id | Optional. Defaults to `AI_MODEL`. |
 | `TRANSCRIBE_MODEL` | group | e.g. `openai/whisper-large-v3` | Optional. Confirm the id in `/v1/models`. Empty turns voice answers off. |
-| `MINDS_MIND_TYPE` / `MINDS_JUDGE` / `MINDS_SSE` / `MATCH_SCORE_MIN` / `SMTP_PORT` | group | `mastermind` / `0` / `1` / `70` / `587` | Already set by the blueprint. |
+| `MINDS_MIND_TYPE` / `MINDS_JUDGE` / `MINDS_SSE` / `SMTP_PORT` | group | `mastermind` / `0` / `1` / `587` | Already set by the blueprint. |
 | `AI_API_KEY` | web | 0G inference key, `sk-…` | pc.0g.ai → Dashboard → API Keys. Not the `mk-` management key. |
 | `AI_MODEL` | web | a chat model id | From `GET https://router-api.0g.ai/v1/models`. |
 | `MINDS_BUILDER_API_KEY` | web | Builder key | build.hellominds.ai console. Shown once. |
@@ -332,7 +332,8 @@ The phone-first app is built in the separate `soulplex-mobile` project with `npm
 
 | Variable | Meaning |
 |---|---|
-| `MOBILE_WEB_REDIRECT` | `1` sends phones from the home page to `/app`. Unset: nothing changes for anyone. |
+| `MOBILE_WEB_REDIRECT` | With `MOBILE_WEB=1`, `1` sends phones from the home page to `/app`. Leave unset. |
+| `MOBILE_WEB` | Off unless `1`: `/app` goes to the site, which serves computers and phones. The `/app` build is older than the site and its source isn't in this repository. |
 | `MOBILE_STATIC_DIR` | Where the build is. Set by the Dockerfile. |
 
 Computers and tablets are never redirected. `/?site=full` keeps a phone on the full site and `/?site=app` undoes it.

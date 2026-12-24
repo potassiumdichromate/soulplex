@@ -80,7 +80,7 @@ export function ProfileSheet({ c, onClose }: { c: Partner & { preview?: string[]
 
 function Card({ c, initialVenue }: { c: Candidate; initialVenue: string }) {
   const { perform, busy, go, loadScenes, scenes } = useStore();
-  const [venue, setVenue] = useState(initialVenue || "auto");
+  const [venue, setVenue] = useState(initialVenue || "cafe");
   const [open, setOpen] = useState(false);
   const last = scenes.find((s) => s.partner.id === c.id && s.status !== "failed" && !s.stale);
   return (
@@ -123,13 +123,16 @@ function Card({ c, initialVenue }: { c: Candidate; initialVenue: string }) {
         <label className="type-pick">
           <span className="sr">Kind of date</span>
           <select value={venue} onChange={(e) => setVenue(e.target.value)} aria-label={"Kind of date with " + c.name}>
-            <option value="auto">✨ Twins pick</option>
-            {Object.entries(VENUES).map(([id, v]) => (
-              <option key={id} value={id}>
-                {v.icon} {v.name}
-                {v.venue === "cafe" ? " · can lead to an introduction" : ""}
-              </option>
-            ))}
+            <optgroup label="Can lead to meeting">
+              {Object.entries(VENUES).filter(([, v]) => v.venue === "cafe").map(([id, v]) => (
+                <option key={id} value={id}>{v.icon} {v.name}</option>
+              ))}
+            </optgroup>
+            <optgroup label="Just between the twins">
+              {Object.entries(VENUES).filter(([, v]) => v.venue !== "cafe").map(([id, v]) => (
+                <option key={id} value={id}>{v.icon} {v.name}</option>
+              ))}
+            </optgroup>
           </select>
         </label>
         {last ? (
@@ -193,7 +196,7 @@ export function Discover() {
         <Search size={18} />
         <input
           id="discover-q"
-          placeholder="Search what twins may mention: interests, values, plans…"
+          placeholder="Interests, values, plans…"
           aria-label="Search what twins may mention"
           value={q}
           onChange={(e) => setQ(e.target.value)}

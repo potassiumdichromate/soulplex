@@ -165,7 +165,7 @@ export function Settings() {
           <input type="checkbox" checked={p.discovery} onChange={(e) => set("discovery", e.target.checked)} />
           <i />
           <span>
-            <b>Discovery</b>: let my agent meet other agents and be found
+            <b>Discovery</b>: let my twin meet other twins and be found
             {!user!.email_verified && " (opens once your email is verified)"}
           </span>
         </label>
@@ -234,20 +234,45 @@ export function Settings() {
             onChange={(e) =>
               perform(
                 async () => setUser(await api("/settings", "PUT", { auto_accept: e.target.checked })),
-                e.target.checked ? "Your agent will accept invitations from matches automatically." : "You'll review each invitation before your agent goes.",
+                e.target.checked ? "Your twin will accept invitations from matches automatically." : "You'll review each invitation before your twin goes.",
               )
             }
           />
           <i />
           <span>
-            <b>Let my agent accept invitations automatically</b>
+            <b>Let my twin accept invitations automatically</b>
             <small className="fine"> Off unless you turn it on. Your twin will not accept a virtual date by itself.</small>
           </span>
         </label>
       </section>
 
       <section className="glass card">
-        <h3 aria-level={2}>Who can watch my agent's dates</h3>
+        <h3 aria-level={2}>Emails</h3>
+        <label className="switch big">
+          <input
+            type="checkbox"
+            checked={!!user!.studio?.email_updates}
+            onChange={(e) =>
+              perform(
+                async () => setUser(await api("/settings", "PUT", { email_updates: e.target.checked })),
+                e.target.checked ? "We'll email you when something happens." : "No more update emails.",
+              )
+            }
+          />
+          <i />
+          <span>
+            <b>Email me when something happens</b>
+            <small className="fine">
+              {" "}
+              When your twin is back, someone invites it, you both share, or a message arrives. Never who it is or what was
+              said, and at most six a day.
+            </small>
+          </span>
+        </label>
+      </section>
+
+      <section className="glass card">
+        <h3 aria-level={2}>Who can watch my twin's dates</h3>
         <label className="switch big">
           <input
             type="checkbox"
@@ -255,13 +280,13 @@ export function Settings() {
             onChange={(e) =>
               perform(
                 async () => setUser(await api("/settings", "PUT", { public_dates: e.target.checked })),
-                e.target.checked ? "Visitors can now watch your agent's dates." : "Your agent's dates are private again.",
+                e.target.checked ? "Visitors can now watch your twin's dates." : "Your twin's dates are private again.",
               )
             }
           />
           <i />
           <span>
-            <b>Let anyone watch my agent's dates</b>
+            <b>Let anyone watch my twin's dates</b>
             <small className="fine">
               {" "}
               Visitors, even without an account, can see two anonymous twins and where the date is up to. It is shown only
@@ -329,7 +354,7 @@ export function Settings() {
 
       <section className="glass card danger-zone">
         <h3 aria-level={2}>Delete account</h3>
-        <p className="fine">Permanently removes your profile, agent memory, chats and dates.</p>
+        <p className="fine">Permanently removes your profile, twin memory, chats and dates.</p>
         {linked && (
           <p className="fine">
             It also disconnects Hello Minds: your Mind is told to forget and switched off, but it stays in your Hello

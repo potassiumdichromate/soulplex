@@ -52,11 +52,12 @@ export function VoiceChoice() {
 }
 
 export function TwinReview({s}:{s:Experience}) {
-  const {user,perform,loadScenes,busy,go} = useStore();
+  const {user,perform,load,loadScenes,busy,go} = useStore();
   const fb = s.mine.feedback || {};
   const [rating,setRating] = useState(String(fb.represented || ""));
   const [line,setLine] = useState<number|null>(typeof fb.line==="number"?fb.line:null);
   const [answers,setAnswers] = useState<Record<string,string>>((fb.answers || {}) as Record<string,string>);
+  const [better,setBetter] = useState("");
   const [editing,setEditing] = useState(!fb.review_version);
   const lines = (s.output.dialogue || []).map((m,i)=>({...m,i})).filter(m=>m.speaker_id===user?.id);
   if (!lines.length || s.chat==="closed") return null;
@@ -73,6 +74,9 @@ export function TwinReview({s}:{s:Experience}) {
           <summary>{line===null?"Pick a line that shaped your answer":"One line selected · Change"}</summary>
           {lines.map(l=><button key={l.i} aria-pressed={l.i===line} onClick={()=>setLine(l.i===line?null:l.i)}>“{l.text}”</button>)}
         </details>
+        {rating!=="yes" && <label className="fidelity-better">What would be more like you? <small>Optional</small>
+          <textarea rows={2} maxLength={300} value={better} onChange={e=>setBetter(e.target.value)} placeholder="e.g. I joke more, and I'd never ask that so early"/>
+        </label>}
         <details className="fidelity-extra">
           <summary>Review values, boundaries and trust</summary>
           {topics.map(([key,title])=><label key={key}>{title}
@@ -83,10 +87,11 @@ export function TwinReview({s}:{s:Experience}) {
             </select>
           </label>)}
         </details>
-        <p className="fine">Your match won’t see your answers. The team sees totals. Saving a review won’t change your twin.</p>
+        <p className="fine">Your match won’t see your answers. The team sees totals. {better.trim() ? "Your words wait in My twin. Your twin learns them only after you approve." : "Saving a review won’t change your twin."}</p>
         <button disabled={busy} className="btn primary" onClick={()=>perform(async()=>{
-          await api("/scenes/"+s.id+"/representation","POST",{rating,line,answers:Object.fromEntries(Object.entries(answers).filter(([,v])=>v))});
-          await loadScenes();
+          await api("/scenes/"+s.id+"/representation","POST",{rating,line,...(rating!=="yes" && better.trim()?{note:better.trim()}:{}),answers:Object.fromEntries(Object.entries(answers).filter(([,v])=>v))});
+          await (better.trim() ? load() : loadScenes());
+          setBetter("");
           setEditing(false);
         })}>Save my review</button>
       </>}

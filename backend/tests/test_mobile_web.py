@@ -28,6 +28,7 @@ def build(tmp_path, monkeypatch):
     (root / ".soulplex-web-build").write_text("x")
     (tmp_path / "secret.js").write_text("secret")
     monkeypatch.setattr(mobile, "ROOT", root)
+    monkeypatch.setenv("MOBILE_WEB", "1")
     return root
 
 
@@ -82,6 +83,7 @@ def test_the_security_headers_are_not_relaxed(build, web):
 
 def test_without_a_build_there_is_nothing_at_app(tmp_path, monkeypatch, web):
     monkeypatch.setattr(mobile, "ROOT", tmp_path / "nope")
+    monkeypatch.setenv("MOBILE_WEB", "1")
     monkeypatch.setenv("MOBILE_WEB_REDIRECT", "1")
     assert web.get("/app/").status_code == 404
     assert web.get("/app").status_code == 404
@@ -117,3 +119,13 @@ def test_the_api_is_untouched(build, client):
     assert client.get("/api/nope").status_code == 404
     assert client.get("/api/me").status_code == 401
     assert client.get("/api/health").json()["ok"]
+
+
+@pytest.mark.parametrize("value", [None, "", "0"])
+def test_there_is_one_website_unless_the_older_phone_build_is_switched_on(build, client, monkeypatch, value):
+    monkeypatch.setenv("MOBILE_WEB_REDIRECT", "1")
+    monkeypatch.delenv("MOBILE_WEB") if value is None else monkeypatch.setenv("MOBILE_WEB", value)
+    assert mobile.phone_redirect(ask(IPHONE)) is None
+    for path in ("/app", "/app/", "/app/dates", "/app/index.html"):
+        r = client.get(path, follow_redirects=False)
+        assert r.status_code == 302 and r.headers["location"] == "/?site=full"

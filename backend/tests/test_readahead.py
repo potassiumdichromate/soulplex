@@ -3,11 +3,11 @@
 import asyncio
 
 import pytest
-from sqlalchemy import event, select
+from sqlalchemy import delete, event, select
 
 import app.readahead as readahead
 from app.handles import resolve
-from app.db import Block, ConsentRecord, Memory, Scene, SessionLocal, User, engine
+from app.db import Block, ConsentRecord, Memory, Participation, Scene, SessionLocal, User, engine
 from app.worker import process_one
 
 LISTS = ("/api/candidates", "/api/scenes", "/api/dates")
@@ -92,3 +92,15 @@ def test_a_change_shows_at_once(client, dated, monkeypatch, change):
         assert next(c for c in before[0]["candidates"] if c["id"] == shown_as)["traits"] > 0
     else:
         assert all(shown_as not in ids for ids in shown)
+
+
+def test_a_date_erased_while_the_list_is_read_is_left_out(client, dated):
+    """The other person deletes their account after the list read the date, but before it read who was on it."""
+    sid = client.get("/api/scenes").json()[0]["id"]
+    with SessionLocal() as db:
+        db.execute(delete(Participation).where(Participation.scene_id == sid))
+        db.commit()
+    for path in ("/api/scenes", "/api/dates"):
+        r = client.get(path)
+        assert r.status_code == 200 and len(dated) > 1 and sid not in r.text and "partner" in r.text
+    assert client.get("/api/scenes/" + sid).status_code == 404

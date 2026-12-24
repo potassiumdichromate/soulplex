@@ -1,6 +1,7 @@
 """A bounded, database-backed date lease. No schema migration; settings are server-only.
 Expired jobs fail, never silently repeat a paid provider call. A late worker cannot publish.
 """
+import logging
 import time
 
 from sqlalchemy import delete, select, update
@@ -8,6 +9,7 @@ from sqlalchemy import delete, select, update
 from .db import Scene, SessionLocal, Setting
 
 PREFIX = "date_lease:"
+PROGRESS = "date_progress:"
 RENEW_EVERY = 20
 LEASE_SECONDS = 120
 LEGACY_TIMEOUT = 1800
@@ -28,7 +30,24 @@ def valid(db, sid):
 
 
 def clear(db, sid):
-    db.execute(delete(Setting).where(Setting.key == PREFIX + sid))
+    db.execute(delete(Setting).where(Setting.key.in_((PREFIX + sid, PROGRESS + sid))))
+
+
+def progress(sid, lines):
+    """How many of the eight lines are done. Only a date this worker still holds is updated. A failure here must never
+    cost the date, so it is only skipped."""
+    try:
+        with SessionLocal() as db:
+            if valid(db, sid):
+                db.merge(Setting(key=PROGRESS + sid, value=str(int(lines))))
+                db.commit()
+    except Exception:
+        logging.warning("Date progress could not be saved.")
+
+
+def lines_done(db, sid):
+    row = db.get(Setting, PROGRESS + sid)
+    return int(row.value) if row else 0
 
 
 def fail(db, sid, reason):

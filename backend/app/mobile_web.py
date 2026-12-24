@@ -3,8 +3,9 @@
 Same address means the session cookie and CSRF token work unchanged, and the security headers set in
 main.py apply as they are. The files are a build made by soulplex-mobile/tools/build-web.mjs.
 
-Nothing changes for existing visitors unless MOBILE_WEB_REDIRECT=1: then phones that open the home
-page are taken to /app. "/?site=full" opts a phone out, and "/?site=app" opts it back in.
+Soulplex is one website for computers and phones, so this older build is off: /app goes to the site.
+MOBILE_WEB=1 serves it. With MOBILE_WEB_REDIRECT=1 as well, phones that open the home page are taken to
+/app; "/?site=full" opts a phone out, and "/?site=app" opts it back in.
 """
 
 import os
@@ -36,6 +37,10 @@ TYPES = {
 router = APIRouter(include_in_schema=False)
 
 
+def off():
+    return os.getenv("MOBILE_WEB", "0") != "1"
+
+
 def ready():
     return (ROOT / "index.html").is_file()
 
@@ -63,6 +68,8 @@ def _cache(path):
 
 @router.get("/app/{path:path}")
 def app_file(path: str):
+    if off():
+        return RedirectResponse("/?site=full", 302)  # saved /app shortcuts land on the current site
     if not ready():
         raise HTTPException(404)
     found = _find(path) if path else None
@@ -80,6 +87,8 @@ def app_file(path: str):
 
 @router.get("/app")
 def app_root():
+    if off():
+        return RedirectResponse("/?site=full", 302)
     if not ready():
         raise HTTPException(404)
     return RedirectResponse("/app/", status_code=308)
@@ -90,7 +99,7 @@ def phone_redirect(request: Request):
 
     The part of an emailed link after # stays with the browser through the redirect.
     """
-    if os.getenv("MOBILE_WEB_REDIRECT") != "1" or not ready():
+    if off() or os.getenv("MOBILE_WEB_REDIRECT") != "1" or not ready():
         return None
     choice = request.query_params.get("site") or request.cookies.get("soulplex_site")
     if choice == "full" or not PHONE.search(request.headers.get("user-agent", "")):

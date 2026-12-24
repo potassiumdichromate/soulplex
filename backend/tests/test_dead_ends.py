@@ -1,4 +1,4 @@
-"""The path from sign-up to a mutual match must never dead-end (the seven problems in docs.md, Part 9.1)."""
+"""The path from sign-up to a mutual match must never dead-end."""
 
 import asyncio
 
@@ -330,7 +330,7 @@ def test_a_withdrawn_queued_date_never_runs(client):
     client.post("/api/privacy/revoke")
     asyncio.run(process())
     with SessionLocal() as db:
-        assert db.get(Scene, sid).status == "declined"
+        assert db.get(Scene, sid).status == "failed"
 
 
 def test_exploring_again_skips_people_with_an_open_date_or_match(client, match):

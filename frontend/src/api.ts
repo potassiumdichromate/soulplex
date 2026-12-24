@@ -46,6 +46,8 @@ export type User = {
   about_complete: number;
   auto_accept: boolean;
   public_dates?: boolean;
+  /** The code name others see until both share. */
+  alias?: string;
   name: string;
   email: string;
   age: number;
@@ -62,7 +64,7 @@ export type User = {
   photo_uploads?: boolean;
   age_verified?: boolean;
   /** The starter questions are answered (the deeper lifestyle profile also counts). */
-  studio?: {step?:string; voice_adjustment?: string};
+  studio?: {step?:string; voice_adjustment?: string; email_updates?: boolean};
   starter_done?: boolean;
   /** Matching and virtual dates are both allowed: without them the server refuses every date. */
   dates_allowed?: boolean;
@@ -78,6 +80,10 @@ export type Memory = {
   source_id: string;
   status: string;
   visibility: string;
+  /** Marked for dates, but it could identify the owner, so it is held back until reworded. */
+  held?: boolean;
+  /** The owner said "That's me" to this exact wording. */
+  confirmed?: boolean;
   version: number;
   updated: number;
 };
@@ -187,6 +193,10 @@ export type Experience = {
   };
   model: string;
   error: string;
+  /** Lines the twins have finished, of 8, while a date runs. */
+  progress?: number;
+  /** Which line of the dialogue stood out, if one did. */
+  moment?: number | null;
   tokens: number;
   mine: {
     reviewed: boolean;
@@ -205,7 +215,6 @@ export type Experience = {
   chat?: ChatState;
   /** Step one can still be taken now. */
   can_connect?: boolean;
-  match_line?: number | null;
   click?: {
     title: string;
     note: string;

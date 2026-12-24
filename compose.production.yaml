@@ -1,7 +1,7 @@
 name: soulplex-live
 x-app: &app
   build: .
-  image: soulplex:1.2.1
+  image: soulplex:1.2.5
   env_file: .env
   environment:
     APP_ENV: production

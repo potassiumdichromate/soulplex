@@ -4,7 +4,7 @@ import time
 from sqlalchemy import select, update, or_, and_
 from sqlalchemy.orm import object_session
 from fastapi import HTTPException
-from . import readahead
+from . import director, readahead
 from .db import User, Memory, Block, Scene, Participation, PersonalityProfile
 from .faces import view as face_view, spec_for
 from .minds_connect import usable_mind
@@ -12,6 +12,7 @@ from .about import violates, completion, plain_name
 from .date_types import ALIASES, DATE_TYPES, spot_for
 from .studio import cities_fit, guidance_text, matching_allowed, may_start_virtual, sharing_off, starter_done, why_click
 from .personality import shared_levels, style_hints
+from .date_lease import lines_done as date_lines_done
 from .handles import seen_by
 
 
@@ -419,6 +420,25 @@ def close_shared(db, user_id):
             s.a_version = CLOSED
 
 
+def retire_fact(db, owner, *contents):
+    """The owner reworded, hid or deleted something they had shared. Dates that said it close for good: sharing the
+    same words again later is a new choice, and must not bring back an old conversation."""
+    said = {c for c in contents if c}
+    if not said:
+        return
+    for s in db.scalars(select(Scene).where(or_(Scene.a == owner, Scene.b == owner), Scene.status == "completed")):
+        if any(e.get("owner_id") == owner and e.get("content") in said for e in (s.output or {}).get("evidence") or []):
+            s.a_version = CLOSED
+
+
+def names_someone(output, people):
+    """A date saved before the detail check got stricter may still quote something it would now refuse."""
+    from .ai import private_detail
+
+    return any(e.get("owner_id") in people and private_detail(e.get("content", ""), people[e["owner_id"]])
+               for e in output.get("evidence") or [])
+
+
 def withdrawn(db, output):
     """True if anything shared on this date is no longer approved, shareable and word for word the same."""
     shared = {(e.get("owner_id"), e.get("content")) for e in output.get("evidence") or []}
@@ -441,9 +461,11 @@ def stale(db, s, a, b):
         return True
     if s.status != "completed":
         return False  # nothing has been shared yet; the worker reads current facts when it runs
+    output = s.output or {}
+    if not s.revealed and names_someone(output, {a.id: a, b.id: b}):
+        return True  # still anonymous to each other
     if s.a_version == a.memory_version and s.b_version == b.memory_version:
         return False
-    output = s.output or {}
     if output.get("dialogue") and "evidence" not in output:
         return True  # an old record that doesn't say what it shared: stay on the safe side
     return withdrawn(db, output)
@@ -511,6 +533,8 @@ def scene_data(db, s, user):
     parts = readahead.found(db, "parts", s.id)
     if parts is None:
         parts = db.scalars(select(Participation).where(Participation.scene_id == s.id)).all()
+    if len(parts) < 2:
+        raise HTTPException(404)  # erased with an account while this was being read
     mine = next(p for p in parts if p.user_id == user.id)
     other = next(p for p in parts if p.user_id != user.id)
     partner = b if user.id == a.id else a
@@ -549,6 +573,7 @@ def scene_data(db, s, user):
         "output": output,
         "model": s.model,
         "error": s.error,
+        "progress": date_lines_done(db, s.id) if s.status == "running" else 0,  # of 8 lines
         "tokens": s.tokens,
         "created": s.created,
         "mine": {
@@ -570,8 +595,9 @@ def scene_data(db, s, user):
         },
         "mutual": revealed,
         "chat": chat,
-        "match_line": None,
         "can_connect": s.status == "completed" and not changed and introducible(s) and not s.revealed,
+        "moment": director.moment(output.get("dialogue"), ((output.get("assessment") or {}).get("shared") or []))
+        if s.status == "completed" and not changed else None,
         "click": why_click(
             [m.content for m in memories(db, user.id, True)],
             [m.content for m in memories(db, partner.id, True)],
@@ -580,12 +606,6 @@ def scene_data(db, s, user):
         if s.status == "completed" and not changed
         else None,
     }
-
-
-def _match_line():
-    from .minds import match_line
-
-    return match_line()
 
 
 def _can_connect(output):

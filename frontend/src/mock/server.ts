@@ -9,7 +9,7 @@ import {bandFits} from "../ages";
 
 type Id = string;
 type User = {
-  studio?: {voice_adjustment?:string}; id: Id; email: string; password: string; name: string; age: number; city: string; gender: string;
+  studio?: {voice_adjustment?: string; email_updates?: boolean}; id: Id; email: string; password: string; name: string; age: number; city: string; gender: string;
   seeking: string[]; age_min: number; age_max: number; intent: string; contact: string; discovery: boolean;
   verified: boolean; email_verified: boolean; disabled: boolean; synthetic: boolean; role: string;
   memory_version: number; created: number; face: any; about: any; auto_accept?: boolean; public_dates?: boolean;
@@ -605,7 +605,7 @@ function sceneData(s: Scene, me: User) {
       next_step: revealed ? other.next_step : "",
       chat: revealed ? !!other.chat_ok : false,
     },
-    mutual: revealed, chat, match_line: null, click: null,
+    mutual: revealed, chat, click: null,
     can_connect: s.status === "completed" && !changed && introducible(s) && !s.revealed,
   };
 }
@@ -890,7 +890,7 @@ export function handle(path: string, method: string, body: Body): any {
 function route(path: string, method: string, b: Body): any {
   const m = (re: RegExp) => path.match(re);
   const M_ = method;
-  if (path === "/health") return { ok: true, version: "1.2.1", mode: "demo" };
+  if (path === "/health") return { ok: true, version: "1.2.5", mode: "demo" };
   if (path === "/me") {
     const u = me();
     return { user: ownProfile(u), csrf: "static", mode: "demo" };
@@ -1056,6 +1056,7 @@ function route(path: string, method: string, b: Body): any {
   if (path === "/settings" && M_ === "PUT") {
     if (b.auto_accept !== undefined) u.auto_accept = !!b.auto_accept;
     if (b.public_dates !== undefined) u.public_dates = !!b.public_dates;
+    if (b.email_updates !== undefined) u.studio = { ...(u.studio ?? {}), email_updates: !!b.email_updates };
     if (typeof b.contact === "string") u.contact = b.contact.trim().slice(0, 160);
     return ownProfile(u);
   }

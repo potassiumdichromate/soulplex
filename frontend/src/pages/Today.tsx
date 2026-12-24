@@ -1,0 +1,62 @@
+import { useState } from "react";
+import { ChevronRight } from "lucide-react";
+import { api } from "../api";
+import { useStore } from "../store";
+import { QUICK_QUESTIONS, sentence } from "../quickQuestions";
+
+const day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+const KEY = "soulplex-asked-on";
+const askedOn = () => { try { return Number(localStorage.getItem(KEY)); } catch { return 0; } };
+
+/** One thing worth opening today, and one small question. Built from what is already there: no model is called. */
+export function Today() {
+  const { user, scenes, memories, go, perform, load, busy } = useStore();
+  const [done, setDone] = useState(askedOn() === day());
+  const finished = scenes.filter((s) => s.status === "completed" && !s.stale);
+  const turn = finished.find((s) => s.can_connect && s.mine.decision === "pending");
+  const chat = finished.find((s) => s.chat === "open");
+  const said = finished.find((s) => s.moment != null);
+  const known = memories.filter((m) => m.status === "approved");
+  const answered = new Set(known.filter((m) => m.source_id.startsWith("quick:")).map((m) => m.source_id.slice(6)));
+  const open = QUICK_QUESTIONS.filter((q) => !answered.has(q.id));
+  const q = open.length ? open[day() % open.length] : null;
+
+  const top = turn
+    ? { title: `Your twin is back from meeting ${turn.partner.name}`, text: "Watch the conversation, then decide what happens next.", cta: "Watch it", act: () => go("dates", turn.id) }
+    : chat
+      ? { title: `You and ${chat.partner.name} are talking`, text: "Your private chat is open.", cta: "Open the chat", act: () => go("dates", chat.id) }
+      : said
+        ? { title: "From your twin's last date", text: `“${said.output.dialogue![said.moment!].text}”`, cta: "Replay it", act: () => go("dates", said.id) }
+        : null;
+  if (!user || (!top && !q)) return null;
+  return (
+    <div className="glass card today-card">
+      <span className="eyebrow">Today</span>
+      {top && (
+        <div className="today-top">
+          <h3 aria-level={2}>{top.title}</h3>
+          <p>{top.text}</p>
+          <button className="btn ghost sm" onClick={top.act}>{top.cta} <ChevronRight size={14} /></button>
+        </div>
+      )}
+      {done ? (
+        <p className="fine" role="status">Your twin has today's answer. <button className="link" onClick={() => go("agent")}>Tell it more</button></p>
+      ) : q && (
+        <div className="today-ask">
+          <h3 aria-level={2}>{q.ask}</h3>
+          <div className="w-chips">
+            {q.options.filter((o) => o !== "Other").map((o) => (
+              <button key={o} type="button" disabled={busy} onClick={() => perform(async () => {
+                await api("/memories", "POST", { category: q.category, content: sentence(q, o), visibility: "private", question_id: q.id });
+                try { localStorage.setItem(KEY, String(day())); } catch { /* it just asks again */ }
+                setDone(true);
+                await load();
+              }, "Your twin will remember. It stays private unless you change that.")}>{o}</button>
+            ))}
+            <button type="button" onClick={() => go("agent")}>Something else</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

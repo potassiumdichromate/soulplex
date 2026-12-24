@@ -1,6 +1,6 @@
 # Soulplex 1.1.2 • Local release evidence
 
-For 1.2.1 see [RELEASE_1_2_1_TESTS.md](RELEASE_1_2_1_TESTS.md). For 1.2.0 see [RELEASE_1_2_0.md](RELEASE_1_2_0.md). This page is the record for 1.1.2.
+For 1.2.5 see [RELEASE_1_2_5.md](RELEASE_1_2_5.md). For 1.2.4 see [RELEASE_1_2_4.md](RELEASE_1_2_4.md). For 1.2.3 see [RELEASE_1_2_3.md](RELEASE_1_2_3.md). For 1.2.2 see [RELEASE_1_2_2.md](RELEASE_1_2_2.md). For 1.2.1 see [RELEASE_1_2_1_TESTS.md](RELEASE_1_2_1_TESTS.md). For 1.2.0 see [RELEASE_1_2_0.md](RELEASE_1_2_0.md). This page is the record for 1.1.2.
 
 ## Corrected 1.1.2 package
 

@@ -424,7 +424,7 @@ def test_turning_off_matching_or_dates_stops_a_date_that_is_waiting(client, logi
         login("maya")
         grant(client, **{purpose: False})
         with SessionLocal() as db:
-            assert db.get(Scene, sid).status == "declined"
+            assert db.get(Scene, sid).status == "failed"
 
 
 def test_accepting_needs_the_permission_for_dates(client, login):

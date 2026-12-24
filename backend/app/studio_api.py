@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .offloop import off_main_loop, on_minds_loop
 from .ai import ProviderError, contains_contact
 from .db import (
     CalibrationRun,
@@ -21,6 +22,7 @@ from .db import (
     uid,
 )
 from .security import log, quota
+from .domain import retire_fact
 from .places import valid_city
 from .studio import (
     REQUIRED,
@@ -170,6 +172,8 @@ def _save_answer(db, user, field_id, body: AnswerIn):
         # An old sharing choice cannot authorize a new answer, even after a skip.
         linked = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + field_id))
         if linked:
+            if linked.visibility == "shareable":
+                retire_fact(db, user.id, linked.content)
             linked.visibility = "private"
             linked.status = "rejected"
             linked.version += 1
@@ -189,6 +193,8 @@ def _save_answer(db, user, field_id, body: AnswerIn):
     for line in old_lines - set(preview_lines(current)):
         old = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + line[:80], Memory.content == line))
         if old and old.status != "rejected":
+            if old.visibility == "shareable":
+                retire_fact(db, user.id, old.content)
             old.status, old.visibility = "rejected", "private"
             old.version += 1
             user.memory_version += 1
@@ -388,6 +394,8 @@ def _assign_scope(db, user, field_id, body):
         if private_detail(text, user):
             raise HTTPException(422, DETAIL_WARNING)
     linked = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + field_id))
+    if linked and linked.visibility == "shareable" and (body.permission_scope, text) != ("shareable", linked.content):
+        retire_fact(db, user.id, linked.content)
     if body.permission_scope == "private":
         if linked:
             linked.visibility = "private"
@@ -450,6 +458,7 @@ def lock_owner(scenario_id: str, body: AnswerIn, request: Request, db: Session =
 
 
 @router.post("/calibration/{scenario_id}/run")
+@on_minds_loop
 async def run_twin(scenario_id: str, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
     scene = scenario(scenario_id)
@@ -522,6 +531,7 @@ def review_twin(scenario_id: str, body: ReviewIn, request: Request, db: Session 
 
 
 @router.post("/calibration/{scenario_id}/correction")
+@off_main_loop
 async def approve_correction(scenario_id: str, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
     row = db.scalar(

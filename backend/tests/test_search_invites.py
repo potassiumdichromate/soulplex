@@ -44,7 +44,7 @@ def test_search_shows_outside_my_filters_but_never_against_theirs(client, login)
 def test_meet_anyway_waives_only_my_filters(client, login):
     login("maya")
     set_user("Maya", age_min=30, age_max=32)
-    karan_id = seen(uid("maya"), SessionLocal().scalar(select(User.id).where(User.name == "Karan")))
+    karan_id = seen(uid("maya"), uid("karan"))
     karan = next(c for c in client.get("/api/search").json()["outside"] if c["id"] == karan_id)
     assert client.post("/api/scenes", json={"partner_id": karan["id"]}).status_code == 409
     r = client.post("/api/scenes", json={"partner_id": karan["id"], "waive": True})
@@ -54,7 +54,7 @@ def test_meet_anyway_waives_only_my_filters(client, login):
     assert s["status"] == "completed" and s["waived"] is True and not s["incoming"]
     # Waiving never overrides the other person's preferences.
     set_user("Omar", age_min=31)
-    omar_id = seen(uid("maya"), SessionLocal().scalar(select(User.id).where(User.name == "Omar")))
+    omar_id = seen(uid("maya"), uid("omar"))
     assert client.post("/api/scenes", json={"partner_id": omar_id, "waive": True}).status_code == 409
 
 

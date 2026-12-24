@@ -40,7 +40,7 @@ def scenes(db, viewer, rows):
     parts = db.info[KEY]["parts"] = {s.id: [] for s in rows}
     for row in db.scalars(select(Participation).where(Participation.scene_id.in_(parts))):
         parts[row.scene_id].append(row)
-    return rows
+    return [s for s in rows if len(parts[s.id]) == 2]  # fewer: an account was deleted while this was reading
 
 
 def found(db, kind, key):

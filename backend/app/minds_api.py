@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import minds
+from .offloop import on_minds_loop
 from .db import MindLink, MindTask, Scene, User, get_db, now
 from .mind_sync import enqueue, outbox_summary
 from .minds_connect import summary as connect_summary
@@ -44,6 +45,7 @@ def _pending_sync(db, user_id):
 
 
 @router.get("/agent/mind")
+@on_minds_loop
 async def my_mind(request: Request, usage: bool = False, db: Session = Depends(get_db)):
     """The member's own Mind: status, Cognition balance, persona sync state and, on request, usage."""
     user = _me(request, db)
@@ -81,6 +83,7 @@ async def my_mind(request: Request, usage: bool = False, db: Session = Depends(g
 
 
 @router.get("/agent/mind/skills")
+@on_minds_loop
 async def my_skills(request: Request, db: Session = Depends(get_db)):
     """Skills the operator allows, and which of them this Mind carries."""
     user = _me(request, db)
@@ -98,6 +101,7 @@ async def my_skills(request: Request, db: Session = Depends(get_db)):
 
 
 @router.put("/agent/mind/skills")
+@on_minds_loop
 async def set_skills(body: SkillsIn, request: Request, db: Session = Depends(get_db)):
     """Equip only operator-allowed skills. Skills outside the list are never touched."""
     user = _me(request, db, True)
@@ -152,6 +156,7 @@ def minds_status(request: Request, db: Session = Depends(get_db)):
 
 
 @router.post("/admin/minds/doctor")
+@on_minds_loop
 async def minds_doctor(request: Request, db: Session = Depends(get_db)):
     _admin(request, db, True)
     db.rollback()

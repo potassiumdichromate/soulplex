@@ -4332,6 +4332,9 @@ legend {
   .home.tab-agent .live-dates,
   .home.tab-islands .agent-card,
   .home.tab-islands .inbox-card,
+  .home.tab-islands .today-card,
+  .home.tab-live .today-card,
+  .home.tab-about .today-card,
   .home.tab-islands .ready-card,
   .home.tab-islands .feed,
   .home.tab-islands .live-dates,
@@ -5705,3 +5708,99 @@ textarea::placeholder {
 .toasts {
   z-index: 1000;
 }
+
+/* 1.2.2 */
+/* A short button beside text keeps its own width; only the text gives way. */
+.composer-row { gap: 12px; }
+.composer-row > small { flex: 1; min-width: 0; }
+.your-turn .composer-row .btn { flex: none; max-width: none; white-space: nowrap; overflow-wrap: normal; }
+.openers { display: grid; gap: 8px; justify-items: start; }
+.openers button { text-align: left; padding: 10px 14px; min-height: 44px; border-radius: 16px; background: #fff; border: 1px solid #dccae7; color: #462253; font-size: 15px; line-height: 1.4; }
+.openers button:hover { background: #f7f1ff; }
+
+.first-date { display: grid; gap: 14px; justify-items: center; text-align: center; padding: 26px 18px; border-radius: 24px; border: 1px solid #ecd8e3; background: linear-gradient(150deg, #fff4ec, #f4eaff); margin-top: 14px; }
+.first-date > svg { width: 34px; height: 34px; color: #b8401a; }
+.first-date h3 { font: 540 26px/1.15 var(--display); margin: 0; }
+.first-date ol { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; counter-reset: step; text-align: left; max-width: 440px; }
+.first-date li { counter-increment: step; position: relative; padding-left: 40px; line-height: 1.5; }
+.first-date li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #62327e; color: #fff; font-size: 14px; font-weight: 700; }
+
+.recap-top { display: grid; gap: 10px; padding: 18px; border-radius: 22px; border: 1px solid #ecd8e3; background: linear-gradient(150deg, #fff6ef, #f7f1ff); margin: 16px 0; overflow-wrap: anywhere; }
+.recap-top h3 { font: 540 24px/1.15 var(--display); margin: 0; }
+.recap-top p { margin: 0; line-height: 1.5; }
+.recap-top dl { display: grid; gap: 6px; margin: 0; }
+.recap-top dl div { display: grid; grid-template-columns: 52px minmax(0, 1fr); padding: 9px 12px; border-radius: 14px; background: #ffffffd9; }
+.recap-top dt { font-weight: 700; color: #6a387a; }
+.recap-top dd { margin: 0; line-height: 1.45; }
+.full-recap { margin: 14px 0; }
+.full-recap > summary { cursor: pointer; min-height: 44px; padding: 12px 0; font-weight: 700; }
+.code-names { margin: 8px 2px 12px; }
+.held-note { font-size: 14px; line-height: 1.5; padding: 10px 12px; border-radius: 12px; background: #fff8ea; color: #553a18; }
+
+/* Comfortable to tap. */
+@media (pointer: coarse) {
+  button.link { min-height: 40px; }
+  small button.link { min-height: 0; padding: 6px 0; }
+  .icon-btn { min-width: 44px; min-height: 44px; }
+}
+/* Stacked switches read as separate choices. */
+.card > .switch.big + .switch.big { margin-top: 8px; }
+.empty .btn-row { justify-content: center; }
+@media (max-width: 480px) {
+  .landing-nav-examples { display: none; }
+}
+/* No 3D: a still of the island instead of an empty sky. */
+.flat-world .world-layer { background: #b9b3e6 url("./assets/island-still.jpg") center top / cover no-repeat; }
+.flat-world .scene-controls { display: none; }
+.date-head small { text-transform: none; }
+.date-head small .intent { text-transform: capitalize; }
+.dlist { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 480px) {
+  .drow { flex-wrap: wrap; }
+  .drow-main { flex: 1 1 60%; }
+  .drow-end { flex: 1 1 100%; justify-items: start; padding-left: 58px; }
+}
+/* Readable on the pale panels and over the islands. */
+.tag.love { background: #ffe3f0; color: #9c1f5c; }
+.cov-bars label > span { white-space: nowrap; font-size: 14px; }
+@media (min-width: 761px) {
+  .hero-stats { padding: 16px 0; border-radius: 22px; background: rgba(255, 251, 255, 0.86); }
+  .hero-copy { background: radial-gradient(closest-side, rgba(255, 251, 255, 0.82) 55%, transparent); }
+}
+
+/* 1.2.3 */
+.today-card { display: grid; gap: 12px; }
+.today-card h3 { font: 540 21px/1.2 var(--display); margin: 0; }
+.today-card p { margin: 4px 0 8px; line-height: 1.5; overflow-wrap: anywhere; }
+.today-top + .today-ask { border-top: 1px solid var(--line); padding-top: 12px; }
+.today-ask .w-chips { margin-top: 10px; }
+
+.learned-card { margin: 14px 0; }
+.learned-card h3 { font: 540 23px/1.15 var(--display); margin: 0 0 4px; }
+.learned-card ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.learned-card li { display: grid; gap: 4px; padding: 13px 14px; border-radius: 16px; background: #fff; border: 1px solid #ecdff2; overflow-wrap: anywhere; }
+.learned-card li p { margin: 0; font-size: 16px; line-height: 1.45; }
+.learned-card li small, .trait .origin { color: var(--ink-3); font-size: 13px; }
+.learned-card .btn-row { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+
+.recap-top { gap: 14px; }
+.recap-top h3 { font-size: 27px; }
+.recap-top h3 em { color: #a03274; }
+.recap-top h4 { margin: 0; font-size: 14px; color: #6a387a; }
+.moment { margin: 2px 0; display: grid; gap: 8px; }
+.moment figcaption { font-size: 14px; font-weight: 700; color: #6a387a; }
+.moment blockquote { margin: 0; padding: 2px 0 2px 16px; border-left: 3px solid #d6679f; font: 460 21px/1.4 var(--display); color: #351943; }
+.moment small { color: var(--ink-3); padding-left: 19px; }
+.to-explore { padding: 12px 14px; border-radius: 14px; background: #fff8ea; }
+.to-explore h4 { color: #75501a; margin-bottom: 4px; }
+
+.date-progress { width: min(320px, 100%); margin: 6px auto; position: relative; padding-top: 14px; }
+.date-progress::before, .date-progress i { content: ""; position: absolute; top: 0; left: 0; height: 8px; border-radius: 8px; background: #eadff2; width: 100%; }
+.date-progress i { background: linear-gradient(90deg, #ff9b7a, #d6679f, #9a6bff); transition: width .6s ease; }
+.date-progress span { font-size: 14px; color: var(--ink-2); }
+.fidelity-better { display: grid; gap: 6px; font-size: 14px; font-weight: 620; }
+.fidelity-better textarea { font-size: 16px; background: #fff; }
+
+/* the topic goes under the date rather than squeezing it into a column one word wide */
+.feed-item { flex-wrap: wrap; }
+.feed-item .feed-text { flex: 1 1 120px; }

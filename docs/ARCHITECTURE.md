@@ -6,17 +6,18 @@ A same-origin React app calls a FastAPI API. The API holds session authenticatio
 
 Three.js provides the presentation layer. Its town runs independently of model calls. Selecting a venue selects a server-side scenario; users cannot supply arbitrary agent tools. The figures in the town are an illustration of the chosen experience, not a claim that agents are continuously interacting offscreen.
 
-## Agent roles
+## Who does what on a date
 
-| Role               | Inputs                                                                         | Output                                                   | Cannot do                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| Story interviewer  | Own latest answer, last ten chat messages, up to sixteen approved own memories | One follow-up, up to three exact-source memory proposals | Create an approved memory, infer orientation/caste/religion, scrape profiles, diagnose personality |
-| Representative A   | A's approved shareable memories, scene premise, public prior scene turns       | One bounded dialogue turn, own source IDs                | Read A's private memories or B's private data, contact anyone, accept a meeting                    |
-| Representative B   | B's equivalent limited context                                                 | Same contract                                            | Same restrictions                                                                                  |
-| Orchestrator       | Scene state and both memory version numbers                                    | Six alternating turns, references, a human question      | Override eligibility, consent, user choices or spend beyond configured turn bounds                 |
-| Moderation adapter | Text being submitted/generated                                                 | Allow or fail closed                                     | Guarantee safety, verify identity or determine compatibility                                       |
+| Role | Sees | Gives | Cannot |
+| --- | --- | --- | --- |
+| Interviewer | The member's latest answer, recent chat, their own approved memories | A question, and up to three exact quotes proposed as private memories | Approve a memory, infer sensitive traits |
+| Each twin | Its own person's shareable facts and voice settings, private guidance it may not state, what has been said | One line, with the facts it rests on | See the other person's private data, contact anyone, accept anything |
+| Director (`director.py`, no model) | The facts and lines so far | What each of the eight turns is for | Write a line |
+| Identity check (`ai.py`, no model) | Each line | Refusal of names, workplaces, handles, contact details | Catch every wording |
+| Claim check (`claims.py`) | The line, the speaker's facts, earlier lines | A list of claims; code then requires an approved fact, or the conversation, behind each | Guarantee it noticed every claim |
+| Moderation | Each line | Allow, or fail closed | Verify identity or judge a match |
 
-No autonomous browsing, shell, money or third-party messaging tools are exposed to these agents. The system prompts treat all supplied personal text as untrusted data. Strict JSON Schema validates shape; evidence-ID ownership validates source availability. Neither proves that every sentence is semantically supported: human review and live evaluation remain necessary.
+A refused line is asked for again, three times at most, and is never shown. If a check can't run, the date stops. A model reads the claims, so it can miss one: `python -m app.cli claims-check` measures how often, and people still need to read the first dates.
 
 ## Memory pipeline
 
@@ -37,30 +38,15 @@ Candidates must satisfy verified email in live mode, adult eligibility, operator
 
 Candidate order is a basic database shortlist (explore orders by shared themes), **not a trained compatibility ranking**. Preview text contains only approved shareable facts. No facial, caste, income or attraction scoring exists. Dubai and Delhi are separate local pools; diaspora does not imply cross-border dating availability.
 
-Each scene has one participation row per person. Contact appears only when:
+Each date has one participation row per person. A limited profile is shown only when the date is completed and current, both remain eligible and unblocked, and both chose to share. A private chat opens only when both then choose it. The app never reveals contact details. Withdrawing closes what was open; it can't erase what someone has already seen.
 
-- The scene is completed and current.
-- Both members remain mutually eligible and unblocked.
-- Both reviewed the AI exchange, submitted their own contribution and chose `accept`.
-- Each had supplied an explicit contact method before accepting.
+## The recap
 
-The partner's contribution is hidden until the viewer supplies theirs. Withdrawal/pass hides contact again. Already-seen information cannot be erased from another person's memory or screenshots; disclosure is irreversible in that limited sense. Sharing is never triggered by a score or a payment.
+After the eighth line the worker writes a recap (`resonance.py`) from the shareable facts and the dialogue: what both brought up, what to explore, and private notes for each person. Every statement goes through the claim check, and unsupported ones are dropped. If the model or the check fails, a plain keyword recap from the facts is used instead, and says so in `method`.
 
-## Resonance and agent learning (0.5.0)
+Numbers used while building it are removed before anything is saved for members or sent to a browser (`domain.py`, `NUMBERS`). Nobody sees a compatibility score, and none decides who may meet.
 
-After the six dialogue turns, the worker runs a reflection step (`app/resonance.py`):
-
-| Output | Visible to | Grounding |
-| --- | --- | --- |
-| `score`, `confidence`, five `dimensions` (score, reason, known) | both people | approved shareable facts and the dialogue only |
-| `shared`, `explore` | both people | same |
-| `perspectives[user_id]`: `learned_about_partner`, `noticed_about_you`, `growth` | only that user (`scene_data` strips the other) | same |
-
-The score is a weighted mean of known dimensions, pulled toward 50 by the share of unknown dimensions, so thin profiles cannot look like perfect matches. In live mode a strict-schema model call produces the reflection. If that call fails, the dialogue is kept and a keyword fallback is used, labelled `method: keyword-fallback`. Demo mode always uses `keyword-demo`. The UI shows the method and calls it "a conversation aid, not a verdict". Resonance never gates or unlocks contact.
-
-`GET /api/insights` aggregates the user's current completed scenes: dimension averages, strengths, best venue, recurring shared themes, explore topics, recent growth tips, learned items, decision funnel and private outcome feedback. It also reports trait coverage across the seven categories. Nothing is written back to memory automatically; the owner decides what to teach next.
-
-`POST /api/agent/explore` queues up to three scenes with eligible partners not yet met at the current memory version, rotating venues, under the same eligibility, block, dedupe and daily quota rules as manual scenes.
+`GET /api/insights` sums up a member's own dates in words. `POST /api/agent/explore` starts up to three dates with eligible people. Two twins meet for coffee first, because only that can lead to an introduction.
 
 ## State and job behavior
 

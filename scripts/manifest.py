@@ -1,11 +1,13 @@
-"""The source manifest: a SHA-256 for every file git has committed, here and in the phone app.
+"""The source manifests: a SHA-256 for every file git has committed, here and in the phone app.
 
     python scripts/manifest.py write     rewrite SOURCE_MANIFEST.sha256 from what is staged (git add first)
     python scripts/manifest.py check     fail if it doesn't match them (CI runs this)
 
 Hashes are of the committed bytes, never the working folder: untracked files, local edits and Windows line endings
-can't get in. The phone app's files are listed under soulplex-mobile/. Set SOULPLEX_MOBILE if it isn't at
-../../Soulplexv2/soulplex-mobile. Where it isn't checked out (CI), its lines are left alone and reported as skipped.
+can't get in. SOURCE_MANIFEST.sha256 lists this repository only, so `sha256sum -c SOURCE_MANIFEST.sha256` passes on
+any complete copy. The phone app is a separate repository with its own list, MOBILE_SOURCE_MANIFEST.sha256. That list is
+rewritten and checked only where the phone app is checked out: set SOULPLEX_MOBILE if it isn't at
+../../Soulplexv2/soulplex-mobile.
 """
 
 import hashlib
@@ -17,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MOBILE = Path(os.getenv("SOULPLEX_MOBILE", ROOT.parents[1] / "Soulplexv2" / "soulplex-mobile")).resolve()
 NAME = "SOURCE_MANIFEST.sha256"
+PHONE_NAME = "MOBILE_SOURCE_MANIFEST.sha256"
 PHONE = "soulplex-mobile/"
 SKIP_PHONE = ("design/",)  # full-size original art: kept in its repo, not shipped
 
@@ -50,13 +53,15 @@ def phone_available():
 
 
 def collect(rev="HEAD"):
-    """[(path in the release, bytes)], sorted. The manifest itself is not in it."""
-    files = {p: b for p, b in committed(ROOT, rev).items() if p != NAME}
-    if phone_available():
-        for p, b in committed(MOBILE).items():
-            if not p.startswith(SKIP_PHONE):
-                files[PHONE + p] = b
-    return sorted(files.items())
+    """[(path, bytes)] for this repository, sorted. The manifest itself is not in it."""
+    return sorted((p, b) for p, b in committed(ROOT, rev).items() if p != NAME)
+
+
+def collect_phone():
+    """The same for the phone app at its own HEAD, under soulplex-mobile/. Empty where it isn't checked out."""
+    if not phone_available():
+        return []
+    return sorted((PHONE + p, b) for p, b in committed(MOBILE).items() if not p.startswith(SKIP_PHONE))
 
 
 def render(files):
@@ -68,15 +73,18 @@ def read_manifest(text):
 
 
 def check(rev="HEAD"):
+    problems = compare(NAME, collect(rev), rev)
+    return problems + (compare(PHONE_NAME, collect_phone(), rev) if phone_available() else [])
+
+
+def compare(name, files, rev):
     try:
-        written = read_manifest(_git(ROOT, "show", f"{rev}:{NAME}").decode())
+        written = read_manifest(_git(ROOT, "show", f"{rev}:{name}").decode())
     except subprocess.CalledProcessError:
-        return [f"{NAME} is not committed"]
-    want = {p: h for h, p in (line.split("  ", 1) for line in render(collect(rev)).splitlines())}
+        return [f"{name} is not committed"]
+    want = read_manifest(render(files))
     problems = []
     for p in sorted(set(want) | set(written)):
-        if p.startswith(PHONE) and not phone_available():
-            continue
         if p not in written:
             problems.append(f"not listed: {p}")
         elif p not in want:
@@ -89,15 +97,19 @@ def check(rev="HEAD"):
 def main():
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command == "write":
-        if not phone_available():
-            raise SystemExit(f"The phone app isn't at {MOBILE}. Set SOULPLEX_MOBILE: the manifest must list it too.")
+        if phone_available():
+            (ROOT / PHONE_NAME).write_bytes(render(collect_phone()).encode())
+            _git(ROOT, "add", PHONE_NAME)  # it is one of the files listed below
+            print(f"Wrote {PHONE_NAME}.")
+        else:
+            print(f"The phone app isn't at {MOBILE}, so {PHONE_NAME} was left as it is.")
         files = collect(None)
         (ROOT / NAME).write_bytes(render(files).encode())
         print(f"Wrote {NAME}: {len(files)} files, from what is staged. `git add {NAME}` and commit them together.")
     elif command == "check":
         problems = check()
         if not phone_available():
-            print("The phone app isn't checked out here, so its lines were not checked.")
+            print(f"The phone app isn't checked out here, so {PHONE_NAME} was not checked.")
         if problems:
             print(f"{NAME} does not match the commit ({len(problems)}):")
             print("\n".join("  " + p for p in problems[:40]))

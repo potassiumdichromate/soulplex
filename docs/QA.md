@@ -1,5 +1,7 @@
 # Quality and verification record
 
+> **History.** Each section describes the version it is dated for. The current results are in [RELEASE_1_2_5.md](RELEASE_1_2_5.md). Older sections mention match scores and contact reveals, which the pilot no longer has.
+
 ## Beta hardening · 8 December 2026
 
 The client's list before outside users: close the security, privacy and AI-spending gaps; all tests on PostgreSQL 17;

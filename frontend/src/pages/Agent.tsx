@@ -10,13 +10,53 @@ import { Essentials } from "./Home";
 import { FaceStudio } from "./FaceStudio";
 import { CoachCard } from "./Studio";
 
-function TraitCard({ m }: { m: Memory }) {
+/** Where this came from, so nobody has to wonder what is theirs and what was picked up. */
+const origin = (m: Memory) =>
+  m.source_id.startsWith("date-correction:") ? "Your correction after a date"
+    : m.source_id.startsWith("about:") ? "From your profile"
+    : m.source_id.startsWith("studio:") || m.source_id.startsWith("quick:") ? "Your answer"
+    : m.source_id === "owner-written" ? "You wrote this"
+    : m.status === "proposed" ? "Your twin noticed this" : "Noticed in your chat, approved by you";
+
+/** "Is this you?" Three things at a time, in the words the twin has. Nothing here is guessed. */
+function Learned({ onRefine }: { onRefine: (m: Memory) => void }) {
+  const { memories, perform, load, busy } = useStore();
+  const open = memories.filter((m) => m.status === "approved" && !m.confirmed && !m.held);
+  const one = CATEGORIES.map((c) => open.find((m) => m.category === c.id)).filter(Boolean) as Memory[];
+  const show = [...one, ...open.filter((m) => !one.includes(m))].slice(0, 3);
+  const checked = memories.filter((m) => m.status === "approved" && m.confirmed).length;
+  if (!show.length) return null;
+  return (
+    <section className="glass card learned-card" aria-label="What your twin has learned about you">
+      <h3 aria-level={2}>What I've learned about you</h3>
+      <p className="fine">Only from what you've told me. {checked > 0 && `You've checked ${checked} so far.`}</p>
+      <ul>
+        {show.map((m) => (
+          <li key={m.id + m.version}>
+            <p>{m.content}</p>
+            <small>{origin(m)}{m.category === "boundaries" ? " · a boundary" : ""}</small>
+            <span className="btn-row">
+              <button className="btn ghost sm" disabled={busy} onClick={() => perform(async () => {
+                await api("/memories/" + m.id + "/confirm", "POST");
+                await load();
+              })}><Check size={14} /> That's me</button>
+              <button className="link" onClick={() => onRefine(m)}>Refine</button>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function TraitCard({ m, startEditing = false }: { m: Memory; startEditing?: boolean }) {
   const { perform, load, go, busy } = useStore();
   const [choosing, chooseScope] = useState(false);
   const [scope, setScope] = useState(m.visibility);
   const fromProfile = m.source_id.startsWith("about:");
   const fromQuestion = m.source_id.startsWith("quick:");
-  const [edit, setEdit] = useState(false);
+  const [edit, setEdit] = useState(startEditing);
+  const correction = m.source_id.startsWith("date-correction:");
   const [text, setText] = useState(m.content);
   const cat = CATEGORIES.find((c) => c.id === m.category);
   const save = (visibility: string, status = "approved", content = text) =>
@@ -34,7 +74,7 @@ function TraitCard({ m }: { m: Memory }) {
         <button className={"vis " + m.visibility} aria-expanded={choosing} disabled={edit||busy}
           onClick={() => {setScope(m.visibility);chooseScope(!choosing)}}>
           {m.visibility === "shareable" ? <Globe2 size={13} /> : <Lock size={13} />}
-          {m.status==="proposed" ? "Review" : m.visibility === "shareable" ? "Shareable" : m.visibility === "twin" ? "Twin only" : "Private"} ▾
+          {m.status==="proposed" ? "Review" : m.held ? "Needs a rewrite" : m.visibility === "shareable" ? "Shareable" : m.visibility === "twin" ? "Twin only" : "Private"} ▾
         </button>
       </div>
       {choosing && <div className="memory-scope">
@@ -46,6 +86,7 @@ function TraitCard({ m }: { m: Memory }) {
           </select>
         </label>
         <small>{scope==="shareable"?"Eligible members may find this in search and hear it on a date. Remove names, workplaces and handles first.":scope==="twin"?"Guidance for your twin. It must not quote this detail on dates.":"Keep this memory off dates and out of search."}</small>
+        {m.visibility==="shareable" && scope!=="shareable" && <small>Dates where your twin already said this will close.</small>}
         {fromProfile && <small>Your lifestyle profile is separate. Review it in Settings before sharing profiles.</small>}
         <div className="btn-row"><button className="btn primary sm" disabled={busy || (m.status==="approved" && m.visibility===scope)}
           onClick={()=>save(scope,"approved",m.content)}>{scope==="shareable"?"Allow search and dates":scope==="twin"?"Use as guidance":"Keep private"}</button>
@@ -56,6 +97,13 @@ function TraitCard({ m }: { m: Memory }) {
         <textarea value={text} maxLength={600} onChange={(e) => setText(e.target.value)} autoFocus />
       ) : (
         <p>{m.content}</p>
+      )}
+      <small className="origin">{origin(m)}{m.confirmed ? " · checked by you" : ""}</small>
+      {m.held && (
+        <p className="held-note" role="note">
+          This could identify you, so it stays off dates and out of search. {fromProfile ? "Change it in your lifestyle profile" : "Edit it"} to
+          leave out names, workplaces and places you go every week.
+        </p>
       )}
       {fromProfile && (
         <button className="from-profile" onClick={() => go("settings","permissions")}>
@@ -71,8 +119,8 @@ function TraitCard({ m }: { m: Memory }) {
       <div className="trait-actions" style={{display:choosing?"none":undefined}}>
         {m.status === "proposed" ? (
           <>
-            <button className="btn primary sm" onClick={() => save("private")}>
-              <Check size={14} /> Approve (private)
+            <button className="btn primary sm" onClick={() => save(correction ? "twin" : "private")}>
+              <Check size={14} /> {correction ? "Teach my twin this" : "Approve (private)"}
             </button>
             <button className="btn ghost sm" onClick={() => {setScope("shareable");chooseScope(true)}}>
               <Globe2 size={14} /> Review sharing
@@ -113,11 +161,12 @@ function TraitCard({ m }: { m: Memory }) {
 }
 
 /** One question at a time, four answers each. "Other" opens a box for their own words. */
-function QuickQuestions() {
+function QuickQuestions({ first = "" }: { first?: string }) {
   const { memories, perform, load, busy } = useStore();
   const answered = new Map(memories.filter((m) => m.source_id.startsWith("quick:")).map((m) => [m.source_id.slice(6), m]));
   const firstOpen = QUICK_QUESTIONS.findIndex((q) => !answered.has(q.id));
-  const [at, setAt] = useState(firstOpen < 0 ? 0 : firstOpen);
+  const asked = QUICK_QUESTIONS.findIndex((q) => q.id === first);
+  const [at, setAt] = useState(asked >= 0 ? asked : firstOpen < 0 ? 0 : firstOpen);
   const [other, setOther] = useState<string | null>(null);
   const [share, setShare] = useState(false);
   const q = QUICK_QUESTIONS[at];
@@ -165,10 +214,19 @@ function QuickQuestions() {
 }
 
 export function Agent() {
-  const { user, memories, arg, openSetup } = useStore();
+  const { user, memories, arg, openSetup, go } = useStore();
   const approved = memories.filter((m) => m.status === "approved");
   const proposals = memories.filter((m) => m.status === "proposed");
-  const [tab, setTab] = useState(arg === "face" ? "face" : proposals.length ? "review" : "questions");
+  const [tab, setTab] = useState(arg === "face" ? "face" : arg === "traits" ? "traits" : proposals.length ? "review" : "questions");
+  const [refining, setRefining] = useState("");
+  const refine = (m: Memory) => {
+    if (m.source_id.startsWith("about:")) return go("settings", "permissions");
+    if (m.source_id.startsWith("studio:")) return openSetup(0);
+    if (m.source_id.startsWith("quick:")) return setAsk(m.source_id.slice(6)), setTab("questions");
+    setRefining(m.id);
+    setTab("traits");
+  };
+  const [ask, setAsk] = useState("");
   const groups = CATEGORIES.map((c) => ({ ...c, items: approved.filter((m) => m.category === c.id) })).filter(
     (g) => g.items.length,
   );
@@ -179,9 +237,6 @@ export function Agent() {
           {user?.studio?.step && !["welcome","ready","done"].includes(user.studio.step)?"Resume Twin Studio":"Review my answers"}
         </button>
       </Head>
-      {tab!=="face" && <VoiceChoice key={user?.studio?.voice_adjustment || "original"}/>}
-      <CoachCard trigger="pre_introduction" />
-      <CoachCard trigger="agent" />
       <div className="studio-hero">
         <button className="studio-wisp" onClick={() => setTab("face")} title="Change your twin's face">
           <Wisp hue={user!.hue} size={84} self face={user!.face} seed={user!.id} />
@@ -191,6 +246,8 @@ export function Agent() {
         </button>
         <Essentials />
       </div>
+
+      {tab !== "face" && <Learned onRefine={refine} />}
 
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === "questions"} className={tab === "questions" ? "on" : ""} onClick={() => setTab("questions")}>
@@ -209,7 +266,13 @@ export function Agent() {
         </button>
       </div>
 
-      {tab === "questions" && <QuickQuestions />}
+      {tab === "questions" && (
+        <>
+          <QuickQuestions key={ask} first={ask} />
+          <CoachCard trigger="pre_introduction agent" />
+          <VoiceChoice key={user?.studio?.voice_adjustment || "original"} />
+        </>
+      )}
       {tab === "traits" &&
         (groups.length ? (
           groups.map((g) => (
@@ -219,7 +282,7 @@ export function Agent() {
               </h4>
               <div className="trait-grid">
                 {g.items.map((m) => (
-                  <TraitCard key={m.id + m.version} m={m} />
+                  <TraitCard key={m.id + m.version + (refining === m.id ? "-edit" : "")} m={m} startEditing={refining === m.id} />
                 ))}
               </div>
             </section>

@@ -128,8 +128,11 @@ async def watch_worker(every=60):
     while True:
         await asyncio.sleep(every)
         try:
-            with SessionLocal() as db:
-                status = worker_status(db)
+            def look():
+                with SessionLocal() as db:
+                    return worker_status(db)
+
+            status = await asyncio.to_thread(look)
             if status["state"] == "late":
                 alert("worker_late", f"last heartbeat {status['seconds_ago']}s ago")
         except Exception:

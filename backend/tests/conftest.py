@@ -15,9 +15,17 @@ import asyncio
 import pytest
 from fastapi.testclient import TestClient
 from app.main import app
-from app.db import Base, engine
+from app.db import Base, engine, init_db
 from app.seed import seed
+import app.claims as claims
 import app.usage as usage
+
+
+@pytest.fixture(scope="session", autouse=True)
+def database():
+    """Tables exist before the first test, so any file or single test can run on its own."""
+    Base.metadata.drop_all(engine)
+    init_db()
 
 
 @pytest.fixture(autouse=True)
@@ -36,6 +44,15 @@ def provider_stubs(monkeypatch):
         usage._pending.clear()
     monkeypatch.setattr(main, "mail_ready", lambda: True)
     monkeypatch.setattr(main, "send_auth_email", lambda *args, **kwargs: None)
+    # The claim check has its own tests (test_claims.py). Elsewhere every line passes it.
+    async def nothing_invented(line, actor, lines, names=()):
+        return [], [], 0
+
+    async def all_supported(statements, a, b, dialogue):
+        return set(range(len(statements))), 0
+
+    monkeypatch.setattr(claims, "check", nothing_invented)
+    monkeypatch.setattr(claims, "supported", all_supported)
     monkeypatch.setattr(main, "interview", interview)
     monkeypatch.setattr(main, "moderate", moderate)
     monkeypatch.setattr(worker, "run_dialogue", run_dialogue)

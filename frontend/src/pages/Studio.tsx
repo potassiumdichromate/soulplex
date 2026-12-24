@@ -1227,6 +1227,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
     </dialog>
   );
 }
+/** One optional question. Several triggers share one card, so a screen never stacks them. */
 export function CoachCard({ trigger }: { trigger: string }) {
   const { perform } = useStore();
   const [field, setField] = useState<Field | null>(null);
@@ -1237,11 +1238,9 @@ export function CoachCard({ trigger }: { trigger: string }) {
       .then(async (s) => {
         const state = await api<{ answers: Answer[] }>("/onboarding");
         const answered = new Set(state.answers.map((a) => a.field_id));
-        const nextField = s.fields.find((f) => {
-          if (answered.has(f.field_id)) return false;
-          if (trigger === "agent") return f.field_id.startsWith("S0");
-          return f.trigger === trigger;
-        });
+        const nextField = trigger.split(" ").map((t) => s.fields.find((f) =>
+          !answered.has(f.field_id) && (t === "agent" ? f.field_id.startsWith("S0") : f.trigger === t),
+        )).find(Boolean);
         setField(nextField ?? null);
       })
       .catch(() => setField(null));

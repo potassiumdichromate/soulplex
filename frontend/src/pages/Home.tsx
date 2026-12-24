@@ -3,6 +3,7 @@ import { Send, Brain, Check, ChevronRight, Sparkles, MousePointerClick, Map as M
 import { api, VENUES } from "../api";
 import { useIslandActivity, placeOf } from "../islandFeed";
 import { IslandGrid, IslandCard, LiveDates, SceneControls } from "./LiveDates";
+import { Today } from "./Today";
 import { SheetTabs, useSheetInsets } from "./SheetTabs";
 import { useStore } from "../store";
 import { Wisp, Typing, timeAgo } from "../ui";
@@ -140,7 +141,10 @@ export function Essentials({ compact = false }: { compact?: boolean }) {
 }
 
 export function Home() {
-  const { user, scenes, go, candidates, blocker } = useStore();
+  const { user, scenes, go, candidates, blocker, memories, perform, busy, load } = useStore();
+  const mayMention = memories.some((m) => m.status === "approved" && m.visibility === "shareable");
+  // the look they already see is only waiting for a yes
+  const face = (user?.face ?? {}) as { kind?: string; auto?: boolean; spec?: unknown };
   const nextStep = useEssentials().find((e) => !e.done && e.cta);
   const d = useIslandActivity();
   const [island, setIsland] = useState<string | null>(null);
@@ -236,7 +240,15 @@ export function Home() {
           <div className="agent-actions">
             {nextStep ? (
               <>
-                <button className="btn primary" onClick={nextStep.act}>
+                {nextStep.cta === "Choose a face" && face.kind === "illustrated" && (
+                  <button className="btn primary" disabled={busy} onClick={() => perform(async () => {
+                    await api("/face", "PUT", { kind: "illustrated", spec: face.spec ?? {} });
+                    await load();
+                  }, "Your twin has its look.")}>
+                    <Check size={16} /> Keep this look
+                  </button>
+                )}
+                <button className={nextStep.cta === "Choose a face" && face.kind === "illustrated" ? "btn ghost" : "btn primary"} onClick={nextStep.act}>
                   <Sparkles size={16} /> {nextStep.cta}
                 </button>
                 <button className="link" onClick={() => go("agent")}>
@@ -252,6 +264,12 @@ export function Home() {
               </>
             )}
           </div>
+          {!nextStep && user?.verified && !mayMention && (
+            <p className="fine">
+              Your twin has nothing it may mention yet, so dates stay light.{" "}
+              <button className="link" onClick={() => go("agent", memories.some((m) => m.status === "approved") ? "traits" : undefined)}>Choose what it can say</button>
+            </p>
+          )}
         </div>
         {invites.length > 0 && (
           <div className="glass card inbox-card">
@@ -269,6 +287,7 @@ export function Home() {
             ))}
           </div>
         )}
+        <Today />
         {island ? (
           <IslandCard id={island} d={d} selected={sel} onSelect={pick} onClose={() => (setSel(null), setIsland(null))} />
         ) : (
@@ -293,8 +312,8 @@ export function Home() {
           </div>
           {!feed.length && (
             <div className="feed-empty">
-              <p>No dates yet. {candidates.length ? `${candidates.length} twins nearby are open to meeting yours.` : ""}</p>
-              <ExploreButton />
+              <p>No dates yet. {candidates.length ? `${candidates.length} ${candidates.length === 1 ? "twin nearby is" : "twins nearby are"} open to meeting yours.` : ""}</p>
+              <button className="btn ghost" onClick={() => go("discover")}>See who's nearby</button>
             </div>
           )}
           {feed.map((s) => {

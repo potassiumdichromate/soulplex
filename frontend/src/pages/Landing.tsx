@@ -109,7 +109,7 @@ export function Landing() {
           <a href="#how" className="nav-extra">How it works</a>
           <a href="#learn" className="nav-extra">What it learns</a>
           <a href="#trust" className="nav-extra">Trust</a>
-          <button className="link" onClick={() => setGuest(true)}>
+          <button className="link landing-nav-examples" onClick={() => setGuest(true)}>
             Example dates
           </button>
           <button className="btn ghost sm" onClick={() => setSheet("login")}>

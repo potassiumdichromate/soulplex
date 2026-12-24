@@ -9,6 +9,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from . import minds
+from .offloop import on_minds_loop
 from .ai import ProviderError, structured
 from .db import PersonalityProfile, PersonalityResponse, TwinCalibration, get_db, now
 from .personality import (
@@ -276,6 +277,7 @@ def run_view(run):
 
 
 @router.post("/personality/calibrate")
+@on_minds_loop
 async def calibrate(request: Request, db: Session = Depends(get_db)):
     """Hold back some answered statements, let the twin predict them, then score the predictions."""
     user = _me(request, db, True)

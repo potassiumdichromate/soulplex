@@ -49,7 +49,8 @@ def erase(db, u):
     db.execute(delete(DirectMessage).where(DirectMessage.scene_id.in_(ids)))
     db.execute(delete(Participation).where(Participation.scene_id.in_(ids)))
     db.execute(delete(Scene).where(Scene.id.in_(ids)))
-    db.execute(delete(Setting).where(Setting.key.in_(["date_lease:" + sid for sid in ids])))
+    db.execute(delete(Setting).where(Setting.key.in_(
+        ["mail_off:" + u.id] + [prefix + sid for sid in ids for prefix in ("date_lease:", "date_progress:")])))
     for cls in (
         Message, Memory, AuthSession, AuthToken, Event, StudioAnswer, ConsentRecord, CalibrationRun,
         PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink,

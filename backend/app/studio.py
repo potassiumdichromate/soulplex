@@ -839,11 +839,17 @@ def report_counts(db):
     return {target: count for target, count in rows}
 
 
+CANCELLED = "This date was cancelled before it began. Your twin can go again."
+
+
 def cancel_queued(db, user_id):
+    """Stop dates that haven't begun. Nobody declined: a decline says so to the other person and rests the pair for two
+    weeks. The message doesn't say whose settings changed."""
     scenes = db.scalars(
         select(Scene).where(or_(Scene.a == user_id, Scene.b == user_id), Scene.status.in_(("queued", "invited")))
     ).all()
     for scene in scenes:
-        scene.status = "declined"
+        scene.status = "failed"
+        scene.error = CANCELLED
         scene.dedupe_key = None
     return len(scenes)

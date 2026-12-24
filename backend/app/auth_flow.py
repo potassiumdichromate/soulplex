@@ -7,6 +7,7 @@ import smtplib
 import ssl
 import time
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid, parseaddr
 from urllib.parse import quote
 
 from fastapi import HTTPException
@@ -128,11 +129,15 @@ def send_approval_email(address):
     )
 
 
-def _deliver(address, subject, text):
+def _deliver(address, subject, text, headers=None):
     message = EmailMessage()
     message["From"] = os.environ["SMTP_FROM"]
     message["To"] = address
     message["Subject"] = subject
+    message["Date"] = formatdate()
+    message["Message-ID"] = make_msgid(domain=parseaddr(os.environ["SMTP_FROM"])[1].partition("@")[2] or None)
+    for name, value in (headers or {}).items():
+        message[name] = value
     message.set_content(text)
     try:
         port = int(os.getenv("SMTP_PORT", "587"))

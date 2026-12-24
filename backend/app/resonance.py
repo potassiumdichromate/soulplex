@@ -122,11 +122,11 @@ CATEGORY_DIM = {
 }
 
 GROWTH = {
-    "values": "Your agent struggled to describe what you value in a partner. Add one trait about what matters most to you day to day.",
-    "lifestyle": "Your agent couldn't paint your ordinary week. Describe a weekend you'd love so it can plan better dates.",
-    "communication": "Your agent didn't know how you handle disagreement. That's one of the strongest signals for long-term fit, so add a line on it.",
-    "future": "Your agent couldn't speak about your next few years. Sharing your intentions (city, family, pace) saves both people time.",
-    "interests": "Your agent ran out of things you love doing. Add an interest or two so conversations have more to grow from.",
+    "values": "Your twin struggled to describe what you value in a partner. Add one trait about what matters most to you day to day.",
+    "lifestyle": "Your twin couldn't paint your ordinary week. Describe a weekend you'd love so it can plan better dates.",
+    "communication": "Your twin didn't know how you handle disagreement. That's one of the strongest signals for long-term fit, so add a line on it.",
+    "future": "Your twin couldn't speak about your next few years. Sharing your intentions (city, family, pace) saves both people time.",
+    "interests": "Your twin ran out of things you love doing. Add an interest or two so conversations have more to grow from.",
 }
 
 
@@ -196,7 +196,7 @@ def heuristic(a: dict, b: dict, dialogue: list[dict]) -> dict:
                     "known": False,
                 }
             )
-            explore.append(f"Ask each other about {d}; neither agent could cover it fully.")
+            explore.append(f"Ask each other about {d}; neither twin could cover it fully.")
             continue
         union = sa | sb
         overlap = len(common) / len(union) if union else 0
@@ -227,7 +227,7 @@ def heuristic(a: dict, b: dict, dialogue: list[dict]) -> dict:
             cats[f.get("category", "other")] = cats.get(f.get("category", "other"), 0) + 1
         if cats:
             top = max(cats, key=cats.get)
-            noticed.append(f"Your agent leaned on your {top} the most in this conversation.")
+            noticed.append(f"Your twin leaned on your {top} the most in this conversation.")
         if spoken:
             noticed.append(f"It spoke {len(spoken)} times and shared {len({i for l in spoken for i in l['fact_ids']})} of your traits.")
         if missing:
@@ -361,6 +361,33 @@ SYSTEM = (
 )
 
 
+async def _grounded(result, a, b, dialogue):
+    """Take out of a model's recap whatever the facts and the dialogue don't support."""
+    from .claims import supported
+
+    if not (a.get("facts") and b.get("facts")):
+        result["shared"] = []  # someone who let nothing be mentioned can't have brought anything up
+    slots = [(result["shared"], None), (result["explore"], None)]
+    slots += [(p[k], None) for p in result["perspectives"].values() for k in ("learned_about_partner", "noticed_about_you")]
+    where = [(items, i) for items, _ in slots for i in range(len(items))]
+    where += [(d, "note") for d in result["dimensions"] if d["known"]]
+    where += [(p, "growth") for p in result["perspectives"].values() if p["growth"]]
+    # the member reads these under "What you both brought up", so that is what has to be true
+    said = [("Both people brought up: " if box is result["shared"] else "") + box[key] for box, key in where]
+    ok, tokens = await supported(said, a, b, dialogue)
+    for n, (box, key) in enumerate(where):
+        if n not in ok:
+            box[key] = None
+    for d in result["dimensions"]:
+        if d["note"] is None:
+            d.update(note="Not covered in this conversation.", known=False, score=50)
+    for items, _ in slots:
+        items[:] = [x for x in items if x]
+    for p in result["perspectives"].values():
+        p["growth"] = p["growth"] or ""
+    return result, tokens
+
+
 async def assess(a: dict, b: dict, dialogue: list[dict]) -> tuple[dict, int]:
     from .ai import structured, ProviderError
 
@@ -375,7 +402,8 @@ async def assess(a: dict, b: dict, dialogue: list[dict]) -> tuple[dict, int]:
             Assessment,
             feature="date_score",
         )
-        return finalize(apply_signals(from_model(m, a, b), a, b), "model"), tokens
+        result, more = await _grounded(from_model(m, a, b), a, b, dialogue)
+        return finalize(apply_signals(result, a, b), "model"), tokens + more
     except ProviderError:
         # Keep the completed dialogue; label the fallback honestly.
         return finalize(apply_signals(heuristic(a, b, dialogue), a, b), "keyword-fallback"), 0

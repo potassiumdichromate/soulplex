@@ -19,6 +19,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import minds, minds_oauth
+from .offloop import on_minds_loop
 from .db import AuthSession, MindOAuthFlow, User, get_db
 from .minds_connect import accept, begin_disconnect, latest, live, may_host
 from .mind_sync import enqueue
@@ -134,6 +135,7 @@ async def _give_back(tokens):
 
 
 @router.get("/callback")
+@on_minds_loop
 async def callback(request: Request, db: Session = Depends(get_db)):
     query = request.query_params
     state, code = digest(_plain_state(query.get("state", "")[:500])), query.get("code", "")

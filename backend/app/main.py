@@ -10,20 +10,20 @@ from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout, OperationalError
 from sqlalchemy.orm import Session
+from .offloop import close_minds_loop, off_main_loop, on_minds_loop
 from .db import *
 from .version import VERSION
 from .security import *
 from .domain import *
-from .ai import private_detail, DETAIL_WARNING
+from .ai import plain, private_detail, DETAIL_WARNING
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .about import plain_name
-from . import alerts, handles
+from . import alerts, handles, updates
 from .studio import sharing_off, matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
     bind_mind,
     private_reply,
-    match_line,
 )
 from . import minds as minds_client
 from .minds_connect import may_host, usable_mind
@@ -78,6 +78,7 @@ async def lifespan(app):
     watcher.cancel()
     flush_usage()
     await minds_client.aclose()
+    await close_minds_loop(minds_client.aclose)
 
 
 app = FastAPI(
@@ -105,12 +106,35 @@ def _signed_in(request):
             return False
 
 
+def unstorable(body):
+    """JSON text with a null character or half an emoji. The quick look first: almost no request needs the second."""
+    if b"\x00" in body:  # never valid in JSON as UTF-8, and it would be how to hide one in UTF-16
+        return True
+    if not re.search(rb"\\u(?:0000|[dD][89a-fA-F])", body):
+        return False
+
+    def bad(value):
+        if isinstance(value, str):
+            return "\x00" in value or any("\ud800" <= c <= "\udfff" for c in value)
+        if isinstance(value, dict):
+            return any(bad(k) or bad(v) for k, v in value.items())
+        return isinstance(value, list) and any(map(bad, value))
+
+    try:
+        return bad(json.loads(body))
+    except (ValueError, RecursionError):
+        return True
+
+
 BODY_CAPS = {"/api/transcribe": 8 * 1024 * 1024, "/api/face": 300_000, "/api/about": 16_000}
 
 
 @app.middleware("http")
 async def security_headers(request, call_next):
     usage_area.set(usage_route(request.method, request.url.path))
+    # PostgreSQL can't store these, so they would end as a server error deep inside. No real request has them.
+    if b"%00" in request.scope.get("raw_path", b"") + request.url.query.encode() or "\0" in request.url.path:
+        return JSONResponse({"detail": "That request can't be read."}, status_code=400)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         origin = request.headers.get("origin")
         if origin and origin.rstrip("/") not in ORIGINS:
@@ -145,6 +169,8 @@ async def security_headers(request, call_next):
                     return JSONResponse({"detail": "Request is too large."}, status_code=413)
                 chunks.append(chunk)
             request._body = b"".join(chunks)
+            if request.url.path != "/api/transcribe" and unstorable(request._body):
+                return JSONResponse({"detail": "That text has characters we can't save."}, status_code=400)
             response = await call_next(request)
         finally:
             if gate:
@@ -289,6 +315,7 @@ class Respond(Strict):
 class SettingsInput(Strict):
     auto_accept: bool | None = None
     public_dates: bool | None = None
+    email_updates: bool | None = None
     contact: str | None = Field(default=None, max_length=160)
 
 
@@ -366,7 +393,6 @@ def health(db: Session = Depends(get_db)):
         "invite_only": invite_only(),
         "minds": minds_enabled(),
         "minds_circuit": minds_client.snapshot()["circuit"]["state"] if minds_enabled() else None,
-        "match_line": match_line(),
         "venues": VENUES,
         "worker": alerts.worker_status(db)["state"],
     }
@@ -380,6 +406,7 @@ def worker_health(db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/register")
+@off_main_loop
 async def register(
     body: Register, request: Request, response: Response, db: Session = Depends(get_db)
 ):
@@ -433,6 +460,7 @@ async def register(
 
 
 @app.post("/api/auth/login")
+@off_main_loop
 async def login(
     body: Login, request: Request, response: Response, db: Session = Depends(get_db)
 ):
@@ -590,6 +618,7 @@ def profile(
 
 
 @app.put("/api/about")
+@off_main_loop
 async def set_about(
     request: Request, background: BackgroundTasks, db: Session = Depends(get_db)
 ):
@@ -627,7 +656,11 @@ async def set_about(
         select(Memory).where(*about_rows, Memory.status == "approved")
     )}
     db.execute(delete(Memory).where(*about_rows))
-    for key, category, sentence in facts(about):
+    fresh = facts(about)
+    said = {("about:" + key, sentence) for key, _, sentence in fresh}
+    retire_fact(db, u.id, *(content for (key, content), scope in kept.items()
+                            if scope == "shareable" and (key, content) not in said))
+    for key, category, sentence in fresh:
         db.add(
             Memory(
                 user_id=u.id,
@@ -694,7 +727,7 @@ def chat_history(request: Request, db: Session = Depends(get_db)):
     return {
         "messages": [{"id": m.id, "role": m.role, "content": m.content} for m in rows],
         "opening": (
-            "I'm your agent. I'll only take something on a date after you approve it. "
+            "I'm your twin. I'll only take something on a date after you approve it. "
             if u.mind_id
             else ""
         )
@@ -704,6 +737,7 @@ def chat_history(request: Request, db: Session = Depends(get_db)):
 
 
 @app.post("/api/chat")
+@on_minds_loop
 async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
     if not u.email_verified:
@@ -744,7 +778,7 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
             await moderate(spoken)
             result.reply = spoken
         else:
-            result.reply += " Your agent is still thinking. Ask again in a moment."
+            result.reply += " Your twin is still thinking. Ask again in a moment."
     db.rollback()
     u = me(request, db, True)
     source = Message(user_id=u.id, role="user", content=body.message)
@@ -771,8 +805,10 @@ async def chat(body: Chat, request: Request, db: Session = Depends(get_db)):
 @app.get("/api/memories")
 def list_memories(request: Request, db: Session = Depends(get_db)):
     u = me(request, db)
+    confirmed = (u.studio or {}).get("confirmed") or {}
+    # "held": marked for dates, but it could identify them, so no twin ever sees it until it is reworded.
     return [
-        fact_data(m)
+        fact_data(m) | {"confirmed": confirmed.get(m.id) == m.version, "held": m.visibility == "shareable" and private_detail(m.content, u)}
         for m in db.scalars(
             select(Memory).where(Memory.user_id == u.id).order_by(Memory.updated.desc())
         )
@@ -780,6 +816,7 @@ def list_memories(request: Request, db: Session = Depends(get_db)):
 
 
 @app.patch("/api/memories/{mid}")
+@off_main_loop
 async def edit_memory(
     mid: str,
     body: MemoryEdit,
@@ -802,6 +839,7 @@ async def edit_memory(
         raise HTTPException(409, SHARING_OFF)
     if body.visibility == "shareable" and private_detail(body.content, u):
         raise HTTPException(422, DETAIL_WARNING)
+    was = m.content if m.visibility == "shareable" and m.status == "approved" else None
     quota(db, "edit:" + u.id, 120)
     db.commit()
     await moderate(body.content)
@@ -836,10 +874,27 @@ async def edit_memory(
     )
     db.expire_all()
     m = db.get(Memory, mid)
+    if was and (was, "shareable", "approved") != (m.content, m.visibility, m.status):
+        retire_fact(db, u.id, was)
     log(db, u, "memory_" + body.status, mid)
     db.commit()
     _queue_sync(u)
     return fact_data(m)
+
+
+@app.post("/api/memories/{mid}/confirm")
+def confirm_memory(mid: str, request: Request, db: Session = Depends(get_db)):
+    """"That's me." Notes that the owner checked this exact wording. It changes nothing about who may use it."""
+    u = me(request, db, True)
+    m = db.get(Memory, mid)
+    if not m or m.user_id != u.id or m.status != "approved":
+        raise HTTPException(404)
+    live = set(db.scalars(select(Memory.id).where(Memory.user_id == u.id)))
+    old = (u.studio or {}).get("confirmed") or {}
+    u.studio = {**(u.studio or {}), "confirmed": {k: v for k, v in old.items() if k in live} | {mid: m.version}}
+    log(db, u, "memory_confirmed", mid)
+    db.commit()
+    return {"ok": True}
 
 
 SHARING_OFF = "Turn on sharing the facts you marked, in your privacy settings, before a fact can be shareable."
@@ -864,6 +919,7 @@ def same_fact(db, user_id, content):
 
 
 @app.post("/api/memories")
+@off_main_loop
 async def add_trait(
     body: NewTrait,
     request: Request,
@@ -900,6 +956,8 @@ async def add_trait(
     m = m or same_fact(db, u.id, content)
     if m:
         changed = m.content != content or m.visibility != body.visibility or m.status != "approved"
+        if changed and m.visibility == "shareable":
+            retire_fact(db, u.id, m.content)
         m.content, m.source_quote, m.visibility, m.status = content, content, body.visibility, "approved"
         m.category = body.category
         if changed:
@@ -932,6 +990,8 @@ def delete_memory(mid: str, request: Request, db: Session = Depends(get_db)):
     m = db.get(Memory, mid)
     if not m or m.user_id != u.id:
         raise HTTPException(404)
+    if m.visibility == "shareable":
+        retire_fact(db, u.id, m.content)
     db.delete(m)
     db.execute(
         update(User)
@@ -1012,9 +1072,9 @@ def candidates(request: Request, db: Session = Depends(get_db)):
                 "traits": len(facts),
                 "common": common,
                 "reason": (
-                    "Your agents may connect over " + ", ".join(common) + "."
+                    "Your twins may connect over " + ", ".join(common) + "."
                     if common
-                    else "Mutual preferences, intention and city fit. Their agent might surprise yours."
+                    else "Mutual preferences, intention and city fit. Their twin might surprise yours."
                 ),
             }
         )
@@ -1027,6 +1087,15 @@ def candidates(request: Request, db: Session = Depends(get_db)):
     }
 
 
+def had_coffee(db, u, p):
+    """These two have finished a café date that still counts, and something has changed since. Asking again before
+    that is the same request, and must find the same date rather than start another."""
+    pair = or_((Scene.a == u.id) & (Scene.b == p.id), (Scene.a == p.id) & (Scene.b == u.id))
+    again = scene_key(u.id, p.id, "cafe", u.memory_version, p.memory_version)
+    return any(introducible(s) and s.a_version != CLOSED and s.dedupe_key != again
+               for s in db.scalars(select(Scene).where(pair, Scene.status == "completed")))
+
+
 def choose_type(db, u, p, venue):
     """Validate a date type, or let the two agents pick one from what they share."""
     from .date_types import DATE_TYPES, pick
@@ -1035,6 +1104,8 @@ def choose_type(db, u, p, venue):
         return venue
     if venue not in ("auto", ""):
         raise HTTPException(422, "Unknown date type.")
+    if p and not had_coffee(db, u, p):
+        return "cafe"  # only a café date can lead to an introduction, so two twins start there
     themes = preview_resonance(memories(db, u.id, True), memories(db, p.id, True), limit=20) if p else []
     return pick(themes, f"{u.id}:{p.id if p else ''}:{u.memory_version}")
 
@@ -1089,11 +1160,27 @@ def queue_scene(db, u, p, venue, waive=False):
     return s.id, True
 
 
+def tell_invited(db, background, sid):
+    s = db.get(Scene, sid)
+    if s and s.status == "invited":
+        tell(db, background, s.b, "invited", sid)
+        db.commit()
+
+
+def tell(db, background, user_id, kind, sid):
+    """Email them about it, if they asked for that. Call before the commit; it is sent after the response."""
+    mail = updates.prepare(db, user_id, kind, sid)
+    if mail:
+        background.add_task(updates.deliver, mail)
+
+
 @app.post("/api/scenes")
-def start_scene(body: StartScene, request: Request, db: Session = Depends(get_db)):
+def start_scene(body: StartScene, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     u = me(request, db, True)
     partner = handles.resolve(u.id, body.partner_id)
-    sid, _ = queue_scene(db, u, db.get(User, partner) if partner else None, body.venue, body.waive)
+    sid, new = queue_scene(db, u, db.get(User, partner) if partner else None, body.venue, body.waive)
+    if new:
+        tell_invited(db, background, sid)
     return {"id": sid}
 
 
@@ -1102,6 +1189,7 @@ def respond(sid: str, body: Respond, request: Request, db: Session = Depends(get
     """The invited person accepts or declines before their agent goes on the date."""
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
+    hold(db, s)  # it may be cancelled at this very moment
     if s.b != u.id or s.status != "invited":
         raise HTTPException(409, "There's no open invitation here.")
     if body.accept and not may_start_virtual(db, u):
@@ -1121,6 +1209,8 @@ def settings(body: SettingsInput, request: Request, db: Session = Depends(get_db
         u.auto_accept = body.auto_accept
     if body.public_dates is not None:
         u.public_dates = body.public_dates
+    if body.email_updates is not None:
+        u.studio = {**(u.studio or {}), "email_updates": body.email_updates}
     if body.contact is not None:
         u.contact = body.contact.strip()
     db.commit()
@@ -1168,7 +1258,7 @@ def search(
             "preview": [m.content for m in facts[:2]],
             "traits": len(facts),
             "common": common,
-            "reason": "Your agents may connect over " + ", ".join(common) + "." if common else "",
+            "reason": "Your twins may connect over " + ", ".join(common) + "." if common else "",
         }
         reasons = outside_reasons(u, p)
         if reasons:
@@ -1191,7 +1281,7 @@ def still_open(db, s, u):
 
 
 @app.post("/api/agent/explore")
-def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
+def explore(body: Explore, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     """Send my agent out: it picks partners it hasn't met at this memory version."""
     u = me(request, db, True)
     blocker = discovery_blocker(db, u)
@@ -1226,6 +1316,7 @@ def explore(body: Explore, request: Request, db: Session = Depends(get_db)):
                 continue  # this one can't be asked right now; the next may
             raise
         if new:
+            tell_invited(db, background, sid)
             started.append({"id": sid, "partner": twin_alias(p)})  # never their real name before both share
     return {
         "started": started,
@@ -1432,6 +1523,7 @@ def _both_accepted(db, sid):
 
 
 @app.put("/api/scenes/{sid}/participation")
+@off_main_loop
 async def participate(
     sid: str,
     body: Participate,
@@ -1468,6 +1560,7 @@ async def participate(
     if _both_accepted(db, sid) and not stale(db, s, a, b):
         s.revealed = time.time()  # both said yes: each now sees the other's limited profile
         log(db, u, "profiles_revealed", sid)
+        tell(db, background, b.id if u.id == a.id else a.id, "revealed", sid)
     db.commit()
     return scene_data(db, s, u)
 
@@ -1498,7 +1591,7 @@ class ChatChoice(Strict):
 
 
 @app.post("/api/scenes/{sid}/chat")
-def choose_chat(sid: str, body: ChatChoice, request: Request, db: Session = Depends(get_db)):
+def choose_chat(sid: str, body: ChatChoice, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     """Step two: after seeing each other's profiles, each chooses "Start a private chat". It opens when both have."""
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
@@ -1519,6 +1612,7 @@ def choose_chat(sid: str, body: ChatChoice, request: Request, db: Session = Depe
     if len(parts) == 2 and all(p.chat_ok for p in parts):
         s.chat = "open"
         log(db, u, "chat_opened", sid)
+        tell(db, background, b.id if u.id == a.id else a.id, "chat", sid)
         if a.mind_id and b.mind_id and external_allowed(db, a) and external_allowed(db, b):
             enqueue_mind(db, a.id, "link_pair", pair_payload(a, b), coalesce=False)
     db.commit()
@@ -1567,13 +1661,16 @@ def direct_history(sid: str, request: Request, db: Session = Depends(get_db)):
 
 
 @app.post("/api/scenes/{sid}/messages")
+@off_main_loop
 async def direct_send(
-    sid: str, body: DirectText, request: Request, db: Session = Depends(get_db)
+    sid: str, body: DirectText, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)
 ):
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
     if not chat_open(db, s, a, b):
         raise HTTPException(409, "You can talk once you've both chosen to start a private chat.")
+    if not plain(body.text):
+        raise HTTPException(422, "Write something first.")
     quota(db, "dm:" + u.id, 80)
     db.commit()
     await moderate(body.text)
@@ -1585,6 +1682,11 @@ async def direct_send(
     message = DirectMessage(scene_id=sid, sender_id=u.id, content=body.text.strip())
     db.add(message)
     log(db, u, "direct_message", sid)
+    other = b.id if u.id == a.id else a.id
+    talking = db.scalar(select(DirectMessage.id).where(
+        DirectMessage.scene_id == sid, DirectMessage.sender_id == other, DirectMessage.created > time.time() - 900).limit(1))
+    if not talking:  # someone who wrote in the last 15 minutes doesn't need an email
+        tell(db, background, other, "message", sid)
     db.commit()
     return {"id": message.id, "mine": True, "text": message.content, "created": message.created}
 
@@ -2035,6 +2137,7 @@ from .studio_api import router as studio_router
 from .personality_api import router as personality_router
 from .minds_api import router as minds_router
 from .minds_connect_api import router as connect_router
+app.include_router(updates.router)
 from .mobile_web import router as mobile_router, phone_redirect, remember_choice
 
 app.include_router(studio_router)
@@ -2075,6 +2178,7 @@ if static.exists():
 
 
 @app.post("/api/transcribe")
+@off_main_loop
 async def transcribe(request: Request, db: Session = Depends(get_db)):
     from .ai import transcribe_audio
 

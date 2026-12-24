@@ -18,6 +18,7 @@ import {
   MessageCircle,
   Lock,
   Send,
+  Mail,
 } from "lucide-react";
 import { api, VENUES, DIM_LABEL, MODE_LABEL, type Experience, type DirectMessage } from "../api";
 import { useStore } from "../store";
@@ -68,8 +69,10 @@ type Page = { items: Experience[]; total: number; offset: number; limit: number 
 function stageNow(s: Experience) {
   if (s.status === "queued") return { label: "On the way", idx: -1 };
   if (s.status === "running") {
-    const idx = Math.floor(((Date.now() / 1000 - s.created) / 2) % 4);
-    return { label: "Step " + (idx + 1) + " of 4 · " + VENUES[s.venue]?.stages[idx]?.title, idx };
+    // What the server says has really been spoken, never a guess from the clock.
+    const said = s.progress ?? 0;
+    const idx = Math.min(3, Math.floor(said / 2));
+    return { label: said ? `${said} of 8 messages · ${VENUES[s.venue]?.stages[idx]?.title}` : "Settling in", idx };
   }
   if (s.status === "completed") return { label: "All 4 steps done", idx: 4 };
   return { label: "", idx: -1 };
@@ -160,7 +163,7 @@ function LiveIslands() {
 }
 
 function DateList() {
-  const { scenes } = useStore();
+  const { scenes, go } = useStore();
   const [view, setView] = useState<"mine" | "live">("mine");
   const island = useIslandActivity();
   const [status, setStatus] = useState("");
@@ -199,10 +202,20 @@ function DateList() {
     chats: scenes.filter((s) => s.chat === "open").length,
   };
 
+  // Nothing has happened yet: explain what will, instead of six zeros and an empty filter bar.
+  const fresh = !!page && page.total === 0 && !status && !type && !q;
+  const tiles: [string, number, string][] = [
+    ["waiting", counts.turn, "waiting for your words"],
+    ["invited", counts.invites, "invitations"],
+    ["running", counts.live, "live right now"],
+    ["mutual", counts.revealed, "profiles shared"],
+    ["chat", counts.chats, "open chats"],
+  ];
+
   return (
     <Panel wide>
       <Head eyebrow="Twin dates" title={<>Where your twin <em>has been.</em></>}>
-        <ExploreButton />
+        {!fresh && <ExploreButton />}
       </Head>
       <div className="seg dview">
         <button className={view === "mine" ? "on" : ""} onClick={() => setView("mine")}>
@@ -216,32 +229,17 @@ function DateList() {
         <LiveIslands />
       ) : (
       <>
+      {!fresh && <>
+      {tiles.some(([, n]) => n > 0) && (
       <div className="dstats">
-        <button className={status === "" ? "on" : ""} onClick={() => setStatus("")}>
-          <b>{page?.total ?? "…"}</b>
-          <span>{status || type || q ? "matching dates" : "dates in total"}</span>
-        </button>
-        <button className={status === "running" ? "on" : ""} onClick={() => setStatus("running")}>
-          <b>{counts.live}</b>
-          <span>live right now</span>
-        </button>
-        <button className={status === "waiting" ? "on" : ""} onClick={() => setStatus("waiting")}>
-          <b>{counts.turn}</b>
-          <span>waiting for your words</span>
-        </button>
-        <button className={status === "invited" ? "on" : ""} onClick={() => setStatus("invited")}>
-          <b>{counts.invites}</b>
-          <span>invitations</span>
-        </button>
-        <button className={status === "mutual" ? "on" : ""} onClick={() => setStatus("mutual")}>
-          <b>{counts.revealed}</b>
-          <span>profiles shared</span>
-        </button>
-        <button className={status === "chat" ? "on" : ""} onClick={() => setStatus("chat")}>
-          <b>{counts.chats}</b>
-          <span>open chats</span>
-        </button>
+        {tiles.filter(([, n]) => n > 0).map(([k, n, label]) => (
+          <button key={k} className={status === k ? "on" : ""} onClick={() => setStatus(status === k ? "" : k)}>
+            <b>{n}</b>
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
+      )}
 
       <div className="dtools">
         <div className="searchbar">
@@ -257,8 +255,6 @@ function DateList() {
           ))}
         </select>
       </div>
-      <CoachCard trigger="pre_introduction" />
-      <CoachCard trigger="pre_date" />
       <div className="tabs scroll">
         {STATUS_TABS.map(([k, l]) => (
           <button key={k} className={status === k ? "on" : ""} onClick={() => setStatus(k)}>
@@ -266,6 +262,7 @@ function DateList() {
           </button>
         ))}
       </div>
+      </>}
 
       {failed && !page ? (
         <Empty icon={<Coffee />} title="Couldn't load your dates">
@@ -276,8 +273,20 @@ function DateList() {
         <div className="skeleton-list" role="status" aria-label="Loading your dates">
           <i /><i /><i />
         </div>
+      ) : fresh ? (
+        <section className="first-date">
+          <Coffee />
+          <h3 aria-level={2}>Your twin's first coffee is waiting</h3>
+          <ol>
+            <li><b>It asks someone out.</b> Their owner says yes first.</li>
+            <li><b>They have coffee.</b> A short chat, using only what you each marked for dates.</li>
+            <li><b>You watch it back.</b> Then you both decide whether to share your profiles.</li>
+          </ol>
+          <ExploreButton big />
+          <button className="link" onClick={() => go("discover")}>Or choose someone yourself</button>
+        </section>
       ) : !items.length ? (
-        <Empty icon={<Coffee />} title={status || type || q ? "No dates match" : status === "invited" ? "No invitations right now" : "No dates yet"}>
+        <Empty icon={<Coffee />} title={status === "invited" ? "No invitations right now" : "No dates match"}>
           <p>
             {status || type || q
               ? "Try another filter, or clear the search."
@@ -296,6 +305,7 @@ function DateList() {
               <DateRow key={s.id} s={s} />
             ))}
           </div>
+          <CoachCard trigger="pre_introduction pre_date" />
           <div className="dmore">
             <span className="fine">
               Showing {items.length} of {page.total}
@@ -349,6 +359,20 @@ function Retry({ s }: { s: Experience }) {
       }
     >
       <RefreshCw size={16} /> {busy ? "One moment…" : "Try this date again"}
+    </button>
+  );
+}
+
+/** Asked once, at the moment it is useful. Off until they say yes. */
+function EmailMe() {
+  const { user, perform, setUser, busy } = useStore();
+  if (!user || user.studio?.email_updates) return null;
+  return (
+    <button className="btn ghost sm" disabled={busy} onClick={() => perform(
+      async () => setUser(await api("/settings", "PUT", { email_updates: true })),
+      "We'll email you when something happens. Turn it off in Settings.",
+    )}>
+      <Mail size={14} /> Email me when it's back
     </button>
   );
 }
@@ -446,6 +470,47 @@ const COVERED: Record<string, string> = {
   low: "Your twins had little to go on yet, so read this lightly.",
 };
 
+const unstop = (text: string) => text.replace(/[.\s]+$/, "");
+
+/** What matters before deciding, short enough to read in one look. Everything else is in the full recap. */
+function RecapTop({ s }: { s: Experience }) {
+  const { user } = useStore();
+  const a = s.output.assessment!;
+  const both = s.click?.shared?.[0];
+  const ask = a.explore?.[0];
+  const line = s.moment != null ? s.output.dialogue?.[s.moment] : undefined;
+  const cafe = VENUES[s.venue]?.venue === "cafe";
+  return (
+    <section className="recap-top reveal">
+      <span className="eyebrow">{cafe ? "The first coffee" : VENUES[s.venue]?.name}</span>
+      <h3>{a.shared.length ? <>They found <em>something to talk about.</em></> : <>A polite hello, and <em>more to find out.</em></>}</h3>
+      {line && (
+        <figure className="moment">
+          <figcaption>The moment that stood out</figcaption>
+          <blockquote>{line.text}</blockquote>
+          <small>{line.speaker_id === user!.id ? "Your twin" : twinName(s)}</small>
+        </figure>
+      )}
+      {a.shared.length > 0 && (
+        <>
+          <h4>What you both brought up</h4>
+          <div className="chips">
+            {a.shared.map((x) => <span key={x} className="chip mint">✓ {x}</span>)}
+          </div>
+        </>
+      )}
+      {both && (
+        <dl aria-label="On the same subject">
+          <div><dt>You</dt><dd>{both.yours}</dd></div>
+          <div><dt>Them</dt><dd>{both.theirs}</dd></div>
+        </dl>
+      )}
+      {ask && <div className="to-explore"><h4>Something to explore</h4><p>{ask}</p></div>}
+      <p className="fine">Based only on what you both chose to share. A conversation aid, not a verdict.</p>
+    </section>
+  );
+}
+
 /** The recap, in words only: what came up, what to explore, and your own twin's view. */
 function Recap({ s }: { s: Experience }) {
   const a = s.output.assessment!;
@@ -464,10 +529,7 @@ function Recap({ s }: { s: Experience }) {
           ))}
           {!click.shared.length && <p>No approved fact in common yet. That is unknown, not a poor match.</p>}
           {click.differences.map((item) => (
-            <p key={item.yours}><b>A difference, not a flaw:</b> you shared “{item.yours}”.</p>
-          ))}
-          {click.moments.map((line) => (
-            <blockquote key={line}>{line}</blockquote>
+            <p key={item.yours}><b>A difference, not a flaw:</b> you shared “{unstop(item.yours)}”.</p>
           ))}
         </div>
       )}
@@ -594,12 +656,22 @@ function RevealedProfile({ s }: { s: Experience }) {
   );
 }
 
+/** First lines to edit and send, from what both twins brought up. Tapping one only fills the box. */
+function openers(s: Experience) {
+  const themes = (s.output?.assessment?.shared ?? []).slice(0, 2).map((t) => t.toLowerCase());
+  return [
+    ...themes.map((t) => `Our twins both brought up ${t}. What's your version?`),
+    "How close did your twin get to the real you?",
+  ];
+}
+
 /** The private chat. It works only while `chat` is "open". */
 function ChatBox({ s }: { s: Experience }) {
   const { perform, busy } = useStore();
   const [list, setList] = useState<DirectMessage[] | null>(null);
   const [text, setText] = useState("");
   const box = useRef<HTMLDivElement>(null);
+  const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     let alive = true;
     const load = () =>
@@ -632,7 +704,12 @@ function ChatBox({ s }: { s: Experience }) {
         {!list ? (
           <p className="fine">Opening the chat…</p>
         ) : !list.length ? (
-          <p className="fine">No messages yet. Say hello.</p>
+          <div className="openers">
+            <p className="fine">You both said yes. Start with something your twins found:</p>
+            {openers(s).map((line) => (
+              <button key={line} type="button" onClick={() => { setText(line); field.current?.focus(); }}>{line}</button>
+            ))}
+          </div>
         ) : (
           list.map((m) => (
             <div key={m.id} className={"bubble " + (m.mine ? "user" : "assistant")}>
@@ -643,6 +720,7 @@ function ChatBox({ s }: { s: Experience }) {
       </div>
       <div className="composer">
         <textarea
+          ref={field}
           aria-label={"Message to " + s.partner.name}
           placeholder="Write a message…"
           maxLength={2000}
@@ -908,7 +986,7 @@ function NextSteps({ s }: { s: Experience }) {
       {!s.stale && (
         <>
           <TwinReview key={s.id} s={s} />
-          <CoachCard trigger="post_date" />
+          <CoachCard trigger="post_date cafe_bill" />
         </>
       )}
       <div className="safety">
@@ -1137,18 +1215,21 @@ function DateDetail({ s }: { s: Experience }) {
           </h2>
           <small>
             {s.partner.anonymous === false && s.partner.age ? `${s.partner.age} · ` : ""}
-            {s.partner.city} · {s.partner.intent}
+            {s.partner.city} · <span className="intent">{s.partner.intent}</span>
             {s.partner.anonymous !== false && " · an anonymous twin"}
           </small>
         </div>
       </header>
+      {going && s.partner.anonymous !== false && user!.alias && (
+        <p className="fine code-names">Twins use code names until you both share. Yours is <b>{user!.alias.replace(/^Twin /, "")}</b>.</p>
+      )}
 
       {choosing && <FirstReply prompt={lines[firstReply-1].text} reply={lines[firstReply].text}
         play={()=>{start(true);pause(reduced);if(reduced)setShown(1)}} skip={()=>{start(true);setShown(lines.length)}}/>}
       {going && !s.stale && !choosing && s.status !== "failed" && (
         <Process
           s={s}
-          stage={s.status === "completed" ? (done ? 4 : (lines[Math.max(0, shown - 1)]?.stage ?? 0)) : s.status === "running" ? 0 : -1}
+          stage={s.status === "completed" ? (done ? 4 : (lines[Math.max(0, shown - 1)]?.stage ?? 0)) : s.status === "running" ? stageNow(s).idx : -1}
           lines={lines.slice(0, shown)}
         />
       )}
@@ -1196,8 +1277,14 @@ function DateDetail({ s }: { s: Experience }) {
           </div>
           <h3>{s.status === "queued" ? "Your twins are walking over…" : "They're deep in conversation…"}</h3>
           <p className="fine">{v.blurb}</p>
-          <Typing />
+          {s.status === "running" && (s.progress ?? 0) > 0 ? (
+            <div className="date-progress" role="progressbar" aria-label="Conversation progress" aria-valuemin={0} aria-valuemax={8} aria-valuenow={s.progress}>
+              <i style={{ width: `${((s.progress ?? 0) / 8) * 100}%` }} />
+              <span>{s.progress === 8 ? "Writing up the recap" : `${s.progress} of 8 messages`}</span>
+            </div>
+          ) : <Typing />}
           <WaitNote s={s} />
+          <EmailMe />
         </div>
       ) : (
         <>
@@ -1248,9 +1335,14 @@ function DateDetail({ s }: { s: Experience }) {
               </button>
             </section>
           )}
-          {done && <CoachCard trigger="cafe_bill" />}
-          {done && s.output.assessment && <Recap s={s} />}
+          {done && s.output.assessment && <RecapTop s={s} />}
           {done && <NextSteps s={s} />}
+          {done && s.output.assessment && (
+            <details className="full-recap">
+              <summary>Read the full recap</summary>
+              <Recap s={s} />
+            </details>
+          )}
           {done && s.output.evidence && (
             <details className="evidence">
               <summary>
