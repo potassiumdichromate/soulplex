@@ -122,7 +122,7 @@ async def _run_claim(sid, started):
             # Lock both people (always in the same order) before checking. Every withdrawal, consent change or
             # setting change writes the person's row, so it either lands before this check and is seen, or waits
             # until the date is saved and then closes it as it would any finished date.
-            people = {u.id: u for u in db.scalars(select(User).where(User.id.in_((s.a, s.b))).order_by(User.id).with_for_update())}
+            people = {u.id: u for u in db.scalars(select(User).where(User.id.in_((s.a, s.b))).order_by(User.id).with_for_update(key_share=True))}
             a, b = people.get(s.a), people.get(s.b)
             if not a or not b or not scene_ok(db, s, a, b) or stale(db, s, a, b) or withdrawn(db, output):
                 s.status = "failed"

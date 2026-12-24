@@ -681,6 +681,54 @@ def _add_face_column(conn):
     conn.execute(update(SchemaVersion).values(version=3))
 
 
+class AccountGone(Exception):
+    """Something was about to be saved for a member whose account has just been deleted."""
+
+
+def _people_in(row):
+    """Whose account a new row belongs to: when that account goes, the row goes."""
+    if isinstance(row, Scene):
+        return (row.a, row.b)
+    if isinstance(row, Block):
+        return (row.owner, row.target)
+    if isinstance(row, Report):
+        return (row.owner,)  # a report about someone who left is kept on purpose
+    if isinstance(row, DirectMessage):
+        return (row.sender_id,)
+    if isinstance(row, MindTask) and row.kind in ("retire", "unlink_pair", "disconnect"):
+        return ()  # what is left to do after someone has gone
+    if isinstance(row, Setting) and row.key.startswith("mail_off:"):
+        return (row.key[len("mail_off:"):],)
+    return (row.user_id,) if hasattr(row, "user_id") else ()
+
+
+@event.listens_for(SessionLocal, "after_flush")
+def _note_people(session, _context):
+    people = {person for row in session.new for person in _people_in(row) if person}
+    if people:
+        session.info.setdefault("people", set()).update(people)
+
+
+@event.listens_for(SessionLocal, "before_commit")
+def _still_members(session):
+    """Nothing new is saved for an account that has been deleted. This is the last thing before a commit, and it makes
+    a deletion wait for that commit (erasure.erase then finds what was saved). Only a deletion ever holds a lock that
+    this has to wait for, so two members, or two tabs, never wait for each other here."""
+    if session.in_nested_transaction():
+        return
+    session.flush()
+    people = session.info.pop("people", None)
+    if people:
+        rows = select(User.id).where(User.id.in_(people)).order_by(User.id).with_for_update(read=True, key_share=True)
+        if len(session.scalars(rows).all()) < len(people):
+            raise AccountGone
+
+
+@event.listens_for(SessionLocal, "after_rollback")
+def _forget_people(session):
+    session.info.pop("people", None)
+
+
 def get_db():
     with SessionLocal() as db:
         yield db

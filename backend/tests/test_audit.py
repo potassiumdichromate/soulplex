@@ -563,7 +563,7 @@ def test_old_sessions_counters_and_links_are_cleared(client, login):
     login("maya")
     today = int(time.time() // 86400)
     with SessionLocal() as db:
-        db.add_all([AuthSession(token="old", user_id="x", csrf="c", expires=1.0), Quota(key=f"a:{today - 5}", count=1), Quota(key=f"a:{today}", count=1)])
+        db.add_all([AuthSession(token="old", user_id=person(db, "maya").id, csrf="c", expires=1.0), Quota(key=f"a:{today - 5}", count=1), Quota(key=f"a:{today}", count=1)])
         db.commit()
         security.prune(db)
         db.commit()

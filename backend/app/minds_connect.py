@@ -191,7 +191,7 @@ async def run_connect(db, task, max_attempts):
         begin_disconnect(db, user, row, "awaken_failed", hosted=hosted)
         return "failed"
     db.expire_all()
-    user = db.get(User, user_id, with_for_update=True)
+    user = db.get(User, user_id, with_for_update={"key_share": True})
     row = db.get(MindConnection, conn_id, with_for_update=True)
     if not row or row.status != "pending":
         return "ended"  # the disconnect has its own task, and it tells this Mind to forget

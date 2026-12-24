@@ -9,6 +9,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout, OperationalError
+from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session
 from .offloop import close_minds_loop, off_main_loop, on_minds_loop
 from .db import *
@@ -208,6 +209,16 @@ async def database_busy(request, exc):
     logging.warning("Database request unavailable (%s)", type(exc).__name__)
     return JSONResponse({"detail": "Soulplex is busy or reconnecting. Please try again in a moment."},
                         status_code=503, headers={"Retry-After": "5"})
+
+
+@app.exception_handler(AccountGone)
+async def account_gone(request, exc):
+    return JSONResponse({"detail": "Account unavailable."}, status_code=401)
+
+
+@app.exception_handler(StaleDataError)
+async def changed_elsewhere(request, exc):
+    return JSONResponse({"detail": "This was changed or deleted somewhere else. Refresh and try again."}, status_code=409)
 
 
 @app.exception_handler(ProviderError)
@@ -1832,6 +1843,9 @@ def block(target: str, request: Request, db: Session = Depends(get_db)):
     if u.mind_id and other.mind_id:
         enqueue_mind(db, u.id, "unlink_pair", pair_payload(u, other), coalesce=False)
     log(db, u, "blocked", target)
+    db.flush()
+    if not still_here(db, u.id, target):
+        raise HTTPException(404)
     db.commit()
     return {"ok": True}
 

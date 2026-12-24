@@ -49,32 +49,44 @@ def _erase_dates(db, user_id):
     db.execute(delete(Participation).where(Participation.scene_id.in_(ids)))
     db.execute(delete(Setting).where(Setting.key.in_(
         ["mail_off:" + user_id] + [prefix + sid for sid in ids for prefix in ("date_lease:", "date_progress:")])))
-    db.execute(delete(Event).where(Event.user_id == user_id))
+
+
+def _erase_rows(db, user_id):
+    """Everything kept about them outside their own row."""
+    _erase_dates(db, user_id)
+    for cls in (
+        Message, Memory, AuthSession, AuthToken, Event, StudioAnswer, ConsentRecord, CalibrationRun,
+        PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink, DeletionRequest,
+    ):
+        db.execute(delete(cls).where(cls.user_id == user_id))
+    db.execute(delete(Block).where(or_(Block.owner == user_id, Block.target == user_id)))
+    # Reports about this person stay, for the safety of everyone they met: deleting an account must not erase them.
+    db.execute(update(Report).where(Report.owner == user_id).values(owner="deleted"))
+    db.execute(delete(MindTask).where(MindTask.user_id == user_id, MindTask.kind.not_in(("retire", "unlink_pair", "disconnect"))))
+    db.execute(update(Invite).where(Invite.used_by == user_id).values(used_by="deleted"))
 
 
 def erase(db, u):
     """Everything about one member, as their own deletion removes it. The caller commits."""
     from .mind_sync import retire as retire_mind
+    from .minds_connect import forget_account
 
     retire_mind(db, u)
-    _erase_dates(db, u.id)
-    for cls in (
-        Message, Memory, AuthSession, AuthToken, StudioAnswer, ConsentRecord, CalibrationRun,
-        PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink,
-    ):
-        db.execute(delete(cls).where(cls.user_id == u.id))
-    db.execute(delete(DeletionRequest).where(DeletionRequest.user_id == u.id))
-    db.execute(delete(Block).where(or_(Block.owner == u.id, Block.target == u.id)))
-    # Reports about this person stay, for the safety of everyone they met: deleting an account must not erase them.
-    db.execute(update(Report).where(Report.owner == u.id).values(owner="deleted"))
-    db.execute(delete(MindTask).where(MindTask.user_id == u.id, MindTask.kind.not_in(("retire", "unlink_pair", "disconnect"))))
-    db.execute(update(Invite).where(Invite.used_by == u.id).values(used_by="deleted"))
-    db.merge(Setting(key=PREFIX + fingerprint(u.id), value=str(time.time())))
-    # Someone may have started a date with them since the first look. From here on nobody can (main.still_here), so a
-    # second look finds the last of them. The person is locked after their dates, in the same order as the worker.
+    _erase_rows(db, u.id)
     db.flush()
-    db.execute(select(User.id).where(User.id == u.id).with_for_update())
-    _erase_dates(db, u.id)
+    # Something may have been saved since that look: a date with them, a block, a note from their other tab. From here
+    # on nothing can be (db._still_members), so a second look finds the last of it. The person is locked after their
+    # rows, never before: whoever is saving holds a row first and asks for the person last.
+    mind_id = u.mind_id
+    u = db.get(User, u.id, with_for_update=True, populate_existing=True)
+    if not u:
+        return  # deleted by another request while this one waited
+    if u.mind_id != mind_id:
+        retire_mind(db, u)  # a Mind that was made for them meanwhile
+    else:
+        forget_account(db, u)
+    _erase_rows(db, u.id)
+    db.merge(Setting(key=PREFIX + fingerprint(u.id), value=str(time.time())))
     db.delete(u)
 
 

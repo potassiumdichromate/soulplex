@@ -635,7 +635,7 @@ def save_choices(body: ChoicesIn, request: Request, db: Session = Depends(get_db
     """Apply explicitly changed permissions and fact scopes in the same transaction."""
     from .db import User
     user = _me(request, db, True)
-    db.scalar(select(User).where(User.id == user.id).with_for_update())
+    db.scalar(select(User).where(User.id == user.id).with_for_update(key_share=True))
     current = {c.purpose: c.granted for c in consents_for(db, user.id)}
     conflict = "Your choices changed elsewhere. Close and reopen Twin Studio to review them."
     if any(current.get(k) != body.previous.get(k) for k in body.grants):
@@ -733,7 +733,7 @@ def request_identity(request: Request, db: Session = Depends(get_db)):
 def voice(body: VoiceIn, request: Request, db: Session = Depends(get_db)):
     """Only an explicit owner action changes future tone. Ratings are never model input."""
     user = _me(request, db, True)
-    db.refresh(user, with_for_update=True)
+    db.refresh(user, with_for_update={"key_share": True})
     studio = dict(user.studio or {})
     current = studio.get("voice_adjustment", "")
     if current == body.voice:
