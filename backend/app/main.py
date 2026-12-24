@@ -1110,6 +1110,12 @@ def choose_type(db, u, p, venue):
     return pick(themes, f"{u.id}:{p.id if p else ''}:{u.memory_version}")
 
 
+def still_here(db, *ids):
+    """True if none of these accounts has been deleted. Until this request commits, none can be: a deletion waits."""
+    here = db.scalars(select(User.id).where(User.id.in_(ids)).order_by(User.id).with_for_update(read=True, key_share=True))
+    return len(here.all()) == len(set(ids))
+
+
 def queue_scene(db, u, p, venue, waive=False):
     venue = choose_type(db, u, p, venue)
     waived_by = u.id if waive and p and not prefs_ok(u, p) else None
@@ -1130,6 +1136,8 @@ def queue_scene(db, u, p, venue, waive=False):
     if not may_start_virtual(db, u):
         raise HTTPException(409, "Turn on virtual dates in the Twin Permission Center before your twin can go.")
     quota(db, "scene:" + u.id, 5)
+    if not still_here(db, u.id, p.id):
+        raise HTTPException(409, "They aren't free for a date right now.")
     s = Scene(
         a=u.id,
         b=p.id,
@@ -1161,10 +1169,10 @@ def queue_scene(db, u, p, venue, waive=False):
 
 
 def tell_invited(db, background, sid):
-    s = db.get(Scene, sid)
+    s = db.scalar(select(Scene).where(Scene.id == sid).with_for_update())  # gone if they have just left
     if s and s.status == "invited":
         tell(db, background, s.b, "invited", sid)
-        db.commit()
+    db.commit()
 
 
 def tell(db, background, user_id, kind, sid):
@@ -1568,8 +1576,10 @@ async def participate(
 def hold(db, s):
     """Both people's choices on one date are read and written one request at a time. Without this, two people
     saying yes at the same moment each miss the other's yes (PostgreSQL reads what was committed), and the profiles
-    or the chat would never open."""
-    db.execute(select(Scene.id).where(Scene.id == s.id).with_for_update())
+    or the chat would never open. Deleting an account waits here too, so nothing is written to an erased date."""
+    # An update that changes nothing locks the row on SQLite too, where "for update" does nothing.
+    if not db.execute(update(Scene).where(Scene.id == s.id).values(started=Scene.started)).rowcount:
+        raise HTTPException(404)
     db.refresh(s)
 
 
@@ -1677,6 +1687,7 @@ async def direct_send(
     db.rollback()
     u = me(request, db, True)
     s, a, b = get_scene(db, sid, u)
+    hold(db, s)
     if not chat_open(db, s, a, b):
         raise HTTPException(409, "This chat is closed.")
     message = DirectMessage(scene_id=sid, sender_id=u.id, content=body.text.strip())

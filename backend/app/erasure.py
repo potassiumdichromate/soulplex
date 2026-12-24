@@ -40,19 +40,26 @@ def keep_days():
         return 35
 
 
+def _erase_dates(db, user_id):
+    """Their dates and everything attached to them. The date itself goes first: whoever is writing to it holds its row
+    (main.hold), so this waits for them, and what they wrote is there to be deleted next."""
+    ids = list(db.scalars(select(Scene.id).where(or_(Scene.a == user_id, Scene.b == user_id))))
+    db.execute(delete(Scene).where(Scene.id.in_(ids)))
+    db.execute(delete(DirectMessage).where(DirectMessage.scene_id.in_(ids)))
+    db.execute(delete(Participation).where(Participation.scene_id.in_(ids)))
+    db.execute(delete(Setting).where(Setting.key.in_(
+        ["mail_off:" + user_id] + [prefix + sid for sid in ids for prefix in ("date_lease:", "date_progress:")])))
+    db.execute(delete(Event).where(Event.user_id == user_id))
+
+
 def erase(db, u):
     """Everything about one member, as their own deletion removes it. The caller commits."""
     from .mind_sync import retire as retire_mind
 
     retire_mind(db, u)
-    ids = list(db.scalars(select(Scene.id).where(or_(Scene.a == u.id, Scene.b == u.id))))
-    db.execute(delete(DirectMessage).where(DirectMessage.scene_id.in_(ids)))
-    db.execute(delete(Participation).where(Participation.scene_id.in_(ids)))
-    db.execute(delete(Scene).where(Scene.id.in_(ids)))
-    db.execute(delete(Setting).where(Setting.key.in_(
-        ["mail_off:" + u.id] + [prefix + sid for sid in ids for prefix in ("date_lease:", "date_progress:")])))
+    _erase_dates(db, u.id)
     for cls in (
-        Message, Memory, AuthSession, AuthToken, Event, StudioAnswer, ConsentRecord, CalibrationRun,
+        Message, Memory, AuthSession, AuthToken, StudioAnswer, ConsentRecord, CalibrationRun,
         PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink,
     ):
         db.execute(delete(cls).where(cls.user_id == u.id))
@@ -63,6 +70,11 @@ def erase(db, u):
     db.execute(delete(MindTask).where(MindTask.user_id == u.id, MindTask.kind.not_in(("retire", "unlink_pair", "disconnect"))))
     db.execute(update(Invite).where(Invite.used_by == u.id).values(used_by="deleted"))
     db.merge(Setting(key=PREFIX + fingerprint(u.id), value=str(time.time())))
+    # Someone may have started a date with them since the first look. From here on nobody can (main.still_here), so a
+    # second look finds the last of them. The person is locked after their dates, in the same order as the worker.
+    db.flush()
+    db.execute(select(User.id).where(User.id == u.id).with_for_update())
+    _erase_dates(db, u.id)
     db.delete(u)
 
 

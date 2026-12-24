@@ -38,7 +38,7 @@ def progress(sid, lines):
     cost the date, so it is only skipped."""
     try:
         with SessionLocal() as db:
-            if valid(db, sid):
+            if db.scalar(select(Scene.id).where(Scene.id == sid).with_for_update()) and valid(db, sid):
                 db.merge(Setting(key=PROGRESS + sid, value=str(int(lines))))
                 db.commit()
     except Exception:
