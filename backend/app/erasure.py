@@ -12,21 +12,33 @@ Restoring a backup, then (see docs/DEPLOYMENT.md):
     python -m app.cli deletions-apply deletions.txt        on the restored database
 
 The second command deletes every account in the list again, exactly as the member's own deletion did.
+
+Until 25 December 2026, something saved at the very moment an account was deleted could stay behind. To find that, and
+then to remove it:
+
+    python -m app.cli deletions-clean                      counts only, changes nothing
+    python -m app.cli deletions-clean --delete             removes what was counted
 """
 
 import hashlib
 import os
 import time
 
-from sqlalchemy import delete, or_, select, update
+from sqlalchemy import and_, delete, func, or_, select, update
 
 from .db import (
     AuthSession, AuthToken, Block, CalibrationRun, ConsentRecord, DeletionRequest, DirectMessage, Event, Invite,
-    Memory, Message, MindLink, MindTask, Participation, PersonalityProfile, PersonalityResponse, Report, Scene,
+    Memory, Message, MindConnection, MindLink, MindOAuthFlow, MindTask, Participation, PersonalityProfile, PersonalityResponse, Report, Scene,
     Setting, StudioAnswer, TwinCalibration, User,
 )
 
 PREFIX = "deleted_account:"
+# Tables whose rows belong to one member, by user_id.
+OWNED = (
+    Message, Memory, AuthSession, AuthToken, Event, StudioAnswer, ConsentRecord, CalibrationRun,
+    PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink, DeletionRequest,
+)
+AFTERWARDS = ("retire", "unlink_pair", "disconnect")  # what is left to tell Hello Minds after someone has gone
 
 
 def fingerprint(user_id):
@@ -53,16 +65,16 @@ def _erase_dates(db, user_id):
 
 def _erase_rows(db, user_id):
     """Everything kept about them outside their own row."""
+    from . import mfa
+
     _erase_dates(db, user_id)
-    for cls in (
-        Message, Memory, AuthSession, AuthToken, Event, StudioAnswer, ConsentRecord, CalibrationRun,
-        PersonalityResponse, PersonalityProfile, TwinCalibration, MindLink, DeletionRequest,
-    ):
+    mfa.reset(db, user_id)  # an operator's authenticator key and known browsers
+    for cls in OWNED:
         db.execute(delete(cls).where(cls.user_id == user_id))
     db.execute(delete(Block).where(or_(Block.owner == user_id, Block.target == user_id)))
     # Reports about this person stay, for the safety of everyone they met: deleting an account must not erase them.
     db.execute(update(Report).where(Report.owner == user_id).values(owner="deleted"))
-    db.execute(delete(MindTask).where(MindTask.user_id == user_id, MindTask.kind.not_in(("retire", "unlink_pair", "disconnect"))))
+    db.execute(delete(MindTask).where(MindTask.user_id == user_id, MindTask.kind.not_in(AFTERWARDS)))
     db.execute(update(Invite).where(Invite.used_by == user_id).values(used_by="deleted"))
 
 
@@ -107,6 +119,58 @@ def apply_lines(db, lines):
     for mark in wanted:  # keep the list, so a second restore is covered too
         db.merge(Setting(key=PREFIX + mark, value=str(time.time())))
     return found
+
+
+def _leftovers():
+    """What belongs to an account, or a date, that no longer exists: (what it is, its table, which rows)."""
+    people = select(User.id)
+    dates = select(Scene.id).where(Scene.a.in_(people), Scene.b.in_(people))
+
+    def setting(prefix, owners):
+        return and_(Setting.key.startswith(prefix, autoescape=True), func.substr(Setting.key, len(prefix) + 1).not_in(owners))
+
+    yield "chat messages", DirectMessage, or_(DirectMessage.scene_id.not_in(dates), DirectMessage.sender_id.not_in(people))
+    yield "date choices", Participation, or_(Participation.scene_id.not_in(dates), Participation.user_id.not_in(people))
+    yield "date settings", Setting, or_(setting("date_lease:", dates), setting("date_progress:", dates))
+    yield "dates", Scene, or_(Scene.a.not_in(people), Scene.b.not_in(people))
+    for cls in OWNED:
+        yield cls.__tablename__.replace("_", " "), cls, cls.user_id.not_in(people)
+    yield "blocks", Block, or_(Block.owner.not_in(people), Block.target.not_in(people))
+    yield "email settings", Setting, setting("mail_off:", people)
+    yield "two-step sign-in keys", Setting, or_(*(setting(p, people) for p in ("totp:", "totp_pending:", "totp_last:")))
+    yield "Hello Minds tasks", MindTask, and_(MindTask.user_id.not_in(people), MindTask.kind.not_in(AFTERWARDS))
+    yield "Hello Minds sign-ins", MindOAuthFlow, MindOAuthFlow.user_id.not_in(people)
+    # One that is still open is closed by the worker, which has to revoke it first (minds_connect.maintain).
+    yield "closed Hello Minds connections", MindConnection, and_(
+        MindConnection.user_id.not_in(people), MindConnection.status == "closed")
+
+
+def clean(db, remove=False):
+    """Count what past deletions left behind and, with `remove`, delete it. Returns {what: how many}; the caller
+    commits. Each row is judged by the statement that deletes it, so it is safe while the site is running. Reports
+    about someone who left are kept, as always; a reporter who left is only no longer named."""
+    from .minds_connect import begin_disconnect
+
+    if not db.scalar(select(func.count()).select_from(User)):
+        raise ValueError("This database has no accounts at all, so nothing was touched. Is it the right one?")
+    people, found = select(User.id), {}
+    for what, table, rows in _leftovers():
+        if remove:
+            found[what] = db.execute(delete(table).where(rows).execution_options(synchronize_session=False)).rowcount
+        else:
+            found[what] = db.scalar(select(func.count()).select_from(table).where(rows))
+    for what, table, column in (("reports still naming who sent them", Report, Report.owner), ("used invitations", Invite, Invite.used_by)):
+        rows = and_(column.not_in(people), column != "deleted")
+        found[what] = db.scalar(select(func.count()).select_from(table).where(rows))
+        if remove:
+            db.execute(update(table).where(rows).values({column.key: "deleted"}).execution_options(synchronize_session=False))
+    still_open = db.scalars(select(MindConnection).where(
+        MindConnection.user_id.not_in(people), MindConnection.status.not_in(("closing", "closed")))).all()
+    found["open Hello Minds connections"] = len(still_open)
+    if remove:
+        for row in still_open:
+            begin_disconnect(db, None, row, "account_gone")
+    return {what: n for what, n in found.items() if n}
 
 
 def prune(db):

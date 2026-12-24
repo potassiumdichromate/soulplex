@@ -326,6 +326,21 @@ databases) and ends with `DRILL PASSED`. CI runs it on PostgreSQL 17 on every pu
 Render's backups: before outside users join, restore one real Render backup into a new database once, run step 5 on
 it, and keep the times and counts as evidence.
 
+### Cleaning up after earlier deletions
+
+Until 25 December 2026, something saved at the very moment an account was deleted (a date, a message, a block, a note
+from another tab) could stay in the database. New deletions no longer leave anything. To clear what older ones left,
+once, after deploying that version to **both** the web service and the worker:
+
+1. In the web service's Shell: `python -m app.cli deletions-clean`. It prints how many rows of each kind belong to
+   nobody any more, never whose or what they say, and changes nothing.
+2. If it lists anything, take a backup, then run `python -m app.cli deletions-clean --delete`. It removes what step 1
+   counted. This can't be undone, except from that backup.
+3. Run step 1 again. It should print `Nothing is left of deleted accounts.`
+
+The site can stay up. Reports about someone who left are kept on purpose, and so are the messages Hello Minds still has
+to receive about them; a Hello Minds connection that was left open is closed and revoked by the worker.
+
 ## Phone web app (/app)
 
 The phone-first app is built in the separate `soulplex-mobile` project with `npm run build:web`, which writes `mobile-web/` here. Commit that folder: the Dockerfile copies it, and `backend/app/mobile_web.py` serves it at `/app`.

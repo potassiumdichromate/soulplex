@@ -8,8 +8,9 @@ from .db import init_db, SessionLocal, User, Invite
 from .security import ORIGIN, digest
 
 p = argparse.ArgumentParser()
-p.add_argument("command", choices=["init", "promote", "invite", "minds-check", "claims-check", "rehearse", "deletions-export", "deletions-apply"])
+p.add_argument("command", choices=["init", "promote", "invite", "minds-check", "claims-check", "rehearse", "deletions-export", "deletions-apply", "deletions-clean"])
 p.add_argument("file", nargs="?", help="deletions-apply: the list deletions-export wrote")
+p.add_argument("--delete", action="store_true", help="deletions-clean: remove what was found, instead of only counting it")
 p.add_argument("--email", help="promote: the operator's account. minds-check: also test this connected member's sign-in")
 p.add_argument("--mind", help="minds-check: also send one message to this Mind and wait for its reply (uses Cognition)")
 p.add_argument("--count", type=int, default=1)
@@ -58,6 +59,25 @@ elif args.command == "deletions-apply":
         found = apply_lines(db, lines)
         db.commit()
     print(f"Deleted again: {found} account(s) from a list of {len([x for x in lines if x.strip()])}.")
+elif args.command == "deletions-clean":
+    # What past deletions left behind. Counts only, unless --delete is given.
+    from .erasure import clean
+
+    with SessionLocal() as db:
+        try:
+            found = clean(db, remove=args.delete)
+        except ValueError as exc:
+            raise SystemExit(str(exc))
+        if args.delete:
+            db.commit()
+    for what, n in found.items():
+        print(f"{n:>7}  {what}")
+    if not found:
+        print("Nothing is left of deleted accounts.")
+    elif args.delete:
+        print("Cleaned up. This can't be undone, except from a backup.")
+    else:
+        print("Nothing was changed. Take a backup, then run this again with --delete to clean these up.")
 elif args.command == "minds-check":
     from .minds_check import main
 
