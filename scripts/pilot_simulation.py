@@ -35,6 +35,7 @@ class Member(Person):
         self.email, self.password = f"member{number}@people.example", f"a long password {number}"
         self.secret = f"zqsecret{number}zq"  # in a private note: nobody else may ever receive it
         self.gone = False
+        self.stays = False  # needed at the end, to look at the chat the other one left
         self.rng = random.Random(number)
 
     def call(self, method, path, expect=200, **kwargs):
@@ -56,6 +57,8 @@ class Watch:
         self.busy = []  # answered "busy, please try again"
         self.said = {}  # message text: the date it was sent on
         self.couple = {}  # date: its two people, read from the database while it still exists
+        self.by_id = {}
+        self.left = None  # (date, who stayed): the chat somebody deleted their account in the middle of
 
     def note_couples(self, stop):
         """A deleted account takes its dates with it, so who was on each one is written down while they last."""
@@ -113,6 +116,22 @@ def live(m, until):
         time.sleep(m.rng.uniform(0.05, 0.5))
 
 
+def leave_mid_chat(m, sid, count):
+    """Every run: the first member whose message arrives while both are here deletes their account there and then. Chats
+    open and close all the time, so waiting for the end of the run to find one open would often find none."""
+    watch = m.watch
+    with watch.lock:
+        stays = next((watch.by_id[u] for u in watch.couple.get(sid, ()) if u != m.id and u in watch.by_id), None)
+        if watch.left or not stays or stays.gone:
+            return False
+        watch.left, stays.stays = (sid, stays), True
+    m.call("DELETE", "/api/account", json={"confirmation": "DELETE", "password": m.password})
+    assert m.status == 200, m.status
+    m.gone = True
+    count["deleted their account"] += 1
+    return True
+
+
 def step(m, count):
     roll = m.rng.random
     dates = m.call("GET", "/api/scenes")
@@ -138,6 +157,8 @@ def step(m, count):
                         m.watch.said[text] = s["id"]
                     m.call("POST", url + "/messages", json={"text": text})
                     count["message sent"] += m.status == 200
+                    if m.status == 200 and leave_mid_chat(m, s["id"], count):
+                        return
                 m.call("GET", url + "/messages")
                 if roll() < 0.05:
                     m.call("POST", url + "/withdraw")
@@ -175,7 +196,7 @@ def step(m, count):
         assert m.status == 200, (m.status, out)
         m.http.headers["X-CSRF-Token"] = out["csrf"]
         count["signed out and in"] += 1
-    elif odd < 0.083 and m.n % 5 == 0:
+    elif odd < 0.083 and m.n % 5 == 0 and not m.stays:
         m.call("DELETE", "/api/account", json={"confirmation": "DELETE", "password": m.password})
         if m.status == 200:
             m.gone = True
@@ -307,32 +328,26 @@ def main():
         everyone(join, invites, inbox, operator)
         assert not failed, failed[:3]
         ok(f"{len(members)} members signed up at the same time and were approved")
+        watch.by_id = {m.id: m for m in members}
         until = time.monotonic() + args.minutes * 60
         stop = threading.Event()
         notes = threading.Thread(target=watch.note_couples, args=(stop,))
         notes.start()
         everyone(live, until)
+        for _ in range(12):  # nobody has written to anyone yet: carry on for up to three minutes more
+            if watch.left or failed:
+                break
+            everyone(live, time.monotonic() + 15)
         stop.set()
         notes.join()
-        by_id = {m.id: m for m in members}
-        talked = [(sid, *(by_id[u] for u in watch.couple.get(sid, ()) if u in by_id)) for sid in dict.fromkeys(watch.said.values())]
-        for sid, *two in talked:  # every run: someone in the middle of a chat deletes their account
-            if len(two) == 2 and not any(m.gone for m in two):
-                leaver, stays = two
-                before = stays.call("GET", f"/api/scenes/{sid}/messages")
-                if stays.status != 200 or not before:
-                    continue
-                leaver.call("DELETE", "/api/account", json={"confirmation": "DELETE", "password": leaver.password})
-                assert leaver.status == 200
-                leaver.gone = True
-                stays.call("GET", f"/api/scenes/{sid}/messages")
-                assert stays.status == 404, f"a deleted member's chat still answers {stays.status}"
-                ok("a member deleted their account in the middle of a chat, and the chat went with them")
-                break
-        else:
-            raise SystemExit("Nobody had an open chat to test deletion with. Run it for longer.")
-        assert watch.couple, "nobody wrote down who was on which date, so chats could not be checked"
         assert not failed, failed[:3]
+        if not watch.left:
+            raise SystemExit("Nobody had an open chat to test deletion with. Run it for longer.")
+        sid, stays = watch.left
+        stays.call("GET", f"/api/scenes/{sid}/messages")
+        assert stays.status == 404, f"a deleted member's chat still answers {stays.status}"
+        ok("a member deleted their account in the middle of a chat, and the chat went with them")
+        assert watch.couple, "nobody wrote down who was on which date, so chats could not be checked"
         for _ in range(180):  # let waiting dates finish
             here = next(m for m in members if not m.gone)
             rows = json.loads(run("-c", LOOK, json.dumps([m.id for m in members if m.gone])).stdout.split("ROWS")[1])
