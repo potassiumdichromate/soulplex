@@ -77,6 +77,23 @@ async def process_one():
         await asyncio.gather(heartbeat, return_exceptions=True)
 
 
+def lock_people(db, *ids):
+    """Both people's rows, for a date this session holds. None if one of them is in the middle of a change: everything
+    is let go, the date too, and the caller starts again once that change is saved. They hold their own row and may
+    need the date next (a withdrawal closes it), so waiting for them with the date in hand would be waiting for each
+    other, until PostgreSQL cancels one of the two."""
+    rows = select(User).where(User.id.in_(ids)).order_by(User.id)
+    try:
+        return {u.id: u for u in db.scalars(rows.with_for_update(key_share=True, nowait=True))}
+    except OperationalError as exc:
+        if getattr(exc.orig, "sqlstate", "") != "55P03":  # lock_not_available
+            raise
+    db.rollback()
+    db.scalars(rows.with_for_update(key_share=True)).all()  # wait for them, holding nothing
+    db.rollback()
+    return None
+
+
 async def _run_claim(sid, started):
     with SessionLocal() as db:
         scene = db.get(Scene, sid)
@@ -137,13 +154,15 @@ async def _run_claim(sid, started):
             output["engine_note"] = engine_note
         tokens += extra
         with SessionLocal() as db:
-            if not date_lease.locked_claim(db, sid, started) or not date_lease.valid(db, sid):
-                return True
-            s = db.get(Scene, sid)
-            # Lock both people (always in the same order) before checking. Every withdrawal, consent change or
-            # setting change writes the person's row, so it either lands before this check and is seen, or waits
-            # until the date is saved and then closes it as it would any finished date.
-            people = {u.id: u for u in db.scalars(select(User).where(User.id.in_((s.a, s.b))).order_by(User.id).with_for_update(key_share=True))}
+            # Lock both people before checking. Every withdrawal, consent change or setting change writes the person's
+            # row, so it either lands before this check and is seen, or waits until the date is saved and then closes
+            # it as it would any finished date.
+            people = None
+            while people is None:
+                if not date_lease.locked_claim(db, sid, started) or not date_lease.valid(db, sid):
+                    return True
+                s = db.get(Scene, sid)
+                people = lock_people(db, s.a, s.b)
             a, b = people.get(s.a), people.get(s.b)
             if not a or not b or not scene_ok(db, s, a, b) or stale(db, s, a, b) or withdrawn(db, output):
                 s.status = "failed"

@@ -13,8 +13,11 @@ import app.worker as worker
 from app.db import Memory, Participation, Scene, SessionLocal, User, engine
 from app.main import app
 from ids import seen, uid
+from operator_proof import prove
 
 POSTGRES = engine.dialect.name == "postgresql"
+# Somebody here is waiting for a lock. Only in this database: other tests may be running on the same server.
+WAITING = "SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'"
 
 
 def member(persona):
@@ -142,9 +145,10 @@ def test_a_withdrawal_that_lands_during_the_final_save_is_seen(client):
     # Wait until the worker is waiting on the lock, at its final save.
     with engine.connect() as watch:
         for _ in range(200):
-            waiting = watch.execute(text("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'")).scalar()
+            waiting = watch.execute(text(WAITING)).scalar()
             if waiting:
                 break
+            watch.rollback()  # PostgreSQL shows one transaction the same list every time
             time.sleep(0.05)
     assert waiting and not done.is_set()
     tx.commit()
@@ -153,3 +157,47 @@ def test_a_withdrawal_that_lands_during_the_final_save_is_seen(client):
     with SessionLocal() as db:
         s = db.get(Scene, sid)
         assert s.status == "failed" and not s.output
+
+
+STOPPING = {
+    "she withdraws": ("maya", lambda c: c.post("/api/privacy/revoke")),
+    "she is suspended": ("operator", lambda c: c.patch("/api/admin/users/" + uid("maya"), json={"verified": True, "disabled": True})),
+}
+
+
+@pytest.mark.skipif(not POSTGRES, reason="row locks need PostgreSQL; SQLite runs one writer at a time")
+@pytest.mark.parametrize("what", STOPPING)
+def test_stopping_and_saving_a_date_never_wait_for_each_other(client, monkeypatch, what):
+    """The worker holds the date and is about to ask for its two people. A withdrawal has just changed the row of one
+    of them and now needs the date. Each would wait for the other until PostgreSQL cancelled one of the two: the withdrawal
+    must go through, and the date must end because of it, not as a failure."""
+    maya = member("maya")
+    sid = maya.post("/api/scenes", json={"partner_id": seen(uid("maya"), uid("arjun")), "venue": "cafe"}).json()["id"]
+    who, stop = STOPPING[what]
+    browser = maya if who == "maya" else member(who)
+    if who == "operator":
+        prove(browser)
+    real, answers, threads = worker.date_lease.locked_claim, [], []
+
+    def locked_claim(db, *claim):
+        held = real(db, *claim)
+        if not threads:
+            threads.append(threading.Thread(target=lambda: answers.append(stop(browser))))
+            threads[0].start()
+            with engine.connect() as watch:
+                for _ in range(200):
+                    if watch.execute(text(WAITING)).scalar():
+                        break
+                    watch.rollback()
+                    time.sleep(0.05)
+                else:
+                    raise AssertionError("nobody came to wait for the date")
+        return held
+
+    monkeypatch.setattr(worker.date_lease, "locked_claim", locked_claim)
+    drain()
+    threads[0].join(30)
+    assert answers and answers[0].status_code == 200, answers and answers[0].text
+    with SessionLocal() as db:
+        s = db.get(Scene, sid)
+        assert s.status == "failed" and not s.output and s.error.startswith("Something changed while they were talking"), s.error
