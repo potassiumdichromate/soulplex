@@ -730,6 +730,7 @@ def suspicious(user, report_count):
     return reasons
 
 
+LENGTHS = ("short", "right", "long")  # was the date long enough to decide?
 REVIEW_FIELDS = ("natural", "values", "boundaries", "decision", "trust")
 
 
@@ -759,6 +760,8 @@ def review_counts(members, completed, parts):
             votes = Counter(r.get("represented") if key == "represented" else
                             (r.get("answers") or {}).get(key) for r in reviews)
             counts[key] = {label: votes[label] for label in ("yes", "somewhat", "no", "unsure")}
+        votes = Counter((r.get("answers") or {}).get("length") for r in reviews)
+        counts["length"] = {label: votes[label] for label in LENGTHS}
         result[engine] = counts
     return result
 

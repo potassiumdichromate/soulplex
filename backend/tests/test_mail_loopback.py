@@ -87,7 +87,8 @@ def test_loopback_verification_and_recovery(client, monkeypatch, tmp_path):
                     payload["password"] = "fixture-changed-only-712"
                 url = "/api/auth/"+endpoint
                 assert client.post(url, json=payload).is_success
-                assert client.post(url, json=payload).status_code == 400
+                # A reset works once. Opening a verification link again only says yes again.
+                assert client.post(url, json=payload).status_code == (400 if purpose == "reset" else 200)
             assert client.get("/api/me").status_code == 401
         finally:
             smtp.shutdown()

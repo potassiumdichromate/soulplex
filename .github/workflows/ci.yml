@@ -61,3 +61,4 @@ jobs:
           PGPASSWORD=soulplex psql -h localhost -U soulplex -d soulplex_test -c 'CREATE DATABASE soulplex_drill'
           TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/production_drill.py
           TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/pilot_simulation.py --members 12 --minutes 1
+          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/recovery_drill.py

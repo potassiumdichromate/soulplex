@@ -26,7 +26,7 @@ LATE_AFTER = 180  # six missed beats
 # Some faults need a person at once (the money ran out, the setup is wrong). Others only matter when they repeat.
 AT_ONCE = {
     "ai_no_balance", "ai_over_daily_allowance", "ai_budget_unavailable", "ai_no_provider_for_trust_mode", "ai_not_set",
-    "worker_late", "worker_crashed", "admin_code_guessing", "minds_over_daily_allowance",
+    "worker_late", "worker_crashed", "admin_code_guessing", "member_report", "member_report_waiting", "minds_over_daily_allowance",
 }
 REPEATS = 5  # ... within
 WINDOW = 600  # seconds
@@ -59,9 +59,11 @@ def _post(url, text):
     import httpx
 
     try:
-        httpx.post(url, json={"text": text, "content": text}, timeout=5)
+        httpx.post(url, json={"text": text, "content": text}, timeout=5).raise_for_status()
+        return True
     except Exception as exc:  # an alert that can't be sent must never break what raised it
         log.warning("alert webhook=failed error=%s", type(exc).__name__)
+        return False
 
 
 def _in_background(url, text):
@@ -104,7 +106,7 @@ def beat(**stats):
     from .version import VERSION
 
     with SessionLocal() as db:
-        db.merge(Setting(key=HEARTBEAT, value=json.dumps({"at": time.time(), "version": VERSION, **stats})))
+        db.merge(Setting(key=HEARTBEAT, value=json.dumps({"at": time.time(), "version": VERSION, "alerts": bool(webhook()), **stats})))
         db.commit()
 
 
@@ -117,11 +119,29 @@ def worker_status(db):
     if not data:
         return {"state": "never", "seconds_ago": None}
     ago = max(0, int(time.time() - float(data.get("at", 0))))
-    return {"state": "ok" if ago <= LATE_AFTER else "late", "seconds_ago": ago, "version": data.get("version")}
+    return {"state": "ok" if ago <= LATE_AFTER else "late", "seconds_ago": ago, "version": data.get("version"), "alerts": data.get("alerts")}
+
+
+def report_hours():
+    """How long a member's report may wait before the team is reminded (REPORT_REPLY_HOURS, 12)."""
+    try:
+        return max(1, float(os.getenv("REPORT_REPLY_HOURS", "12")))
+    except ValueError:
+        return 12
+
+
+def reports_waiting(db):
+    """(open reports, hours the oldest has waited). No names, no words."""
+    from sqlalchemy import func, select
+
+    from .db import Report
+
+    n, oldest = db.execute(select(func.count(Report.id), func.min(Report.created)).where(Report.status == "open")).one()
+    return n, (time.time() - oldest) / 3600 if oldest else 0
 
 
 async def watch_worker(every=60):
-    """On the API: alert when the worker stops beating. A worker that never started since a fresh database isn't
+    """On the API: alert when the worker stops beating, and when a member's report has waited too long. A worker that never started since a fresh database isn't
     reported until it has beaten once, so a local start without a worker stays quiet."""
     import asyncio
 
@@ -130,9 +150,11 @@ async def watch_worker(every=60):
         try:
             def look():
                 with SessionLocal() as db:
-                    return worker_status(db)
+                    return worker_status(db), reports_waiting(db)
 
-            status = await asyncio.to_thread(look)
+            status, (waiting, hours) = await asyncio.to_thread(look)
+            if hours >= report_hours():
+                alert("member_report_waiting", f"{waiting} open, the oldest for {hours:.0f} h")
             if status["state"] == "late":
                 alert("worker_late", f"last heartbeat {status['seconds_ago']}s ago")
         except Exception:

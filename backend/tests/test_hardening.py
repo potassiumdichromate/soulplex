@@ -52,9 +52,13 @@ def test_email_verification_gate(client, monkeypatch):
     assert (
         client.post("/api/auth/verify-email", json={"token": token}).status_code == 200
     )
-    assert (
-        client.post("/api/auth/verify-email", json={"token": token}).status_code == 400
-    )
+    # Opened again from another device: still yes, and it signs nobody in.
+    from fastapi.testclient import TestClient
+
+    with TestClient(client.app) as other:
+        again = other.post("/api/auth/verify-email", json={"token": token}, headers={"Origin": "http://testserver"})
+        assert again.status_code == 200 and again.json() == {"ok": True} and not again.cookies
+        assert other.get("/api/me").status_code == 401
     assert client.get("/api/me").json()["user"]["email_verified"]
 
 

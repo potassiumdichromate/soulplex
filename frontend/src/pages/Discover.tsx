@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { PROMPTS, FIELDS, label, heightLabel } from "../about";
+import { PROMPTS, FIELDS, label, heightLabel, seeking } from "../about";
 import { Coffee, Sparkles, Compass, X, UserRound, Search, SlidersHorizontal } from "lucide-react";
 import { api, VENUES, type Candidate, type Partner } from "../api";
 import { useStore } from "../store";
@@ -34,7 +34,7 @@ export function ProfileSheet({ c, onClose }: { c: Partner & { preview?: string[]
             {!c.anonymous && c.age ? `, ${c.age}` : ""}
           </h2>
           <span>
-            {c.city} · looking for {c.intent}
+            {c.city} · looking for {seeking(c.intent)}
           </span>
           {c.anonymous && <small className="locked-note">An illustrated twin. No name, photo or age is shown.</small>}
         </div>
@@ -165,7 +165,7 @@ const FILTERS: { key: string; label: string; options: [string, string][] }[] = [
 ];
 
 export function Discover() {
-  const { user, arg, scenes } = useStore();
+  const { user, arg, scenes, go, perform, setUser, busy } = useStore();
   const [q, setQ] = useState("");
   const [f, setF] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
@@ -256,7 +256,7 @@ export function Discover() {
                   <Card key={c.id} c={c} initialVenue={arg} />
                 ))}
               </div>
-            ) : (
+            ) : !res.outside.length ? null : (
               <p className="fine">
                 {q || active ? "No matches for this search." : "No mutual matches yet. Check your city and age limits in Settings. A must-have needs an approved detail to confirm it."}{" "}
                 {res.outside.length > 0 && "Other twins below fall outside your filters or have details you can’t confirm."}
@@ -277,13 +277,22 @@ export function Discover() {
             </section>
           )}
           {!res.matches.length && !res.outside.length && (
-            <Empty icon={<Compass />} title={q || active ? "Nothing found" : "The island is quiet for now"}>
+            <Empty icon={<Compass />} title={q || active ? "Nothing found" : "Nobody new for you yet"}>
               <p>
-                {res.hidden > 0
+                {q || active ? "Try a different word or clear the filters."
+                  : res.hidden > 0
                   ? `${res.hidden} ${res.hidden === 1 ? "person" : "people"} in ${user!.city} ${res.hidden === 1 ? "is" : "are"} here, but their own preferences don't include you yet (age range, intentions or must-haves). We never show people who haven't chosen to be seen by you.`
-                  : "We're still growing the community here."}{" "}
-                Meanwhile, invitations from other twins arrive in Dates.
+                  : "We're starting with a small group, so some days there's nobody new. We'd rather say so than show you someone who doesn't fit."}{" "}
+                If someone's twin invites yours, you'll see it in Dates.
               </p>
+              <div className="empty-acts">
+                <button className="btn ghost sm" onClick={() => go("settings")}>Check my age range</button>
+                <button className="btn ghost sm" onClick={() => go("agent")}>Tell my twin more</button>
+                {user && !user.studio?.email_updates && (
+                  <button className="btn ghost sm" disabled={busy} onClick={() => perform(async () => setUser(await api("/settings", "PUT", { email_updates: true })),
+                    "We'll email you when someone's twin invites yours. Turn it off in Settings.")}>Email me about invitations</button>
+                )}
+              </div>
             </Empty>
           )}
         </>

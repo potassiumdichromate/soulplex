@@ -16,7 +16,7 @@ export function Guest() {
   const d = useIslandActivity();
   const [island, setIsland] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
-  const [tab, setTab] = useState("about"); // phone / tablet bottom-sheet tab
+  const [tab, setTab] = useState("live"); // phone / tablet bottom-sheet tab. They came to see a date, so that is what opens
   const [folded, setFolded] = useState(false);
   const [theatre, setTheatre] = useState(false);
   const sheet = useRef<HTMLDivElement>(null);
@@ -70,6 +70,13 @@ export function Guest() {
     if (l) setIsland(l.type);
   };
 
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current || !d?.live.some((l) => l.id === "ambient-cafe")) return;
+    opened.current = true;
+    pick("ambient-cafe");
+  }, [d]);
+
   return (
     <div ref={sheet} className={"home guest tab-" + tab + (folded ? " folded" : "") + (theatre ? " theatre" : "")}>
       <SheetTabs
@@ -80,7 +87,7 @@ export function Guest() {
         tabs={[
           ["about", "Welcome"],
           ["islands", "Islands"],
-          ["live", <>Demo dates{d ? <em className="count">{d.active}</em> : null}</>],
+          ["live", "Example dates"],
         ]}
       />
       <SceneControls theatre={theatre} onTheatre={setTheatre} onReset={() => (setSel(null), setIsland(null))} />
@@ -95,10 +102,10 @@ export function Guest() {
               <Eye size={12} /> Visitor
             </span>
           </div>
-          <h2>Watch a demo date</h2>
+          <h2>Watch an example date</h2>
           <p>
-            These are fictional AI twins, not real members. Pick a date to see where they are and read what they say. No
-            account needed. Real members' dates are only shown when both people agree.
+            These twins are fictional and their conversations are written examples. Pick a date to see where they are and
+            read it. What real members' twins say is only ever shown to the two of them.
           </p>
           <div className="guest-lock">
             <Lock size={14} />

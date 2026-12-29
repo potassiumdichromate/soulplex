@@ -10,6 +10,7 @@ and for real names shown before both people agreed. The scripted model says noth
 
 import argparse
 import json
+import os
 import random
 import statistics
 import threading
@@ -53,7 +54,20 @@ class Watch:
         self.lock, self.errors, self.took, self.did = threading.Lock(), [], defaultdict(list), Counter()
         self.received = defaultdict(list)
         self.busy = []  # answered "busy, please try again"
-        self.said = {}  # message text: (date, sender)
+        self.said = {}  # message text: the date it was sent on
+        self.couple = {}  # date: its two people, read from the database while it still exists
+
+    def note_couples(self, stop):
+        """A deleted account takes its dates with it, so who was on each one is written down while they last."""
+        import psycopg
+
+        with psycopg.connect(os.environ["TEST_DATABASE_URL"].replace("+psycopg", ""), autocommit=True) as db:
+            while True:
+                last = stop.wait(1)
+                for sid, a, b in db.execute("select id, a, b from scenes"):
+                    self.couple[sid] = (a, b)
+                if last:
+                    return
 
     def saw(self, who, method, path, r, seconds):
         with self.lock:
@@ -211,9 +225,8 @@ def judge(members, watch, rows):
             if not m.gone and other.id not in knew[m.id] and f'"{other.name}"' in text:
                 problems.append((m.name, "saw the real name of", other.name, next(p for p, t in watch.received[m.n] if f'"{other.name}"' in t)))
         problems += [(m.name, "was sent a real name on a date nobody had revealed", *x) for x in early_names(watch.received[m.n], {o.name for o in members if o is not m})]
-        mine = {s["id"] for s in rows["dates"] if m.id in (s["a"], s["b"])}
         for said, sid in watch.said.items():
-            if sid not in mine and not m.gone and said in text:
+            if m.id not in watch.couple.get(sid, ()) and said in text:
                 problems.append((m.name, "read a message from a chat that isn't theirs"))
     for s in rows["dates"]:
         if s["chat"] == "open" and not s["revealed_ever"]:
@@ -241,7 +254,7 @@ with SessionLocal() as db:
     for e in db.scalars(select(Event).where(Event.kind == 'human_accept')):
         yes.setdefault(e.resource, set()).add(e.user_id)
     shown = {e.resource for e in db.scalars(select(Event).where(Event.kind == 'profiles_revealed'))}
-    dates = [dict(id=s.id, a=s.a, b=s.b, status=s.status, chat=s.chat, revealed_ever=bool(s.revealed) or s.id in shown, yes_events=len(yes.get(s.id, ())),
+    dates = [dict(id=s.id, a=s.a, b=s.b, status=s.status, chat=s.chat, error=s.error, revealed_ever=bool(s.revealed) or s.id in shown, yes_events=len(yes.get(s.id, ())),
                   lines=len((s.output or {}).get('dialogue') or [])) for s in db.scalars(select(Scene))]
     left = [(t.__tablename__, u) for u in gone for t, c in ((User, User.id), (Memory, Memory.user_id), (DirectMessage, DirectMessage.sender_id), (Scene, Scene.a), (Scene, Scene.b), (Event, Event.user_id))
             if db.scalar(select(c).where(c == u).limit(1))]
@@ -295,7 +308,30 @@ def main():
         assert not failed, failed[:3]
         ok(f"{len(members)} members signed up at the same time and were approved")
         until = time.monotonic() + args.minutes * 60
+        stop = threading.Event()
+        notes = threading.Thread(target=watch.note_couples, args=(stop,))
+        notes.start()
         everyone(live, until)
+        stop.set()
+        notes.join()
+        by_id = {m.id: m for m in members}
+        talked = [(sid, *(by_id[u] for u in watch.couple.get(sid, ()) if u in by_id)) for sid in dict.fromkeys(watch.said.values())]
+        for sid, *two in talked:  # every run: someone in the middle of a chat deletes their account
+            if len(two) == 2 and not any(m.gone for m in two):
+                leaver, stays = two
+                before = stays.call("GET", f"/api/scenes/{sid}/messages")
+                if stays.status != 200 or not before:
+                    continue
+                leaver.call("DELETE", "/api/account", json={"confirmation": "DELETE", "password": leaver.password})
+                assert leaver.status == 200
+                leaver.gone = True
+                stays.call("GET", f"/api/scenes/{sid}/messages")
+                assert stays.status == 404, f"a deleted member's chat still answers {stays.status}"
+                ok("a member deleted their account in the middle of a chat, and the chat went with them")
+                break
+        else:
+            raise SystemExit("Nobody had an open chat to test deletion with. Run it for longer.")
+        assert watch.couple, "nobody wrote down who was on which date, so chats could not be checked"
         assert not failed, failed[:3]
         for _ in range(180):  # let waiting dates finish
             here = next(m for m in members if not m.gone)
@@ -311,6 +347,9 @@ def main():
         problems = judge(members, watch, rows)
     dates = Counter(s["status"] for s in rows["dates"])
     print("Dates:", dict(dates), "| profiles shared:", sum(s["revealed_ever"] for s in rows["dates"]), "| chats opened:", sum(bool(s["chat"]) for s in rows["dates"]))
+    print(f"{len(watch.said)} messages checked against who was in each chat, {sum(sid not in {s['id'] for s in rows['dates']} for sid in watch.said.values())} of them from chats a deleted account took with it")
+    for why, n in Counter(s["error"] for s in rows["dates"] if s["status"] == "failed").most_common():
+        print(f"  not held, {n}: {why}")
     everything = sorted(t for v in watch.took.values() for t in v)
     print(f"{len(everything)} requests. Typical {statistics.median(everything) * 1000:.0f} ms, slowest 1 in 20 {everything[int(len(everything) * 0.95)] * 1000:.0f} ms, slowest {everything[-1] * 1000:.0f} ms")
     for name, v in sorted(watch.took.items(), key=lambda kv: -statistics.median(kv[1]))[:5]:

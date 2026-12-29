@@ -72,6 +72,7 @@ def test_a_throttled_sign_in_leaves_no_write_lock_behind(client):
         # With the throttled session still open, a second connection must be able to write straight away.
         started = time.time()
         with engine.connect() as other:
+            other.detach()  # closed afterwards, never reused: the short wait below must not follow it into other tests
             if engine.dialect.name == "postgresql":
                 other.exec_driver_sql("SET lock_timeout = '500ms'")
             else:

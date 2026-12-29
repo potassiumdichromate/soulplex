@@ -16,7 +16,7 @@ to sign off before outside users are invited.
 | Dates (scenes), each side's choice, the lines the twins spoke | `scenes`, `participations` | The date itself and the decision after it | The two people on the date |
 | Direct messages after a match | `direct_messages` | Chat between two people who both said yes | The two people. Operators only through a report. |
 | Private chat with one's own twin | `messages` | The member talking to their twin | The member |
-| Blocks and reports | `blocks`, `reports` | Safety | The member who made them, operators |
+| Blocks and reports | `blocks`, `reports` | Safety | The member who made them, operators. A report shows operators the names and email addresses of the two people in it, so the team can act and reply; the member list shows only a masked address |
 | Consent records | `consents` | Proof of what was agreed, and when | The member, operators |
 | Hello Minds link and Connect sign-in (tokens encrypted) | `mind_links`, `mind_connections`, `mind_oauth_flows`, `mind_tasks` | The member's Mind, if they allowed it | Nobody reads the tokens; they are sealed with `MINDS_TOKEN_KEYS` |
 | Product events (no message text) | `events` | Pilot numbers on the Operator page | Operators |

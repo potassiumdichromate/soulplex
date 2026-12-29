@@ -177,6 +177,8 @@ This is a single-host pilot recipe. Managed PostgreSQL and managed secret storag
 
 ## 5. After deploying
 
+First run `python scripts/hosted_check.py https://<site>` from your own computer. It reads the public site and says what isn't set up as the pilot needs.
+
 ### Operator bootstrap
 
 From an authorized deployment shell, issue one-use codes for the small pilot. On Render, run the `python -m app.cli ...` part in the web service's Shell tab. Deliver each code privately. Codes expire after 14 days by default; only their digests are stored.
@@ -185,7 +187,7 @@ From an authorized deployment shell, issue one-use codes for the small pilot. On
 docker compose -f compose.production.yaml exec api python -m app.cli invite --count 5 --days 14
 ```
 
-Add `--links` to print sign-up links (`APP_ORIGIN/#invite=…`) that fill the code in. The part after `#` stays in the browser, so it never reaches server logs. Production is invite-only unless `INVITE_ONLY=0`. The older phone export at `/app` has no field for the code, so send members to `/`.
+Add `--links` to print sign-up links (`APP_ORIGIN/#invite=…`) that fill the code in. The part after `#` stays in the browser, so it never reaches server logs. Production is invite-only unless `INVITE_ONLY=0`. Set `INVITE_REQUEST_URL` (an https form or a `mailto:` address you own) to show visitors without a code where to ask for one. The older phone export at `/app` has no field for the code, so send members to `/`.
 
 `WORKER_DATES` sets how many dates one worker runs at once: 4 by default for stateless model dates; Hello Minds always uses one date slot per worker. Keep exactly one worker replica during the pilot. Raise stateless concurrency only after checking provider rate limits.
 
@@ -231,7 +233,7 @@ await (await fetch('/api/admin/minds/doctor', {method:'POST', headers:{'X-CSRF-T
 ### Ongoing operation
 
 - **Is the worker running?** The worker writes a heartbeat every 30 seconds. `/api/health` shows `"worker": "ok"`, `"late"` (no beat for 3 minutes) or `"never"`. Point an uptime monitor at `/api/health/worker`: it answers 503 unless the worker is keeping up.
-- **Alerts.** Set `ALERT_WEBHOOK_URL` (https; a Slack or Discord incoming webhook works) on both services. An operator hears at once when the worker is late or crashes, when the AI provider says the money ran out, or when the daily token allowance is reached; and when dates or AI calls keep failing (5 in 10 minutes). The same alert comes at most every `ALERT_EVERY_MINUTES` (30). Alerts name what broke and how often, never a member. Without the address they still go to the log as `alert kind=...`.
+- **Alerts.** Set `ALERT_WEBHOOK_URL` (https; a Slack or Discord incoming webhook works) on both services. An operator hears at once when the worker is late or crashes, when the AI provider says the money ran out, or when the daily token allowance is reached; when a member sends a report, and again if one is still open after `REPORT_REPLY_HOURS` (12); and when dates or AI calls keep failing (5 in 10 minutes). The same alert comes at most every `ALERT_EVERY_MINUTES` (30). Alerts name what broke and how often, never a member. Without the address they still go to the log as `alert kind=...`.
 - Each Mind has its own Cognition balance on Hello Minds. Watch balances in the Builder console. A low balance sends that member's dates to `AI_MODEL`, or stops them if no model is configured.
 - Members who registered before this release have no Hello Minds consent recorded, so their agents stay off Hello Minds until they turn the permission on.
 - Hello Minds has no memory-delete endpoint. The privacy notice should say a departing member's Mind is disabled and told to forget, not deleted.

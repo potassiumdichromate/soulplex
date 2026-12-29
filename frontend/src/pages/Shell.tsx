@@ -19,7 +19,7 @@ const NAV = [
 export function Shell({ children }: { children: ReactNode }) {
   const { user, page, go, scenes, candidates, logout, memories, setup, openSetup } = useStore();
   const pending = scenes.filter(
-    (s) => s.status === "completed" && !s.stale && !s.mine.reviewed && s.mine.decision === "pending",
+    (s) => (s.status === "invited" && s.incoming) || (s.status === "completed" && !s.stale && !s.mine.reviewed && s.mine.decision === "pending"),
   ).length;
   const proposals = memories.filter((m) => m.status === "proposed").length;
 

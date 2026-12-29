@@ -5,6 +5,8 @@ up yet, and checks what comes back. It never writes a line itself.
 """
 
 import re
+import zlib
+from collections import Counter
 
 # (what this turn is for, must it rest on one of the speaker's own facts, may it end with a question)
 BEATS = [
@@ -12,16 +14,33 @@ BEATS = [
     ("React to what they just said in your own words first. Then add one of your facts that connects to it.", True, False),
     ("Pick up one specific thing they said and go further with it, using a fact of yours that hasn't come up. "
      "If you ask something, make it follow from their answer.", True, True),
-    ("Stay with their last point. React honestly, and play with the setting a little. No new topic, and no need for a new fact.",
-     False, True),
+    ("LIGHT", False, True),  # one of LIGHT, a different one from date to date
     ("Slow down. Share the fact that says most about what matters to your person, and why it belongs in this moment.", True, False),
     ("Say honestly where your person is alike or different here, from your facts. If you differ, say so kindly and don't "
-     "smooth it over. If you can't tell from the facts, say you don't know.", True, True),
+     "smooth it over: not every pair fits, and saying so is useful. If you can't tell from the facts, say you don't know.", True, True),
     ("Bring back something they said earlier and imagine one small, ordinary moment around it. It is an idea, not a plan or a promise.",
      False, False),
     ("Close. Name one thing you'll take back to your person. Leave the decision to the two humans, and don't ask anything.", False, False),
 ]
+# Twelve messages, to compare with eight in a rehearsal. Members' dates have eight.
+LONGER = BEATS[:5] + [
+    ("Answer with something of your person's that hasn't come up, if it fits what they just said. If it doesn't, say what their words make you wonder.", True, False),
+    ("Ask the one thing your person would honestly want to know before meeting anyone. Keep it kind, and small enough to answer here.", False, True),
+    ("Answer that truthfully from your facts, also if it might put them off. If your facts don't say, say you'd have to ask your person.", True, False),
+    ("LIGHT", False, True),
+] + BEATS[5:]
+# The fourth turn is the one that decides whether anyone keeps reading, so it isn't the same on every date.
+LIGHT = (
+    "Stay with their last point and be light about it: a small joke about the setting or this odd situation, in your "
+    "person's own kind of humour. Never at the other's expense. No new topic, and no need for a new fact.",
+    "Stay with their last point, but come at it sideways: ask the one follow-up nobody would expect, small and easy to "
+    "answer. No new topic, and no need for a new fact.",
+    "Take friendly issue with something they just said, the way someone who likes them would. Say what you don't quite "
+    "buy, then let them answer. Keep it small: tastes and habits, never beliefs, bodies, family or money.",
+)
 STYLE = (
+    "Speak in your own person's manner (speaking_style), not the other's: the two of you should never sound alike. If your "
+    "person is dry, shy or blunt, let it show. "
     "Sound like a person talking, not an interviewer or an assistant: vary how you start, use short sentences, and leave "
     "room for the other to answer. Weave a fact in rather than reciting it. Don't thank them for sharing, don't call things "
     "amazing or beautiful, don't agree just to be nice, and don't repeat a point already made. This is a first meeting: no "
@@ -45,17 +64,21 @@ CLAIM = re.compile(
 _WORDS = re.compile(r"[a-z']{3,}")
 
 
-def beat(turn):
-    return BEATS[min(max(turn, 1), len(BEATS)) - 1]
+def beat(turn, total=8):
+    beats = LONGER if total == len(LONGER) else BEATS
+    return beats[min(max(turn, 1), len(beats)) - 1]
 
 
-def needs_fact(turn, actor, lines):
+def needs_fact(turn, actor, lines, total=8):
     """Later on, someone who shared little has nothing new to say about themselves, and shouldn't be made to."""
-    return bool(actor.get("facts")) and beat(turn)[1] and (turn <= 3 or bool(unused(actor, lines)))
+    return bool(actor.get("facts")) and beat(turn, total)[1] and (turn <= 3 or bool(unused(actor, lines)))
 
 
-def direction(turn, actor=None, lines=()):
-    what, shares, ask = beat(turn)
+def direction(turn, actor=None, lines=(), total=8):
+    what, shares, ask = beat(turn, total)
+    if what == "LIGHT":
+        # Picked from how this date opened: the same if a line is asked for again, different from date to date.
+        what = LIGHT[(zlib.crc32("".join(str(line.get("text")) for line in lines[:2]).encode()) + (turn > 4)) % len(LIGHT)]
     if shares and actor is not None and turn > 3 and not unused(actor, lines):
         what = "You have nothing new to share about your person. Stay with what the other one said: react honestly, or go one step further with it."
     return what + ("" if ask else " Don't end with a question this time.")
@@ -76,6 +99,25 @@ def repeats(text, lines):
     """It says again, nearly word for word, something already said on this date."""
     new = _runs(text)
     return bool(new) and any(len(new & _runs(line.get("text"))) >= max(1, len(new) // 4) for line in lines)
+
+
+def alike(dates):
+    """Lines that say nearly the same as a different person said on another date: the sign of one voice for everybody.
+    `dates` is a list of dialogues. Returns [(date index, line index, whose line it echoes)]."""
+    said = {}
+    for d, lines in enumerate(dates):
+        for line in lines:
+            for run in _runs(line.get("text"), 5):
+                said.setdefault(run, set()).add((d, line.get("speaker")))
+    found = []
+    for d, lines in enumerate(dates):
+        for i, line in enumerate(lines):
+            runs, echoes = _runs(line.get("text"), 5), Counter()
+            for run in runs:
+                echoes.update({who for other, who in said[run] if other != d and who != line.get("speaker")})
+            if echoes and echoes.most_common(1)[0][1] >= max(1, len(runs) // 4):
+                found.append((d, i, echoes.most_common(1)[0][0]))
+    return found
 
 
 def problem(text, fact_ids, lines):

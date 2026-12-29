@@ -22,7 +22,7 @@ The rules for the free Dubai pilot. The server enforces each one; the website an
 |---|---|
 | `introducible` | Café date: it can lead to an introduction |
 | `can_connect` | Step one can still be taken now: completed, café, not outdated, not yet revealed |
-| `partner` | Before the reveal: `{id, anonymous: true, name: alias, alias, hue, face: illustrated twin, city, intent, synthetic}`. After it: `{id, anonymous: false, alias, name, age, city, intent, about, gender, face (real photo), hue, synthetic}` |
+| `partner` | Before the reveal: `{id, anonymous: true, name: alias, alias, hue, face: illustrated twin, city, intent, synthetic}`. After it: `{id, anonymous: false, alias, name, age, city, intent, about, gender, face (real photo), twin (the illustration they met first), hue, synthetic}` |
 | `revealed` | Both shared their limited profiles, and nobody has withdrawn since (`mutual` is the same value, kept for older clients) |
 | `chat` | `"none"`: no chat possible yet. `"ready"`: profiles revealed and nobody has chosen the chat. `"waiting"`: one person chose it. `"open"`: both chose it, so messages work. `"closed"`: withdrawn, blocked, consent revoked or suspended. A closed chat never reopens |
 | `mine.chat`, `other.chat` | Who has chosen "Start a private chat" (`other.chat` is shown only after the reveal) |

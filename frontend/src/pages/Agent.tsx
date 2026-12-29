@@ -168,10 +168,11 @@ function QuickQuestions({ first = "" }: { first?: string }) {
   const asked = QUICK_QUESTIONS.findIndex((q) => q.id === first);
   const [at, setAt] = useState(asked >= 0 ? asked : firstOpen < 0 ? 0 : firstOpen);
   const [other, setOther] = useState<string | null>(null);
-  const [share, setShare] = useState(false);
+  const shared = (n: number) => answered.get(QUICK_QUESTIONS[n]?.id)?.visibility === "shareable";
+  const [share, setShare] = useState(shared(at));
   const q = QUICK_QUESTIONS[at];
   const done = QUICK_QUESTIONS.filter((x) => answered.has(x.id)).length;
-  const go = (n: number) => { setShare(false); setOther(null); setAt((n + QUICK_QUESTIONS.length) % QUICK_QUESTIONS.length); };
+  const go = (n: number) => { const to = (n + QUICK_QUESTIONS.length) % QUICK_QUESTIONS.length; setShare(shared(to)); setOther(null); setAt(to); };
   const save = (answer: string) =>
     perform(async () => {
       await api("/memories", "POST", { category: q.category, content: sentence(q, answer), visibility: share ? "shareable" : "private", question_id: q.id });
@@ -234,7 +235,7 @@ export function Agent() {
     <Panel wide>
       <Head eyebrow="Your twin" title={<>Help your twin <em>get to know you.</em></>}>
         <button className="btn ghost" onClick={() => openSetup(0)}>
-          {user?.studio?.step && !["welcome","ready","done"].includes(user.studio.step)?"Resume Twin Studio":"Review my answers"}
+          {user?.studio?.step && !["welcome","ready","done"].includes(user.studio.step)?"Resume Twin Studio":user?.age_verified?"Review my answers":"Set up my twin"}
         </button>
       </Head>
       <div className="studio-hero">

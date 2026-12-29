@@ -82,3 +82,6 @@ export function vitals(a: About = {}): { icon: string; text: string }[] {
   if (a.timeline) out.push({ icon: "⏳", text: label("timeline", a.timeline) });
   return out;
 }
+
+/** "looking for a relationship", "looking for marriage" */
+export const seeking = (intent: string) => (intent === "relationship" ? "a relationship" : intent);

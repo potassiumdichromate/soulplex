@@ -6,7 +6,8 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 - [ ] `python3 scripts/manifest.py check` passes on the committed checkout, or `sha256sum -c SOURCE_MANIFEST.sha256 --quiet` on an unpacked ZIP.
 - [ ] Hosted CI is green: both suites (SQLite and PostgreSQL) and the container build. `TEST_DATABASE_URL=<postgres> python -m pytest -q` passes.
 - [ ] `scripts/production_drill.py` ends with `DRILL PASSED` (CI runs it too).
-- [ ] `/api/health` on the deployed site shows `"invite_only": true`. Make codes with `python -m app.cli invite --count N --links`.
+- [ ] `python scripts/recovery_drill.py` ends with `RECOVERY DRILL PASSED`, and `scripts/backup_drill.sh` with `DRILL PASSED`.
+- [ ] Make codes with `python -m app.cli invite --count N --links`.
 - [ ] Back up the database. The first API start makes older auto-shared About facts private, once per database.
 - [ ] Secrets only in the host's secret store: `AI_API_KEY`, SMTP credentials, `ALERT_WEBHOOK_URL`. Nothing in the repository or in chat.
 - [ ] `ALLOW_PHOTO_UPLOADS=0`, `MOBILE_WEB_REDIRECT=0`, `MOBILE_WEB=0`, `APP_ENV=production`.
@@ -16,12 +17,12 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
  
 ## Deploy
 - [ ] Deploy the API first, wait for `/api/health` to answer `ok`, then the worker.
-- [ ] `/api/health` shows `"database": "ok"` and `"worker": "ok"`. Point the uptime monitor at `/api/health/worker`.
+- [ ] `python scripts/hosted_check.py https://<site>` ends with `HOSTED CHECK PASSED`. Run it again after every deploy. Point the uptime monitor at `/api/health/worker`.
 - [ ] Create the operator, enrol a real authenticator app (`python -m app.mfa setup`), sign in on a laptop: the right code opens the console, a wrong one is refused.
 
 ## Hear the twins first
 - [ ] `python -m app.cli claims-check` with the real model: no invented line missed. If any is, set `CLAIM_CHECK_MODEL` to a stronger model and repeat.
-- [ ] `AI_DAILY_TOKEN_LIMIT=2000000 python -m app.cli rehearse --count 40 --parallel 3 --out rehearsal --price-in … --price-out …` with the real model. Two people fill in lines.csv separately. Nothing invented, no interview, different voices. Change the model before inviting anyone if it doesn't hold up.
+- [ ] `AI_DAILY_TOKEN_LIMIT=2000000 python -m app.cli rehearse --count 40 --parallel 3 --out rehearsal --price-in … --price-out …` with the real model. Two people each fill in their own copy of lines.csv, then `python -m app.cli rehearse-score rehearsal` must say READY: nothing invented, and at least 80% of lines marked 4 or 5 both for sounding human and for sounding like that person. Look at "lines much like another person's" in report.md: many means one voice for everybody. Change the model before inviting anyone if it doesn't hold up.
 - [ ] `AI_DAILY_TOKEN_LIMIT` set from the measured tokens per date in report.md, times the dates you want in a day.
 - [ ] `APP_ORIGIN` is set on the worker too, or the "your twin is back" emails stay off.
 
@@ -35,6 +36,21 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 - [ ] On isolated staging, interrupt an active date, restart the worker, confirm lease recovery and explicit retry without late output.
 - [ ] Complete hosted restore drill and keep rollback image. Record owner-fidelity evidence from real Minds.
  
+## Safety is staffed
+- [ ] [SAFETY_OPERATIONS.md](SAFETY_OPERATIONS.md): `SAFETY_FIRST` and `SAFETY_BACKUP` set, times agreed, checked by a lawyer.
+- [ ] `ALERT_WEBHOOK_URL` is set on both services. The Operator page's Safety box shows four times ready, and both people saw the test alert. Then send a test report from a test account: the channel hears about it within a minute.
+- [ ] `INVITE_REQUEST_URL` is set before any post or video sends strangers to the site.
+
+## Shared computer (P0, on a real one)
+- [ ] Sign in on a real iPad or laptop. Turn Wi-Fi off, press Sign out, close the browser. Hand it to someone else, who turns Wi-Fi on and opens the site. They see the front page. Do it once more leaving the tab open: within ten seconds of Wi-Fi returning it says "You're signed out."
+
+## How long should a date be?
+- [ ] Rehearse the same couples twice with the real model: `--messages 8 --out rehearsal` and `--messages 12 --out rehearsal-12`. Compare in the two reports: approved facts heard, words per date, seconds, cost, repeated lines. Two readers say, for each couple and without knowing which is which, which one they could decide from.
+- [ ] Members answer "Was the date long enough to decide?" after a date. The Operator page counts it. Keep eight unless clearly more say "too short" than "about right" once at least 15 have answered.
+
+## Do they come back?
+- [ ] Operator page, "Chose another date": members who sent their twin out again by themselves, 12 hours to 7 days after their first date. Someone who only said yes to an invitation is counted apart. With 20 to 30 people read it as a count, not a percentage, and ask those who didn't why: some had nobody left to meet.
+
 ## Day one
 - [ ] Approve members one at a time after your own adult-eligibility check outside the app. Each gets an email when you approve them.
 - [ ] Watch the alert channel, the worker health URL and the daily allowance.

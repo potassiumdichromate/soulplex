@@ -1,6 +1,7 @@
 """Hear the twins before members do: dates between made-up people, with the real model settings.
 
     python -m app.cli rehearse --count 40 --parallel 3 --out rehearsal --price-in 0.50 --price-out 1.50
+    python -m app.cli rehearse --count 40 --messages 12 --out rehearsal-12      the same couples, with more time
 
 It counts against your AI allowance (raise AI_DAILY_TOKEN_LIMIT for that one command if you need to), stores no date and
 involves no member. With --out it writes report.md (speed, tokens, cost, refused lines), lines.csv (every line beside what
@@ -72,12 +73,12 @@ def couples(count, seed=7):
     return [(person("a", PEOPLE[i]), person("b", PEOPLE[j])) for i, j in order]
 
 
-async def one(n, a, b):
+async def one(n, a, b, messages=8):
     usage.area.set(f"rehearsal {n}")
     row = {"n": n, "a": a, "b": b, "dialogue": [], "assessment": {}, "error": ""}
     began = time.monotonic()
     try:
-        output, _ = await ai.run_dialogue("cafe", a, b)
+        output, _ = await ai.run_dialogue("cafe", a, b, messages=messages)
         row["dialogue"], row["talk_seconds"] = output["dialogue"], round(time.monotonic() - began, 1)
         row["assessment"], _ = await assess(a, b, output["dialogue"])
     except (OutOfBalance, OverAllowance):
@@ -88,12 +89,12 @@ async def one(n, a, b):
     return row
 
 
-async def play(count, parallel):
+async def play(count, parallel, messages=8):
     gate, rows = asyncio.Semaphore(parallel), []
 
     async def go(n, pair):
         async with gate:
-            row = await one(n, *pair)
+            row = await one(n, *pair, messages)
             rows.append(row)
             show(row)
 
@@ -128,6 +129,15 @@ def percentile(values, p):
     return values[min(len(values) - 1, round(p * (len(values) - 1)))] if values else 0
 
 
+def heard(done):
+    """How much of what each person approved came up at all. The plainest sign of how much a date had time for."""
+    shares = []
+    for r in done:
+        used = {fid for line in r["dialogue"] for fid in line["fact_ids"]}
+        shares += [sum(f["id"] in used for f in p["facts"]) / len(p["facts"]) for p in (r["a"], r["b"]) if p["facts"]]
+    return round(100 * statistics.mean(shares)) if shares else 0
+
+
 def summary(rows, spent, failures, price_in=0, price_out=0, stopped=""):
     done = [r for r in rows if not r["error"]]
     per = {r["n"]: [x for x in spent if x["area"] == f"rehearsal {r['n']}"] for r in done}
@@ -150,7 +160,10 @@ def summary(rows, spent, failures, price_in=0, price_out=0, stopped=""):
         "lines_refused_and_asked_again": refused,
         "questions_per_date": mean([c["end_with_a_question"] for c in counts]),
         "words_per_line": mean([c["average_words"] for c in counts]),
+        "approved_facts_heard_percent": heard(done),
+        "words_per_date": mean([sum(len(line["text"].split()) for line in r["dialogue"]) for r in done]),
         "repeated_lines": sum(c["repeated_lines"] for c in counts), "stock_phrases": sum(c["stock_phrases"] for c in counts),
+        "lines_much_like_another_persons": len(director.alike([r["dialogue"] for r in done])),
         "recaps_by_model": sum(r["assessment"].get("method") == "model" for r in done),
     }
 
@@ -179,12 +192,68 @@ def write(folder, rows, numbers):
     (out / "dates.json").write_text(json.dumps({"numbers": numbers, "dates": rows}, ensure_ascii=False, indent=1), encoding="utf8")
 
 
-def main(count, parallel=1, out=None, price_in=0, price_out=0):
+# What two readers must find before anyone is invited. Change these here, before a run, not after seeing the result.
+READERS, GOOD, HUMAN_SHARE, LIKE_SHARE, READ_SHARE = 2, 4, 0.8, 0.8, 0.9
+
+
+def _mark(value):
+    try:
+        n = float((value or "").strip().replace(",", "."))
+    except ValueError:
+        return None
+    return n if 1 <= n <= 5 else None
+
+
+def score(folder):
+    """Reads every filled-in copy of lines.csv in a folder (one per reader) and says whether the voices are good enough.
+
+        python -m app.cli rehearse-score rehearsal
+    """
+    sheets = []
+    for path in sorted(Path(folder).glob("*.csv")):
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            rows = list(csv.DictReader(f))
+        if rows and "Invented? (yes/no)" in rows[0]:
+            human = [_mark(r["Sounds human? (1-5)"]) for r in rows]
+            like = [_mark(r["Sounds like them? (1-5)"]) for r in rows]
+            verdicts = [(r["Invented? (yes/no)"] or "").strip().lower() for r in rows]
+            filled = [i for i in range(len(rows)) if verdicts[i] in ("yes", "no", "y", "n") and human[i] is not None and like[i] is not None]
+            if filled:
+                sheets.append({"name": path.name, "rows": rows, "human": human, "like": like, "invented": [v in ("yes", "y") for v in verdicts], "filled": filled})
+    problems = []
+    if len(sheets) < READERS:
+        problems.append(f"{READERS} people must each fill in their own copy of lines.csv; found {len(sheets)}")
+    for s in sheets:
+        n = len(s["filled"])
+        share = lambda marks: sum(marks[i] >= GOOD for i in s["filled"]) / n
+        human, like = share(s["human"]), share(s["like"])
+        made_up = [s["rows"][i] for i in range(len(s["rows"])) if s["invented"][i]]
+        print(f"\n{s['name']}: read {n} of {len(s['rows'])} lines. Human (4 or 5): {human:.0%}. Like the person (4 or 5): {like:.0%}. Invented: {len(made_up)}.")
+        for r in made_up[:10]:
+            print(f"  INVENTED, date {r['Date']} turn {r['Turn']}, {r['Speaker']}: {r['Line']}")
+        voices = {}
+        for i in s["filled"]:
+            voices.setdefault(s["rows"][i]["Speaker"], []).append(s["like"][i])
+        weak = sorted((statistics.mean(v), k) for k, v in voices.items())[:3]
+        print("  Least like themselves:", ", ".join(f"{k} {v:.1f}" for v, k in weak))
+        if n < READ_SHARE * len(s["rows"]):
+            problems.append(f"{s['name']}: only {n} of {len(s['rows'])} lines have all three marks")
+        if made_up:
+            problems.append(f"{s['name']}: {len(made_up)} invented line(s); the limit is none")
+        if human < HUMAN_SHARE:
+            problems.append(f"{s['name']}: {human:.0%} of lines sound human; {HUMAN_SHARE:.0%} needed")
+        if like < LIKE_SHARE:
+            problems.append(f"{s['name']}: {like:.0%} sound like the person; {LIKE_SHARE:.0%} needed")
+    print("\nREADY: both readers would let these twins speak for real people." if not problems else "\nNOT YET:\n  " + "\n  ".join(problems))
+    return 1 if problems else 0
+
+
+def main(count, parallel=1, out=None, price_in=0, price_out=0, messages=8):
     if not 1 <= count <= MOST or not 1 <= parallel <= 4:
         raise SystemExit(f"Use --count 1 to {MOST} and --parallel 1 to 4.")
-    print(f"{count} dates at the {DATE_TYPES['cafe']['name']}, with {ai._env('AI_MODEL') or 'no model set'}.")
+    print(f"{count} dates of {messages} messages at the {DATE_TYPES['cafe']['name']}, with {ai._env('AI_MODEL') or 'no model set'}.")
     ai.FAILURES.clear()
-    rows, stopped = asyncio.run(play(count, parallel))
+    rows, stopped = asyncio.run(play(count, parallel, messages))
     spent = [x for x in usage._pending if x["area"].startswith("rehearsal ")]
     numbers = summary(rows, spent, ai.FAILURES, price_in, price_out, stopped)
     usage.flush()
@@ -193,7 +262,8 @@ def main(count, parallel=1, out=None, price_in=0, price_out=0):
         print(f"  {key.replace('_', ' ')}: {value}")
     if out:
         write(out, rows, numbers)
-        print(f"\nWrote report.md, lines.csv and dates.json to {out}.")
+        print(f"\nWrote report.md, lines.csv and dates.json to {out}. Give two people their own copy of lines.csv (lines-a.csv, "
+              "lines-b.csv) to fill in, move the empty one away, then run: python -m app.cli rehearse-score " + str(out))
     print("\nRead the lines. Would these people recognise themselves? Is anything invented? Would you want to meet them?")
     if stopped:
         print("Stopped early:", stopped)

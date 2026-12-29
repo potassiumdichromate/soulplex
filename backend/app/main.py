@@ -7,7 +7,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
-from sqlalchemy import select, delete, or_, and_, func, update
+from sqlalchemy import case, select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout, OperationalError
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session
@@ -32,7 +32,7 @@ from .mind_sync import enqueue as enqueue_mind, pair_payload
 from .studio import cities_fit, external_allowed, reach
 from .places import valid_city
 from . import readahead
-from .auth_flow import mail_ready, issue_token, consume_token, send_auth_email, send_approval_email
+from .auth_flow import digest, mail_ready, issue_token, consume_token, send_auth_email, send_approval_email
 from .auth_flow import check_invite, invite_only, redeem_invite
 from .usage import KEEP_DAYS, log as usage_log, area as usage_area, route as usage_route, summary as usage_summary
 from .usage import flush as flush_usage, flush_forever as flush_usage_forever
@@ -394,6 +394,12 @@ def auth_limit(request, db, email=""):
         raise HTTPException(429, "Too many attempts today. Please try again tomorrow, or contact the Soulplex team.")
 
 
+def invite_request_url():
+    """Where someone without a code can ask for one: a form or mailbox the team owns. Empty hides the link."""
+    url = os.getenv("INVITE_REQUEST_URL", "").strip()
+    return url if url.startswith(("https://", "mailto:")) else ""
+
+
 @app.get("/api/health")
 def health(db: Session = Depends(get_db)):
     db.execute(select(1))
@@ -402,6 +408,7 @@ def health(db: Session = Depends(get_db)):
         "version": VERSION,
         "mode": "live",
         "invite_only": invite_only(),
+        "invite_request": invite_request_url(),
         "minds": minds_enabled(),
         "minds_circuit": minds_client.snapshot()["circuit"]["state"] if minds_enabled() else None,
         "venues": VENUES,
@@ -413,6 +420,7 @@ def health(db: Session = Depends(get_db)):
 def worker_health(db: Session = Depends(get_db)):
     """For an uptime monitor: 200 while the worker beats, 503 when it is late or has never run."""
     status = alerts.worker_status(db)
+    status.pop("alerts", None)  # how the team is set up is for the operator page
     return JSONResponse(status, status_code=200 if status["state"] == "ok" else 503)
 
 
@@ -507,7 +515,13 @@ def resend_verification(request: Request, db: Session = Depends(get_db)):
 @app.post("/api/auth/verify-email")
 def verify_email(body: AuthLink, request: Request, db: Session = Depends(get_db)):
     auth_limit(request, db)
+    # Opening the same link again, from another device or because the first page was closed, isn't a failure. It says
+    # yes and does nothing: the link signs nobody in.
+    used = db.get(AuthToken, digest(body.token)) if len(body.token) <= 200 else None
+    if used and used.purpose == "verified" and used.expires > time.time():
+        return {"ok": True}
     u = consume_token(db, body.token, "verify")
+    db.add(AuthToken(token=digest(body.token), user_id=u.id, purpose="verified", expires=time.time() + 86400))
     u.email_verified = True
     auto_discovery(u)
     log(db, u, "email_verified")
@@ -1146,7 +1160,7 @@ def queue_scene(db, u, p, venue, waive=False):
         return existing.id, False
     if not may_start_virtual(db, u):
         raise HTTPException(409, "Turn on virtual dates in the Twin Permission Center before your twin can go.")
-    quota(db, "scene:" + u.id, 5)
+    quota(db, "scene:" + u.id, 5, "Your twin has been out enough for one day. It can go again tomorrow.")
     if not still_here(db, u.id, p.id):
         raise HTTPException(409, "They aren't free for a date right now.")
     s = Scene(
@@ -1475,7 +1489,7 @@ def island_activity(db, u):
     shown = live_dates(db, u, active)
     # Real dates stay on top. The filler sits underneath only while agents are quiet.
     staged = not active
-    if staged:
+    if staged or not u:  # a visitor came to see an example, whoever else is out
         from .ambient import filler_dates
 
         shown = [*shown, *filler_dates()]
@@ -1790,7 +1804,7 @@ def insights(request: Request, db: Session = Depends(get_db)):
         if persp.get("growth"):
             growth.append(persp["growth"])
         for x in persp.get("learned_about_partner", [])[:2]:
-            learned.append({"partner": data["partner"]["name"], "text": x})
+            learned.append({"id": sc.id, "partner": data["partner"]["name"], "text": x})
     avg = {d: round(sum(v) / len(v)) for d, v in dims.items()}
     strengths = sorted(avg, key=lambda d: -avg[d])[:2]
     missing = [
@@ -1830,6 +1844,40 @@ def insights(request: Request, db: Session = Depends(get_db)):
     }
 
 
+@app.get("/api/blocks")
+def blocked_members(request: Request, db: Session = Depends(get_db)):
+    """The people this member blocked, as they knew them. Nobody else ever sees this list, or that they are on one."""
+    u = me(request, db)
+    when = dict(db.execute(select(Event.resource, func.max(Event.created)).where(Event.user_id == u.id, Event.kind == "blocked").group_by(Event.resource)).all())
+    rows = []
+    for row in db.scalars(select(Block).where(Block.owner == u.id)):
+        other = db.get(User, row.target)
+        if not other:
+            continue
+        pair = or_(and_(Scene.a == u.id, Scene.b == other.id), and_(Scene.a == other.id, Scene.b == u.id))
+        met = db.scalar(select(Scene.id).where(pair, Scene.revealed > 0).limit(1))
+        rows.append({"id": handles.seen_by(u.id, other.id), "name": other.name if met else twin_alias(other),
+                     "alias": twin_alias(other), "hue": hue(other), "face": twin_face(other), "since": when.get(other.id)})
+    return sorted(rows, key=lambda r: -(r["since"] or 0))
+
+
+@app.delete("/api/blocks/{target}")
+def unblock(target: str, request: Request, db: Session = Depends(get_db)):
+    u = me(request, db, True)
+    target = handles.resolve(u.id, target)
+    rows = db.scalars(select(Block).where(Block.owner == u.id, Block.target == target)).all() if target else []
+    if not rows:
+        raise HTTPException(404)
+    quota(db, "unblock:" + u.id, 10)
+    for row in rows:
+        db.delete(row)
+    end_dates(db, u.id, target)
+    log(db, u, "unblocked", target)
+    db.commit()
+    # The same answer whether or not the other person has blocked this member too.
+    return {"ok": True}
+
+
 @app.post("/api/blocks/{target}")
 def block(target: str, request: Request, db: Session = Depends(get_db)):
     u = me(request, db, True)
@@ -1860,6 +1908,8 @@ def report(body: ReportInput, request: Request, db: Session = Depends(get_db)):
     db.add(Report(owner=u.id, target=target, reason=body.reason))
     log(db, u, "report")
     db.commit()
+    waiting, _ = alerts.reports_waiting(db)
+    alerts.note("member_report", f"{waiting} open; read it in the operator console")
     return {"ok": True}
 
 
@@ -2029,18 +2079,63 @@ def two_step_verify(body: TwoStepCode, request: Request, db: Session = Depends(g
     return response
 
 
+def safety_setup(db):
+    """What has to be in place before strangers meet: alerts that reach someone, and two named people who read reports."""
+    waiting, hours = alerts.reports_waiting(db)
+    return {
+        "alerts": bool(alerts.webhook()),
+        "worker_alerts": alerts.worker_status(db).get("alerts"),
+        "first": os.getenv("SAFETY_FIRST", "").strip()[:80],
+        "backup": os.getenv("SAFETY_BACKUP", "").strip()[:80],
+        "reply_hours": alerts.report_hours(),
+        "open": waiting,
+        "oldest_hours": round(hours, 1),
+    }
+
+
+@app.post("/api/admin/test-alert")
+def test_alert(request: Request, db: Session = Depends(get_db)):
+    """Sends one real alert and says whether the channel took it, so nobody finds out from a report that it doesn't."""
+    admin(request, db, True)
+    if not alerts.webhook():
+        raise HTTPException(409, "No alert address is set. Set ALERT_WEBHOOK_URL on the web service and the worker.")
+    quota(db, "test-alert", 20)
+    db.commit()
+    if not alerts._post(alerts.webhook(), "Soulplex test: alerts reach this channel. Reports from members will arrive here."):
+        raise HTTPException(502, "The alert channel didn't accept the message. Check ALERT_WEBHOOK_URL.")
+    return {"ok": True}
+
+
+def email_hint(address):
+    """n•••a@example.com"""
+    name, _, host = address.partition("@")
+    return name[:1] + "•••" + (name[-1:] if len(name) > 2 else "") + "@" + host
+
+
 @app.get("/api/admin")
 def dashboard(request: Request, db: Session = Depends(get_db)):
     admin(request, db)
     pilot = pilot_metrics(db)
     reported = report_counts(db)
+
+    def people(uid):
+        """Who a report is from or about, so that someone can act on it. None once they have deleted their account."""
+        u = db.get(User, uid)
+        return {"name": u.name, "email": u.email, "disabled": u.disabled, "verified": u.verified, "operator": u.role == "admin"} if u else None
+
     return {
+        "safety": safety_setup(db),
         "owner_reviews": pilot["owner_reviews"],
         "members": [
             {
                 "id": u.id,
                 "name": u.name,
                 "city": u.city,
+                # Two people can share a first name and a city, and the team approves one of them. Enough to tell them
+                # apart, not a mailing list: the whole address is shown only for the two people in a report.
+                "email_hint": email_hint(u.email),
+                "age": u.age if u.age_verified else None,
+                "joined": u.created,
                 "verified": u.verified,
                 "email_verified": u.email_verified,
                 "disabled": u.disabled,
@@ -2055,11 +2150,15 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
                 "id": r.id,
                 "owner": r.owner,
                 "target": r.target,
+                "by": people(r.owner),
+                "about": people(r.target),
                 "reason": r.reason,
                 "status": r.status,
+                "created": r.created,
             }
+            # What still needs a person comes first, the longest wait at the top.
             for r in db.scalars(
-                select(Report).order_by(Report.created.desc()).limit(100)
+                select(Report).order_by(Report.status != "open", case((Report.status == "open", Report.created)), Report.created.desc()).limit(100)
             )
         ],
         "metrics": {

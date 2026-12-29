@@ -8,6 +8,8 @@ from .ai import describe, run_dialogue, MindFailed, ProviderError
 from . import updates, minds, minds_connect
 from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabled
 from .mind_sync import process_outbox
+from sqlalchemy.exc import InterfaceError, OperationalError, TimeoutError as PoolTimeout
+
 from . import alerts, date_lease
 from .studio import external_allowed, may_start_virtual
 from .resonance import assess
@@ -17,9 +19,28 @@ from .usage import log as usage_log, area as usage_area, flush as flush_usage, p
 logging.basicConfig(level=logging.INFO)
 
 
+# The database went away, or came back a moment ago. It is not the date's fault and not a reason to stop.
+AWAY = (OperationalError, InterfaceError, PoolTimeout)
+
+
+def abandon(sid, started, reason=date_lease.INTERRUPTED):
+    """Close a date that can't go on. If the database can't be told now, the lease runs out and the next pass closes it."""
+    try:
+        date_lease.abandon(sid, started, reason)
+    except AWAY:
+        logging.warning("A date could not be closed now; it will be when its lease ends")
+
+
 async def process_one():
     usage_area.set("worker: date")
-    claim = date_lease.claim()
+    try:
+        claim = date_lease.claim()
+    except AWAY as exc:
+        # Quitting here would end every other date under way over a second's break.
+        logging.warning("The database can't be reached (%s); waiting for it", type(exc).__name__)
+        alerts.note("database_unreachable", type(exc).__name__)
+        await asyncio.sleep(2)
+        return None
     if claim is None:
         return False
     if claim is False:
@@ -42,12 +63,12 @@ async def process_one():
     try:
         return await job
     except asyncio.CancelledError:
-        date_lease.abandon(sid, started)
+        abandon(sid, started)
         if asyncio.current_task().cancelling():
             raise
         return True
     except Exception as exc:
-        date_lease.abandon(sid, started)
+        abandon(sid, started)
         logging.warning("Date preparation failed (%s)", type(exc).__name__)
         alerts.note("date_failed", type(exc).__name__)
         return True
@@ -64,7 +85,7 @@ async def _run_claim(sid, started):
         a, b = db.get(User, scene.a), db.get(User, scene.b)
         if not scene_ok(db, scene, a, b) or stale(db, scene, a, b) or not (may_start_virtual(db, a) and may_start_virtual(db, b)):
             db.rollback()
-            date_lease.abandon(sid, started, "Profiles changed. Start a fresh experience.")
+            abandon(sid, started, "Profiles changed. Start a fresh experience.")
             return True
         try:
             if minds_enabled():
@@ -75,7 +96,7 @@ async def _run_claim(sid, started):
         except MindFailed:
             db.rollback()
             if not _has_model():
-                date_lease.abandon(sid, started, "Your agent could not be created on Hello Minds. Please try again later.")
+                abandon(sid, started, "Your agent could not be created on Hello Minds. Please try again later.")
                 return True
         aa, bb = actor_data(db, a), actor_data(db, b)
         held_back = minds_connect.hold_back(db, a, b, aa, bb)
@@ -142,7 +163,7 @@ async def _run_claim(sid, started):
         for mail in mails:
             await asyncio.to_thread(updates.deliver, mail)
     except Exception as exc:
-        date_lease.abandon(sid, started, str(exc) if isinstance(exc, ProviderError)
+        abandon(sid, started, str(exc) if isinstance(exc, ProviderError)
                            else "The experience could not complete. Please try again.")
         # The first sentence is always ours. What follows can be the provider's words, so it isn't logged.
         reason = str(exc).split(". ")[0] if isinstance(exc, ProviderError) else ""

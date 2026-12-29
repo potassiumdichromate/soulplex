@@ -43,6 +43,7 @@ export function Readiness() {
   const shareable = memories.filter((m) => m.status === "approved" && m.visibility === "shareable").length;
   const face = (user?.face ?? {}) as { kind?: string; auto?: boolean };
   const required: Step[] = [
+    { done: !!user?.age_verified, label: "Confirm you're 18 or older", cta: "Set up", act: () => openSetup(0) },
     {
       done: !!user?.email_verified,
       label: "Verify your email",
@@ -107,9 +108,9 @@ export function useEssentials(): Essential[] {
   const face = (user?.face ?? {}) as { kind?: string; auto?: boolean };
 
   return [
+    { done: !!user?.age_verified, label: "Adult age confirmed", cta: "Finish setting up", act: () => openSetup(0) },
     { done: !!user?.email_verified, label: "Email verified", cta: "Resend my link", act: () => perform(async () => void (await api("/auth/resend-verification", "POST")), "Verification link sent.") },
     { done: !!face.kind && !face.auto, label: "A face for your twin", cta: "Choose a face", act: () => go("agent", "face") },
-    { done: !!user?.age_verified, label: "Adult age confirmed", cta: "Confirm age", act: () => openSetup(0) },
     { done: !!user?.verified, label: user?.verified ? "Pilot approved" : "Awaiting pilot approval", cta: "", act: () => {} },
     { done: !!user?.dates_allowed, label: "Matching and virtual dates allowed", cta: "Allow virtual dates", act: () => go("settings", "permissions") },
     { done: !!user?.discovery, label: "Discovery switched on", cta: "Review discovery", act: () => go("settings") },
@@ -203,10 +204,11 @@ export function Home() {
   const active = scenes.filter((s) => s.status === "queued" || s.status === "running");
   const feed = scenes.slice(0, 4);
   const invites = scenes.filter((s) => s.incoming && s.status === "invited");
+  const been = scenes.filter((s) => s.status === "completed").length;
   const status = active.length
     ? `On ${active.length === 1 ? "a date with " + active[0].partner.name : active.length + " dates"} right now`
-    : scenes.length
-      ? `Back from ${scenes.length} date${scenes.length > 1 ? "s" : ""}, wandering the island`
+    : been
+      ? `Back from ${been} date${been > 1 ? "s" : ""}, wandering the island`
       : "Wandering the island, waiting to meet someone";
 
   return (

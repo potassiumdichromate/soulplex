@@ -20,7 +20,7 @@ import {
   Send,
   Mail,
 } from "lucide-react";
-import { api, VENUES, DIM_LABEL, MODE_LABEL, type Experience, type DirectMessage } from "../api";
+import { api, ApiError, VENUES, DIM_LABEL, MODE_LABEL, type Experience, type DirectMessage } from "../api";
 import { useStore } from "../store";
 import { Panel, Head } from "./Shell";
 import { Wisp, Empty, Typing, timeAgo } from "../ui";
@@ -29,8 +29,9 @@ import { withWorld } from "../world/WorldCanvas";
 import { useIslandActivity, placeOf } from "../islandFeed";
 import { LiveDates } from "./LiveDates";
 import { ProfileSheet } from "./Discover";
-import { vitals, PROMPTS } from "../about";
+import { seeking, vitals, PROMPTS } from "../about";
 import { headUrl, bodyColors } from "../faces";
+import { isRevealed, toMeet, veil } from "../met";
 import { CoachCard } from "./Studio";
 
 const replayed = new Set<string>();
@@ -60,7 +61,6 @@ const UNSEEN = "A profile the other person has seen can't be unseen, even if you
 const twinName = (s: Experience) => (s.partner.anonymous === false ? s.partner.name + "'s twin" : s.partner.name);
 /** The person behind the other twin: unnamed until both share. */
 const personName = (s: Experience) => (s.partner.anonymous === false ? s.partner.name : "the other person");
-const isRevealed = (s: Experience) => !!(s.revealed ?? s.mutual);
 /** Step one is waiting for this member's choice. */
 const yourTurn = (s: Experience) => s.status === "completed" && !s.stale && !!s.can_connect && s.mine.decision === "pending";
 
@@ -222,7 +222,7 @@ function DateList() {
           My twin's dates
         </button>
         <button className={view === "live" ? "on" : ""} onClick={() => setView("live")}>
-          <span className="demo-badge">Demo</span> Watch demo dates{island ? ` · ${island.active}` : ""}
+          {!island || island.simulated ? "Watch demo dates" : `Dates on the islands · ${island.active}`}
         </button>
       </div>
       {view === "live" ? (
@@ -302,7 +302,7 @@ function DateList() {
         <>
           <div className="dlist">
             {items.map((s) => (
-              <DateRow key={s.id} s={s} />
+              <DateRow key={s.id} s={veil(s)} />
             ))}
           </div>
           <CoachCard trigger="pre_introduction pre_date" />
@@ -472,6 +472,47 @@ const COVERED: Record<string, string> = {
 
 const unstop = (text: string) => text.replace(/[.\s]+$/, "");
 
+/** Before the first line: where they are. It's the replay's first beat, never a wait for something that is ready. */
+function Arrival({ s, start }: { s: Experience; start: () => void }) {
+  const { user } = useStore();
+  const v = VENUES[s.venue];
+  return (
+    <button type="button" className="arrival" onClick={start}>
+      <span className="arrival-pair" aria-hidden="true">
+        <Wisp hue={user!.hue} size={62} self face={user!.face} seed={user!.id} />
+        <i>{v.icon}</i>
+        <Wisp hue={s.partner.hue} size={62} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
+      </span>
+      <strong>{placeOf(s.venue, s.spot)}</strong>
+      <span>{s.partner.anonymous === false ? "Two twins, saying hello." : "Two twins, two code names. Neither knows who the other belongs to."}</span>
+      <small>Tap to begin</small>
+    </button>
+  );
+}
+
+/** Both said yes. The profile waits behind one tap, so meeting someone feels like it, and isn't open on a shared screen. */
+function Meet({ s }: { s: Experience }) {
+  const { user, meet } = useStore();
+  return (
+    <div className="meet reveal">
+      <span className="arrival-pair" aria-hidden="true">
+        <Wisp hue={user!.hue} size={66} self face={user!.face} seed={user!.id} />
+        <i><Heart size={20} /></i>
+        <Wisp hue={s.partner.hue} size={66} face={s.partner.face} seed={s.partner.id} />
+      </span>
+      <h3>You both said yes.</h3>
+      <p>Behind {s.partner.alias || "that twin"} is a real person who chose to share with you too.</p>
+      <button className="btn primary" onClick={() => {
+        meet(s.id);
+        // the profile is taller than this card: keep it, not what follows it, in view
+        requestAnimationFrame(() => document.querySelector(".revealed-profile")?.scrollIntoView({ block: "center" }));
+      }}>
+        See who it is
+      </button>
+    </div>
+  );
+}
+
 /** What matters before deciding, short enough to read in one look. Everything else is in the full recap. */
 function RecapTop({ s }: { s: Experience }) {
   const { user } = useStore();
@@ -483,7 +524,8 @@ function RecapTop({ s }: { s: Experience }) {
   return (
     <section className="recap-top reveal">
       <span className="eyebrow">{cafe ? "The first coffee" : VENUES[s.venue]?.name}</span>
-      <h3>{a.shared.length ? <>They found <em>something to talk about.</em></> : <>A polite hello, and <em>more to find out.</em></>}</h3>
+      <h3>{a.shared.length ? <>They found <em>something to talk about.</em></> : <>Not much in common <em>came up this time.</em></>}</h3>
+      {!a.shared.length && <p>That's a fair result. You can pass, or meet anyway if something they said stayed with you.</p>}
       {line && (
         <figure className="moment">
           <figcaption>The moment that stood out</figcaption>
@@ -629,7 +671,7 @@ function RevealedProfile({ s }: { s: Experience }) {
             {p.age ? `, ${p.age}` : ""}
           </h3>
           <span>
-            {p.city} · looking for {p.intent}
+            {p.city} · looking for {seeking(p.intent)}
           </span>
         </div>
       </div>
@@ -961,6 +1003,8 @@ function NextSteps({ s }: { s: Experience }) {
             Someone withdrew, blocked or stopped sharing, so the profiles no longer show and the chat can't reopen.
           </p>
         </div>
+      ) : toMeet(s) ? (
+        <Meet s={s} />
       ) : revealed || s.chat === "open" ? (
         <>
           <h3>{s.chat === "open" ? "You're talking" : "You both shared your profiles"}</h3>
@@ -995,7 +1039,7 @@ function NextSteps({ s }: { s: Experience }) {
         </button>
         {blockAsk ? (
           <span className="confirm-inline">
-            Block {s.partner.name}? Any chat between you closes and your twins won't meet again.
+            Block {s.partner.name}? Any chat between you closes and your twins won't meet. You can undo this in Settings.
             <button
               className="btn danger sm"
               onClick={() =>
@@ -1020,9 +1064,10 @@ function NextSteps({ s }: { s: Experience }) {
       </div>
       {reportOpen && (
         <div className="report">
+          <p className="fine">A person on the Soulplex team reads every report. {s.partner.anonymous === false ? s.partner.name : "The other person"} isn't told. If anyone is in danger now, call your local emergency number first.</p>
           <textarea
             aria-label="Report concern"
-            placeholder="Describe the concern for the pilot operator"
+            placeholder="What happened? Say as much or as little as you like."
             maxLength={1000}
             value={report}
             onChange={(e) => setReport(e.target.value)}
@@ -1034,7 +1079,7 @@ function NextSteps({ s }: { s: Experience }) {
               perform(async () => {
                 await api("/reports", "POST", { target_id: s.partner.id, reason: report });
                 setReportOpen(false);
-              }, "Your report is in the operator queue.")
+              }, "Thank you. The team has your report. You can also block them here.")
             }
           >
             Send report
@@ -1054,18 +1099,18 @@ function Invitation({ s }: { s: Experience }) {
         await api("/scenes/" + s.id + "/respond", "POST", { accept });
         await loadScenes();
       },
-      accept ? `Accepted. Your twin is heading to ${v.name}.` : "Declined. Nothing was shared.",
+      accept ? "Accepted. Your twin is on its way." : "Declined. Nothing was shared.",
     );
   return (
     <section className="invite reveal">
       <div className="invite-card">
         <span className="invite-stamp">💌 Invitation</span>
         <h3>
-          {s.partner.name} would like to take your twin to {v.icon} {v.name}
+          {s.partner.name} has invited your twin: {v.icon} {v.name}
         </h3>
         <p className="fine">{v.blurb}</p>
         <p className="fine">
-          {s.partner.city} · looking for {s.partner.intent}
+          {s.partner.city} · looking for {seeking(s.partner.intent)}
         </p>
         <div className="decide">
           <button className="btn primary" disabled={busy} onClick={() => respond(true)}>
@@ -1128,7 +1173,8 @@ function FirstReply({prompt, reply, play, skip}:{
 function DateDetail({ s }: { s: Experience }) {
   const { user, go } = useStore();
   const lines = s.output.dialogue ?? [];
-  const animate = s.status === "completed" && !s.stale && !replayed.has(s.id);
+  // The replay is for deciding. Once they have chosen, or are talking, it doesn't stand between them and the person.
+  const animate = s.status === "completed" && !s.stale && s.mine.decision === "pending" && !isRevealed(s) && !replayed.has(s.id);
   const [started, start] = useState(false);
   const [paused, pause] = useState(false);
   const [reduced] = useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -1141,6 +1187,12 @@ function DateDetail({ s }: { s: Experience }) {
   const choosing = animate && !started && !s.mine.reviewed && !s.mine.feedback?.review_version && firstReply > 0;
   const [shown, setShown] = useState(animate ? 0 : lines.length);
   const end = useRef<HTMLDivElement>(null);
+  const talking = useRef(s.chat === "open");
+  useEffect(() => {
+    // Coming back to a chat opens at the chat, not at the top of a date they have already read.
+    if (talking.current) requestAnimationFrame(() => document.querySelector(".private-chat")?.scrollIntoView({ block: "center" }));
+  }, []);
+  const arriving = s.status === "completed" && !s.stale && !choosing && !reduced && shown === 0 && lines.length > 0;
   const done = s.status === "completed" && shown >= lines.length;
 
   useEffect(() => {
@@ -1150,7 +1202,7 @@ function DateDetail({ s }: { s: Experience }) {
       return;
     }
     if (paused || document.hidden) return;
-    const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 1500 : 2100);
+    const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 3600 : 2100);
     return () => clearTimeout(t);
   }, [shown, lines.length, s.status, s.id, choosing, s.stale, paused]);
 
@@ -1220,13 +1272,13 @@ function DateDetail({ s }: { s: Experience }) {
           </small>
         </div>
       </header>
-      {going && s.partner.anonymous !== false && user!.alias && (
+      {going && !arriving && s.partner.anonymous !== false && user!.alias && (
         <p className="fine code-names">Twins use code names until you both share. Yours is <b>{user!.alias.replace(/^Twin /, "")}</b>.</p>
       )}
 
       {choosing && <FirstReply prompt={lines[firstReply-1].text} reply={lines[firstReply].text}
         play={()=>{start(true);pause(reduced);if(reduced)setShown(1)}} skip={()=>{start(true);setShown(lines.length)}}/>}
-      {going && !s.stale && !choosing && s.status !== "failed" && (
+      {going && !s.stale && !choosing && !arriving && s.status !== "failed" && (
         <Process
           s={s}
           stage={s.status === "completed" ? (done ? 4 : (lines[Math.max(0, shown - 1)]?.stage ?? 0)) : s.status === "running" ? stageNow(s).idx : -1}
@@ -1288,7 +1340,7 @@ function DateDetail({ s }: { s: Experience }) {
         </div>
       ) : (
         <>
-          <p className="scene-premise">{v.blurb}</p>
+          {arriving ? <Arrival s={s} start={() => setShown(1)} /> : <p className="scene-premise">{v.blurb}</p>}
           <div className="dialogue" aria-label="Date conversation" role="log" aria-live="polite">
             {lines.slice(0, shown).map((l, i) => {
               const mine = l.speaker_id === user!.id;
@@ -1314,7 +1366,7 @@ function DateDetail({ s }: { s: Experience }) {
                 </Fragment>
               );
             })}
-            {!paused && shown < lines.length && (
+            {!paused && shown > 0 && shown < lines.length && (
               <div aria-hidden="true" className={"line " + (lines[shown].speaker_id === user!.id ? "mine" : "theirs")}>
                 <Wisp hue={lines[shown].speaker_id === user!.id ? user!.hue : s.partner.hue} size={30} face={lines[shown].speaker_id === user!.id ? user!.face : s.partner.face} seed={lines[shown].speaker_id === user!.id ? user!.id : s.partner.id} gender={lines[shown].speaker_id === user!.id ? user!.gender : s.partner.gender} />
                 <div>
@@ -1364,14 +1416,16 @@ function DateDetail({ s }: { s: Experience }) {
 }
 
 export function Dates() {
-  const { scenes, arg } = useStore();
+  const { scenes, arg, go } = useStore();
   const fromStore = useMemo(() => scenes.find((x) => x.id === arg), [scenes, arg]);
   const [fetched, setFetched] = useState<Experience | null>(null);
+  const [gone, setGone] = useState(false);
   useEffect(() => {
     setFetched(null);
+    setGone(false);
     if (!arg || fromStore) return;
     let alive = true;
-    const load = () => api<Experience>("/scenes/" + arg).then((x) => alive && setFetched(x)).catch(() => {});
+    const load = () => api<Experience>("/scenes/" + arg).then((x) => alive && (setFetched(x), setGone(false)), (e) => alive && e instanceof ApiError && e.status === 404 && setGone(true));
     load();
     const id = setInterval(load, 3000); // older dates aren't in the live feed; poll them directly
     return () => {
@@ -1379,7 +1433,7 @@ export function Dates() {
       clearInterval(id);
     };
   }, [arg, fromStore?.id]);
-  const s = fromStore ?? (fetched?.id === arg ? fetched : null);
+  const s = fromStore ?? (fetched?.id === arg ? veil(fetched) : null);
   useEffect(() => {
     if (!arg)
       withWorld((w) => {
@@ -1388,6 +1442,15 @@ export function Dates() {
       });
   }, [arg]);
   if (arg && s) return <DateDetail key={s.id} s={s} />;
+  if (arg && gone)
+    return (
+      <Panel className="date-panel">
+        <Empty icon={<Coffee />} title="This date isn't here any more">
+          <p>A date closes for both people when either of them leaves or ends it. Nothing from it is shown to anyone.</p>
+          <button className="btn ghost" onClick={() => go("dates")}>See my dates</button>
+        </Empty>
+      </Panel>
+    );
   if (arg) return <Panel className="date-panel"><p className="fine">Opening the date…</p></Panel>;
   return <DateList />;
 }

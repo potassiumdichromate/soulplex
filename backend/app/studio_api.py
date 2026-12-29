@@ -100,7 +100,7 @@ class RepresentIn(BaseModel):
     rating: Literal["yes", "somewhat", "no"]
     note: str = Field(default="", max_length=600)
     line: int | None = Field(default=None, ge=0, strict=True)
-    answers: dict[str, Literal["yes", "somewhat", "no", "unsure"]] = Field(default_factory=dict)
+    answers: dict[str, Literal["yes", "somewhat", "no", "unsure", "short", "right", "long"]] = Field(default_factory=dict)
 
 
 class VoiceIn(BaseModel):
@@ -755,7 +755,7 @@ def voice(body: VoiceIn, request: Request, db: Session = Depends(get_db)):
 @router.post("/scenes/{sid}/representation")
 def representation(sid: str, body: RepresentIn, request: Request, db: Session = Depends(get_db)):
     from .domain import get_scene, stale
-    from .studio import REVIEW_FIELDS
+    from .studio import LENGTHS, REVIEW_FIELDS
     from .ai import private_detail
 
     user = _me(request, db, True)
@@ -766,7 +766,7 @@ def representation(sid: str, body: RepresentIn, request: Request, db: Session = 
     idx = body.line
     if idx is not None and (idx >= len(lines) or lines[idx].get("speaker_id") != user.id):
         raise HTTPException(422, "Choose a line spoken by your own twin.")
-    if set(body.answers) - set(REVIEW_FIELDS):
+    if set(body.answers) - {*REVIEW_FIELDS, "length"} or any((v in LENGTHS) != (k == "length") for k, v in body.answers.items()):
         raise HTTPException(422, "Check the review questions.")
     part = db.scalar(select(Participation).where(
         Participation.scene_id == sid, Participation.user_id == user.id

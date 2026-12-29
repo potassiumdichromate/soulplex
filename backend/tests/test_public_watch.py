@@ -19,7 +19,8 @@ def test_visitors_see_live_dates_without_signing_in(client, login):
     sid = start_date(client, login, "walk")
     with visitor() as v:
         data = v.get("/api/public/island").json()
-        (live,) = data["live"]
+        live, *examples = data["live"]
+        assert all(x["ambient"] for x in examples)  # written examples, always under the real ones
         assert live["id"] == sid and live["public"] is True and live["mine"] is False
         assert live["type"] == "walk" and live["spot"] in (0, 1)
         assert v.get("/api/island").status_code == 401  # the personal view still needs an account

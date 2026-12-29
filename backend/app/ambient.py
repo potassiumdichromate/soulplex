@@ -1,7 +1,7 @@
 """Ten display-only dates for an empty island.
 
-They are not accounts, they never enter matching, and they are appended only
-while no real date is queued or running. Real dates stay above them.
+They are not accounts and they never enter matching. Members see them only while no real date is queued or running.
+Visitors always do, under any real ones: "Watch an example date" on the front page has to open one.
 """
 
 import hashlib
@@ -47,6 +47,6 @@ def filler_dates(now=None):
             "ambient": True,
             "a": _agent(a, ag),
             "b": _agent(b, bg),
-            "lines": [],  # like real dates, what twins say isn't shown to anyone else
+            "lines": [],  # the website holds a written example for each; nothing here is a real conversation
         })
     return out

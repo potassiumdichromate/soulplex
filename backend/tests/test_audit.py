@@ -650,7 +650,7 @@ def test_production_publishes_no_api_map():
     assert out.stdout.strip() == "None None None", out.stderr
 
 
-def test_filler_dates_are_labelled_and_never_counted(client):
+def test_filler_dates_are_labelled_and_never_counted(client, login):
     d = client.get("/api/public/island").json()
     assert all(x["ambient"] for x in d["live"]) and d["simulated"] is True
     assert d["active"] == 0 and d["today"] == 0 and not any(d["by_type"].values())
@@ -658,7 +658,10 @@ def test_filler_dates_are_labelled_and_never_counted(client):
         assert d["agents"] == len(db.scalars(select(User).where(User.discovery == True, User.disabled == False)).all())  # noqa: E712
         date(db, person(db, "maya"), person(db, "arjun"), "running", started=time.time())
     d = client.get("/api/public/island").json()
-    assert d["simulated"] is False and d["active"] == 1 and not any(x.get("ambient") for x in d["live"])
+    # A visitor still finds an example to open, under the real date. A member doesn't need one.
+    assert d["simulated"] is False and d["active"] == 1 and [bool(x.get("ambient")) for x in d["live"]] == [False] + [True] * 10
+    login("maya")
+    assert not any(x.get("ambient") for x in client.get("/api/island").json()["live"])
 
 
 def test_what_hello_minds_says_stays_out_of_answers_to_members(client, login, fake):

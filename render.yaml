@@ -105,6 +105,17 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+      # Where alerts go: a worker that stopped, money that ran out, a member's report. Without it nobody hears.
+      - key: ALERT_WEBHOOK_URL
+        sync: false
+      # The two people who read members' reports. The Operator page shows red until both are named.
+      - key: SAFETY_FIRST
+        sync: false
+      - key: SAFETY_BACKUP
+        sync: false
+      # Optional: an https form or mailto: where visitors without a code can ask for one.
+      - key: INVITE_REQUEST_URL
+        sync: false
 
   - type: worker
     name: soulplex-worker
@@ -165,3 +176,8 @@ services:
           name: soulplex
           type: web
           envVarKey: SMTP_PASSWORD
+      - key: ALERT_WEBHOOK_URL
+        fromService:
+          name: soulplex
+          type: web
+          envVarKey: ALERT_WEBHOOK_URL

@@ -130,6 +130,7 @@ def public_profile(u, revealed=False, viewer_id=None):
         "intent": u.intent,
         "synthetic": u.synthetic,
         "gender": u.gender,  # the character on the island and in Discover matches the person
+        **({"twin": twin_face(u)} if viewer_id and revealed else {}),  # the illustration they met first
     }
 
 
@@ -297,7 +298,21 @@ def eligible(db, a, b, waived_by=None):
     )
 
 
+ENDED = -2  # as a_version: between two people one of whom once blocked the other. Neither sees this date again.
+
+
+def end_dates(db, a, b):
+    """Taking a block back is for the future. Nothing from before it returns to either of them: not the date, not the
+    chat, not a profile. The pair may be asked again, so the old dates give up their place."""
+    db.execute(update(Scene).where(or_(and_(Scene.a == a, Scene.b == b), and_(Scene.a == b, Scene.b == a)))
+               .values(a_version=ENDED, dedupe_key=None))
+    db.execute(update(Scene).where(or_(and_(Scene.a == a, Scene.b == b), and_(Scene.a == b, Scene.b == a)),
+                                   Scene.status.in_(("invited", "queued"))).values(status="failed"))
+
+
 def scene_ok(db, s, a=None, b=None):
+    if s.a_version == ENDED:
+        return False
     a = a or db.get(User, s.a)
     b = b or db.get(User, s.b)
     return eligible(db, a, b, s.waived_by)

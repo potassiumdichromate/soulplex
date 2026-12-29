@@ -23,15 +23,29 @@ export async function api<T = any>(path: string, method = "GET", data?: unknown)
     throw new TypeError("You seem to be offline. Check your connection and try again.");
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok)
-    throw new Error(
+  if (!response.ok) {
+    // The session ended (expired, or closed on another device). The store takes them back to sign-in.
+    const signedOut = response.status === 401 && result.detail === SIGNED_OUT;
+    if (signedOut) dispatchEvent(new Event("soulplex-signed-out"));
+    throw new ApiError(
       typeof result.detail === "string"
         ? result.detail
         : response.status >= 500
           ? "Soulplex is having trouble right now. Please try again in a moment."
           : "Please check the form and try again.",
+      response.status,
+      signedOut,
     );
+  }
   return result;
+}
+
+const SIGNED_OUT = "Please sign in.";
+/** The server answered, and said no. */
+export class ApiError extends Error {
+  constructor(message: string, public status: number, public signedOut = false) {
+    super(message);
+  }
 }
 
 import type { FaceView } from "./faces";
@@ -105,6 +119,8 @@ export type Partner = {
   age?: number;
   about?: About;
   gender?: string;
+  /** After the reveal: the illustrated twin this member met first. */
+  twin?: FaceView;
 };
 /** A Discover or search card: always an anonymous twin. */
 export type Candidate = Partner & {
@@ -235,7 +251,7 @@ export type Insights = {
   shared_themes: [string, number][];
   explore: string[];
   growth: string[];
-  learned: { partner: string; text: string }[];
+  learned: { id?: string; partner: string; text: string }[];
   best_venue?: string | null;
   funnel: { dates: number; accepted: number; mutual: number };
   feedback: { responses: number; represented_accurately: number };

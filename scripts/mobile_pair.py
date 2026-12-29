@@ -258,6 +258,12 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
                 "button", name="Share my limited profile if they agree too"
             ).click()
             for pg in [a, b]:
+                meet = pg.get_by_role("button", name="See who it is")
+                meet.wait_for(timeout=25000)
+                # Nobody's name or photo shows anywhere until they tap.
+                hidden = "Arjun" if pg is a else "Maya"
+                assert hidden not in pg.locator("#root").inner_text(), hidden
+                meet.click()
                 pg.get_by_role("button", name="Start a private chat").wait_for(
                     timeout=25000
                 )

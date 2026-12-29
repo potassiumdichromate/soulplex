@@ -1,3 +1,4 @@
+import { timeAgo, Wisp } from "../ui";
 import {ageHint} from "../ages";
 import { useEffect, useRef, useState } from "react";
 import { Download, Trash2, LogOut, Mail, Save, ShieldCheck, Ban, Check, RotateCcw } from "lucide-react";
@@ -38,7 +39,9 @@ export function Settings() {
     api<{ consents: { id: string; label: string }[] }>("/onboarding/schema").then((s) => setPerms(s.consents)).catch(() => {});
     loadGrants().catch(() => {});
   }, [user?.id]);
-  useEffect(() => setP({ ...user! }), [user]);
+  // Something else on the page saving, or the server's news, must not undo what they are typing.
+  const typed = useRef(new Set<string>());
+  useEffect(() => setP((old) => ({ ...user!, ...Object.fromEntries([...typed.current].map((k) => [k, old[k as keyof typeof old]])) })), [user]);
   // "Allow virtual dates" on the checklist links straight to the permissions
   const center = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -61,7 +64,10 @@ export function Settings() {
   };
   // these three also end a connection to the member's own Hello Minds account
   const linked = mindsShown && !!minds?.can_disconnect;
-  const set = (k: string, v: unknown) => setP({ ...p, [k]: v });
+  const set = (k: string, v: unknown) => {
+    typed.current.add(k);
+    setP((old) => ({ ...old, [k]: v }));
+  };
   return (
     <Panel wide>
       <Head eyebrow="Settings" title={<>The practical <em>things.</em></>} />
@@ -83,6 +89,7 @@ export function Settings() {
               contact,
               discovery,
             });
+            typed.current.clear();
             setUser(updated);
             await load();
           }, "Saved.");
@@ -352,6 +359,8 @@ export function Settings() {
         </div>
       </section>
 
+      {!STATIC && <BlockedMembers />}
+
       <section className="glass card danger-zone">
         <h3 aria-level={2}>Delete account</h3>
         <p className="fine">Permanently removes your profile, twin memory, chats and dates.</p>
@@ -376,8 +385,8 @@ export function Settings() {
               if (!delAsk) return setDelAsk(true);
               perform(async () => {
                 await api("/account", "DELETE", { confirmation: "DELETE", password: pw });
-                notify("Your account was deleted.");
                 await logout();
+                notify("Your account is deleted, with your answers, dates and messages.");
               });
             }}
           >
@@ -391,6 +400,70 @@ export function Settings() {
         </div>
       </section>
     </Panel>
+  );
+}
+
+type Blocked = { id: string; name: string; alias: string; hue: number; face: any; since: number | null };
+
+/** Private: nobody else can see this list, or find out that they are on one. */
+function BlockedMembers() {
+  const { perform, busy, load } = useStore();
+  const [rows, setRows] = useState<Blocked[] | null>(null);
+  const [asking, setAsking] = useState("");
+  const read = () => api<Blocked[]>("/blocks").then(setRows, () => setRows(null));
+  useEffect(() => { void read(); }, []);
+  if (!rows) return null;
+  return (
+    <section className="glass card">
+      <h3 aria-level={2}>Blocked members</h3>
+      <p className="fine">Only you can see this. The people here can't find you, meet your twin or write to you, and they aren't told.</p>
+      {!rows.length ? <p className="fine">You haven't blocked anyone.</p> : (
+        <ul className="blocked">
+          {rows.map((b) => (
+            <li key={b.id}>
+              <Wisp hue={b.hue} size={40} face={b.face} seed={b.id} />
+              <span><b>{b.name}</b><small>{b.name !== b.alias ? `${b.alias} · ` : ""}{b.since ? `blocked ${timeAgo(b.since)}` : "blocked"}</small></span>
+              {asking !== b.id ? <button className="btn ghost sm" onClick={() => setAsking(b.id)}>Unblock</button> : (
+                <div className="blocked-ask" role="group" aria-label={`Unblock ${b.name}?`}>
+                  <p>Your twins could meet again. Your old date, chat and profiles stay closed for both of you, and {b.name} isn't told.</p>
+                  <button className="btn ghost sm" onClick={() => setAsking("")}>Keep blocked</button>
+                  <button className="btn primary sm" disabled={busy} onClick={() => perform(async () => {
+                    await api("/blocks/" + b.id, "DELETE");
+                    setAsking("");
+                    await read();
+                    await load();
+                  }, `${b.name} is unblocked.`)}>Yes, unblock</button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Before strangers meet: alerts that reach a person, and two names. */
+function SafetySetup({ s }: { s: any }) {
+  const { perform, busy } = useStore();
+  const rows: [string, boolean, string][] = [
+    ["Alerts from the website", s.alerts, s.alerts ? "An address is set" : "Nobody hears about a report. Set ALERT_WEBHOOK_URL"],
+    ["Alerts from the worker", !!s.worker_alerts, s.worker_alerts ? "An address is set" : s.worker_alerts === null ? "Waiting for the worker" : "Set ALERT_WEBHOOK_URL on the worker too"],
+    ["Reads reports first", !!s.first, s.first || "Nobody is named. Set SAFETY_FIRST"],
+    ["Stands in", !!s.backup, s.backup || "Nobody is named. Set SAFETY_BACKUP"],
+  ];
+  const missing = rows.filter((r) => !r[1]).length;
+  return (
+    <section className="glass card">
+      <h3 aria-level={2}>Safety</h3>
+      <p className={missing ? "safety-missing" : "fine"}>{missing ? `Don't invite anyone yet: ${missing} of 4 still to do.` : `Set up. Reports are raised again after ${s.reply_hours} hours.`}{s.open ? ` ${s.open} open, the oldest for ${s.oldest_hours} hours.` : " No open reports."}</p>
+      <div className="table">
+        {rows.map(([label, ok, text]) => (
+          <div key={label} className="tr"><span><b>{label}</b> <small>{text}</small></span><span className={"tag " + (ok ? "ok" : "warn")}>{ok ? "ready" : "missing"}</span></div>
+        ))}
+      </div>
+      <button className="btn ghost sm" disabled={busy || !s.alerts} onClick={() => perform(() => api("/admin/test-alert", "POST"), "Sent. Check that it arrived, and that both people saw it.")}>Send a test alert</button>
+    </section>
   );
 }
 
@@ -460,6 +533,7 @@ function PilotNumbers({ r }: { r: any }) {
     ["Went on a first date", String(r.onboarding.went_on_a_date), pct(r.onboarding.rate_to_first_date) + " of sign-ups"],
     ["Dates", `${r.dates.completed} of ${r.dates.requested}`, `${pct(r.dates.completion_rate)} completed · ${r.dates.failed} failed · ${r.dates.declined} declined`],
     ["Introductions", String(r.introductions.both_shared_profiles), `${r.introductions.someone_said_yes} café dates with a yes · ${pct(r.introductions.rate_both_shared)} both shared`],
+    ...(r.second_date ? [["Chose another date", `${r.second_date.chose_another} of ${r.second_date.a_week_ago}`, `sent their twin out again 12 hours to 7 days after the first · ${r.second_date.only_accepted} more only said yes to an invitation${r.second_date.went_on_one > r.second_date.a_week_ago ? ` · ${r.second_date.went_on_one - r.second_date.a_week_ago} too recent to count` : ""}`] as [string, string, string]] : []),
     ["Chats", `${r.chat.chat_opened} opened`, `${pct(r.chat.rate_opened)} of introductions · ${pct(r.chat.rate_both_wrote)} where both wrote`],
     ["Active members", String(r.active_members.last_7_days), `${r.active_members.today} today · ${r.active_members.last_30_days} in 30 days`],
     ...(r.ai_cost.minds_dates_today ? [["Hello Minds dates today", `${r.ai_cost.minds_dates_today.used} of ${r.ai_cost.minds_dates_today.limit || "no limit"}`, "on Soulplex's account; the model speaks once they're used up"] as [string, string, string]] : []),
@@ -519,6 +593,7 @@ export function Operator() {
       <Head eyebrow="Pilot operations" title={<>Keep the island <em>safe.</em></>} />
       {d && (
         <>
+          {d.safety && <SafetySetup s={d.safety} />}
           {d.owner_reviews && <details className="voice-choice">
             <summary>Does the twin sound like its owner?</summary>
             <p className="fine">First completed replay per member on each route. Nonresponses stay in the denominator. Routing alone cannot prove live usage.</p>
@@ -526,6 +601,7 @@ export function Operator() {
               const count=d.owner_reviews[route];
               return <section key={route}><h4 aria-level={3}>{route==="hellominds"?"Hello Minds route":"Other routes"} · {count.reviewed} reviews from {count.first_dates} members</h4>
                 {["represented","natural","values","boundaries","decision","trust"].map(key=><p className="fine" key={key}>{key} · {count[key].yes} yes · {count[key].somewhat} partly · {count[key].no} no · {count[key].unsure} unsure</p>)}
+                {count.length && <p className="fine">date length · {count.length.short} too short · {count.length.right} about right · {count.length.long} too long</p>}
               </section>;
             })}
           </details>}
@@ -568,7 +644,7 @@ export function Operator() {
               {d.members.map((m: any) => (
                 <div key={m.id} className="tr">
                   <span>
-                    <b>{m.name}</b> <small>{m.city}{m.synthetic ? " · fictional" : ""}{m.flags?.length ? " · " + m.flags.join(" ") : ""}</small>
+                    <b>{m.name}</b>{m.age ? `, ${m.age}` : ""} <small>{m.email_hint} · {m.city} · joined {timeAgo(m.joined)}{m.age ? "" : " · hasn't confirmed 18+"}{m.email_verified ? "" : " · email not verified"}{m.synthetic ? " · fictional" : ""}{m.flags?.length ? " · " + m.flags.join(" ") : ""}</small>
                   </span>
                   <span className={"tag " + (m.verified ? "ok" : "")}>{m.verified ? "verified" : "unverified"}</span>
                   {m.disabled && <span className="tag warn">suspended</span>}
@@ -605,7 +681,18 @@ export function Operator() {
             {!d.reports.length && <p className="fine">No reports. 🌙</p>}
             {d.reports.map((r: any) => (
               <div key={r.id} className="tr">
-                <span>{r.reason}</span>
+                <span>
+                  <b>About {r.about ? r.about.name : "someone who has left"}</b>{" "}
+                  <small>{r.about && `${r.about.email} · `}from {r.by ? `${r.by.name}, ${r.by.email}` : "someone who has left"} · {timeAgo(r.created)}</small>
+                  <br />{r.reason}
+                </span>
+                {r.about?.disabled && <span className="tag warn">suspended</span>}
+                {r.about && !r.about.operator && !r.about.disabled && r.status !== "resolved" && (
+                  <button className="btn danger sm" onClick={() => perform(async () => {
+                    await api("/admin/users/" + r.target, "PATCH", { verified: r.about.verified, disabled: true });
+                    await refresh();
+                  }, `${r.about.name} is suspended. They can't sign in, and their twin won't date.`)}><Ban size={13} /> Suspend</button>
+                )}
                 <span className={"tag " + (r.status === "resolved" ? "ok" : "warn")}>{r.status}</span>
                 {r.status !== "resolved" && (
                   <button

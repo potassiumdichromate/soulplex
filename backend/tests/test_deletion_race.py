@@ -24,7 +24,11 @@ def leaver(persona):
 
 
 def leave(client):
-    r = client.request("DELETE", "/api/account", json={"confirmation": "DELETE", "password": "fixture-password-ok"})
+    for _ in range(5):
+        r = client.request("DELETE", "/api/account", json={"confirmation": "DELETE", "password": "fixture-password-ok"})
+        if r.status_code != 503 or engine.dialect.name == "postgresql":
+            break
+        time.sleep(0.3)  # SQLite, one writer at a time: "busy, try again", so they do. PostgreSQL has to manage it at once.
     assert r.status_code == 200, r.text
 
 
@@ -52,10 +56,10 @@ def test_a_date_is_not_started_with_someone_who_has_just_left(client, monkeypatc
     gone, partner = uid("arjun"), seen(uid("maya"), uid("arjun"))
     real, left = main.quota, []
 
-    def quota(db, key, limit):  # they were eligible a moment ago, when this request looked
+    def quota(db, key, limit, *why):  # they were eligible a moment ago, when this request looked
         if key.startswith("scene:") and not left:
             left.append(leave(arjun))
-        return real(db, key, limit)
+        return real(db, key, limit, *why)
 
     monkeypatch.setattr(main, "quota", quota)
     r = maya.post("/api/scenes", json={"partner_id": partner, "venue": "cafe"})

@@ -17,6 +17,7 @@ import { CityPicker } from "../CityPicker";
 import { countryOf } from "../places";
 import { useStore } from "../store";
 import { Wisp } from "../ui";
+import { TwinIntro } from "./TwinIntro";
 import {
   changedGrants,
   ENDS_CONNECTION,
@@ -758,7 +759,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
             ) : step === 8 || reviewing ? (
               "Exit"
             ) : (
-              "Save & exit"
+              "Save and exit"
             )}
           </button>
         </header>
@@ -1087,6 +1088,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                 )}
                 {step === 9 && user && (
                   <>
+                    <TwinIntro style={option("S01")} line={line} onTone={() => go(2)} onTopics={() => go(8)} />
                     <h3>{missing.length ? "Your twin is almost ready" : "Ready to meet other twins"}</h3>
                     <div className="ts-checklist">
                       <div><Check size={18}/><span>Answers saved<small>Add or change them any time in My twin.</small></span></div>

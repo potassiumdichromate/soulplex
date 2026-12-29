@@ -390,7 +390,7 @@ async def structured(system, payload, typ, model=None, feature="other"):
 
     model = model or _env("AI_MODEL")
     url = base_url() + "/chat/completions"
-    failure = "The model request failed. No simulated result was substituted."
+    failure = "Something went wrong on our side, so nothing was kept. Please try again in a few minutes."
     if not _env("AI_API_KEY") or not _env("AI_MODEL"):
         _failed(feature, url, model or "-", "not_set", "AI_MODEL" if _env("AI_API_KEY") else "AI_API_KEY")
         raise ProviderError("Live AI is not configured.")
@@ -549,11 +549,11 @@ async def screen_and_check(text, actor, lines, names=()):
     return checked
 
 
-async def _line(spec, stage, actor, lines, turn, other=""):
+async def _line(spec, stage, actor, lines, turn, other="", total=8):
     """One line of a date from the model. A line that breaks a rule is thrown away and asked for again."""
     facts = actor["facts"]
     allowed = {f["id"] for f in facts}
-    must_share = director.needs_fact(turn, actor, lines)
+    must_share = director.needs_fact(turn, actor, lines, total)
     spent, note = 0, ""
     for attempt in range(LINE_TRIES):
         try:
@@ -569,7 +569,7 @@ async def _line(spec, stage, actor, lines, turn, other=""):
                     "speaking_style": actor.get("style") or [],
                     "conversation": lines,
                     "turn": turn,
-                    "direction": director.direction(turn, actor, lines),
+                    "direction": director.direction(turn, actor, lines, total),
                     "not_mentioned_yet": director.unused(actor, lines),
                 },
                 Turn,
@@ -650,7 +650,7 @@ from .date_types import DATE_TYPES, resolve, public_catalog
 VENUES = public_catalog()  # kept for /api/health compatibility
 
 
-async def run_dialogue(venue, a, b, scene_id=""):
+async def run_dialogue(venue, a, b, scene_id="", messages=8):
     from .minds import cited, date_line
 
     type_id = resolve(venue)
@@ -660,8 +660,8 @@ async def run_dialogue(venue, a, b, scene_id=""):
     minds_speak = bool(a.get("mind_id") and b.get("mind_id"))
     from .date_lease import progress
 
-    for i in range(8):
-        stage = spec["stages"][i // 2]
+    for i in range(messages):
+        stage = spec["stages"][i * 4 // messages]
         actor = a if i % 2 == 0 else b
         facts = actor["facts"]
         other = b if actor is a else a
@@ -681,7 +681,7 @@ async def run_dialogue(venue, a, b, scene_id=""):
             )
             turn = Turn(text=text, fact_ids=cited(text, facts))
         else:
-            turn, cost = await _line(spec, stage, actor, lines, i + 1, other["name"])
+            turn, cost = await _line(spec, stage, actor, lines, i + 1, other["name"], messages)
             tokens += cost
         lines.append(
             {
@@ -689,7 +689,7 @@ async def run_dialogue(venue, a, b, scene_id=""):
                 "speaker": actor["name"] + "’s twin",
                 "text": turn.text[:1200],
                 "fact_ids": turn.fact_ids,
-                "stage": i // 2,
+                "stage": i * 4 // messages,
                 "mood": stage["mood"],
             }
         )

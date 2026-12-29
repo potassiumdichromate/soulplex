@@ -7,7 +7,9 @@ import { Meter, Wisp, Empty, timeAgo } from "../ui";
 import { ExploreButton } from "./Home";
 
 export function Insights() {
-  const { insights: d, go, load } = useStore();
+  const { insights: d, go, load, scenes } = useStore();
+  /** As the rest of the app shows them: a twin until this member has met the person. */
+  const them = (id?: string) => scenes.find((s) => s.id === id)?.partner;
   useEffect(() => {
     load().catch(() => {});
   }, [load]);
@@ -98,7 +100,7 @@ export function Insights() {
             <ul className="learned-list">
               {d.learned.map((l, i) => (
                 <li key={i}>
-                  <b>{l.partner}</b> {l.text}
+                  <b>{them(l.id)?.name ?? l.partner}</b> {l.text}
                 </li>
               ))}
             </ul>
@@ -141,8 +143,8 @@ export function Insights() {
               {d.dates.map((x) => (
                 <li key={x.id}>
                   <button className="link" onClick={() => go("dates", x.id)}>
-                    <Wisp hue={x.hue} size={22} face={x.face} seed={x.partner_id ?? x.partner} /> {VENUES[x.venue]?.icon}{" "}
-                    {VENUES[x.venue]?.name ?? x.venue} with {x.partner}
+                    <Wisp hue={x.hue} size={22} face={them(x.id)?.face ?? x.face} seed={x.partner_id ?? x.partner} /> {VENUES[x.venue]?.icon}{" "}
+                    {VENUES[x.venue]?.name ?? x.venue} with {them(x.id)?.name ?? x.partner}
                   </button>{" "}
                   <small className="fine">
                     {timeAgo(x.created)}

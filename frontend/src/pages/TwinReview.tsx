@@ -77,6 +77,13 @@ export function TwinReview({s}:{s:Experience}) {
         {rating!=="yes" && <label className="fidelity-better">What would be more like you? <small>Optional</small>
           <textarea rows={2} maxLength={300} value={better} onChange={e=>setBetter(e.target.value)} placeholder="e.g. I joke more, and I'd never ask that so early"/>
         </label>}
+        <div className="fidelity-length">
+          <p id={"len-"+s.id}>Was the date long enough to decide?</p>
+          <div className="fidelity-options" role="group" aria-labelledby={"len-"+s.id}>
+            {[["short","Too short"],["right","About right"],["long","Too long"]].map(([id,label])=>
+              <button key={id} aria-pressed={answers.length===id} onClick={()=>setAnswers(({length,...rest})=>length===id?rest:{...rest,length:id})}>{label}</button>)}
+          </div>
+        </div>
         <details className="fidelity-extra">
           <summary>Review values, boundaries and trust</summary>
           {topics.map(([key,title])=><label key={key}>{title}

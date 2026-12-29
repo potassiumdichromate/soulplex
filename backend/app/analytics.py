@@ -46,6 +46,32 @@ def _activity(db, people):
     return active
 
 
+SITTING = 12 * 3600  # sending the twin out again in the same sitting is curiosity, not coming back
+
+
+def second_dates(db, people, now=None):
+    """Do they choose another date? Among members whose first finished date was at least a week ago: who sent their twin
+    out again themselves, 12 hours to 7 days later. Saying yes to someone else's invitation is counted apart, because
+    an email or a notice brought it. Automatic yeses aren't counted at all."""
+    now = now or time.time()
+    first, asked, said_yes = {}, {}, {}
+    for a, b, status, at in db.execute(select(Scene.a, Scene.b, Scene.status, Scene.created)):
+        if a in people:
+            asked.setdefault(a, []).append(at)
+        if status == "completed":
+            for p in (a, b):
+                if p in people:
+                    first[p] = min(at, first.get(p, at))
+    for p, at in db.execute(select(Event.user_id, Event.created).where(Event.kind == "invite_accepted")):
+        said_yes.setdefault(p, []).append(at)
+    ready = [p for p, at in first.items() if at <= now - 7 * DAY]
+    later = lambda times, p: any(first[p] + SITTING <= t <= first[p] + 7 * DAY for t in times.get(p, []))
+    chose = [p for p in ready if later(asked, p)]
+    accepted = [p for p in ready if p not in chose and later(said_yes, p)]
+    return {"went_on_one": len(first), "a_week_ago": len(ready), "chose_another": len(chose), "only_accepted": len(accepted),
+            "neither": len(ready) - len(chose) - len(accepted), "rate_chose": _rate(len(chose), len(ready))}
+
+
 def report(db, days=30):
     now = time.time()
     since = now - days * DAY
@@ -133,6 +159,7 @@ def report(db, days=30):
             "rate_both_wrote": _rate(len(both_wrote), len(opened)),
         },
         "retention": cohorts,
+        "second_date": second_dates(db, people, now),
         "ai_cost": {
             "days": usage["days"],
             "calls": usage["totals"]["calls"],

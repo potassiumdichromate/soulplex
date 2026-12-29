@@ -1,3 +1,4 @@
+import { DEMO_TALK } from "../demoTalk";
 import { useMemo } from "react";
 import { ArrowLeft, ChevronRight, Eye, Lock, MapPin, RotateCcw, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { VENUES, MODE_LABEL, type IslandActivity, type LiveDate } from "../api";
@@ -120,13 +121,13 @@ export function LiveDates({
     <div className="glass card live-dates">
       <div className="feed-head">
         <h3>
-          {d.simulated ? "Watch demo dates" : "Public dates"}
+          {d.simulated ? "Watch demo dates" : "Dates on the islands"}
         </h3>
-        <span className="tag" title={d.simulated ? "Fictional twins in a staged demo. No real member is shown." : "Anonymous twins. Shown only when both people agreed to public viewing."}>
-          {d.simulated ? "Fictional demo" : "Both people agreed"}
+        <span className="tag" title={d.simulated ? "Fictional twins in a staged demo. No real member is shown." : "Two illustrated twins and where they are up to. Never a name, a photo or a word they say."}>
+          {d.simulated ? "Fictional demo" : "Always anonymous"}
         </span>
       </div>
-      <div className="island-kpis">
+      {!d.simulated && <div className="island-kpis">
         <div>
           <b>{d.active.toLocaleString()}</b>
           <small>dates right now</small>
@@ -139,7 +140,7 @@ export function LiveDates({
           <b>{d.today.toLocaleString()}</b>
           <small>dates today</small>
         </div>
-      </div>
+      </div>}
       {island && onIsland && (
         <button className="filter-chip" onClick={() => onIsland(null)}>
           {VENUES[island].icon} {VENUES[island].island} <span aria-hidden>×</span>
@@ -169,7 +170,7 @@ export function LiveDates({
                 </span>
                 <span className="live-end">
                   <small>{ago(l.started)}</small>
-                  {l.spot != null && <Lock size={13} aria-label="Conversation private" />}
+                  {l.spot != null && (l.ambient ? <Eye size={14} aria-label="Read the example" /> : <Lock size={13} aria-label="Conversation private" />)}
                 </span>
               </button>
               {on && sel && (
@@ -182,12 +183,17 @@ export function LiveDates({
                       </li>
                     ))}
                   </ol>
-                  <p className="fine">
+                  {l.ambient && DEMO_TALK[l.type] ? (
+                    <div className="demo-talk" aria-label="Example conversation">
+                      {DEMO_TALK[l.type].map((text, i) => <p key={text} className={i % 2 ? "b" : "a"}>{text}</p>)}
+                      <small>A written example with fictional twins. On a real date, only the two owners can read this.</small>
+                    </div>
+                  ) : <p className="fine">
                     <Lock size={12} />{" "}
                     {l.mine
                       ? "Everyone else on the island steps aside so you can watch your twin. Open the full review to read the conversation."
                       : `${l.status === "queued" ? "On the way to" : "On"} ${t.island}: ${stepTitle(l)}. What the twins say stays with their owners.`}
-                  </p>
+                  </p>}
                   <div className="btn-row">
                     {l.mine && (
                       <button className="btn primary sm" onClick={() => go("dates", l.id)}>
@@ -204,7 +210,7 @@ export function LiveDates({
           );
         })}
       </div>
-      <p className="fine">Tap a date to fly to its spot and watch the twins. What they say stays with their owners. Each place hosts at most 2-3 dates, and only two are drawn at once.</p>
+      <p className="fine">{list.some((l) => l.ambient) ? "Tap a demo date to fly there and read an example. On real dates, what the twins say stays with their owners." : "Tap a date to fly to its spot and watch the twins. What they say stays with their owners."}</p>
     </div>
   );
 }

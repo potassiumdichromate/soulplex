@@ -30,7 +30,7 @@ const blank = {
 };
 
 export function Landing() {
-  const { busy, perform, applySession, notify, go, openSetup, setGuest, wantAuth, askAuth, inviteOnly, invite } = useStore();
+  const { busy, perform, applySession, notify, go, openSetup, setGuest, wantAuth, askAuth, inviteOnly, inviteRequest, invite } = useStore();
   const [sheet, setSheet] = useState<"" | "login" | "register" | "reset">("");
   const [resetToken, setResetToken] = useState("");
   const [f, setF] = useState({ ...blank, email: "", password: "", consent: false, invite });
@@ -97,7 +97,7 @@ export function Landing() {
         openSetup(0);
         if (s.mail_sent === false) notify("Your account is ready, but we couldn't send the verification email. Tap Resend link on the home screen.", "err");
         else notify("Check your email for a verification link, then help your twin get to know you.");
-      } else go("home");
+      } else if (!location.hash.startsWith("#/")) go("home"); // otherwise on to the page they came for
     });
   };
 
@@ -138,6 +138,12 @@ export function Landing() {
           <button className="btn primary lg" onClick={() => setSheet("register")}>
             Create my twin <ArrowRight size={18} />
           </button>
+          {inviteOnly && !invite && (
+            <p className="founding">
+              <b>We're starting small.</b> The first group in Dubai joins by invitation, and the team approves each person.
+              {inviteRequest && <> <a href={inviteRequest} target="_blank" rel="noopener noreferrer">Ask for an invitation</a></>}
+            </p>
+          )}
           <button className="link watch-cta-plain" onClick={() => setGuest(true)}>
             <Eye size={16} /> Watch an example date (fictional twins, no sign-up)
           </button>
@@ -193,8 +199,8 @@ export function Landing() {
             <HeartHandshake />
             <h3>You decide to meet</h3>
             <p>
-              Replay the date, see what you actually have in common, and add your own words. Contacts unlock only when
-              <b> both humans</b> accept.
+              Replay the date, see what you actually have in common, and add your own words. Profiles show only when
+              <b> you both</b> say yes. We never pass on contact details.
             </p>
           </article>
         </div>
@@ -228,7 +234,7 @@ export function Landing() {
             <div className="why-click">
               <strong>Why you might click</strong>
               <p>You both mentioned kindness, from facts each of you approved.</p>
-              <p className="fine">A guidance score does not decide the introduction.</p>
+              <p className="fine">No scores. You both decide.</p>
             </div>
             <div className="mock-bars">
               <p>“I value kindness and honest communication.”</p>
@@ -314,6 +320,7 @@ export function Landing() {
                       {invite && f.invite === invite
                         ? "Filled in from your invite link. It works once."
                         : "The pilot is invite-only. Use the code the Soulplex team sent you."}
+                      {!f.invite && inviteRequest && <> <a href={inviteRequest} target="_blank" rel="noopener noreferrer">No code? Ask for one</a></>}
                     </small>
                   </label>
                 )}

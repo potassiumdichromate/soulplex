@@ -177,7 +177,7 @@ def code(secret):
 
 
 @contextmanager
-def stage(handler=None, **extra):
+def stage(handler=None, crashes=False, **extra):
     """The API, the worker, a mail server and a stand-in model, running as they do in production.
     Gives (address, inbox, run a command, the environment)."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -245,9 +245,9 @@ def stage(handler=None, **extra):
         for name, f in logs.items():
             f.seek(0)
             text = f.read()
-            assert "Traceback" not in text, (name, text[-3000:])
+            assert crashes or "Traceback" not in text, (name, text[-3000:])
             assert not re.search(r"drill-pass|sk-drill|@example\.com", text), f"{name} log holds a secret or an address"
-        ok("no errors, passwords, keys or member addresses in either log")
+        ok(("no" if crashes else "no errors,") + " passwords, keys or member addresses in either log")
 
 
 def main():
@@ -281,7 +281,8 @@ def journey(base, inbox, run):
             Person(base).call("POST", "/api/auth/register", 403, json=again)
         token = link(inbox.wait(p.email, "Verify"), "verify")
         p.call("POST", "/api/auth/verify-email", json={"token": token})
-        p.call("POST", "/api/auth/verify-email", 400, json={"token": token})
+        p.call("POST", "/api/auth/verify-email", json={"token": token})  # opened twice: still yes, and nobody is signed in
+        Person(base).call("POST", "/api/auth/verify-email", 400, json={"token": token[:-1] + ("A" if token[-1] != "A" else "B")})
         assert p.sign_in(p.email, p.password)["user"]["email_verified"]
     ok("invite-only sign-up, one use per code, verification emails over STARTTLS, one use per link")
 

@@ -107,11 +107,24 @@ def new_session(db, user, response):
         max_age=86400 * 7,
         path="/",
     )
+    response.delete_cookie(LEAVING, path="/", secure=PRODUCTION, httponly=True, samesite="lax")  # a new sign-in is a new choice
     return csrf
+
+
+# The page sets this when someone presses Sign out and Soulplex can't be reached. The session cookie can't be removed by
+# a page, so whoever uses that browser next would still hold it: the first request that brings both ends the session.
+LEAVING = "soulplex_leaving"
 
 
 def authenticate(request, db, mutate=False):
     session = db.get(AuthSession, digest(request.cookies.get("soulplex_session", "")))
+    if session and request.cookies.get(LEAVING):
+        from . import mfa
+
+        mfa.forget_session(db, session.token)
+        db.delete(session)
+        db.commit()
+        raise HTTPException(401, "Please sign in.")
     if not session or session.expires < time.time():
         raise HTTPException(401, "Please sign in.")
     user = db.get(User, session.user_id)
@@ -155,7 +168,7 @@ def prune(db):
     db.execute(delete(MindTask).where(MindTask.status == "done", MindTask.updated < time.time() - 30 * 86400))
 
 
-def quota(db, key, limit):
+def quota(db, key, limit, why="Daily pilot limit reached. Please try tomorrow."):
     full = f"{key}:{int(time.time() // 86400)}"
     if not db.get(Quota, full):
         try:
@@ -170,7 +183,7 @@ def quota(db, key, limit):
         .values(count=Quota.count + 1)
     )
     if not result.rowcount:
-        raise HTTPException(429, "Daily pilot limit reached. Please try tomorrow.")
+        raise HTTPException(429, why)
 
 
 def log(db, user, kind, resource=""):
