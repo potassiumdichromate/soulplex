@@ -59,12 +59,26 @@ jobs:
         run: |
           pip install aiosmtpd==1.4.6 cryptography
           PGPASSWORD=soulplex psql -h localhost -U soulplex -d soulplex_test -c 'CREATE DATABASE soulplex_drill'
-          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/production_drill.py
+          echo "TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill" >> "$GITHUB_ENV"  # for every step from here on
+          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/production_drill.py 2>&1 | tee "$RUNNER_TEMP/said"
+        shell: bash
+      - run: pip install playwright==1.66.1 && python -m playwright install --with-deps chromium
       - name: Two people, two browsers, from the invitation to a chat, a block and a deleted account
+        run: python scripts/two_people.py 2>&1 | tee "$RUNNER_TEMP/said"
+        shell: bash
+      - name: Pages broken on purpose are reported, with nothing about the member
+        run: python scripts/page_errors.py 2>&1 | tee "$RUNNER_TEMP/said"
+        shell: bash
+      - name: Twelve members use the site at once
+        run: python scripts/pilot_simulation.py --members 12 --minutes 1 2>&1 | tee "$RUNNER_TEMP/said"
+        shell: bash
+      - name: Recovery after the worker or the database stops
+        run: python scripts/recovery_drill.py 2>&1 | tee "$RUNNER_TEMP/said"
+        shell: bash
+      - name: What it said before it failed
+        if: failure()
         run: |
-          pip install playwright==1.66.1
-          python -m playwright install --with-deps chromium
-          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/two_people.py
-          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/page_errors.py  # pages broken on purpose
-          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/pilot_simulation.py --members 12 --minutes 1
-          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/recovery_drill.py
+          [ -f "$RUNNER_TEMP/said" ] || exit 0
+          said=$(tail -c 3000 "$RUNNER_TEMP/said"); said=${said//'%'/'%25'}; said=${said//$'\r'/}; said=${said//$'\n'/'%0A'}
+          echo "::error title=The last lines::$said"
+        shell: bash

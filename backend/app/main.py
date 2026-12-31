@@ -11,6 +11,7 @@ from sqlalchemy import case, select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout, OperationalError
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session
+from starlette.requests import ClientDisconnect
 from .offloop import close_minds_loop, off_main_loop, with_password, on_minds_loop
 from .db import *
 from .version import VERSION
@@ -164,11 +165,14 @@ async def security_headers(request, call_next):
         try:
             chunks = []
             size = 0
-            async for chunk in request.stream():
-                size += len(chunk)
-                if size > cap:
-                    return JSONResponse({"detail": "Request is too large."}, status_code=413)
-                chunks.append(chunk)
+            try:
+                async for chunk in request.stream():
+                    size += len(chunk)
+                    if size > cap:
+                        return JSONResponse({"detail": "Request is too large."}, status_code=413)
+                    chunks.append(chunk)
+            except ClientDisconnect:  # their connection dropped halfway: nobody is left to answer, and nothing is broken
+                return Response(status_code=400)
             request._body = b"".join(chunks)
             if request.url.path != "/api/transcribe" and unstorable(request._body):
                 return JSONResponse({"detail": "That text has characters we can't save."}, status_code=400)

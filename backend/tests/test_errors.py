@@ -215,3 +215,25 @@ def test_a_server_without_memory_does_not_call_the_password_wrong(client, out, m
             assert r.status_code == 503 and "busy" in r.json()["detail"] and "incorrect" not in r.json()["detail"]
     assert [a for a in out["alerts"] if "out_of_memory" in a] and "karak" not in everything(out)
     assert client.post("/api/auth/login", json={"email": "maya@example.com", "password": "not the password"}).status_code == 401
+
+
+def test_a_phone_that_loses_its_connection_is_not_a_fault(client, out):
+    """Halfway through sending a message. It happens all day on phones, so it must neither crash nor alert."""
+    import asyncio
+
+    async def hang_up(path):
+        said = [{"type": "http.request", "body": b'{"message": "karak at', "more_body": True}, {"type": "http.disconnect"}]
+
+        async def receive():
+            return said.pop(0) if said else {"type": "http.disconnect"}
+
+        async def send(message):
+            pass
+
+        await app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "path": path, "raw_path": path.encode(), "scheme": "http",
+                   "query_string": b"", "root_path": "", "client": ("203.0.113.9", 1), "server": ("testserver", 80),
+                   "headers": [(b"host", b"testserver"), (b"content-type", b"application/json"), (b"content-length", b"200")]}, receive, send)
+
+    for path in ("/api/chat", "/api/auth/login", "/api/page-error"):
+        asyncio.run(hang_up(path))
+    assert not out["alerts"] and not out["sentry"] and "server_error" not in everything(out)
