@@ -19,8 +19,7 @@ export async function api<T = any>(path: string, method = "GET", data?: unknown)
     },
     body: data === undefined ? undefined : JSON.stringify(data),
   }).catch(() => {
-    // Stays a TypeError: Twin Studio tells a lost connection from a refused answer by the type.
-    throw new TypeError("You seem to be offline. Check your connection and try again.");
+    throw new Offline("You seem to be offline. Check your connection and try again.");
   });
   const result = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -41,6 +40,8 @@ export async function api<T = any>(path: string, method = "GET", data?: unknown)
 }
 
 const SIGNED_OUT = "Please sign in.";
+/** Nothing answered. A TypeError, because Twin Studio tells a lost connection from a refused answer by the type. */
+export class Offline extends TypeError {}
 /** The server answered, and said no. */
 export class ApiError extends Error {
   constructor(message: string, public status: number, public signedOut = false) {

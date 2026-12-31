@@ -5,6 +5,7 @@ import { WorldCanvas } from "./world/WorldCanvas";
 import { Landing } from "./pages/Landing";
 import { Shell } from "./pages/Shell";
 import { Home } from "./pages/Home";
+import { Boundary } from "./Boundary";
 
 // Everything beyond the first screen loads on demand, so the start page arrives fast on slow networks.
 const Guest = lazy(() => import("./pages/Guest").then((m) => ({ default: m.Guest })));
@@ -104,9 +105,11 @@ function Router() {
   const Page = pages[page] ?? Home;
   return (
     <Shell>
-      <Suspense fallback={<Loading />}>
-        <Page key={page} />
-      </Suspense>
+      <Boundary key={page}>
+        <Suspense fallback={<Loading />}>
+          <Page key={page} />
+        </Suspense>
+      </Boundary>
     </Shell>
   );
 }
@@ -114,7 +117,9 @@ function Router() {
 export default function App() {
   return (
     <StoreProvider>
-      <WorldCanvas />
+      <Boundary quiet>
+        <WorldCanvas />
+      </Boundary>
       <Router />
       <Toasts />
     </StoreProvider>

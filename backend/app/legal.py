@@ -14,8 +14,8 @@ import html
 import os
 import re
 
-VERSION = "2026-12-30"
-SHOWN = "30 December 2026"
+VERSION = "2026-12-31"
+SHOWN = "31 December 2026"
 
 
 def owner():
@@ -65,10 +65,13 @@ def _page(title, body):
 
 
 def privacy():
+    from . import errors
     from .early_access import KEEP_DAYS as ASK_DAYS
     from .erasure import keep_days
 
     voice = "<li>Voice notes, if you record one, to turn them into text.</li>" if os.getenv("TRANSCRIBE_MODEL", "").strip() else ""
+    reports = html.escape(errors.receiver())
+    reports = f"<li>{reports}, to collect those reports of pages that broke.</li>" if reports else ""
     hosted = html.escape(os.getenv("HOSTED_BY", "").strip()[:120]) or "our hosting company"
     return _page("Privacy notice", f"""
 <p>Soulplex is run by {_who()}. For anything about your data, write to {_write()}.</p>
@@ -77,7 +80,8 @@ def privacy():
 <li>What you tell your twin, the answers you approve, and your choices about what may be shared.</li>
 <li>Your twin's dates, what each of you decided, and messages in a private chat you both opened.</li>
 <li>If you ask for an invitation: your email address, until you join, or for {ASK_DAYS} days.</li>
-<li>Blocks and reports, and a simple record of actions such as signing in. It holds no message text.</li></ul>
+<li>Blocks and reports, and a simple record of actions such as signing in. It holds no message text.</li>
+<li>If a page breaks: which page, where in our code, and the kind of phone and browser. Not who you are, and nothing you wrote.</li></ul>
 <p>Who you want to meet can say something about your sexual orientation. We use it only to find people who fit you both ways.</p>
 <h2>Why</h2>
 <p>To run your account, let your twin go on dates, introduce people who both agree, keep members safe and see whether the
@@ -90,7 +94,7 @@ profile show only after you both choose to share. A chat opens only after you bo
 <h2>Who helps us run it</h2>
 <ul><li>{_model()}, for the AI: facts your twin may use, the words of dates, and messages checked for safety.</li>{voice}
 <li>Hello Minds, only if you allow it: the facts your twin may share, and its dates.</li>
-<li>Our email service: your address and the emails we send you.</li>
+<li>Our email service: your address and the emails we send you.</li>{reports}
 <li>{hosted}, where the site and its database run.</li></ul>
 <p>These companies may work outside the country you live in.</p>
 <h2>Who on our team can look</h2>

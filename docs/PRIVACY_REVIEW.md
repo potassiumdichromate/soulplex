@@ -38,6 +38,7 @@ facts it is given name the kind of work, not the employer.
 | The email provider (SMTP) | Email address, verification and reset links | Sign-up, verification, password reset |
 | Render (hosting, Oregon, USA) | Everything above, as the database and the running services | Always |
 | The alert webhook, if `ALERT_WEBHOOK_URL` is set | Alert names and counts only; no names, emails or text (`alerts.py` is tested for this) | When something fails |
+| Sentry (or whatever `SENTRY_DSN` points at), if set | Which page broke, the line of our own code, the kind of error, and the kind and version of phone and browser. Never an error's message, a name, an id, a link, an address or anything typed. The events are written by our server, so Sentry sees its address and not the member's (`errors.py`, tested in `test_errors.py`) | When a page, a request or the worker breaks |
 
 ## 3. How long it is kept
 

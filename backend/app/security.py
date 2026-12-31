@@ -50,8 +50,15 @@ HASH_SLOTS = threading.BoundedSemaphore(2)
 
 
 def _scrypt(password, salt, work):
+    word, salt = password.encode(), salt.encode()
     with HASH_SLOTS:
-        return hashlib.scrypt(password.encode(), salt=salt.encode(), n=work, r=8, p=1, maxmem=128 * 1024 * 1024).hex()
+        try:
+            return hashlib.scrypt(word, salt=salt, n=work, r=8, p=1, maxmem=128 * 1024 * 1024).hex()
+        except (ValueError, MemoryError):  # each check needs 64 MB, and the server had none left: that is no wrong password
+            from . import alerts
+
+            alerts.note("out_of_memory", "checking a password")
+            raise HTTPException(503, "Soulplex is busy right now. Your password wasn't checked. Please try again in a moment.") from None
 
 
 def hash_password(password):

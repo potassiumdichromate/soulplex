@@ -10,7 +10,7 @@ from .minds import enabled as minds_enabled, bind_mind, judge_score, judge_enabl
 from .mind_sync import process_outbox
 from sqlalchemy.exc import InterfaceError, OperationalError, TimeoutError as PoolTimeout
 
-from . import alerts, date_lease
+from . import alerts, date_lease, errors
 from .studio import external_allowed, may_start_virtual
 from .resonance import assess
 from .security import log, prune
@@ -188,6 +188,8 @@ async def _run_claim(sid, started):
         reason = str(exc).split(". ")[0] if isinstance(exc, ProviderError) else ""
         logging.warning("Scene job %s failed (%s) %s", sid, type(exc).__name__, reason)
         alerts.note("date_failed", type(exc).__name__)  # the kind of error only: no member, no words
+        if not isinstance(exc, ProviderError):
+            errors.server(exc, "a date", quiet=True)
     return True
 
 
@@ -260,23 +262,26 @@ async def loop():
                 try:
                     alerts.beat(jobs=jobs)
                     beaten = time.time()
-                except Exception:
+                except Exception as exc:
                     logging.exception("Could not write the worker heartbeat")
+                    errors.server(exc, "the worker's heartbeat")
             if time.time() - pruned > 3600:
                 prune_usage()
                 try:
                     with SessionLocal() as db:
                         prune(db)
                         db.commit()
-                except Exception:
+                except Exception as exc:
                     logging.exception("Could not prune expired sessions")
+                    errors.server(exc, "the hourly clean-up")
                 pruned = time.time()
             if not running and time.time() - upkeep > 600:
                 upkeep = time.time()
                 try:
                     await minds_connect.maintain()
-                except Exception:
+                except Exception as exc:
                     logging.exception("Minds Connect upkeep failed")
+                    errors.server(exc, "Minds Connect upkeep")
             busy = False
             for task in [t for t in running if t.done()]:
                 running.discard(task)
@@ -287,8 +292,9 @@ async def loop():
                     usage_area.set("worker: hello minds")
                     if await process_outbox():
                         busy = True
-                except Exception:
+                except Exception as exc:
                     logging.exception("Hello Minds outbox pass failed")
+                    errors.server(exc, "the Hello Minds outbox")
             while len(running) < slots:
                 task = asyncio.create_task(process_one())
                 running.add(task)  # track even if SIGTERM lands at the first await
@@ -307,6 +313,7 @@ async def loop():
                 await asyncio.sleep(1)
     except Exception as exc:
         alerts.alert("worker_crashed", type(exc).__name__, wait=True)
+        errors.server(exc, "the worker", wait=True, quiet=True)
         raise
     finally:
         for task in running:

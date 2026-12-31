@@ -108,6 +108,9 @@ services:
       # Where alerts go: a worker that stopped, money that ran out, a member's report. Without it nobody hears.
       - key: ALERT_WEBHOOK_URL
         sync: false
+      # Optional: a Sentry project's DSN. Broken pages are reported there too, without names or anything a member wrote.
+      - key: SENTRY_DSN
+        sync: false
       # The two people who read members' reports. The Operator page shows red until both are named.
       - key: SAFETY_FIRST
         sync: false
@@ -188,3 +191,8 @@ services:
           name: soulplex
           type: web
           envVarKey: ALERT_WEBHOOK_URL
+      - key: SENTRY_DSN
+        fromService:
+          name: soulplex
+          type: web
+          envVarKey: SENTRY_DSN

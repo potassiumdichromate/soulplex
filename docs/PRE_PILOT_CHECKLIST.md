@@ -6,6 +6,7 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 - [ ] `python3 scripts/manifest.py check` passes on the committed checkout, or `sha256sum -c SOURCE_MANIFEST.sha256 --quiet` on an unpacked ZIP.
 - [ ] Hosted CI is green: both suites (SQLite and PostgreSQL) and the container build. `TEST_DATABASE_URL=<postgres> python -m pytest -q` passes.
 - [ ] `scripts/two_people.py` ends with `TWO PEOPLE PASSED`: two browsers go from an invitation to a chat, a block and a deletion (CI runs it too).
+- [ ] `scripts/page_errors.py` ends with `PAGE ERRORS PASSED`: pages broken on purpose are reported, with nothing about the member (CI runs it too).
 - [ ] `scripts/production_drill.py` ends with `DRILL PASSED` (CI runs it too).
 - [ ] `python scripts/recovery_drill.py` ends with `RECOVERY DRILL PASSED`, and `scripts/backup_drill.sh` with `DRILL PASSED`.
 - [ ] Make codes with `python -m app.cli invite --count N --links`.
@@ -42,6 +43,7 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 ## Safety is staffed
 - [ ] [SAFETY_OPERATIONS.md](SAFETY_OPERATIONS.md): `SAFETY_FIRST` and `SAFETY_BACKUP` set, times agreed, checked by a lawyer.
 - [ ] `ALERT_WEBHOOK_URL` is set on both services. The Operator page's Safety box shows five times ready, and both people saw the test alert. Then send a test report from a test account: the channel hears about it within a minute.
+- [ ] Error tracking: `launch-check` sent its test to Sentry and somebody saw it there, or you chose to go without `SENTRY_DSN` and read `page_broke` in the alert channel.
 - [ ] `SITE_OWNER` and `CONTACT_EMAIL` are set, somebody reads that mailbox, and a lawyer has approved `/privacy` and `/terms`. The first group signs up only after that.
 - [ ] Before any post or video sends strangers to the site: ask for early access yourself, find it on the Operator page under "Asked for an invitation", press Invite, and use the link that arrives.
 

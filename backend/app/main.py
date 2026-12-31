@@ -19,7 +19,7 @@ from .domain import *
 from .ai import plain, private_detail, DETAIL_WARNING
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .about import plain_name
-from . import alerts, early_access, handles, legal, twin_talk, updates
+from . import alerts, early_access, errors, handles, legal, twin_talk, updates
 from .studio import sharing_off, matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
@@ -127,7 +127,7 @@ def unstorable(body):
         return True
 
 
-BODY_CAPS = {"/api/transcribe": 8 * 1024 * 1024, "/api/face": 300_000, "/api/about": 16_000}
+BODY_CAPS = {"/api/transcribe": 8 * 1024 * 1024, "/api/face": 300_000, "/api/about": 16_000, "/api/page-error": 4096}
 
 
 @app.middleware("http")
@@ -219,6 +219,13 @@ async def account_gone(request, exc):
 @app.exception_handler(StaleDataError)
 async def changed_elsewhere(request, exc):
     return JSONResponse({"detail": "This was changed or deleted somewhere else. Refresh and try again."}, status_code=409)
+
+
+@app.exception_handler(Exception)
+async def unexpected(request, exc):
+    # The address as it is written in the code, "/api/scenes/{sid}", so no id or name comes along.
+    errors.server(exc, f"{request.method} {getattr(request.scope.get('route'), 'path', 'a page')}")
+    return JSONResponse({"detail": "Soulplex is having trouble right now. Please try again in a moment."}, status_code=500)
 
 
 @app.exception_handler(ProviderError)
@@ -2285,6 +2292,7 @@ from .minds_connect_api import router as connect_router
 app.include_router(updates.router)
 app.include_router(early_access.router)
 app.include_router(twin_talk.router)
+app.include_router(errors.router)
 from .mobile_web import router as mobile_router, phone_redirect, remember_choice
 
 app.include_router(studio_router)
@@ -2324,13 +2332,14 @@ if static.exists():
             raise HTTPException(404)
         return FileResponse(icon, media_type="image/jpeg")
 
-    PUBLIC_FILES = {"share.jpg", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "EelmAPbh_400x400.jpg"}
+    PUBLIC_FILES = {"start.js", "share.jpg", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "EelmAPbh_400x400.jpg"}
 
     @app.get("/{name}")
     def public_file(name: str):
         """Logo icons and the web-app manifest (for "Add to home screen")."""
         if name in PUBLIC_FILES and (static / name).exists():
-            return FileResponse(static / name, headers={"Cache-Control": "public, max-age=86400"})
+            return FileResponse(static / name, headers={"Cache-Control": "public, max-age=86400"},
+                                media_type="text/javascript; charset=utf-8" if name.endswith(".js") else None)
         raise HTTPException(404)
 
 

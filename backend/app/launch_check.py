@@ -8,7 +8,7 @@ heartbeat. It changes no member's data and prints no key, name or address. scrip
 import asyncio
 import os
 
-from . import alerts, legal
+from . import alerts, errors, legal
 from .db import SessionLocal
 from .security import ORIGIN, PRODUCTION
 from .version import VERSION
@@ -67,6 +67,10 @@ async def _check(email):
         line(worker.get("version") == VERSION, f"the worker runs {VERSION} too", f"it runs {worker.get('version')}")
         line(bool(alerts.webhook()), "alerts from the website reach a channel", "set ALERT_WEBHOOK_URL to an https address")
         line(bool(worker.get("alerts")), "alerts from the worker do too", "set ALERT_WEBHOOK_URL on the worker")
+        if os.getenv("SENTRY_DSN", "").strip():
+            line(errors.test_event(), "Sentry takes reports of broken pages. Check that a test arrived there", "check SENTRY_DSN")
+        else:
+            print("      Sentry is off: broken pages are reported to the alert channel and the log only.")
         line(all(os.getenv(n, "").strip() for n in ("SAFETY_FIRST", "SAFETY_BACKUP")), "two people read reports", "set SAFETY_FIRST and SAFETY_BACKUP")
         waiting, hours = alerts.reports_waiting(db)
         line(not waiting or hours < alerts.report_hours(), "no report has waited too long", f"the oldest, {hours:.0f} hours")

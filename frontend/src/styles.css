@@ -5943,3 +5943,15 @@ textarea.studio-other { min-height: 64px; resize: vertical; border-radius: 18px;
 .still-working { margin: 0; text-align: center; }
 .still-working:empty { display: none; }
 .btn[aria-busy="true"]:disabled { opacity: 1; filter: saturate(0.8); }
+
+/* a page that broke, and the way on */
+.broke {
+  width: min(520px, calc(100% - 32px));
+  margin: 12vh auto 0;
+  padding: 28px 24px;
+  text-align: center;
+}
+.broke .btn-row {
+  justify-content: center;
+  margin-top: 16px;
+}

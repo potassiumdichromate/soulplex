@@ -19,7 +19,9 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <script src="/start.js"></script>
     <style>
+      .no-start { position: fixed; left: 24px; right: 24px; top: 40%; text-align: center; font: 17px/1.5 system-ui, sans-serif; }
       /* shown instantly, before any script arrives (helps on slow networks) */
       html, body { margin: 0; background: #fbf5fb; color: #2a1d3d; }
       #root:empty::before { content: ""; position: fixed; left: 50%; top: 50%; width: 88px; height: 88px; margin: -60px 0 0 -44px;

@@ -70,14 +70,14 @@ def _in_background(url, text):
     threading.Thread(target=_post, args=(url, text), daemon=True).start()
 
 
-def alert(kind, detail="", count=1, wait=False):
+def alert(kind, detail="", count=1, wait=False, about=""):
     """Tell an operator. `detail` is a short code or count, never personal data. `wait` sends before returning, for
-    a process about to exit."""
+    a process about to exit. `about` tells faults of one kind apart, so that a second one isn't taken for the first."""
     now = time.time()
     with _lock:
-        if now - _sent.get(kind, 0) < _every():
+        if now - _sent.get(kind + about, 0) < _every():
             return False
-        _sent[kind] = now
+        _sent[kind + about] = now
     service = os.getenv("SOULPLEX_SERVICE", "web")
     log.warning("alert kind=%s detail=%s count=%d service=%s", kind, detail or "-", count, service)
     url = webhook()

@@ -43,6 +43,14 @@ Website / database CPU, capped on one test machine. Runs differ by up to 3 s for
 
 Not repeated for this release, because nothing they cover changed: recovery drill, backup drill, upgrade from 1.3.3.
 
+## Added after the build: error tracking
+
+- When a page breaks on a member's device, the team is told which page, which line of our code, and what kind of phone and browser. It goes to the log, the alert channel and, with `SENTRY_DSN`, to Sentry. Unexpected faults in requests and in the worker are reported too.
+- Names, messages, links, ids and the error's own text are never sent. The browser picks from fixed lists, and the server checks that again. Setup and details: DEPLOYMENT.md, "Error tracking".
+- A page that breaks now says so and offers Reload. Before, the screen went blank. The same goes for a page that can't be fetched, which happens to everyone with the site open during a deploy, and for a browser too old to run the site.
+- A server that is out of memory says it is busy when someone signs in. Before, it told them their password was wrong.
+- The privacy notice says all this, so its version is now 2026-12-31.
+
 ## Not proven
 
 Real model conversations, live Hello Minds, real inboxes, physical phones, the in-app browsers of Instagram and WhatsApp, and the hosted service.
