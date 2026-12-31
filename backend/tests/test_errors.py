@@ -199,7 +199,7 @@ def test_browser_and_server_pick_from_the_same_lists():
     text = src.read_text(encoding="utf-8")
     assert set(re.findall(r'^  \["(\w+)", /', text, re.M)) <= set(errors.WHAT)
     listed = {name: set(re.findall(r'"(\w+)"', re.search(rf"const {name} = \[(.*?)\]", text, re.S).group(1))) for name in ("TYPES", "PAGES")}
-    assert listed["TYPES"] | {"Error"} == errors.TYPES and listed["PAGES"] | {"front"} == errors.PAGES
+    assert listed["TYPES"] | {"Error"} == errors.TYPES and listed["PAGES"] | {"front", "setup"} == errors.PAGES  # setup is a screen of the phone app
 
 
 def test_a_server_without_memory_does_not_call_the_password_wrong(client, out, monkeypatch):
@@ -237,3 +237,67 @@ def test_a_phone_that_loses_its_connection_is_not_a_fault(client, out):
     for path in ("/api/chat", "/api/auth/login", "/api/page-error"):
         asyncio.run(hang_up(path))
     assert not out["alerts"] and not out["sentry"] and "server_error" not in everything(out)
+
+
+def test_someone_who_leaves_before_the_answer_is_not_a_fault(client, out, tmp_path, monkeypatch):
+    """A page closed while a file is on its way: the framework calls that an error. The team shouldn't hear about it."""
+    import asyncio
+
+    from app import mobile_web
+
+    (tmp_path / "index.html").write_text("<html>app</html>")
+    (tmp_path / "clip.mp4").write_bytes(b"0" * 300_000)
+    monkeypatch.setattr(mobile_web, "ROOT", tmp_path)
+    monkeypatch.setenv("MOBILE_WEB", "1")
+
+    async def leave(path):
+        said = [{"type": "http.request", "body": b"", "more_body": False}]
+
+        async def receive():
+            return said.pop(0) if said else {"type": "http.disconnect"}
+
+        async def send(message):
+            pass
+
+        await app({"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "path": path, "raw_path": path.encode(), "scheme": "http",
+                   "query_string": b"", "root_path": "", "client": ("203.0.113.9", 1), "server": ("testserver", 80), "headers": [(b"host", b"testserver")]}, receive, send)
+
+    for path in ("/app/clip.mp4", "/app/", "/api/health", "/api/me") * 5:
+        asyncio.run(leave(path))
+    assert not out["alerts"] and not out["sentry"] and "server_error" not in everything(out)
+
+
+def test_a_real_fault_is_still_reported_when_they_have_left(client, out, monkeypatch):
+    import asyncio
+
+    from app import main
+
+    class Left:
+        async def is_disconnected(self):
+            return True
+
+    async def broken(_request):
+        raise RuntimeError("No response, but for another reason")
+
+    with pytest.raises(RuntimeError):
+        asyncio.run(main.answer(Left(), broken))
+
+
+def test_the_phone_app_names_the_line_of_its_own_source(client, out, monkeypatch):
+    """The build in this repository, as it is served: its scripts have names like [id]-0c36….js."""
+    from pathlib import Path
+
+    from app import mobile_web
+
+    root = Path(__file__).resolve().parents[2] / "mobile-web"
+    monkeypatch.setattr(mobile_web, "ROOT", root)
+    scripts = root / "_expo/static/js/web"
+    maps = {p.name[:-4] for p in (root / "maps").glob("*.map")}
+    assert maps and maps <= {p.name for p in scripts.glob("*.js")} and not list(scripts.glob("*.map"))
+    assert not any("sourceMappingURL" in p.read_text(encoding="utf-8")[-400:] for p in scripts.glob("*.js"))
+    name = next(n for n in sorted(maps) if n.startswith("[id]-"))
+    line, col = next((i + 1, text.index("useLocalSearchParams")) for i, text in enumerate((scripts / name).read_text(encoding="utf-8").split("\n")) if "useLocalSearchParams" in text)
+    client.post("/api/page-error", json={"kind": "screen", "what": "null_read", "type": "TypeError", "page": "dates", "width": 390, "frames": [{"file": name, "line": line, "col": col}]})
+    said = event(out)
+    assert said["tags"]["part"] == "phone app"
+    assert re.search(r"phone/src/app/[\w()\[\]/-]+\.tsx:\d+", everything(out)), everything(out)

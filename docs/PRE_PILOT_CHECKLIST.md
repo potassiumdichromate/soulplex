@@ -6,13 +6,14 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 - [ ] `python3 scripts/manifest.py check` passes on the committed checkout, or `sha256sum -c SOURCE_MANIFEST.sha256 --quiet` on an unpacked ZIP.
 - [ ] Hosted CI is green: both suites (SQLite and PostgreSQL) and the container build. `TEST_DATABASE_URL=<postgres> python -m pytest -q` passes.
 - [ ] `scripts/two_people.py` ends with `TWO PEOPLE PASSED`: two browsers go from an invitation to a chat, a block and a deletion (CI runs it too).
+- [ ] `scripts/phone_app.py` ends with `PHONE APP PASSED`: the same journey on two phones in the app at `/app` (CI runs it too).
 - [ ] `scripts/page_errors.py` ends with `PAGE ERRORS PASSED`: pages broken on purpose are reported, with nothing about the member (CI runs it too).
 - [ ] `scripts/production_drill.py` ends with `DRILL PASSED` (CI runs it too).
 - [ ] `python scripts/recovery_drill.py` ends with `RECOVERY DRILL PASSED`, and `scripts/backup_drill.sh` with `DRILL PASSED`.
 - [ ] Make codes with `python -m app.cli invite --count N --links`.
 - [ ] Back up the database. The first API start makes older auto-shared About facts private, once per database.
 - [ ] Secrets only in the host's secret store: `AI_API_KEY`, SMTP credentials, `ALERT_WEBHOOK_URL`. Nothing in the repository or in chat.
-- [ ] `ALLOW_PHOTO_UPLOADS=0`, `MOBILE_WEB_REDIRECT=0`, `MOBILE_WEB=0`, `APP_ENV=production`.
+- [ ] `ALLOW_PHOTO_UPLOADS=0`, `MOBILE_WEB=1`, `MOBILE_WEB_REDIRECT=1` (phones use `/app`), `APP_ENV=production`.
 
 - [ ] Confirm actual provider-side monetary limits and backup storage retention; Render defaults are not a currency cap.
 - [ ] Drain/stop the old worker; keep exactly one Minds worker. Confirm connection budget (32 per process plus operational headroom).

@@ -131,6 +131,16 @@ def unstorable(body):
 BODY_CAPS = {"/api/transcribe": 8 * 1024 * 1024, "/api/face": 300_000, "/api/about": 16_000, "/api/page-error": 4096}
 
 
+async def answer(request, call_next):
+    """The answer from the rest of the app. Someone who left before it was ready is not a fault of ours."""
+    try:
+        return await call_next(request)
+    except RuntimeError as exc:  # a file being sent stops when nobody is there, and the framework calls that an error
+        if str(exc) == "No response returned." and await request.is_disconnected():
+            return Response(status_code=400)
+        raise
+
+
 @app.middleware("http")
 async def security_headers(request, call_next):
     usage_area.set(usage_route(request.method, request.url.path))
@@ -176,12 +186,12 @@ async def security_headers(request, call_next):
             request._body = b"".join(chunks)
             if request.url.path != "/api/transcribe" and unstorable(request._body):
                 return JSONResponse({"detail": "That text has characters we can't save."}, status_code=400)
-            response = await call_next(request)
+            response = await answer(request, call_next)
         finally:
             if gate:
                 gate.release()
     else:
-        response = await call_next(request)
+        response = await answer(request, call_next)
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "same-origin"
     response.headers["X-Frame-Options"] = "DENY"

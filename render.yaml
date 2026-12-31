@@ -36,11 +36,12 @@ envVarGroups:
     envVars:
       - key: ALLOW_PHOTO_UPLOADS
         value: "0"
+      # Phones that open the home page are taken to the phone app at /app. "0" keeps them on the full site.
       - key: MOBILE_WEB_REDIRECT
-        value: "0"
-      # /app is an older phone build whose source isn't in this repository. Off: it goes to the full site instead.
+        value: "1"
+      # The phone app at /app, built from the soulplex-mobile repository. "0" turns it off: /app goes to the full site.
       - key: MOBILE_WEB
-        value: "0"
+        value: "1"
       - key: APP_ENV
         value: production
       # Sign-up needs a one-use code from `python -m app.cli invite`.

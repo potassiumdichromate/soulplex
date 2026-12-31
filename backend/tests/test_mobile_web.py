@@ -26,6 +26,8 @@ def build(tmp_path, monkeypatch):
     (root / "world/models/a.glb").write_bytes(b"glb")
     (root / "clip.mp4").write_bytes(bytes(range(100)))
     (root / ".soulplex-web-build").write_text("x")
+    (root / "maps").mkdir()
+    (root / "maps/entry-abc.js.map").write_text("secret")
     (tmp_path / "secret.js").write_text("secret")
     monkeypatch.setattr(mobile, "ROOT", root)
     monkeypatch.setenv("MOBILE_WEB", "1")
@@ -66,6 +68,8 @@ def test_nothing_outside_the_build_is_served(build, web):
     assert mobile._find("../secret.js") is None
     assert mobile._find(str(build.parent / "secret.js")) is None
     assert mobile._find("a\x00b") is None
+    for path in ("/app/maps/entry-abc.js.map", "/app/MAPS/entry-abc.js.map", "/app/world/../maps/entry-abc.js.map", "/app/maps%2fentry-abc.js.map"):
+        assert "secret" not in web.get(path).text  # where our code came from is for the error reports only
 
 
 def test_phones_can_ask_for_part_of_a_video(build, web):
@@ -109,10 +113,22 @@ def test_a_phone_can_choose_the_full_site_and_come_back(build, monkeypatch):
     assert mobile.phone_redirect(ask(IPHONE, "site=full")) is None
     kept = mobile.remember_choice(ask(IPHONE, "site=full"), PlainTextResponse(""), True)
     cookie = kept.headers["set-cookie"]
-    assert cookie.startswith("soulplex_site=full") and "Secure" in cookie and "HttpOnly" in cookie
-    assert mobile.phone_redirect(ask(IPHONE, cookie="soulplex_site=full")) is None
-    back = mobile.phone_redirect(ask(IPHONE, "site=app", "soulplex_site=full"))
-    assert back.headers["location"] == "/app/" and "soulplex_site" in back.headers["set-cookie"]
+    assert cookie.startswith("soulplex_view=full") and "Secure" in cookie and "HttpOnly" in cookie
+    assert mobile.phone_redirect(ask(IPHONE, cookie="soulplex_view=full")) is None
+    back = mobile.phone_redirect(ask(IPHONE, "site=app", "soulplex_view=full"))
+    assert back.headers["location"] == "/app/" and "soulplex_view" in back.headers["set-cookie"]
+
+
+def test_a_phone_that_opened_app_while_it_was_off_is_not_kept_away(build, monkeypatch):
+    """/app used to send them to "/?site=full", which was remembered for half a year. They never chose that."""
+    monkeypatch.setenv("MOBILE_WEB_REDIRECT", "1")
+    assert mobile.phone_redirect(ask(IPHONE, cookie="soulplex_site=full")).headers["location"] == "/app/"
+
+
+def test_a_page_only_the_full_site_has_opens_there_once(build, monkeypatch):
+    monkeypatch.setenv("MOBILE_WEB_REDIRECT", "1")
+    assert mobile.phone_redirect(ask(IPHONE, "site=once")) is None
+    assert "set-cookie" not in mobile.remember_choice(ask(IPHONE, "site=once"), PlainTextResponse(""), True).headers
 
 
 def test_the_api_is_untouched(build, client):
@@ -122,10 +138,10 @@ def test_the_api_is_untouched(build, client):
 
 
 @pytest.mark.parametrize("value", [None, "", "0"])
-def test_there_is_one_website_unless_the_older_phone_build_is_switched_on(build, client, monkeypatch, value):
+def test_there_is_one_website_unless_the_phone_app_is_switched_on(build, client, monkeypatch, value):
     monkeypatch.setenv("MOBILE_WEB_REDIRECT", "1")
     monkeypatch.delenv("MOBILE_WEB") if value is None else monkeypatch.setenv("MOBILE_WEB", value)
     assert mobile.phone_redirect(ask(IPHONE)) is None
     for path in ("/app", "/app/", "/app/dates", "/app/index.html"):
         r = client.get(path, follow_redirects=False)
-        assert r.status_code == 302 and r.headers["location"] == "/?site=full"
+        assert r.status_code == 302 and r.headers["location"] == "/"

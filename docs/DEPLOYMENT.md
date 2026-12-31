@@ -353,8 +353,8 @@ The phone-first app is built in the separate `soulplex-mobile` project with `npm
 
 | Variable | Meaning |
 |---|---|
-| `MOBILE_WEB_REDIRECT` | With `MOBILE_WEB=1`, `1` sends phones from the home page to `/app`. Leave unset. |
-| `MOBILE_WEB` | Off unless `1`: `/app` goes to the site, which serves computers and phones. The `/app` build is older than the site and its source isn't in this repository. |
+| `MOBILE_WEB_REDIRECT` | With `MOBILE_WEB=1`, `1` sends phones from the home page to `/app`. `render.yaml` sets it. |
+| `MOBILE_WEB` | `1` serves the phone app at `/app`; `render.yaml` sets it. Anything else turns it off and `/app` goes to the full site. The build in `mobile-web/` comes from the soulplex-mobile repository (`npm run build:web`). |
 | `MOBILE_STATIC_DIR` | Where the build is. Set by the Dockerfile. |
 
-Computers and tablets are never redirected. `/?site=full` keeps a phone on the full site and `/?site=app` undoes it.
+Computers and tablets are never redirected. `/?site=full` keeps a phone on the full site, `/?site=app` undoes it, and `/?site=once` opens the full site one time (the operator page needs it).

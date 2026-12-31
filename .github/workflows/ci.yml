@@ -66,6 +66,9 @@ jobs:
       - name: Two people, two browsers, from the invitation to a chat, a block and a deleted account
         run: python scripts/two_people.py 2>&1 | tee "$RUNNER_TEMP/said"
         shell: bash
+      - name: Two phones in the phone app, from the invitation to a chat, a block and a deleted account
+        run: python scripts/phone_app.py 2>&1 | tee "$RUNNER_TEMP/said"
+        shell: bash
       - name: Pages broken on purpose are reported, with nothing about the member
         run: python scripts/page_errors.py 2>&1 | tee "$RUNNER_TEMP/said"
         shell: bash

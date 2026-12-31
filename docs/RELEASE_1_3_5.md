@@ -51,6 +51,15 @@ Not repeated for this release, because nothing they cover changed: recovery dril
 - A server that is out of memory says it is busy when someone signs in. Before, it told them their password was wrong.
 - The privacy notice says all this, so its version is now 2026-12-31.
 
+## Added after the build: phones use the phone app
+
+- A phone that opens the site goes to `/app`. Computers and tablets keep the full site. `MOBILE_WEB=0` and `MOBILE_WEB_REDIRECT=0` undo it, and Settings in the phone app has "Open the full site".
+- The phone app takes invitation codes. Before, nobody could sign up in it while Soulplex is by invitation. A link fills the code in. Someone without a code hears that first and can ask for one.
+- Links in emails open the right screen in it: verify, new password, a date, settings. The operator page opens on the full site.
+- It says when a profile is being reviewed, where it used to call the twin ready. It has the terms and the privacy notice, and it reports broken screens the way the site does.
+- Phones that opened `/app` while it was off were remembered as wanting the full site for half a year. That is forgotten.
+- Someone who left before a file had arrived was reported as a fault of the server. No longer.
+
 ## Not proven
 
 Real model conversations, live Hello Minds, real inboxes, physical phones, the in-app browsers of Instagram and WhatsApp, and the hosted service.

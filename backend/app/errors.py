@@ -3,7 +3,7 @@
 An error's own message is the problem: it can quote a name, a chat line or a link with a secret in it. So no message is
 ever sent, not even a cleaned one. What a browser may tell us is picked from the short lists below, plus positions in our
 own scripts, and anything else becomes "other" or is dropped. frontend/src/report.ts picks from the same lists before it
-sends, and this file checks again, because anyone can post here.
+sends (the phone app at /app has its own copy, src/state/report.ts), and this file checks again, because anyone can post here.
 
 Each report goes to the log as `page_error ...` or `server_error ...`, to the alert channel (ALERT_WEBHOOK_URL), and to
 Sentry when SENTRY_DSN is set. There is no Sentry script on the page and no Sentry library here: this server writes the
@@ -50,7 +50,7 @@ TYPES = {
     "HierarchyRequestError", "InvalidStateError", "QuotaExceededError", "SecurityError", "NotAllowedError", "NotSupportedError", "DataCloneError",
 }
 KINDS = {"error": "went wrong", "promise": "went wrong in the background", "screen": "a page stopped", "start": "the site didn't start"}
-PAGES = {"front", "home", "agent", "discover", "dates", "insights", "settings", "operator"}
+PAGES = {"front", "home", "agent", "discover", "dates", "insights", "settings", "operator", "setup"}
 A_DAY, ALL_DAY = 20, 1000  # reports taken from one address, and from everyone
 LOUD_AN_HOUR = 6  # different faults an hour that reach the alert channel. The log and Sentry get every one
 _loud = deque()
@@ -60,7 +60,7 @@ _quiet_until = 0.0
 
 class Frame(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    file: str = Field(pattern=r"^[\w-]{1,80}\.js$")
+    file: str = Field(pattern=r"^[\w+\[\]-]{1,80}\.js$")  # the phone app names one after its screen: "[id]-0c36….js"
     line: int = Field(ge=1, le=1_000_000)
     col: int = Field(ge=0, le=100_000_000)
 
@@ -82,7 +82,10 @@ _DIGITS = {c: i for i, c in enumerate("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmno
 
 
 def _maps():
-    return Path(os.getenv("STATIC_DIR", "../frontend/dist")) / "maps"
+    """The full site's, then the phone app's. Neither folder is served."""
+    from . import mobile_web
+
+    return Path(os.getenv("STATIC_DIR", "../frontend/dist")) / "maps", mobile_web.ROOT / "maps"
 
 
 @functools.lru_cache(maxsize=24)
@@ -113,7 +116,9 @@ def _positions(path, _changed):
 
 def _place(frame):
     """("src/pages/Dates.tsx", 212), or None for a script this server didn't build: an older version, or made up."""
-    path = _maps() / (frame.file + ".map")
+    path = next((p for p in (folder / (frame.file + ".map") for folder in _maps()) if p.is_file()), None)
+    if not path:
+        return None
     try:
         sources, lines = _positions(str(path), path.stat().st_mtime_ns)
         cols, files, rows = lines[frame.line - 1]
@@ -236,14 +241,14 @@ def page(body, agent=""):
     name = body.type if body.type in TYPES else "Error"
     screen = body.page if body.page in PAGES else "other"
     places = [p for p in map(_place, body.frames) if p]
-    ours = [p for p in places if p[0].startswith("src/")]
+    ours = [p for p in places if p[0].startswith(("src/", "phone/src/"))]
     where = "{}:{}".format(*(ours or places)[0]) if places else "an older version of the site" if body.frames else f"the {screen} page"
     system, browser, inside = _device(agent)
     words = f"{KINDS[kind]}: {WHAT[what]}" + (f" (React {body.react})" if what == "react" and body.react else "")
     log.warning("page_error where=%s kind=%s what=%s type=%s page=%s device=%s browser=%s inside=%s width=%d",
                 where, kind, what, name, screen, system, browser, inside or "-", body.width)
     event = _event("other", where, name, words, [(f, n, "") for f, n in reversed(places)],
-                   {"part": "website", "kind": kind, "page": screen, "os": system, "browser": browser, "inside": inside, "width": str(body.width or "")}, screen)
+                   {"part": "phone app" if where.startswith("phone/") else "website", "kind": kind, "page": screen, "os": system, "browser": browser, "inside": inside, "width": str(body.width or "")}, screen)
     device = ", ".join(x for x in (system, browser, inside and f"inside {inside}") if x)
     _tell("page_broke", f"{where}|{what}", f"{words}, at {where}, {screen} page, {device}", event)
 
