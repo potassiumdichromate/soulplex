@@ -211,6 +211,7 @@ uvicorn.run(m.app,host='127.0.0.1',port={port},log_level='warning')
                 assert pg.locator(".dialogue .line").count() == 8
             assert a.locator(".date-panel").bounding_box()["y"] < 90
             # The highlighted moment is a line from this date, word for word.
+            a.get_by_text("Read the conversation", exact=False).click()
             said = [x.inner_text() for x in a.locator(".dialogue .line p").all()]
             assert a.locator(".moment blockquote").inner_text() in said
             a.locator(".recap-top").scroll_into_view_if_needed()

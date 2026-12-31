@@ -75,7 +75,7 @@ def test_an_invented_life_never_gets_through(model):
 def test_a_repeat_is_retried_but_does_not_cost_the_date(model):
     same = "a slow morning at home with coffee and nothing planned"
     lines = model(lambda p, n: {"text": same, "fact_ids": p["not_mentioned_yet"][:1]})
-    assert len(lines) == 8 and sum(p["turn"] == 2 for p in model.asked) == ai.LINE_TRIES
+    assert len(lines) == ai.ENOUGH and sum(p["turn"] == 2 for p in model.asked) == ai.LINE_TRIES
 
 
 def test_someone_who_shared_little_is_not_made_to_repeat_themselves(model, monkeypatch):

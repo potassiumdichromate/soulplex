@@ -70,8 +70,9 @@ def beat(turn, total=8):
 
 
 def needs_fact(turn, actor, lines, total=8):
-    """Later on, someone who shared little has nothing new to say about themselves, and shouldn't be made to."""
-    return bool(actor.get("facts")) and beat(turn, total)[1] and (turn <= 3 or bool(unused(actor, lines)))
+    """Someone who shared little soon has nothing new to say about themselves. Making them say it again is what makes a
+    date go in circles."""
+    return beat(turn, total)[1] and bool(unused(actor, lines))
 
 
 def direction(turn, actor=None, lines=(), total=8):
@@ -79,7 +80,7 @@ def direction(turn, actor=None, lines=(), total=8):
     if what == "LIGHT":
         # Picked from how this date opened: the same if a line is asked for again, different from date to date.
         what = LIGHT[(zlib.crc32("".join(str(line.get("text")) for line in lines[:2]).encode()) + (turn > 4)) % len(LIGHT)]
-    if shares and actor is not None and turn > 3 and not unused(actor, lines):
+    if shares and actor is not None and turn > 2 and not unused(actor, lines):
         what = "You have nothing new to share about your person. Stay with what the other one said: react honestly, or go one step further with it."
     return what + ("" if ask else " Don't end with a question this time.")
 
@@ -99,6 +100,14 @@ def repeats(text, lines):
     """It says again, nearly word for word, something already said on this date."""
     new = _runs(text)
     return bool(new) and any(len(new & _runs(line.get("text"))) >= max(1, len(new) // 4) for line in lines)
+
+
+def echo(text, lines, actor):
+    """The very same line again from the same twin. Nobody should ever read that."""
+    def plain(x):
+        return " ".join(_WORDS.findall((x or "").lower()))
+
+    return bool(plain(text)) and any(plain(line.get("text")) == plain(text) for line in lines if line.get("speaker_id") == actor.get("id"))
 
 
 def alike(dates):

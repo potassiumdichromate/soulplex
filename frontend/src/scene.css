@@ -1,0 +1,88 @@
+/* A date, watched: the place fills the frame, the two of them are the biggest thing in it, and words float above. */
+.sc { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; isolation: isolate; color: #1d1430; box-shadow: 0 22px 50px -26px rgba(74, 34, 90, 0.6); background: #f5bfa9; flex: none;
+  /* never so tall that Pause falls off the screen */
+  width: 100%; max-width: max(250px, calc((100dvh - 350px) * 1.24)); margin-inline: auto; }
+.sc-back { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+.sc::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(90% 70% at 50% 74%, transparent 52%, rgba(45, 18, 52, 0.26)); }
+.sc-front { display: block; width: 100%; height: auto; margin-top: -10px; }
+.sc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 12px 0; font-size: 13px; font-weight: 700; }
+.sc-place, .sc-step { background: rgba(255, 251, 255, 0.92); border-radius: 99px; padding: 5px 11px; line-height: 1.35; white-space: nowrap; }
+.sc-place { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.sc-step { flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.sc-step > span { display: inline-flex; gap: 3px; }
+.sc-step i { width: 6px; height: 6px; border-radius: 50%; background: rgba(74, 44, 110, 0.2); }
+.sc-step i.on { background: #c93d83; }
+.sc-words { display: grid; align-items: end; flex: 1; padding: 12px 12px 0; min-height: 96px; }
+.sc-words > * { grid-area: 1 / 1; }
+.sc-bubble, .sc-size { margin: 0; padding: 12px 16px 13px; font-size: 16px; line-height: 1.45; width: fit-content; max-width: 92%; overflow-wrap: anywhere; }
+.sc-bubble b, .sc-size b { display: block; font-size: 12.5px; line-height: 1.5; color: #8a2f63; }
+.sc-bubble em { font-style: normal; font-weight: 600; color: #6b5a78; }
+.sc-size { visibility: hidden; }
+.sc-bubble { position: relative; background: #fffdfd; border-radius: 22px; box-shadow: 0 10px 26px -12px rgba(60, 20, 70, 0.55); animation: sc-say 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; transform-origin: 24% 100%; }
+.sc-bubble.s1 { justify-self: end; background: #f6efff; transform-origin: 76% 100%; }
+.sc-bubble::after { content: ""; position: absolute; bottom: -13px; left: min(80px, 40%); width: 24px; height: 15px; background: inherit; clip-path: polygon(0 0, 100% 0, 34% 100%); }
+.sc-bubble.s1::after { left: auto; right: min(80px, 40%); clip-path: polygon(0 0, 100% 0, 66% 100%); }
+.sc-bubble.dots { display: flex; gap: 6px; padding: 16px 18px; margin-left: 18%; }
+.sc-bubble.dots.s1 { margin: 0 18% 0 0; }
+.sc-bubble.dots i { width: 9px; height: 9px; border-radius: 50%; background: #a583b8; animation: sc-dot 1.1s infinite; }
+.sc-bubble.dots i:nth-child(2) { animation-delay: 0.16s; }
+.sc-bubble.dots i:nth-child(3) { animation-delay: 0.32s; }
+.sc-names { position: absolute; left: 0; right: 0; bottom: 9px; display: flex; justify-content: space-between; padding: 0 12px; pointer-events: none; }
+.sc-names span { background: rgba(29, 20, 48, 0.78); color: #fff; font-size: 12.5px; font-weight: 650; border-radius: 99px; padding: 4px 11px; max-width: 49%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background 0.3s; }
+.sc-names span.on { background: #a02767; }
+.sc-card { justify-self: center; text-align: center; display: grid; gap: 6px; justify-items: center; background: rgba(255, 251, 255, 0.95); border-radius: 22px; padding: 16px 18px; max-width: 340px; line-height: 1.45; }
+.sc-card h3 { margin: 0; font: 540 23px/1.15 var(--display); }
+.sc-card p { margin: 0; font-size: 15px; }
+
+.sc-person { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s; animation: sc-breathe 4.6s ease-in-out infinite; }
+.sc-person.p1 { animation-delay: -2.1s; }
+.sc-person.talking { filter: drop-shadow(0 0 9px rgba(255, 246, 214, 0.85)); }
+.sc-person.p0.talking { transform: scale(1.05) rotate(2deg); }
+.sc-person.p1.talking { transform: scale(1.05) rotate(-2deg); }
+.sc-person.listening { filter: brightness(0.93); }
+.sc-blink { opacity: 0; animation: sc-blink 4.8s infinite; }
+.sc-person.p1 .sc-blink { animation-delay: -1.9s; }
+.sc-talk { animation: sc-talk 0.36s steps(1) 7 both; }
+.sc-waiting .sc-talk { animation-iteration-count: infinite; }
+.sc-arm { transform-box: fill-box; transform-origin: 0 100%; }
+.sc-arm.talking { animation: sc-arm 1.5s ease-in-out 2; }
+.sc-steam { opacity: 0; animation: sc-steam 3.4s ease-out infinite; }
+.sc-steam.d1 { animation-delay: 1.5s; }
+.sc-star { animation: sc-star 3s ease-in-out infinite alternate; }
+.sc-wave { animation: sc-wave 4s ease-in-out infinite alternate; }
+.sc-mode-walk.sc-talking .sc-drift, .sc-mode-walk.sc-waiting .sc-drift { animation: sc-drift 26s linear infinite alternate; }
+.sc-arriving .p0 { animation: sc-in-l 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sc-arriving .p1 { animation: sc-in-r 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.sc-arriving .sc-arm, .sc-arriving .sc-names { animation: sc-fade 0.6s 1.3s both; }
+@keyframes sc-say { from { opacity: 0; transform: translateY(8px) scale(0.94); } }
+@keyframes sc-fade { from { opacity: 0; } }
+@keyframes sc-dot { 0%, 60%, 100% { opacity: 0.35; } 30% { opacity: 1; } }
+@keyframes sc-breathe { 50% { translate: 0 1.6px; } }
+@keyframes sc-blink { 0%, 95%, 100% { opacity: 0; } 96%, 98.5% { opacity: 1; } }
+@keyframes sc-talk { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+@keyframes sc-arm { 40% { transform: rotate(-7deg); } 70% { transform: rotate(-2deg); } }
+@keyframes sc-steam { 0% { opacity: 0; transform: translateY(6px); } 35% { opacity: 0.75; } 100% { opacity: 0; transform: translateY(-9px); } }
+@keyframes sc-star { from { opacity: 0.25; } }
+@keyframes sc-wave { from { transform: translateX(-5px); } to { transform: translateX(6px); } }
+@keyframes sc-drift { from { transform: translateX(26px); } to { transform: translateX(-26px); } }
+@keyframes sc-in-l { from { transform: translateX(-210px); } }
+@keyframes sc-in-r { from { transform: translateX(210px); } }
+
+/* watching a date */
+.sc-controls { display: grid; gap: 8px; width: 100%; max-width: max(250px, calc((100dvh - 350px) * 1.24)); margin-inline: auto; }
+.sc-controls > div { display: flex; align-items: center; gap: 8px; }
+.sc-controls [role="status"] { margin-left: auto; font-size: 14px; color: var(--ink-3); }
+.sc-controls .btn { min-height: 44px; }
+.sc-controls .icon { width: 44px; padding: 0; display: grid; place-items: center; flex: none; }
+.sc-controls .skip { justify-self: center; }
+.demo-controls.sc-controls { display: grid; }
+/* An example opens inside the home sheet: the sheet gives it the height, and its tabs stay clear of the picture. */
+.demo-talk { scroll-margin-top: 72px; }
+.watch { scroll-margin: 10px; }
+@media (max-width: 760px) { .home:has(.demo-talk) { max-height: calc(100dvh - max(60px, var(--notice) + 12px)); } }
+.transcript summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 650; list-style: none; }
+.transcript summary::-webkit-details-marker { display: none; }
+.transcript summary::before { content: ""; width: 8px; height: 8px; border: solid var(--rose); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform 0.2s; margin: 0 4px; }
+.transcript[open] summary::before { transform: rotate(45deg); }
+@media (max-width: 360px) { .sc-bubble, .sc-size { font-size: 15px; } .sc-names { padding: 0 8px; } .sc-names span { font-size: 12px; padding: 4px 8px; } }
+@media (prefers-reduced-motion: reduce) { .sc *, .sc-bubble { animation: none !important; transition: none !important; } .sc-talk { opacity: 1; } .sc-person.talking { transform: none !important; } }

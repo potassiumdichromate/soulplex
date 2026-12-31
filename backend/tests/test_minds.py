@@ -328,8 +328,10 @@ def test_a_full_date_is_spoken_by_two_minds_over_the_stream(fake, monkeypatch):
     output, _tokens = run(go())
     assert len(output["dialogue"]) == 8
     assert all(line["fact_ids"] for line in output["dialogue"])
-    assert minds.METRICS["replies_stream"] == 8
     prompts = [c[2]["messageText"] for c in hits(fake, "POST", "/v1/messaging/message")]
+    assert minds.METRICS["replies_stream"] == len(prompts)
+    prompts = [p for p in prompts if "haven't said yet" not in p]  # this Mind repeats itself, so it is asked once more
+    assert len(prompts) == 8
     assert all("Be calm and unhurried." in p for p in prompts)
 
 
@@ -360,6 +362,7 @@ def test_owner_tone_applies_to_the_next_mind_date_only_for_the_owner(client, log
 
     output, _ = run(play())
     prompts = [c[2]["messageText"] for c in hits(fake,"POST","/v1/messaging/message")]
+    prompts = [p for p in prompts if "haven't said yet" not in p]  # asked once more because it repeated itself
     assert len(output["dialogue"]) == len(prompts) == 8
     for line, text in zip(output["dialogue"], prompts):
         assert (VOICE["curious"] in text) == (line["speaker_id"] == after[0]["id"])

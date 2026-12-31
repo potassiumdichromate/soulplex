@@ -1,6 +1,6 @@
-# Soulplex · 1.3.2
+# Soulplex · 1.3.5
 
-**1.3.2 · Candidate for a supervised pilot in Dubai.** [What changed](docs/RELEASE_1_3_2.md) · [Pilot rules](docs/PILOT_V1.md) · [Before inviting anyone](docs/PRE_PILOT_CHECKLIST.md) · [Live test script](docs/LIVE_TEST_SCRIPT.md) · [Deploy](docs/DEPLOYMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY_REVIEW.md) · [Hello Minds](docs/HELLO_MINDS.md)
+**1.3.5 · Candidate for a supervised pilot in Dubai.** [What changed](docs/RELEASE_1_3_5.md) · [Pilot rules](docs/PILOT_V1.md) · [Before inviting anyone](docs/PRE_PILOT_CHECKLIST.md) · [Live test script](docs/LIVE_TEST_SCRIPT.md) · [Deploy](docs/DEPLOYMENT.md) · [Architecture](docs/ARCHITECTURE.md) · [Privacy](docs/PRIVACY_REVIEW.md) · [Hello Minds](docs/HELLO_MINDS.md)
 
 Your AI twin goes on the first date. You read what was said, and two real people decide whether to meet.
 

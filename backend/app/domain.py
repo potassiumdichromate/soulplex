@@ -152,11 +152,13 @@ def own_profile(u):
         "about_complete": completion(u.about or {}),
         "auto_accept": u.auto_accept is not False,
         "photo_uploads": photo_uploads_enabled(),
+        "twin_face": twin_face(u),  # what other members see
         "age_verified": bool(getattr(u, "age_verified", False)),
         "identity_status": getattr(u, "identity_status", None) or "unverified",
         "studio": dict(getattr(u, "studio", None) or {}),
         "starter_done": starter_done(u) or completion(u.about or {}) >= 60,
         "dates_allowed": dates_allowed(object_session(u), u),
+        "sharing_allowed": not sharing_off(object_session(u), u.id),
         "public_dates": bool(u.public_dates),
         "email": u.email,
         "gender": u.gender,
@@ -600,9 +602,8 @@ def scene_data(db, s, user):
             "chat": mine.chat_ok,
         },
         "other": {
-            "contribution": other.contribution
-            if not changed and mine.contribution
-            else "",
+            # Their note is for the person behind this twin, so it arrives with the reveal, once both have said yes.
+            "contribution": other.contribution if revealed and not changed else "",
             # Their choice shows only once you've made yours, so it can't press you either way.
             "decision": other.decision if mine.decision != "pending" else "pending",
             "next_step": other.next_step if revealed else "",

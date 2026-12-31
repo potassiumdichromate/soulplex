@@ -139,7 +139,7 @@ def test_model_lines_need_evidence_only_when_there_are_facts(monkeypatch):
     from app.ai import ProviderError
 
     out, _ = _dialogue(monkeypatch, [], [])
-    assert len(out["dialogue"]) == 8
+    assert len(out["dialogue"]) == 6  # this model only has one line, so the date ends before it goes round again
     with pytest.raises(ProviderError):  # cites a fact nobody approved
         _dialogue(monkeypatch, [], ["made-up"])
     with pytest.raises(ProviderError):  # has facts, cites none
@@ -450,6 +450,6 @@ def test_upgrade_keeps_dates_that_were_already_out_of_date_closed(client, match)
         conn.execute(update(SchemaVersion).values(version=10))
     init_db()
     with engine.begin() as conn:
-        assert conn.scalar(select(SchemaVersion.version)) == SCHEMA == 13
+        assert conn.scalar(select(SchemaVersion.version)) == SCHEMA == 14
     assert client.get("/api/scenes/" + sid).json()["stale"] is True
     assert client.get("/api/scenes/" + other).json()["stale"] is False

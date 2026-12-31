@@ -590,3 +590,14 @@ body:has(.ts-dialog[open]) {
 .ts-intro-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .ts-intro-acts button { min-height: 44px; padding: 8px 14px; border-radius: 14px; border: 1px solid #c9a9d6; background: #fff; color: #5a2c72; font-weight: 650; font-size: 14px; cursor: pointer; }
 
+/* what sign-up already knows, and the sharing choices under their own switch */
+.ts-area.only-age { grid-template-columns: minmax(0, 1fr); }
+.ts-settled { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; padding: 14px 16px; border: 1px solid rgba(74, 44, 110, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.6); }
+.ts-settled small { display: block; }
+.ts-settled button, .ts-all { min-height: 44px; padding: 8px 16px; border-radius: 99px; border: 1px solid rgba(94, 43, 128, 0.4); color: #5e2b80; font-weight: 700; background: #fff; }
+.ts-mention { margin: 4px 0 12px; padding: 14px 16px; border-radius: 16px; background: rgba(94, 43, 128, 0.06); }
+.ts-mention h3 { margin: 0 0 4px; }
+.ts-all { width: 100%; margin: 12px 0 4px; }
+.ts-checklist .email-me { white-space: normal; max-width: 100%; height: auto; min-height: 44px; text-align: left; }
+.ts-checklist > div > span { min-width: 0; }
+.ts-settled > span { min-width: 0; overflow-wrap: anywhere; }

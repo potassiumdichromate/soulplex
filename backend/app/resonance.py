@@ -15,7 +15,7 @@ labelled as such in the output.  This is a conversation aid, not a verdict.
 from __future__ import annotations
 
 import re
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 DIMENSIONS = ["values", "lifestyle", "communication", "future", "interests"]
 
@@ -145,10 +145,12 @@ class Perspective(BaseModel):
 
 
 class Assessment(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    # Every field is asked for, but an answer without `differ` is still a good recap.
+    model_config = ConfigDict(extra="forbid", json_schema_extra=lambda s: s["required"].append("differ"))
     dimensions: list[DimensionScore]
     shared: list[str]
     explore: list[str]
+    differ: list[str] = Field(default_factory=list)
     for_a: Perspective
     for_b: Perspective
 
@@ -344,6 +346,7 @@ def from_model(m: Assessment, a: dict, b: dict) -> dict:
         "dimensions": dims,
         "shared": [s[:120] for s in m.shared[:4]],
         "explore": [s[:160] for s in m.explore[:3]],
+        "differ": [s[:160] for s in m.differ[:2]],
         "perspectives": {a["id"]: p(m.for_a), b["id"]: p(m.for_b)},
     }
 
@@ -353,7 +356,9 @@ SYSTEM = (
     "for two adults. Using ONLY the supplied approved facts and dialogue, rate resonance on exactly "
     "these dimensions: values, lifestyle, communication, future, interests (0-100, 50 = neutral or "
     "unknown). Give a one-sentence reason per dimension that cites what was actually shared. "
-    "List shared ground and topics worth exploring. For each person, write what their agent learned "
+    "List shared ground and topics worth exploring. In differ, name at most two places where the facts or the dialogue "
+    "clearly show the two people are different, neutrally and without names, like 'One of you plans, the other decides on the "
+    "day.' Something only one of them mentioned is not a difference. Leave differ empty when there is none. For each person, write what their agent learned "
     "about the partner, what it noticed about its own person's self-presentation, and ONE kind, "
     "specific, non-judgemental growth suggestion about how they present themselves or communicate. "
     "Never infer protected attributes, appearance, health or diagnosis. Never claim certainty about "
@@ -367,7 +372,8 @@ async def _grounded(result, a, b, dialogue):
 
     if not (a.get("facts") and b.get("facts")):
         result["shared"] = []  # someone who let nothing be mentioned can't have brought anything up
-    slots = [(result["shared"], None), (result["explore"], None)]
+        result["differ"] = []
+    slots = [(result["shared"], None), (result["explore"], None), (result["differ"], None)]
     slots += [(p[k], None) for p in result["perspectives"].values() for k in ("learned_about_partner", "noticed_about_you")]
     where = [(items, i) for items, _ in slots for i in range(len(items))]
     where += [(d, "note") for d in result["dimensions"] if d["known"]]

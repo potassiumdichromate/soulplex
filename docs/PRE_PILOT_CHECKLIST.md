@@ -5,6 +5,7 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 ## Before deploy
 - [ ] `python3 scripts/manifest.py check` passes on the committed checkout, or `sha256sum -c SOURCE_MANIFEST.sha256 --quiet` on an unpacked ZIP.
 - [ ] Hosted CI is green: both suites (SQLite and PostgreSQL) and the container build. `TEST_DATABASE_URL=<postgres> python -m pytest -q` passes.
+- [ ] `scripts/two_people.py` ends with `TWO PEOPLE PASSED`: two browsers go from an invitation to a chat, a block and a deletion (CI runs it too).
 - [ ] `scripts/production_drill.py` ends with `DRILL PASSED` (CI runs it too).
 - [ ] `python scripts/recovery_drill.py` ends with `RECOVERY DRILL PASSED`, and `scripts/backup_drill.sh` with `DRILL PASSED`.
 - [ ] Make codes with `python -m app.cli invite --count N --links`.
@@ -16,7 +17,9 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
 - [ ] Drain/stop the old worker; keep exactly one Minds worker. Confirm connection budget (32 per process plus operational headroom).
  
 ## Deploy
+- [ ] Once, after 1.3.3 runs on **both** services: `python -m app.cli deletions-clean` in the web service's shell, and what it says (DEPLOYMENT.md, "Cleaning up after earlier deletions").
 - [ ] Deploy the API first, wait for `/api/health` to answer `ok`, then the worker.
+- [ ] In the web service's shell: `python -m app.cli launch-check --email you@example.com` ends with `LAUNCH CHECK PASSED`, and the message arrives outside spam. It tries the mail server, the AI provider, Hello Minds, alerts, the spending limit and the worker.
 - [ ] `python scripts/hosted_check.py https://<site>` ends with `HOSTED CHECK PASSED`. Run it again after every deploy. Point the uptime monitor at `/api/health/worker`.
 - [ ] Create the operator, enrol a real authenticator app (`python -m app.mfa setup`), sign in on a laptop: the right code opens the console, a wrong one is refused.
 
@@ -38,8 +41,9 @@ Do these in order on the staging service. Tick only with evidence (a screenshot 
  
 ## Safety is staffed
 - [ ] [SAFETY_OPERATIONS.md](SAFETY_OPERATIONS.md): `SAFETY_FIRST` and `SAFETY_BACKUP` set, times agreed, checked by a lawyer.
-- [ ] `ALERT_WEBHOOK_URL` is set on both services. The Operator page's Safety box shows four times ready, and both people saw the test alert. Then send a test report from a test account: the channel hears about it within a minute.
-- [ ] `INVITE_REQUEST_URL` is set before any post or video sends strangers to the site.
+- [ ] `ALERT_WEBHOOK_URL` is set on both services. The Operator page's Safety box shows five times ready, and both people saw the test alert. Then send a test report from a test account: the channel hears about it within a minute.
+- [ ] `SITE_OWNER` and `CONTACT_EMAIL` are set, somebody reads that mailbox, and a lawyer has approved `/privacy` and `/terms`. The first group signs up only after that.
+- [ ] Before any post or video sends strangers to the site: ask for early access yourself, find it on the Operator page under "Asked for an invitation", press Invite, and use the link that arrives.
 
 ## Shared computer (P0, on a real one)
 - [ ] Sign in on a real iPad or laptop. Turn Wi-Fi off, press Sign out, close the browser. Hand it to someone else, who turns Wi-Fi on and opens the site. They see the front page. Do it once more leaving the tab open: within ten seconds of Wi-Fi returning it says "You're signed out."

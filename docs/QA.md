@@ -1,6 +1,6 @@
 # Quality and verification record
 
-> **History.** Each section describes the version it is dated for. The current results are in [RELEASE_1_3_2.md](RELEASE_1_3_2.md). Older sections mention match scores and contact reveals, which the pilot no longer has.
+> **History.** Each section describes the version it is dated for. The current results are in [RELEASE_1_3_5.md](RELEASE_1_3_5.md). Older sections mention match scores and contact reveals, which the pilot no longer has.
 
 ## Beta hardening · 8 December 2026
 

@@ -8,10 +8,10 @@ from .db import init_db, SessionLocal, User, Invite
 from .security import ORIGIN, digest
 
 p = argparse.ArgumentParser()
-p.add_argument("command", choices=["init", "promote", "invite", "minds-check", "claims-check", "rehearse", "rehearse-score", "erase", "deletions-export", "deletions-apply", "deletions-clean"])
+p.add_argument("command", choices=["init", "promote", "invite", "launch-check", "minds-check", "claims-check", "rehearse", "rehearse-score", "erase", "deletions-export", "deletions-apply", "deletions-clean"])
 p.add_argument("file", nargs="?", help="deletions-apply: the list deletions-export wrote. rehearse-score: the folder with the readers' copies of lines.csv")
 p.add_argument("--delete", action="store_true", help="deletions-clean: remove what was found, instead of only counting it")
-p.add_argument("--email", help="promote: the operator's account. erase: the member to delete for good. minds-check: also test this connected member's sign-in")
+p.add_argument("--email", help="launch-check: send yourself a test message. promote: the operator's account. erase: the member to delete for good. minds-check: also test this connected member's sign-in")
 p.add_argument("--mind", help="minds-check: also send one message to this Mind and wait for its reply (uses Cognition)")
 p.add_argument("--count", type=int, default=1)
 p.add_argument("--days", type=int, default=14)
@@ -49,6 +49,10 @@ elif args.command == "invite":
     missing = [name for name in ("ALERT_WEBHOOK_URL", "SAFETY_FIRST", "SAFETY_BACKUP") if not os.getenv(name, "").strip()]
     if missing and os.getenv("APP_ENV") == "production":
         print("Before you send these: nobody would hear a member's report. Not set: " + ", ".join(missing) + ". See docs/SAFETY_OPERATIONS.md.", file=sys.stderr)
+    from . import legal
+
+    if not legal.ready() and os.getenv("APP_ENV") == "production":
+        print("Before you send these: the privacy notice and terms don't say who runs the site. Set SITE_OWNER and CONTACT_EMAIL.", file=sys.stderr)
 elif args.command == "deletions-export":
     # Accounts deleted recently, as fingerprints only. Run on the live database before restoring a backup.
     from .erasure import export_lines
@@ -86,6 +90,10 @@ elif args.command == "deletions-clean":
         print("Cleaned up. This can't be undone, except from a backup.")
     else:
         print("Nothing was changed. Take a backup, then run this again with --delete to clean these up.")
+elif args.command == "launch-check":
+    from .launch_check import main
+
+    raise SystemExit(main(args.email))
 elif args.command == "minds-check":
     from .minds_check import main
 

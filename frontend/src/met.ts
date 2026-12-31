@@ -24,6 +24,7 @@ export function veil(s: Experience): Experience {
   const alias = s.partner.alias || "The other twin";
   return {
     ...s,
+    other: { ...s.other, contribution: "", noted: !!s.other.contribution },
     partner: { id, hue, city, intent, synthetic, alias, name: alias, anonymous: true, face: twin as Experience["partner"]["face"] },
     output: { ...s.output, dialogue: s.output?.dialogue?.map((l) => (l.speaker_id === id ? { ...l, speaker: alias } : l)) },
   };

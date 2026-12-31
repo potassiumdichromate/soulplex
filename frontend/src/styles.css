@@ -4671,9 +4671,12 @@ legend {
 }
 @media (max-width: 760px) {
   .toasts {
-    top: calc(58px + env(safe-area-inset-top));
+    top: calc(5px + env(safe-area-inset-top));
     bottom: auto;
+    gap: 5px;
+    width: calc(100% - 16px);
   }
+  .toast { padding: 7px 12px; font-size: 14px; line-height: 1.35; min-height: 42px; background: #fffbfe; box-shadow: 0 8px 22px -12px rgba(60, 20, 70, 0.5); }
 }
 
 /* ===================================================================
@@ -5870,3 +5873,73 @@ textarea::placeholder {
 @media (pointer: coarse) { .blocked .btn.sm { min-height: 44px; } }
 /* iPhone Safari zooms the whole page when a field with smaller text is tapped, and stays zoomed. */
 @media (pointer: coarse), (max-width: 760px) { input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: 16px !important; } }
+/* the privacy notice and the terms */
+.legal-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.legal-links { display: inline-flex; gap: 18px; font-size: 14px; }
+.legal-links .legal-link { padding: 12px 0; }
+/* 1.3.4: what two people walking through the site stumbled over */
+.phone-only { display: none; }
+@media (max-width: 760px) { .wide-only { display: none; } .phone-only { display: inline; } .tabs { scroll-margin-top: 8px; } }
+@media (max-width: 460px) {
+  .sheet .row2 { grid-template-columns: minmax(0, 1fr); } /* side by side, "United Arab Emirates" was cut off */
+  .quickq .switch { align-items: flex-start; }
+}
+.sharing-off { margin-top: 12px; padding: 14px 16px; border-radius: 16px; border: 1px solid #ecc6a3; background: #fff6ea; }
+.sharing-off p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; }
+.quickq > .fine { margin-top: 10px; }
+.may-mention { margin: 10px 0 0; }
+.email-me { margin-top: 10px; }
+.decide .email-me { margin-top: 0; }
+.note-ask { margin: 14px 0 6px; font-size: 14.5px; line-height: 1.5; }
+.their-note { margin: 12px 0 0; padding: 12px 16px; border-left: 3px solid var(--rose); border-radius: 0 14px 14px 0; background: rgba(255, 126, 182, 0.08); font: 500 18px/1.4 var(--display); overflow-wrap: anywhere; }
+.their-note small { display: block; margin-bottom: 4px; font: 600 13px/1.3 system-ui, sans-serif; color: var(--ink-3); }
+@media (min-width: 421px) { .studio-other-row { align-items: flex-end; } }
+textarea.studio-other { min-height: 64px; resize: vertical; border-radius: 18px; }
+.demo-line { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0; animation: demo-in 0.35s ease-out both; }
+.demo-line.right { flex-direction: row-reverse; }
+.demo-talk .demo-line p { max-width: 82%; background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+.demo-talk .demo-line.right p { background: #efe5ff; border-color: transparent; border-radius: 15px 15px 5px 15px; }
+@keyframes demo-in { from { opacity: 0; transform: translateY(8px); } }
+.demo-controls { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.demo-controls small { margin-left: auto; }
+.demo-end { margin: 16px 0 10px; padding: 16px; border-radius: 18px; background: linear-gradient(150deg, rgba(255, 196, 160, 0.28), rgba(196, 160, 255, 0.26)); }
+.demo-end h4 { margin: 0 0 4px; font: 500 21px/1.25 var(--display); }
+.demo-talk .demo-end p { max-width: none; padding: 0; margin: 0 0 14px; }
+.demo-end .btn-row { margin: 10px 0; }
+.sheet { align-content: start; grid-auto-rows: max-content; } /* a short sheet is short, not stretched over the whole screen */
+.sheet.gate p { line-height: 1.5; }
+.hero h1 em { display: inline-block; }
+.meet-twin-head { display: flex; gap: 14px; align-items: center; }
+.meet-twin-head h3, .meet-twin-head p { margin: 0; }
+.meet-twin-turn { display: grid; gap: 8px; margin: 12px 0; }
+.meet-twin-turn .bubble { margin: 0; }
+.meet-twin-turn textarea { width: 100%; min-height: 64px; margin-bottom: 8px; }
+.meet-twin .w-chips { margin-top: 12px; }
+.meet-twin .w-chips button { text-align: left; }
+.meet-twin-own { display: flex; gap: 8px; margin-top: 12px; }
+.meet-twin-own input { flex: 1; min-width: 0; }
+.while-waiting ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.while-waiting li button { width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.55); }
+.while-waiting small { display: block; color: var(--ink-3); }
+.to-differ { margin-top: 12px; }
+.to-differ p { margin: 4px 0 0; }
+.ts-intro-ask { margin-top: 12px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .demo-line { animation: none; } }
+.profile-sheet .quotes { flex: none; align-content: start; }
+
+/* A notice on a phone gets its own strip. Whatever is open starts below it. */
+:root { --notice: 0px; }
+@media (max-width: 760px) {
+  .panel, .panel.wide, .date-panel { top: max(52px, calc(var(--notice) + 10px + env(safe-area-inset-top))) !important; transition: top 0.2s; }
+  .sheet-backdrop, .wizard-backdrop { padding-top: max(16px, calc(var(--notice) + 12px + env(safe-area-inset-top))); }
+  .sheet { max-height: 100%; }
+  .landing { padding-top: var(--notice); }
+  .home { max-height: min(62vh, calc(100dvh - var(--notice) - 90px)); }
+}
+.all-set { display: flex; gap: 11px; align-items: flex-start; margin: 12px 0 4px; padding: 13px 14px; border-radius: 16px; background: rgba(47, 157, 116, 0.12); color: var(--ink-2); font-size: 14.5px; line-height: 1.45; flex: 1; }
+.all-set svg { flex: none; color: #14845f; margin-top: 1px; }
+.all-set strong { display: block; color: var(--ink); font-size: 16px; line-height: 1.35; margin-bottom: 2px; }
+.spin { animation: spin 0.9s linear infinite; }
+.still-working { margin: 0; text-align: center; }
+.still-working:empty { display: none; }
+.btn[aria-busy="true"]:disabled { opacity: 1; filter: saturate(0.8); }

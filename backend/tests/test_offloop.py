@@ -67,3 +67,37 @@ def test_no_query_runs_on_the_main_loop(client, login):
     finally:
         event.remove(engine, "before_cursor_execute", look)
     assert not seen, seen[:3]
+
+
+def test_a_crowd_signing_in_does_not_hold_up_someone_already_in(client, login, monkeypatch):
+    """Checking a password is slow on purpose. More people than there are places wait for it here, and a member still saves."""
+    from app import main, offloop
+
+    login("maya")
+    fact = client.get("/api/memories").json()[0]
+    let_go, waiting = threading.Event(), []
+
+    def slow(password, encoded):
+        waiting.append(1)
+        let_go.wait(30)
+        return False
+
+    monkeypatch.setattr(main, "check_password", slow)
+    crowd = [threading.Thread(target=client.post, args=("/api/auth/login",), kwargs={"json": {"email": f"crowd{i}@example.com", "password": "not the password"}})
+             for i in range(offloop.AT_ONCE + 5)]
+    try:
+        for t in crowd:
+            t.start()
+        for _ in range(100):
+            if len(waiting) >= 5:
+                break
+            time.sleep(0.05)
+        began = time.monotonic()
+        saved = client.patch("/api/memories/" + fact["id"], json={
+            "content": fact["content"], "visibility": fact["visibility"], "status": "approved", "expected_version": fact["version"]})
+        assert saved.status_code == 200, saved.text
+        assert time.monotonic() - began < 5
+    finally:
+        let_go.set()
+        for t in crowd:
+            t.join(30)

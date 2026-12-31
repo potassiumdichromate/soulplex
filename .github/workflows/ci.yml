@@ -60,5 +60,10 @@ jobs:
           pip install aiosmtpd==1.4.6 cryptography
           PGPASSWORD=soulplex psql -h localhost -U soulplex -d soulplex_test -c 'CREATE DATABASE soulplex_drill'
           TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/production_drill.py
+      - name: Two people, two browsers, from the invitation to a chat, a block and a deleted account
+        run: |
+          pip install playwright==1.66.1
+          python -m playwright install --with-deps chromium
+          TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/two_people.py
           TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/pilot_simulation.py --members 12 --minutes 1
           TEST_DATABASE_URL=${TEST_DATABASE_URL%_test}_drill python scripts/recovery_drill.py

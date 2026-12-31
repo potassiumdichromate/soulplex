@@ -5,6 +5,9 @@ endpoint used to run its queries on the main loop itself. When one of those need
 request still held, the loop waited for the row, the row waited for the loop, and the whole site stood still until a
 restart. With 40 simulated members that happened within three minutes.
 
+@with_password is the same for sign-in and registration, with places of its own. Checking a password is slow on purpose
+and a crowd signing in has to queue for it. That queue must not hold up someone sending a chat message.
+
 @off_main_loop gives each request its own thread and loop, a limited number at a time. @on_minds_loop is for handlers
 that may talk to Hello Minds: its connections and call limits belong to one loop, so those requests share one.
 Every `async def` route must carry one of them; tests/test_offloop.py checks.
@@ -46,15 +49,15 @@ async def _body_first(values):
             await value.body()  # read here, where the connection lives; the handler then finds it ready
 
 
-def _limit():
+def _limit(queue):
     loop = asyncio.get_running_loop()
     if loop not in _limits:
         _limits.clear()  # tests start many loops, a server has one
-        _limits[loop] = anyio.CapacityLimiter(AT_ONCE)
-    return _limits[loop]
+        _limits[loop] = {}
+    return _limits[loop].setdefault(queue, anyio.CapacityLimiter(AT_ONCE))
 
 
-def off_main_loop(handler):
+def off_main_loop(handler, queue="work"):
     @functools.wraps(handler)
     async def run(*args, **kwargs):
         await _body_first((*args, *kwargs.values()))
@@ -66,10 +69,14 @@ def off_main_loop(handler):
             finally:
                 aside.on = False
 
-        return await anyio.to_thread.run_sync(alone, limiter=_limit())
+        return await anyio.to_thread.run_sync(alone, limiter=_limit(queue))
 
     run.off_main_loop = True
     return run
+
+
+def with_password(handler):
+    return off_main_loop(handler, "passwords")
 
 
 def on_minds_loop(handler):

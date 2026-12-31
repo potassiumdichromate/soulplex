@@ -4,14 +4,14 @@ from contextlib import asynccontextmanager
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Request, Response, Depends, BackgroundTasks
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ConfigDict
 from sqlalchemy import case, select, delete, or_, and_, func, update
 from sqlalchemy.exc import IntegrityError, TimeoutError as PoolTimeout, OperationalError
 from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.orm import Session
-from .offloop import close_minds_loop, off_main_loop, on_minds_loop
+from .offloop import close_minds_loop, off_main_loop, with_password, on_minds_loop
 from .db import *
 from .version import VERSION
 from .security import *
@@ -19,7 +19,7 @@ from .domain import *
 from .ai import plain, private_detail, DETAIL_WARNING
 from .ai import describe, interview, moderate, contains_contact, QUESTIONS, VENUES, ProviderError
 from .about import plain_name
-from . import alerts, handles, updates
+from . import alerts, early_access, handles, legal, twin_talk, updates
 from .studio import sharing_off, matching_allowed, may_auto_join, may_start_virtual, pilot_metrics, report_counts, suspicious
 from .minds import (
     enabled as minds_enabled,
@@ -409,6 +409,7 @@ def health(db: Session = Depends(get_db)):
         "mode": "live",
         "invite_only": invite_only(),
         "invite_request": invite_request_url(),
+        "notice": legal.ready(),
         "minds": minds_enabled(),
         "minds_circuit": minds_client.snapshot()["circuit"]["state"] if minds_enabled() else None,
         "venues": VENUES,
@@ -425,7 +426,7 @@ def worker_health(db: Session = Depends(get_db)):
 
 
 @app.post("/api/auth/register")
-@off_main_loop
+@with_password
 async def register(
     body: Register, request: Request, response: Response, db: Session = Depends(get_db)
 ):
@@ -457,6 +458,7 @@ async def register(
         db.flush()
     except IntegrityError:
         raise HTTPException(409, "This account cannot be registered. Try signing in.")
+    early_access.forget(db, email)
     redeem_invite(db, invite, u)  # any failure from here to the commit gives the code back
     from .faces import apply_auto_face
 
@@ -464,7 +466,7 @@ async def register(
     # A Mind is created later, only after this person allows Hello Minds.
     raw = issue_token(db, u, "verify")
     csrf = new_session(db, u, response)
-    log(db, u, "service_consent_v1")
+    log(db, u, "service_consent_v1", legal.VERSION)  # which notice and terms they were shown
     db.commit()
     address, answer = u.email, {"user": own_profile(u), "csrf": csrf, "mode": "live"}
     db.commit()
@@ -479,7 +481,7 @@ async def register(
 
 
 @app.post("/api/auth/login")
-@off_main_loop
+@with_password
 async def login(
     body: Login, request: Request, response: Response, db: Session = Depends(get_db)
 ):
@@ -922,7 +924,7 @@ def confirm_memory(mid: str, request: Request, db: Session = Depends(get_db)):
     return {"ok": True}
 
 
-SHARING_OFF = "Turn on sharing the facts you marked, in your privacy settings, before a fact can be shareable."
+SHARING_OFF = "Your twin can't mention anything yet. Turn on sharing for the answers you mark, then save this again."
 
 
 def _norm(text):
@@ -1313,6 +1315,18 @@ def still_open(db, s, u):
     return decision != "pass"
 
 
+def _sent_out(started):
+    """What really happened: some go straight away, others have to be accepted first."""
+    asked = sum(s["asked"] for s in started)
+    going = len(started) - asked
+    parts = []
+    if going:
+        parts.append(f"Your twin is heading out on {going} date{'s' if going != 1 else ''}.")
+    if asked:
+        parts.append(f"{asked} invitation{'s' if asked != 1 else ''} sent. The date starts when they say yes.")
+    return " ".join(parts)
+
+
 @app.post("/api/agent/explore")
 def explore(body: Explore, request: Request, background: BackgroundTasks, db: Session = Depends(get_db)):
     """Send my agent out: it picks partners it hasn't met at this memory version."""
@@ -1333,10 +1347,11 @@ def explore(body: Explore, request: Request, background: BackgroundTasks, db: Se
     own = memories(db, u.id, True)
     pool = [
         (len(preview_resonance(own, facts)), p)
-        for p, facts in eligible_partners(db, u)
+        for p, facts in eligible_partners(db, u, ahead=True)
         if p.id not in met
     ]
     pool.sort(key=lambda x: -x[0])
+    readahead.forget(db)  # that was only to choose whom to ask: each invitation below checks the database as it is now
     started = []
     for i, (_, p) in enumerate(pool[: body.count]):
         u = me(request, db, True)
@@ -1350,11 +1365,12 @@ def explore(body: Explore, request: Request, background: BackgroundTasks, db: Se
             raise
         if new:
             tell_invited(db, background, sid)
-            started.append({"id": sid, "partner": twin_alias(p)})  # never their real name before both share
+            # never their real name before both share
+            started.append({"id": sid, "partner": twin_alias(p), "asked": db.scalar(select(Scene.status).where(Scene.id == sid)) == "invited"})
     return {
         "started": started,
         "message": (
-            f"Your twin is heading out on {len(started)} date{'s' if len(started) != 1 else ''}."
+            _sent_out(started)
             + ("" if own else " It has nothing you've said it may mention yet, so it will keep things light.")
             if started
             else (
@@ -1486,7 +1502,10 @@ def island_activity(db, u):
         if venue in by_type:
             by_type[venue] += 1
     agents = db.scalar(select(func.count()).select_from(User).where(User.discovery == True, User.disabled == False)) or 0
+    # Read everyone who is out in one go. Held here until the list is made, so that it finds them.
+    out = db.scalars(select(User).where(User.id.in_({i for s in active for i in (s.a, s.b)}))).all() if active else []
     shown = live_dates(db, u, active)
+    del out
     # Real dates stay on top. The filler sits underneath only while agents are quiet.
     staged = not active
     if staged or not u:  # a visitor came to see an example, whoever else is out
@@ -2087,6 +2106,7 @@ def safety_setup(db):
         "worker_alerts": alerts.worker_status(db).get("alerts"),
         "first": os.getenv("SAFETY_FIRST", "").strip()[:80],
         "backup": os.getenv("SAFETY_BACKUP", "").strip()[:80],
+        "notice": legal.ready(),
         "reply_hours": alerts.report_hours(),
         "open": waiting,
         "oldest_hours": round(hours, 1),
@@ -2125,6 +2145,7 @@ def dashboard(request: Request, db: Session = Depends(get_db)):
 
     return {
         "safety": safety_setup(db),
+        "early_access": early_access.waiting(db),
         "owner_reviews": pilot["owner_reviews"],
         "members": [
             {
@@ -2262,6 +2283,8 @@ from .personality_api import router as personality_router
 from .minds_api import router as minds_router
 from .minds_connect_api import router as connect_router
 app.include_router(updates.router)
+app.include_router(early_access.router)
+app.include_router(twin_talk.router)
 from .mobile_web import router as mobile_router, phone_redirect, remember_choice
 
 app.include_router(studio_router)
@@ -2269,6 +2292,16 @@ app.include_router(personality_router)
 app.include_router(minds_router)
 app.include_router(connect_router)
 app.include_router(mobile_router)  # the phone web app, under /app
+
+@app.get("/privacy", include_in_schema=False)
+def privacy_notice():
+    return HTMLResponse(legal.privacy())
+
+
+@app.get("/terms", include_in_schema=False)
+def terms_page():
+    return HTMLResponse(legal.terms())
+
 
 static = Path(os.getenv("STATIC_DIR", "../frontend/dist"))
 if static.exists():
@@ -2291,7 +2324,7 @@ if static.exists():
             raise HTTPException(404)
         return FileResponse(icon, media_type="image/jpeg")
 
-    PUBLIC_FILES = {"favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "EelmAPbh_400x400.jpg"}
+    PUBLIC_FILES = {"share.jpg", "favicon.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "manifest.webmanifest", "EelmAPbh_400x400.jpg"}
 
     @app.get("/{name}")
     def public_file(name: str):

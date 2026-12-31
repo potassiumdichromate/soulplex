@@ -2,7 +2,8 @@
 
 Discover and the date lists check consent, blocks and shared facts for each person. Each check stays exactly where it
 was. This only lets it find the rows already read, for the rest of one read-only request. Anyone who wasn't read ahead
-is looked up as before. Never use it in a request that writes: a decision there must see the database as it is now."""
+is looked up as before. A request that writes must call forget() first: a decision there must see the database as it is
+now."""
 
 from sqlalchemy import or_, select
 
@@ -31,6 +32,12 @@ def people(db, viewer, ids):
     for row in db.scalars(select(Block).where(or_(Block.owner == viewer.id, Block.target == viewer.id))):
         ahead["blocks"].add(row.target if row.owner == viewer.id else row.owner)
     db.info[KEY] = ahead
+
+
+def forget(db):
+    """Look at the database again from here on. For a request that chose from these rows and now has to act."""
+    db.info.pop(KEY, None)
+    db.expire_all()
 
 
 def scenes(db, viewer, rows):

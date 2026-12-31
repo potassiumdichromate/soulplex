@@ -187,7 +187,7 @@ From an authorized deployment shell, issue one-use codes for the small pilot. On
 docker compose -f compose.production.yaml exec api python -m app.cli invite --count 5 --days 14
 ```
 
-Add `--links` to print sign-up links (`APP_ORIGIN/#invite=…`) that fill the code in. The part after `#` stays in the browser, so it never reaches server logs. Production is invite-only unless `INVITE_ONLY=0`. Set `INVITE_REQUEST_URL` (an https form or a `mailto:` address you own) to show visitors without a code where to ask for one. The older phone export at `/app` has no field for the code, so send members to `/`.
+Add `--links` to print sign-up links (`APP_ORIGIN/#invite=…`) that fill the code in. The part after `#` stays in the browser, so it never reaches server logs. Production is invite-only unless `INVITE_ONLY=0`. Set `SITE_OWNER` and `CONTACT_EMAIL` first: the privacy notice (`/privacy`) and terms (`/terms`) name who runs the site and where to write, and sign-up asks people to agree to them. Visitors without a code can ask for one on the site; the Operator page lists them and sends the invitation. Set `INVITE_REQUEST_URL` only to use your own form or mailbox instead. The older phone export at `/app` has no field for the code, so send members to `/`.
 
 `WORKER_DATES` sets how many dates one worker runs at once: 4 by default for stateless model dates; Hello Minds always uses one date slot per worker. Keep exactly one worker replica during the pilot. Raise stateless concurrency only after checking provider rate limits.
 

@@ -113,9 +113,16 @@ services:
         sync: false
       - key: SAFETY_BACKUP
         sync: false
-      # Optional: an https form or mailto: where visitors without a code can ask for one.
+      # Optional: your own https form or mailto: for invitation requests. Leave it empty to use the built-in list.
       - key: INVITE_REQUEST_URL
         sync: false
+      # The privacy notice and the terms name who runs the site and where to write. Nobody should sign up before both are set.
+      - key: SITE_OWNER
+        sync: false
+      - key: CONTACT_EMAIL
+        sync: false
+      - key: HOSTED_BY
+        value: Render (Oregon, United States)
 
   - type: worker
     name: soulplex-worker

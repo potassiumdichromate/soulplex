@@ -328,6 +328,39 @@ def label_of(field_id, option_id):
     return option_id
 
 
+# A tapped answer as its owner would say it. A bare label ("Travel") gives a twin nothing to talk with.
+SPOKEN = {
+    ("S01", "warm"): "I'm warm and easy with someone new.",
+    ("S01", "direct"): "I'm direct with someone new. I say what I mean.",
+    ("S01", "playful"): "I'm playful with someone new, with lots of banter.",
+    ("S02", "films"): "I could talk for hours about movies and shows.",
+    ("S02", "travel"): "I could talk for hours about travel.",
+    ("S02", "fitness"): "I could talk for hours about fitness and sport.",
+    ("S03", "kindness"): "Kindness matters most to me.",
+    ("S03", "honesty"): "Honesty matters most to me.",
+    ("S03", "family"): "Family matters most to me.",
+    ("A01_vibe", "humour"): "My friends would call me funny.",
+    ("A01_vibe", "calm"): "My friends would call me calm.",
+    ("A01_vibe", "caring"): "My friends would call me caring.",
+    ("A03_weekend", "movie_night"): "My perfect weekend is a cozy night in.",
+    ("A03_weekend", "friends"): "My perfect weekend is out with friends.",
+    ("A03_weekend", "outdoors"): "My perfect weekend is something outdoors.",
+    ("A04_life", "career"): "My career matters a lot to me right now.",
+    ("A04_life", "family"): "Family matters most to me right now.",
+    ("A04_life", "balance"): "I'm after a good balance right now.",
+    ("Q04", "kindness"): "Kindness would win me over.",
+    ("Q04", "humor"): "A great sense of humour would win me over.",
+    ("Q04", "honesty"): "Honesty would win me over.",
+    ("Q05", "quiet_cafe"): "I'd feel most myself at a quiet café.",
+    ("Q05", "park"): "I'd feel most myself on a walk in the park.",
+    ("Q05", "dinner"): "I'd feel most myself at dinner somewhere cosy.",
+}
+
+
+def spoken(field_id, option_ids):
+    return " ".join(SPOKEN.get((field_id, o)) or label_of(field_id, o) for o in option_ids)
+
+
 def validate_answer(field_id, option_ids, free_text, status):
     field = _by_id(field_id)
     if not field:

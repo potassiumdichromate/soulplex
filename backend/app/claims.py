@@ -107,6 +107,20 @@ async def check(line, actor, lines, names=()):
     return bad, used, tokens
 
 
+async def check_to_owner(line, actor):
+    """The same check for a line said to the speaker's own person, where "you" is that person. Only their approved facts
+    count: nothing was said before. Returns (unsupported claims, supporting fact ids)."""
+    facts = actor.get("facts") or []
+    result, _ = await _ask(
+        SYSTEM + " Here the representative talks to its own person: 'you' and 'I' both mean that person, so every claim is about self.",
+        {"line_to_check": line, "speaker": actor.get("name", ""), "approved_facts": [{"id": f["id"], "content": f["content"]} for f in facts], "earlier_lines": []},
+        Claims,
+        "claim_check",
+    )
+    allowed = {f["id"] for f in facts}
+    return [c.words for c in result.claims if c.source.strip() not in allowed], [c.source.strip() for c in result.claims if c.source.strip() in allowed]
+
+
 async def supported(statements, a, b, dialogue):
     """(the set of positions in statements that the facts and the dialogue support, tokens)."""
     if not statements:

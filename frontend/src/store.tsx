@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, ApiError, STATIC, setCsrf, type Candidate, type Experience, type Insights, type Memory, type User } from "./api";
 import { takeMindsReturn } from "./minds";
 import { markMet, veil } from "./met";
+import { dropDrafts } from "./drafts";
 
 type Toast = { id: number; text: string; tone: "ok" | "err" };
 
@@ -25,7 +26,7 @@ type Store = {
   setUser: (u: User | null) => void;
   load: () => Promise<void>;
   loadScenes: () => Promise<void>;
-  perform: (fn: () => Promise<void>, ok?: string) => Promise<boolean>;
+  perform: (fn: () => Promise<void | string>, ok?: string) => Promise<boolean>;
   notify: (text: string, tone?: "ok" | "err") => void;
   toasts: Toast[];
   dismiss: (id: number) => void;
@@ -150,6 +151,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const applySession = useCallback((s: any) => {
     epoch.current++;
+    dropDrafts();
     leaving(false);
     setMemories([]);
     setCandidates([]);
@@ -164,12 +166,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const perform = useCallback(
-    async (fn: () => Promise<void>, ok?: string) => {
+    // `fn` may return its own notice, for when what happened is only known afterwards.
+    async (fn: () => Promise<void | string>, ok?: string) => {
       setBusy(true);
       try {
-        await fn();
+        const said = await fn();
         setToasts((t) => t.filter((x) => x.tone !== "err")); // it worked: the last try's error is history
-        if (ok) notify(ok);
+        if (typeof said === "string" ? said : ok) notify((typeof said === "string" ? said : ok)!);
         return true;
       } catch (e) {
         if (!(e instanceof ApiError && e.signedOut)) notify((e as Error).message, "err"); // signing in again is already on screen
@@ -184,6 +187,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const reached = await api("/auth/logout", "POST").then(() => true, (e) => e instanceof ApiError && e.status < 500);
     epoch.current++;
+    dropDrafts();
     setToasts([]);
     setUser(null);
     setRoute(["home", ""]);
@@ -277,16 +281,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // poll while agents are out
   const active = scenes.some((s) => s.status === "queued" || s.status === "running");
+  // the other person may answer any moment: a yes, a withdrawal or a new chat should show at once
+  const theirs = page === "dates" && scenes.some((s) => s.id === arg && (s.status === "invited" || (s.status === "completed" && s.introducible && !s.stale)));
   useEffect(() => {
     if (!user) return;
     const refresh = () => void (document.hidden || loadScenes().catch(() => {}));
-    const id = setInterval(refresh, active ? 2500 : 9000);
+    const id = setInterval(refresh, active || theirs ? 2500 : 9000);
     document.addEventListener("visibilitychange", refresh); // catch up at once when they come back
     return () => {
       clearInterval(id);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [user?.id, active, loadScenes]);
+  }, [user?.id, active, theirs, loadScenes]);
 
   // While someone waits on their email check or the team's approval, notice it without a reload.
   const waiting = !!user && (!user.verified || !user.email_verified);

@@ -1,4 +1,5 @@
 import { DEMO_TALK } from "../demoTalk";
+import { ExampleDate } from "./ExampleDate";
 import { useMemo } from "react";
 import { ArrowLeft, ChevronRight, Eye, Lock, MapPin, RotateCcw, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { VENUES, MODE_LABEL, type IslandActivity, type LiveDate } from "../api";
@@ -175,19 +176,16 @@ export function LiveDates({
               </button>
               {on && sel && (
                 <div className="watching">
-                  <ol className="steps compact">
+                  {!(l.ambient && DEMO_TALK[l.type]) && <ol className="steps compact">
                     {t.stages.map((st, i) => (
                       <li key={st.title} className={i < l.step ? "done" : i === l.step ? "now" : ""}>
                         <i>{st.icon}</i>
                         <span>{st.title}</span>
                       </li>
                     ))}
-                  </ol>
+                  </ol>}
                   {l.ambient && DEMO_TALK[l.type] ? (
-                    <div className="demo-talk" aria-label="Example conversation">
-                      {DEMO_TALK[l.type].map((text, i) => <p key={text} className={i % 2 ? "b" : "a"}>{text}</p>)}
-                      <small>A written example with fictional twins. On a real date, only the two owners can read this.</small>
-                    </div>
+                    <ExampleDate key={l.id} l={l} />
                   ) : <p className="fine">
                     <Lock size={12} />{" "}
                     {l.mine

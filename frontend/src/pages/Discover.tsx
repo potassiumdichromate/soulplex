@@ -36,7 +36,7 @@ export function ProfileSheet({ c, onClose }: { c: Partner & { preview?: string[]
           <span>
             {c.city} · looking for {seeking(c.intent)}
           </span>
-          {c.anonymous && <small className="locked-note">An illustrated twin. No name, photo or age is shown.</small>}
+          {c.anonymous && <small className="locked-note">An illustrated twin. No name or age is shown.</small>}
         </div>
         {(a.prompts ?? []).map((p) => (
           <div key={p.id} className="prompt-card">

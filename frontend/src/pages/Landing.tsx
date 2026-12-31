@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, X, Sparkles, Coffee, HeartHandshake, Brain, ShieldCheck, Eye, Lock } from "lucide-react";
-import { api } from "../api";
+import { ArrowRight, LoaderCircle, X, Sparkles, Coffee, HeartHandshake, Brain, ShieldCheck, Eye, Lock } from "lucide-react";
+import { api, STATIC } from "../api";
 import { useStore } from "../store";
-import { Brand, Wisp, PasswordInput } from "../ui";
+import { Brand, LegalLinks, Wisp, PasswordInput } from "../ui";
 import { withWorld } from "../world/WorldCanvas";
 import { CityPicker } from "../CityPicker";
 import { headUrl, bodyColors, type FaceSpec } from "../faces";
@@ -74,8 +74,35 @@ export function Landing() {
     return () => removeEventListener("keydown", onKey);
   }, [sheet]);
 
+  // Without a code nobody can finish signing up, so that is said first, before any question about them.
+  const [coded, setCoded] = useState(!!invite);
+  const gate = sheet === "register" && inviteOnly && !coded && !f.invite;
+  const [early, setEarly] = useState<"" | "form" | "done">("");
+  const [adult, setAdult] = useState(false);
+  const askEarly = () => {
+    if (inviteRequest) return void window.open(inviteRequest, "_blank", "noopener"); // the team's own form or mailbox
+    setEarly("form");
+    setSheet("register");
+  };
+  const sendEarly = (e: React.FormEvent) => {
+    e.preventDefault();
+    perform(async () => {
+      await api("/early-access", "POST", { email: f.email, adult });
+      setEarly("done");
+    });
+  };
+
+  // The password check is slow on purpose, and people queue for it. Say so before they wonder whether it is stuck.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!busy) return setSlow(false);
+    const t = setTimeout(() => setSlow(true), 2500);
+    return () => clearTimeout(t);
+  }, [busy]);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (busy) return;
     perform(async () => {
       if (sheet === "reset") {
         if (resetToken) {
@@ -121,18 +148,13 @@ export function Landing() {
       <section className="hero">
         <div className="hero-copy">
         <span className="eyebrow">
-          <Sparkles size={14} /> Soulplex · Meet before you meet
+          <Sparkles size={14} /> Dubai · By invitation
         </span>
         <h1>
-          Your twin goes on the <em>first date.</em>
+          Meet before <em>you meet.</em>
         </h1>
         <p className="hero-plain">
-          An AI version of you has a short, private chat with someone else's twin. If it goes well, you both decide
-          whether to meet.
-        </p>
-        <p className="lead">
-          Answer a few quick questions and your twin knows the basics. It only says what you approve, and other members
-          see an anonymous twin. After a café date, your name and photo show only if you both choose to share.
+          Your AI twin goes on the first date. Read what they said, then decide if you'd like to meet.
         </p>
         <div className="hero-cta">
           <button className="btn primary lg" onClick={() => setSheet("register")}>
@@ -140,12 +162,12 @@ export function Landing() {
           </button>
           {inviteOnly && !invite && (
             <p className="founding">
-              <b>We're starting small.</b> The first group in Dubai joins by invitation, and the team approves each person.
-              {inviteRequest && <> <a href={inviteRequest} target="_blank" rel="noopener noreferrer">Ask for an invitation</a></>}
+              <b>We're starting small.</b> The first group in Dubai joins by invitation.{" "}
+              <button type="button" className="link" onClick={askEarly}>Request early access</button>
             </p>
           )}
           <button className="link watch-cta-plain" onClick={() => setGuest(true)}>
-            <Eye size={16} /> Watch an example date (fictional twins, no sign-up)
+            <Eye size={16} /> Watch an example date unfold <ArrowRight size={15} />
           </button>
         </div>
         </div>
@@ -161,7 +183,7 @@ export function Landing() {
           </div>
           <div>
             <strong>0</strong>
-            <span>names or photos shown until you both choose to share</span>
+            <span>names shown until you both say yes</span>
           </div>
         </div>
       </section>
@@ -277,19 +299,20 @@ export function Landing() {
         </button>
         <footer className="land-foot">
           <Brand small />
-          <span>Independent Web2 pilot · Dubai &amp; Delhi NCR</span>
+          <span>Invite-only pilot · Dubai</span>
+          {!STATIC && <LegalLinks />}
         </footer>
       </section>
 
       {sheet && (
         <div className="sheet-backdrop" onClick={() => setSheet("")}>
-          <form className="glass sheet" onSubmit={submit} onClick={(e) => e.stopPropagation()}>
+          <form className={"glass sheet" + (gate ? " gate" : "")} onSubmit={gate ? sendEarly : submit} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="icon-btn close" aria-label="Close" onClick={() => setSheet("")}>
               <X size={18} />
             </button>
             <Brand small />
             <h2>
-              {sheet === "login" ? "Welcome back." : sheet === "reset" ? "Reset your password." : "Create your twin."}
+              {sheet === "login" ? "Welcome back." : sheet === "reset" ? "Reset your password." : !gate ? "Create your twin." : early === "done" ? "You're on the list." : "Soulplex is by invitation."}
             </h2>
             {sheet !== "reset" && (
               <div className="seg">
@@ -301,6 +324,35 @@ export function Landing() {
                 </button>
               </div>
             )}
+            {gate ? (
+              early === "done" ? (
+                <>
+                  <p>If there's a place for you, your invitation comes to <b>{f.email}</b>. We only use this address for that.</p>
+                  <button type="button" className="btn primary wide" onClick={() => (setSheet(""), setGuest(true))}><Eye size={16} /> Watch an example date</button>
+                </>
+              ) : (
+                <>
+                  <p>We're opening in Dubai with a small group, so that everyone has someone worth meeting.</p>
+                  {early === "form" ? (
+                    <>
+                      <label>
+                        Email
+                        <input type="email" required autoFocus autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+                        <small>We'll write once, with your invitation. Nothing else.</small>
+                      </label>
+                      <label className="check">
+                        <input type="checkbox" required checked={adult} onChange={(e) => setAdult(e.target.checked)} />
+                        <span>I'm 18 or older. {!STATIC && <LegalLinks inline />}</span>
+                      </label>
+                      <button className="btn primary wide" disabled={busy}>{busy ? "One moment…" : "Request early access"}</button>
+                    </>
+                  ) : (
+                    <button type="button" className="btn primary wide" onClick={askEarly}>Request early access</button>
+                  )}
+                  <button type="button" className="btn ghost wide" onClick={() => setCoded(true)}>I already have an invitation</button>
+                </>
+              )
+            ) : <>
             {sheet === "register" && (
               <>
                 {(inviteOnly || f.invite) && (
@@ -320,7 +372,7 @@ export function Landing() {
                       {invite && f.invite === invite
                         ? "Filled in from your invite link. It works once."
                         : "The pilot is invite-only. Use the code the Soulplex team sent you."}
-                      {!f.invite && inviteRequest && <> <a href={inviteRequest} target="_blank" rel="noopener noreferrer">No code? Ask for one</a></>}
+                      {!f.invite && <> <button type="button" className="link" onClick={() => (setCoded(false), askEarly())}>No code? Ask for one</button></>}
                     </small>
                   </label>
                 )}
@@ -335,7 +387,7 @@ export function Landing() {
                 <label>
                   I am
                   <select required value={f.gender} onChange={(e) => setF({ ...f, gender: e.target.value })}>
-                    <option value="" disabled>Choose your gender</option>
+                    <option value="" disabled>Choose</option>
                     <option value="woman">Woman</option>
                     <option value="man">Man</option>
                     <option value="nonbinary">Non-binary</option>
@@ -378,14 +430,14 @@ export function Landing() {
                   onChange={(e) => setF({ ...f, consent: e.target.checked })}
                 />
                 <span>
-                  I am 18 or older and agree to Soulplex storing my profile and the answers I approve to run the service.
+                  I am 18 or older and agree to {STATIC ? "" : <>the <LegalLinks inline />, and to </>}Soulplex storing my profile and the answers I approve to run the service.
                   Matching, virtual dates, sharing and research are separate choices that all start off.
                 </span>
               </label>
             )}
-            <button className="btn primary wide" disabled={busy}>
+            <button className="btn primary wide" disabled={busy} aria-busy={busy}>
               {busy
-                ? "One moment…"
+                ? <><LoaderCircle size={17} className="spin" /> {sheet === "login" ? "Signing you in…" : sheet === "register" ? "Creating your account…" : "One moment…"}</>
                 : sheet === "login"
                   ? "Enter Soulplex"
                   : sheet === "reset"
@@ -393,8 +445,9 @@ export function Landing() {
                       ? "Save new password"
                       : "Send reset link"
                     : "Create my twin"}
-              <ArrowRight size={16} />
+              {!busy && <ArrowRight size={16} />}
             </button>
+            {(sheet === "login" || sheet === "register") && <p className="fine still-working" role="status">{slow && (sheet === "login" ? "Your password is still being checked." : "Your account is still being created.") + " When many people arrive together this takes a few seconds longer. No need to tap again."}</p>}
             {sheet === "login" && (
               <button type="button" className="link" onClick={() => setSheet("reset")}>
                 Forgot password?
@@ -405,6 +458,7 @@ export function Landing() {
                 Back to sign in
               </button>
             )}
+            </>}
           </form>
         </div>
       )}

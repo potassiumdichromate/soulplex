@@ -63,7 +63,7 @@ def answer_with(kind, when, content, finish="stop"):
 
 
 BAD_LINES = [
-    change("line", (3,), fact_ids=[]),
+    change("line", (1,), fact_ids=[]),  # the opening rests on a fact; later, one that is already told may rest
     change("line", (3,), fact_ids=["made-up"]),
     change("line", (3,), fact_ids=["fa", "fb"]),
     change("line", (3,), text="BAD call +971 50 123 4567"),

@@ -3,6 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { api } from "../api";
 import { useStore } from "../store";
 import { QUICK_QUESTIONS, sentence } from "../quickQuestions";
+import { toMeet } from "../met";
 
 const day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
 const KEY = "soulplex-asked-on";
@@ -23,7 +24,14 @@ export function Today() {
   const open = QUICK_QUESTIONS.filter((q) => !answered.has(q.id));
   const q = open.length ? open[day() % open.length] : null;
 
-  const top = turn
+  const meet = finished.find(toMeet);
+  const asks = finished.find((s) => s.chat === "ready" && !!s.other.chat && !s.mine.chat);
+
+  const top = meet
+    ? { title: "You both said yes", text: "Someone is waiting to meet you.", cta: "See who it is", act: () => go("dates", meet.id) }
+    : asks
+      ? { title: `${asks.partner.name} would like to talk`, text: "The chat opens if you'd like that too.", cta: "Have a look", act: () => go("dates", asks.id) }
+    : turn
     ? { title: `Your twin is back from meeting ${turn.partner.name}`, text: "Watch the conversation, then decide what happens next.", cta: "Watch it", act: () => go("dates", turn.id) }
     : asked
       ? { title: "Someone's twin would like to meet yours", text: "Have a look, then say yes or no. Nothing is shared either way.", cta: "See the invitation", act: () => go("dates", asked.id) }
@@ -42,7 +50,7 @@ export function Today() {
         <div className="today-top">
           <h3 aria-level={2}>{top.title}</h3>
           <p>{top.text}</p>
-          <button className="btn ghost sm" onClick={top.act}>{top.cta} <ChevronRight size={14} /></button>
+          <button className={"btn sm " + (meet || asks || turn || asked ? "primary" : "ghost")} onClick={top.act}>{top.cta} <ChevronRight size={14} /></button>
         </div>
       )}
       {done ? (

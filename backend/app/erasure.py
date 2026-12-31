@@ -89,6 +89,9 @@ def erase(db, u):
     # Something may have been saved since that look: a date with them, a block, a note from their other tab. From here
     # on nothing can be (db._still_members), so a second look finds the last of it. The person is locked after their
     # rows, never before: whoever is saving holds a row first and asks for the person last.
+    from .early_access import forget
+
+    forget(db, u.email)
     mind_id = u.mind_id
     u = db.get(User, u.id, with_for_update=True, populate_existing=True)
     if not u:

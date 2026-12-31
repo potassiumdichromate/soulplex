@@ -14,6 +14,7 @@ to sign off before outside users are invited.
 | Memories (facts the member wrote or approved for their twin) | `memories` | What the twin knows and says on dates | The member. Only memories marked shareable reach a date. |
 | Studio answers, personality answers and scores, calibration runs | `studio_answers`, `personality_*`, `calibrations`, `twin_calibrations` | Building and checking the twin | The member and operators |
 | Dates (scenes), each side's choice, the lines the twins spoke | `scenes`, `participations` | The date itself and the decision after it | The two people on the date |
+| Requests for an invitation | `invite_requests` | Sending the invitation they asked for. An email address and nothing else, kept until they join or for 180 days | Operators, masked |
 | Direct messages after a match | `direct_messages` | Chat between two people who both said yes | The two people. Operators only through a report. |
 | Private chat with one's own twin | `messages` | The member talking to their twin | The member |
 | Blocks and reports | `blocks`, `reports` | Safety | The member who made them, operators. A report shows operators the names and email addresses of the two people in it, so the team can act and reply; the member list shows only a masked address |
@@ -102,8 +103,9 @@ The owner should pick one and say which in the privacy notice. No code change wa
 
 ## 7. Still to decide or sign off (owner and advisers)
 
-1. **Privacy notice and terms** that match this document, including the Hello Minds wording in section 4 and the
-   choice in section 6.
+1. **Privacy notice and terms.** Since 1.3.3 the site has both, at `/privacy` and `/terms` (`backend/app/legal.py`), written
+   from this document in plain language. They are drafts: have a lawyer approve the wording, add what the law requires
+   (legal basis, authority to complain to, governing law) and set `SITE_OWNER` and `CONTACT_EMAIL`.
 2. **Data processing agreements** with the model provider, Hello Minds, the email provider and Render.
 3. **Cross-border transfers.** Data is stored in the USA (Render, Oregon). Members elsewhere need the right basis.
 4. **Sensitive data.** Dating profiles reveal sexual orientation through gender preferences, which many laws treat as

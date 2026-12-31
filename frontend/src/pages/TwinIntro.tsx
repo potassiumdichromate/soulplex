@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useStore } from "../store";
 
 const HELLO: Record<string, string> = {
@@ -10,6 +11,7 @@ const HELLO: Record<string, string> = {
  *  what it may mention is quoted exactly as you approved it. */
 export function TwinIntro({ style, line, onTone, onTopics }: { style: string; line: string; onTone: () => void; onTopics: () => void }) {
   const { user, memories } = useStore();
+  const [agreed, setAgreed] = useState(false);
   if (!user) return null;
   const known = memories.filter((m) => m.status === "approved");
   const open = known.filter((m) => m.visibility === "shareable" && !m.held);
@@ -33,7 +35,9 @@ export function TwinIntro({ style, line, onTone, onTopics }: { style: string; li
           <p>You haven't given me anything to mention yet, so I'll stay friendly and talk about them.</p>
         )}
         {kept > 0 && <p className="ts-intro-kept">I'll keep {kept === 1 ? "your other answer" : `your other ${kept} answers`} to myself.</p>}
+        <p className="ts-intro-ask">{agreed ? "Good. Then I'm ready to speak for you." : "Does that sound like you?"}</p>
         <div className="ts-intro-acts">
+          {!agreed && <button type="button" onClick={() => setAgreed(true)}>That's me</button>}
           <button type="button" onClick={onTone}>Change how I sound</button>
           <button type="button" onClick={onTopics}>Choose what I mention</button>
         </div>

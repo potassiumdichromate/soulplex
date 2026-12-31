@@ -201,6 +201,16 @@ class Invite(Base):
     used_by: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
+class InviteRequest(Base):
+    """Someone without a code who would like one. An email address and nothing else."""
+
+    __tablename__ = "invite_requests"
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    created: Mapped[float] = mapped_column(Float, default=now)
+    invited: Mapped[float] = mapped_column(Float, default=0)  # when an invitation was last sent
+
+
 class Message(Base):
     __tablename__ = "messages"
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
@@ -518,7 +528,7 @@ class AiUsage(Base):
     total_tokens: Mapped[int] = mapped_column(Integer, default=0)
 
 
-SCHEMA = 13
+SCHEMA = 14
 
 
 class SchemaVersion(Base):
@@ -576,6 +586,11 @@ def init_db():
         if version == 12:
             _add_consent_steps(conn)
             version = 13
+        if version == 13:
+            # v13 -> v14: people asking for an invitation. One new table; nothing existing is altered.
+            Base.metadata.create_all(conn, tables=[InviteRequest.__table__])
+            conn.execute(update(SchemaVersion).values(version=14))
+            version = 14
         if version != SCHEMA:
             raise RuntimeError(f"Unsupported schema version {version!r}; expected {SCHEMA}.")
 

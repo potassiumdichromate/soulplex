@@ -66,3 +66,17 @@ export const DEMO_TALK: Record<string, string[]> = {
     "She'd bring snacks to it.",
   ],
 };
+
+/** What each example leaves you with. Read off the lines above, like a real recap. */
+export const DEMO_END: Record<string, { both: string; differ: string }> = {
+  cafe: { both: "They both love a slow Sunday.", differ: "She'll be late and bring pastries. He minds about time more than he admits." },
+  walk: { both: "They agree about the dog.", differ: "She walks fast when she's thinking. He stops for all of them." },
+  bookshop: { both: "They could both spend a day in here.", differ: "She reads the last page first. He'd need more than a minute with that." },
+  garden: { both: "They both look after things.", differ: "Her herbs are doing better than his cactus." },
+  cooking: { both: "They'd both want to be in the kitchen.", differ: "He follows a recipe to the gram. She has never measured anything." },
+  streetfood: { both: "They'd both share the mango.", differ: "He orders the hottest thing here. She orders the mildest, proudly." },
+  gallery: { both: "They'd both take their time.", differ: "She looks without a word. He has read every label and wants to talk." },
+  sunset: { both: "They'd both be there for the sunset.", differ: "He says it was for running. She'd let him have that one." },
+  stars: { both: "They'd both look up.", differ: "He knows the names. She makes up the stories." },
+  games: { both: "They'd both turn up to play.", differ: "He'd call a rules meeting. She'd bring snacks to it." },
+};

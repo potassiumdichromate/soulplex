@@ -1,4 +1,4 @@
-import { timeAgo, Wisp } from "../ui";
+import { LegalLinks, timeAgo, Wisp } from "../ui";
 import {ageHint} from "../ages";
 import { useEffect, useRef, useState } from "react";
 import { Download, Trash2, LogOut, Mail, Save, ShieldCheck, Ban, Check, RotateCcw } from "lucide-react";
@@ -360,6 +360,7 @@ export function Settings() {
       </section>
 
       {!STATIC && <BlockedMembers />}
+      {!STATIC && <LegalLinks />}
 
       <section className="glass card danger-zone">
         <h3 aria-level={2}>Delete account</h3>
@@ -451,18 +452,45 @@ function SafetySetup({ s }: { s: any }) {
     ["Alerts from the worker", !!s.worker_alerts, s.worker_alerts ? "An address is set" : s.worker_alerts === null ? "Waiting for the worker" : "Set ALERT_WEBHOOK_URL on the worker too"],
     ["Reads reports first", !!s.first, s.first || "Nobody is named. Set SAFETY_FIRST"],
     ["Stands in", !!s.backup, s.backup || "Nobody is named. Set SAFETY_BACKUP"],
+    ["Privacy notice and terms", !!s.notice, s.notice ? "They say who runs the site and where to write" : "They don't say who runs the site. Set SITE_OWNER and CONTACT_EMAIL"],
   ];
   const missing = rows.filter((r) => !r[1]).length;
   return (
     <section className="glass card">
       <h3 aria-level={2}>Safety</h3>
-      <p className={missing ? "safety-missing" : "fine"}>{missing ? `Don't invite anyone yet: ${missing} of 4 still to do.` : `Set up. Reports are raised again after ${s.reply_hours} hours.`}{s.open ? ` ${s.open} open, the oldest for ${s.oldest_hours} hours.` : " No open reports."}</p>
+      <p className={missing ? "safety-missing" : "fine"}>{missing ? `Don't invite anyone yet: ${missing} of ${rows.length} still to do.` : `Set up. Reports are raised again after ${s.reply_hours} hours.`}{s.open ? ` ${s.open} open, the oldest for ${s.oldest_hours} hours.` : " No open reports."}</p>
       <div className="table">
         {rows.map(([label, ok, text]) => (
           <div key={label} className="tr"><span><b>{label}</b> <small>{text}</small></span><span className={"tag " + (ok ? "ok" : "warn")}>{ok ? "ready" : "missing"}</span></div>
         ))}
       </div>
       <button className="btn ghost sm" disabled={busy || !s.alerts} onClick={() => perform(() => api("/admin/test-alert", "POST"), "Sent. Check that it arrived, and that both people saw it.")}>Send a test alert</button>
+    </section>
+  );
+}
+
+type Early = { waiting: number; people: { id: string; email_hint: string; created: number; invited: number }[] };
+
+/** People without a code who asked for one. Inviting emails them a link that works once. */
+function EarlyAccess({ first }: { first: Early }) {
+  const { perform, busy } = useStore();
+  const [list, setList] = useState(first);
+  const read = async () => setList((await api("/admin")).early_access);
+  return (
+    <section className="glass card">
+      <h3 aria-level={2}>Asked for an invitation</h3>
+      <p className="fine">{list.waiting ? `${list.waiting} waiting, the longest first. Invite in small groups, with a balance of who can meet whom.` : "Nobody is waiting."}</p>
+      <div className="table">
+        {list.people.map((p) => (
+          <div key={p.id} className="tr">
+            <span><b>{p.email_hint}</b> <small>asked {timeAgo(p.created)}{p.invited ? ` · invited ${timeAgo(p.invited)}` : ""}</small></span>
+            <span className="btn-row">
+              <button className="btn ghost sm" disabled={busy} onClick={() => perform(async () => { await api(`/admin/early-access/${p.id}/invite`, "POST"); await read(); }, "Invitation sent.")}>{p.invited ? "Send again" : "Invite"}</button>
+              <button className="link" disabled={busy} onClick={() => perform(async () => { await api(`/admin/early-access/${p.id}`, "DELETE"); await read(); }, "Removed.")}>Remove</button>
+            </span>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -594,6 +622,7 @@ export function Operator() {
       {d && (
         <>
           {d.safety && <SafetySetup s={d.safety} />}
+          {d.early_access && <EarlyAccess first={d.early_access} />}
           {d.owner_reviews && <details className="voice-choice">
             <summary>Does the twin sound like its owner?</summary>
             <p className="fine">First completed replay per member on each route. Nonresponses stay in the denominator. Routing alone cannot prove live usage.</p>

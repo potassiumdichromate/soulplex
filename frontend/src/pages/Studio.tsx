@@ -18,6 +18,7 @@ import { countryOf } from "../places";
 import { useStore } from "../store";
 import { Wisp } from "../ui";
 import { TwinIntro } from "./TwinIntro";
+import { EmailMe } from "./EmailMe";
 import {
   changedGrants,
   ENDS_CONNECTION,
@@ -243,6 +244,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [reviewing, setReviewing] = useState(false);
+  const [changing, setChanging] = useState(false);
   const [preview, setPreview] = useState<string[]>([]),
     [omit, setOmit] = useState<Record<string, boolean>>({});
   const [missing, setMissing] = useState<string[]>([]),
@@ -304,6 +306,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
   const dirty = (k: string) =>
     option(k) !== (saved[k]?.option_ids?.[0] ?? "") ||
     (answers[k]?.free_text ?? "") !== (saved[k]?.free_text ?? "");
+  const settled = !changing && !edit && !!city && !!option("Q01_gender") && option("Q01_gender") !== "other";
   const selected = factIds.filter((k) => option(k) && option(k) !== "other");
   const validAge = (v: string) =>
     /^\d{2,3}$/.test(v) && Number(v) >= 18 && Number(v) <= 100;
@@ -837,7 +840,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                 )}
                 {step === 1 && (
                   <>
-                    <div className="ts-area">
+                    <div className={"ts-area" + (settled ? " only-age" : "")}>
                       <label>
                         My age
                         <input
@@ -852,7 +855,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                           }}
                         />
                       </label>
-                      <CityPicker
+                      {settled ? null : <CityPicker
                         city={city}
                         onChange={(v) => {
                           setCity(v);
@@ -872,9 +875,14 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                             });
                           }
                         }}
-                      />
+                      />}
                     </div>
-                    {question("Q01_gender")}
+                    {settled ? (
+                      <div className="ts-settled">
+                        <span><b>{city} · {value("Q01_gender")}</b><small>From your sign-up</small></span>
+                        <button type="button" onClick={() => setChanging(true)}>Change</button>
+                      </div>
+                    ) : question("Q01_gender")}
                     <small>
                       Soulplex is for adults. Your gender guides mutual
                       matching. Profiles appear only after you both agree.
@@ -1013,7 +1021,7 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                       </span>
                     </div>
                     {schema.consents.map((c) => (
-                      <div key={c.id}>
+                      <div key={c.id} id={"ts-" + c.id}>
                         <label className="ts-toggle">
                           <span>
                             <b>{titles[c.id] || "Optional"}</b>
@@ -1033,6 +1041,34 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                             }
                           />
                         </label>
+                        {c.id === shareKey && grants[shareKey] && (
+                          <div className="ts-mention" id="ts-mention">
+                            <h3>What can I mention?</h3>
+                            <small>
+                              “On dates” lets others find it in search and your twin say it. “Twin only” guides your
+                              twin, who never says it. This also covers details you approved in My twin.
+                            </small>
+                            {selected.length > 0 && sharedCount < selected.length && (
+                              <button type="button" className="ts-all" onClick={() => setScopes({ ...scopes, ...Object.fromEntries(selected.map((k) => [k, "shareable"])) })}>
+                                {selected.length === 1 ? "Let my twin mention this" : `Let my twin mention all ${selected.length}`}
+                              </button>
+                            )}
+                            {!selected.length && <p>Nothing to choose yet. You can add your own words in My twin.</p>}
+                            {selected.map((k) => (
+                              <label className="ts-scope" key={k}>
+                                <span>
+                                  {value(k)}
+                                  <small>{prompts[k]}</small>
+                                </span>
+                                <select value={scopes[k] || "private"} onChange={(e) => setScopes({ ...scopes, [k]: e.target.value })}>
+                                  <option value="private">Private</option>
+                                  <option value="twin">Twin only</option>
+                                  <option value="shareable">On dates</option>
+                                </select>
+                              </label>
+                            ))}
+                          </div>
+                        )}
                         {c.id === MINDS_PERMISSION &&
                           initial[c.id] &&
                           !grants[c.id] && (
@@ -1042,53 +1078,15 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                           )}
                       </div>
                     ))}
-                    <h3>What can I mention?</h3>
-                    <small>
-                      Private keeps a detail off dates. Twin only guides your
-                      twin privately. On dates lets others find it in search and
-                      your twin mention it in conversation. Turning sharing on also enables details you
-                      previously approved in Twin.
-                    </small>
-                    {!selected.length && (
-                      <p>
-                        No standard story details selected. Custom answers stay
-                        private here.
-                      </p>
-                    )}
-                    {!grants[shareKey] && (
-                      <small>
-                        Sharing is off. Turn on Approved details above to choose
-                        date topics.
-                      </small>
-                    )}
-                    {selected.map((k) => (
-                      <label className="ts-scope" key={k}>
-                        <span>
-                          {value(k)}
-                          <small>{prompts[k]}</small>
-                        </span>
-                        <select
-                          value={scopes[k] || "private"}
-                          onChange={(e) =>
-                            setScopes({ ...scopes, [k]: e.target.value })
-                          }
-                        >
-                          <option value="private">Private</option>
-                          <option value="twin">Twin only</option>
-                          <option
-                            value="shareable"
-                            disabled={!grants[shareKey]}
-                          >
-                            {grants[shareKey] ? "On dates" : "On hold"}
-                          </option>
-                        </select>
-                      </label>
-                    ))}
                   </>
                 )}
                 {step === 9 && user && (
                   <>
-                    <TwinIntro style={option("S01")} line={line} onTone={() => go(2)} onTopics={() => go(8)} />
+                    <TwinIntro style={option("S01")} line={line} onTone={() => go(2)} onTopics={() => {
+                      // straight to the choices, with the switch that opens them
+                      go(8);
+                      setTimeout(() => (document.getElementById("ts-mention") ?? document.getElementById("ts-" + shareKey))?.scrollIntoView({ block: "center" }), 60);
+                    }} />
                     <h3>{missing.length ? "Your twin is almost ready" : "Ready to meet other twins"}</h3>
                     <div className="ts-checklist">
                       <div><Check size={18}/><span>Answers saved<small>Add or change them any time in My twin.</small></span></div>
@@ -1121,8 +1119,13 @@ export function Studio({ onClose }: { start?: number; onClose: () => void }) {
                       <div>{user.dates_allowed?<Check size={18}/>:<ShieldCheck size={17}/>}
                         <span>{user.dates_allowed?"Matching and dates allowed":"Virtual dates are off"}
                         <small>{user.discovery?"Discovery is on.":"Discovery is off. It can turn on after email verification and choosing a face."} You control dating permissions.</small>
-                        <button onClick={()=>{onClose();navigate("settings","permissions")}}>Review permissions</button></span>
+                        <button onClick={()=>go(8)}>{user.dates_allowed?"Review permissions":"Allow dates"}</button></span>
                       </div>
+                      {!user.studio?.email_updates && <div><Mail size={17}/>
+                        <span>Hear about invitations
+                          <small>Invitations and replies can come when you're away. We never put names or dating in the subject.</small>
+                          <EmailMe label="Email me when something happens" /></span>
+                      </div>}
                       <div>{user.verified?<Check size={18}/>:<Clock size={17}/>}
                         <span>{user.verified?"Pilot approved":"Waiting for pilot approval"}
                           {!user.verified && <small>The team reviews each account before dates. No action needed here.</small>}

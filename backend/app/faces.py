@@ -142,6 +142,8 @@ def spec_for(gender: str, seed: str) -> dict:
 
     Indexes follow the client renderer: hair 1/2/6/8 and eyes 1 read as a woman,
     so a man never gets long hair, a bun, a hijab, lashes, a bindi, earrings or a flower.
+    A turban (hair 7), a hijab (hair 8) and a bindi (accessory 2) say something about a person's faith or family.
+    Everyone can choose them, but none is ever picked for anyone.
     """
     n = int(hashlib.sha256(seed.encode()).hexdigest(), 16)
 
@@ -150,9 +152,9 @@ def spec_for(gender: str, seed: str) -> dict:
 
     g = (gender or "").lower()
     if g in ("man", "men"):
-        hair, eyes, facial, accessory = one([0, 4, 5, 7], 0), one([0, 2], 4), one([0, 1, 1, 2], 8), one([0, 0, 1], 12)
+        hair, eyes, facial, accessory = one([0, 4, 5], 0), one([0, 2], 4), one([0, 1, 1, 2], 8), one([0, 0, 1], 12)
     elif g in ("woman", "women"):
-        hair, eyes, facial, accessory = one([1, 2, 3, 6], 0), one([0, 1, 2], 4), 0, one([0, 1, 2, 3, 4], 12)
+        hair, eyes, facial, accessory = one([1, 2, 3, 6], 0), one([0, 1, 2], 4), 0, one([0, 1, 3, 4], 12)
     else:
         hair, eyes, facial, accessory = one([0, 3, 4, 5], 0), one([0, 2], 4), 0, one([0, 0, 1], 12)
     return {

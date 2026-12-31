@@ -95,6 +95,13 @@ class Inbox:
         raise AssertionError(f"No email '{subject}' for {address}. Waiting: {[(t, m['Subject']) for t, m in self.mail]}")
 
 
+REACTIONS = (
+    "What a good table this is.", "That surprised me a little. In a good way.", "Go on, what happens next?",
+    "Would you do it again tomorrow?", "You said that so calmly.", "That's a better answer than the one planned here.",
+    "The people at the next table are listening, by the way.", "That one is worth taking home.",
+)
+
+
 class Model(http.server.BaseHTTPRequestHandler):
     """Answers the way an OpenAI-compatible provider does. Once, a twin makes something up, and must be stopped."""
 
@@ -104,22 +111,24 @@ class Model(http.server.BaseHTTPRequestHandler):
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         ask = json.loads(body["messages"][1]["content"])
         if "turn" in ask:
-            facts = [f for f in ask["your_facts"] if f["id"] in ask["not_mentioned_yet"]] or ask["your_facts"]
-            text, ids = (facts[0]["content"], [facts[0]["id"]]) if facts else ("What a good table this is.", [])
+            # A fact that hasn't come up, and after that a small reaction: never the same line twice.
+            facts = [f for f in ask["your_facts"] if f["id"] in ask["not_mentioned_yet"]]
+            text, ids = (facts[0]["content"], [facts[0]["id"]]) if facts else (REACTIONS[ask["turn"] % len(REACTIONS)], [])
             if ask["turn"] == 4 and not Model.invented:
-                Model.invented, text = 1, "I was raised on a farm in Norway."
-                text = text.replace("I was raised", "Growing up meant")  # wording the plain pattern check doesn't know
+                Model.invented, text = 1, "Growing up meant a farm in Norway."  # wording the plain pattern check doesn't know
                 text += " That still shapes me."
             answer = {"text": text, "fact_ids": ids}
+        elif "question" in ask and "your_facts" in ask:  # a member asks their own twin
+            answer = {"text": ask["your_facts"][0]["content"], "fact_ids": [ask["your_facts"][0]["id"]]}
         elif "line_to_check" in ask:
             known = {f["content"]: f["id"] for f in ask["approved_facts"]}
             line = ask["line_to_check"]
-            answer = {"claims": [{"words": line, "about": "self", "source": known.get(line, "none")}] if "table" not in line else []}
+            answer = {"claims": [{"words": line, "about": "self", "source": known.get(line, "none")}] if line not in REACTIONS else []}
         elif "statements" in ask:
             answer = {"supported": [s["number"] for s in ask["statements"]]}
         elif "person_a" in ask:
             side = {"learned_about_partner": [], "noticed_about_you": [], "growth": ""}
-            answer = {"dimensions": [], "shared": ["Slow weekends"], "explore": ["Where they'd like to live"], "for_a": side, "for_b": side}
+            answer = {"dimensions": [], "shared": ["Slow weekends"], "explore": ["Where they'd like to live"], "differ": ["One of you plans the weekend, the other lets it happen."], "for_a": side, "for_b": side}
         else:
             answer = {"flagged": False, "categories": []}
         data = json.dumps({

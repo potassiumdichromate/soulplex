@@ -17,7 +17,7 @@ export function CityPicker({ city, onChange }: { city: string; onChange: (city: 
           }}
         >
           <option value="" disabled>
-            Choose a country
+            Choose
           </option>
           {COUNTRIES.map((c) => (
             <option key={c}>{c}</option>
@@ -28,7 +28,7 @@ export function CityPicker({ city, onChange }: { city: string; onChange: (city: 
         City
         <select required disabled={!country} value={city} onChange={(e) => onChange(e.target.value)}>
           <option value="" disabled>
-            {country ? "Choose a city" : "Pick a country first"}
+            {country ? "Choose" : "Country first"}
           </option>
           {(PLACES[country] ?? []).map((c) => (
             <option key={c}>{c}</option>

@@ -1,5 +1,5 @@
 import type React from "react";
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useStore, StoreProvider } from "./store";
 import { WorldCanvas } from "./world/WorldCanvas";
 import { Landing } from "./pages/Landing";
@@ -57,8 +57,17 @@ function SwipeToast({ text, tone, onClose }: { text: string; tone: string; onClo
 
 function Toasts() {
   const { toasts, dismiss } = useStore();
+  const box = useRef<HTMLDivElement>(null);
+  // On phones a notice takes room of its own at the top: the page makes way for it, so it never lies over a heading.
+  useEffect(() => {
+    const tell = () => document.documentElement.style.setProperty("--notice", (toasts.length ? box.current?.offsetHeight ?? 0 : 0) + "px");
+    tell();
+    const o = new ResizeObserver(tell);
+    if (box.current) o.observe(box.current);
+    return () => o.disconnect();
+  }, [toasts]);
   return (
-    <div className="toasts" role="status" aria-live="polite">
+    <div ref={box} className="toasts" role="status" aria-live="polite">
       {toasts.map((t) => (
         <SwipeToast key={t.id} text={t.text} tone={t.tone} onClose={() => dismiss(t.id)} />
       ))}

@@ -1,5 +1,5 @@
 import { VoiceChoice } from "./TwinReview";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Trash2, Check, Globe2, Lock, ListChecks, Inbox, Pencil, X, Smile, Camera, ChevronLeft, ChevronRight, HelpCircle } from "lucide-react";
 import { api, CATEGORIES, type Memory } from "../api";
 import { useStore } from "../store";
@@ -9,6 +9,9 @@ import { QUICK_QUESTIONS, sentence } from "../quickQuestions";
 import { Essentials } from "./Home";
 import { FaceStudio } from "./FaceStudio";
 import { CoachCard } from "./Studio";
+import { useDraft } from "../drafts";
+import { SharingOff } from "./SharingOff";
+import { MeetTwin } from "./MeetTwin";
 
 /** Where this came from, so nobody has to wonder what is theirs and what was picked up. */
 const origin = (m: Memory) =>
@@ -91,7 +94,7 @@ function TraitCard({ m, startEditing = false }: { m: Memory; startEditing?: bool
         <div className="btn-row"><button className="btn primary sm" disabled={busy || (m.status==="approved" && m.visibility===scope)}
           onClick={()=>save(scope,"approved",m.content)}>{scope==="shareable"?"Allow search and dates":scope==="twin"?"Use as guidance":"Keep private"}</button>
           <button className="link" onClick={()=>chooseScope(false)}>Cancel</button></div>
-        {scope==="shareable" && <button className="link" onClick={()=>go("settings","permissions")}>Check sharing permission</button>}
+        {scope==="shareable" && <SharingOff />}
       </div>}
       {edit ? (
         <textarea value={text} maxLength={600} onChange={(e) => setText(e.target.value)} autoFocus />
@@ -167,15 +170,19 @@ function QuickQuestions({ first = "" }: { first?: string }) {
   const firstOpen = QUICK_QUESTIONS.findIndex((q) => !answered.has(q.id));
   const asked = QUICK_QUESTIONS.findIndex((q) => q.id === first);
   const [at, setAt] = useState(asked >= 0 ? asked : firstOpen < 0 ? 0 : firstOpen);
-  const [other, setOther] = useState<string | null>(null);
+  const q = QUICK_QUESTIONS[at];
+  const [other, setOther] = useDraft("quick:" + q.id);
+  const [writing, setOwn] = useState(false);
+  const own = writing || !!other; // words from before are shown again, not just kept
   const shared = (n: number) => answered.get(QUICK_QUESTIONS[n]?.id)?.visibility === "shareable";
   const [share, setShare] = useState(shared(at));
-  const q = QUICK_QUESTIONS[at];
   const done = QUICK_QUESTIONS.filter((x) => answered.has(x.id)).length;
-  const go = (n: number) => { const to = (n + QUICK_QUESTIONS.length) % QUICK_QUESTIONS.length; setShare(shared(to)); setOther(null); setAt(to); };
+  const go = (n: number) => { const to = (n + QUICK_QUESTIONS.length) % QUICK_QUESTIONS.length; if (answered.has(QUICK_QUESTIONS[to].id)) setShare(shared(to)); // otherwise their last choice stands
+    setOwn(false); setAt(to); };
   const save = (answer: string) =>
     perform(async () => {
       await api("/memories", "POST", { category: q.category, content: sentence(q, answer), visibility: share ? "shareable" : "private", question_id: q.id });
+      setOther("");
       await load();
       const nextOpen = QUICK_QUESTIONS.findIndex((x, i) => i > at && !answered.has(x.id));
       go(nextOpen < 0 ? at + 1 : nextOpen);
@@ -194,13 +201,13 @@ function QuickQuestions({ first = "" }: { first?: string }) {
       {current && <p className="fine">Your answer: “{current.content}” Tap another to change it.</p>}
       <div className="w-chips big four">
         {q.options.map((o) => (
-          <button key={o} type="button" disabled={busy} className={(o === "Other" ? other !== null : current?.content === sentence(q, o)) ? "on" : ""}
-            onClick={() => (o === "Other" ? setOther("") : save(o))}>{o}</button>
+          <button key={o} type="button" disabled={busy} className={(o === "Other" ? own : current?.content === sentence(q, o)) ? "on" : ""}
+            onClick={() => (o === "Other" ? setOwn(true) : save(o))}>{o}</button>
         ))}
       </div>
-      {other !== null && (
+      {own && (
         <form className="studio-other-row" onSubmit={(e) => { e.preventDefault(); if (other.trim().length >= 2) save(other); }}>
-          <input className="studio-other" type="text" autoFocus maxLength={120} placeholder="In a few words" value={other} onChange={(e) => setOther(e.target.value)} />
+          <textarea className="studio-other" rows={2} autoFocus maxLength={200} aria-label="In your own words" placeholder="Say it the way you'd say it" value={other} onChange={(e) => setOther(e.target.value)} />
           <button className="btn primary" disabled={busy || other.trim().length < 2}>Save</button>
         </form>
       )}
@@ -208,8 +215,9 @@ function QuickQuestions({ first = "" }: { first?: string }) {
         <input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} />
         <i />
         <span>{share ? "Allow search and dates" : "Private · Off dates and search"}</span>
-        {share && <small>Leave out your name, workplace, neighbourhood and social handles.</small>}
       </label>
+      {share && <SharingOff />}
+      {share && <p className="fine">Leave out your name, workplace, neighbourhood and social handles.</p>}
     </section>
   );
 }
@@ -222,12 +230,16 @@ export function Agent() {
   const [refining, setRefining] = useState("");
   const refine = (m: Memory) => {
     if (m.source_id.startsWith("about:")) return go("settings", "permissions");
-    if (m.source_id.startsWith("studio:")) return openSetup(0);
     if (m.source_id.startsWith("quick:")) return setAsk(m.source_id.slice(6)), setTab("questions");
     setRefining(m.id);
     setTab("traits");
   };
   const [ask, setAsk] = useState("");
+  // Sent here to do one thing: go straight to it instead of to the top of the page.
+  const tabs = useRef<HTMLDivElement>(null);
+  const aimed = refining + ask || (arg === "traits" || arg === "questions" ? arg : "");
+  useEffect(() => { if (aimed) tabs.current?.scrollIntoView({ block: "start" }); }, [aimed]);
+  useEffect(() => { if (arg === "talk") document.querySelector(".meet-twin")?.scrollIntoView({ block: "start" }); }, [arg]);
   const groups = CATEGORIES.map((c) => ({ ...c, items: approved.filter((m) => m.category === c.id) })).filter(
     (g) => g.items.length,
   );
@@ -248,14 +260,15 @@ export function Agent() {
         <Essentials />
       </div>
 
+      {tab !== "face" && <MeetTwin />}
       {tab !== "face" && <Learned onRefine={refine} />}
 
-      <div className="tabs" role="tablist">
-        <button role="tab" aria-selected={tab === "questions"} className={tab === "questions" ? "on" : ""} onClick={() => setTab("questions")}>
-          <HelpCircle size={16} /> Quick questions
+      <div className="tabs" role="tablist" ref={tabs}>
+        <button role="tab" aria-label="Quick questions" aria-selected={tab === "questions"} className={tab === "questions" ? "on" : ""} onClick={() => setTab("questions")}>
+          <HelpCircle size={16} /> <span className="wide-only">Quick questions</span><span className="phone-only">Questions</span>
         </button>
-        <button role="tab" aria-selected={tab === "traits"} className={tab === "traits" ? "on" : ""} onClick={() => setTab("traits")}>
-          <ListChecks size={16} /> Things my twin knows <b>{approved.length}</b>
+        <button role="tab" aria-label={`Things my twin knows, ${approved.length}`} aria-selected={tab === "traits"} className={tab === "traits" ? "on" : ""} onClick={() => setTab("traits")}>
+          <ListChecks size={16} /> <span className="wide-only">Things my twin knows</span><span className="phone-only">Twin knows</span> <b>{approved.length}</b>
         </button>
         {proposals.length > 0 && (
           <button role="tab" aria-selected={tab === "review"} className={tab === "review" ? "on" : ""} onClick={() => setTab("review")}>

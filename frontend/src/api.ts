@@ -82,6 +82,8 @@ export type User = {
   starter_done?: boolean;
   /** Matching and virtual dates are both allowed: without them the server refuses every date. */
   dates_allowed?: boolean;
+  sharing_allowed?: boolean;
+  twin_face?: FaceView;
   synthetic: boolean;
   role: string;
   memory_version: number;
@@ -140,6 +142,7 @@ export type Assessment = {
   dimensions?: Dimension[];
   shared: string[];
   explore?: string[];
+  differ?: string[];
   perspective?: {
     learned_about_partner: string[];
     noticed_about_you: string[];
@@ -223,7 +226,8 @@ export type Experience = {
     chat?: boolean;
   };
   /** Their decision stays "pending" until you've made yours. `chat` shows only after the reveal. */
-  other: { contribution: string; decision: string; next_step: string; chat?: boolean };
+  /** `noted`: they left a note, which shows once "See who it is" is tapped */
+  other: { contribution: string; decision: string; next_step: string; chat?: boolean; noted?: boolean };
   /** Both shared their limited profiles and nobody has withdrawn since. */
   revealed?: boolean;
   /** Older name for `revealed`. */

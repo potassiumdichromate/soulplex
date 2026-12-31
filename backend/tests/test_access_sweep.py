@@ -29,7 +29,7 @@ OPEN = {
     "/api/openapi.json", "/api/docs", "/api/health", "/api/health/worker", "/api/auth/register", "/api/auth/login",
     "/api/auth/verify-email", "/api/auth/request-reset", "/api/auth/reset-password", "/api/public/island",
     "/api/public/dates/{sid}", "/api/emails/off", "/api/onboarding/schema", "/api/personality/inventory",
-    "/api/minds/connect/callback",
+    "/api/minds/connect/callback", "/api/early-access",
 }
 
 

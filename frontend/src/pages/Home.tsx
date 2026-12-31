@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { Send, Brain, Check, ChevronRight, Sparkles, MousePointerClick, Map as MapIcon } from "lucide-react";
+import { Send, Brain, Check, CheckCircle2, ChevronRight, Sparkles, MousePointerClick, Map as MapIcon } from "lucide-react";
+import { toMeet } from "../met";
+import { EmailMe } from "./EmailMe";
+import { WhileWaiting } from "./WhileWaiting";
 import { api, VENUES } from "../api";
 import { useIslandActivity, placeOf } from "../islandFeed";
 import { IslandGrid, IslandCard, LiveDates, SceneControls } from "./LiveDates";
@@ -119,12 +122,21 @@ export function useEssentials(): Essential[] {
 
 export function Essentials({ compact = false }: { compact?: boolean }) {
   const list = useEssentials();
-  const have = list.filter((e) => e.done).length;
+  const theirs = list.filter((e) => e.cta); // approval is ours to do, so it never counts against them
+  const have = theirs.filter((e) => e.done).length;
+  if (compact && list.every((e) => e.done)) return null; // done is done
+  if (compact && have === theirs.length)
+    return (
+      <div className="all-set" role="status">
+        <CheckCircle2 size={22} aria-hidden="true" />
+        <span><strong>You're all set! We're reviewing your profile.</strong> We'll email you as soon as your twin can start dating.</span>
+      </div>
+    );
   return (
     <div className={"essentials" + (compact ? " compact" : "")}>
       <p className="essentials-head">
-        <strong>Your twin has {have} of {list.length} essentials</strong>
-        <span className="essentials-dots" aria-hidden="true">{list.map((e, i) => <i key={i} className={e.done ? "on" : ""} />)}</span>
+        <strong>{have === theirs.length && !list.every((e) => e.done) ? "You're all set! We're reviewing your profile." : `Your twin has ${have} of ${theirs.length} essentials`}</strong>
+        <span className="essentials-dots" aria-hidden="true">{theirs.map((e, i) => <i key={i} className={e.done ? "on" : ""} />)}</span>
       </p>
       {!compact && (
         <ul>
@@ -143,10 +155,11 @@ export function Essentials({ compact = false }: { compact?: boolean }) {
 
 export function Home() {
   const { user, scenes, go, candidates, blocker, memories, perform, busy, load } = useStore();
-  const mayMention = memories.some((m) => m.status === "approved" && m.visibility === "shareable");
+  const mayMention = user?.sharing_allowed !== false && memories.some((m) => m.status === "approved" && m.visibility === "shareable");
   // the look they already see is only waiting for a yes
   const face = (user?.face ?? {}) as { kind?: string; auto?: boolean; spec?: unknown };
   const nextStep = useEssentials().find((e) => !e.done && e.cta);
+  const inReview = !nextStep && !user?.verified; // nothing left for them to do
   const d = useIslandActivity();
   const [island, setIsland] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -209,7 +222,13 @@ export function Home() {
     ? `On ${active.length === 1 ? "a date with " + active[0].partner.name : active.length + " dates"} right now`
     : been
       ? `Back from ${been} date${been > 1 ? "s" : ""}, wandering the island`
-      : "Wandering the island, waiting to meet someone";
+      : inReview
+        ? "Exploring the island while we review"
+        : "Wandering the island, waiting to meet someone";
+
+  // Something is waiting for an answer: that comes before sending the twin out again.
+  const waiting = scenes.some((s) => (s.status === "invited" && s.incoming) || toMeet(s) || (s.can_connect && s.mine.decision === "pending") || (s.chat === "ready" && s.other.chat && !s.mine.chat));
+  const hopeful = scenes.some((s) => (s.status === "invited" && !s.incoming) || (s.can_connect && s.mine.decision === "accept"));
 
   return (
     <div ref={sheet} className={"home tab-" + tab + (folded ? " folded" : "") + (theatre ? " theatre" : "")}>
@@ -226,6 +245,7 @@ export function Home() {
       />
       <SceneControls theatre={theatre} onTheatre={setTheatre} onReset={() => (setSel(null), setIsland(null))} />
       <div className="home-left">
+        {waiting && <Today />}
         <div className="glass card agent-card">
           <div className="agent-top">
             <Wisp hue={user!.hue} size={64} self face={user!.face} seed={user!.id} />
@@ -238,7 +258,13 @@ export function Home() {
             </div>
           </div>
           <Essentials compact />
-          {blocker && <p className="fine blocked-note" role="status">{blocker}</p>}
+          {blocker && !inReview && <p className="fine blocked-note" role="status">{blocker}</p>}
+          {!nextStep && user?.verified && !mayMention && (
+            <p className="fine may-mention">
+              Your twin has nothing it may mention yet, so dates stay light.{" "}
+              <button className="link" onClick={() => go("agent", memories.some((m) => m.status === "approved") ? "traits" : "questions")}>Choose what it can say</button>
+            </p>
+          )}
           <div className="agent-actions">
             {nextStep ? (
               <>
@@ -259,19 +285,14 @@ export function Home() {
               </>
             ) : (
               <>
-                {user?.verified ? <ExploreButton /> : <p className="fine">Waiting for pilot approval</p>}
+                {user?.verified && <ExploreButton />}
                 <button className="link" onClick={() => go("agent")}>
                   <Brain size={14} /> About your twin
                 </button>
               </>
             )}
           </div>
-          {!nextStep && user?.verified && !mayMention && (
-            <p className="fine">
-              Your twin has nothing it may mention yet, so dates stay light.{" "}
-              <button className="link" onClick={() => go("agent", memories.some((m) => m.status === "approved") ? "traits" : undefined)}>Choose what it can say</button>
-            </p>
-          )}
+          {!nextStep && (!scenes.length || hopeful) && <EmailMe label={hopeful ? "Email me when they answer" : "Email me when someone invites me"} />}
         </div>
         {invites.length > 0 && (
           <div className="glass card inbox-card">
@@ -289,7 +310,8 @@ export function Home() {
             ))}
           </div>
         )}
-        <Today />
+        {inReview && <WhileWaiting onExample={() => pick("ambient-cafe")} />}
+        {!waiting && <Today />}
         {island ? (
           <IslandCard id={island} d={d} selected={sel} onSelect={pick} onClose={() => (setSel(null), setIsland(null))} />
         ) : (

@@ -43,7 +43,12 @@ def main(site, local=False):
         check(h.get("version") == expected, f"it runs {expected}, the version of this folder", f"it runs {h.get('version')}")
         check(h.get("invite_only") is True, "sign-up needs an invitation")
         check(h.get("worker") == "ok" and web.get("/api/health/worker").status_code == 200, "the worker is running", str(h.get("worker")))
-        check(bool(h.get("invite_request")), "visitors without a code can ask for one", "INVITE_REQUEST_URL is not set")
+        r = web.post("/api/early-access", json={"email": "not an address", "adult": True})
+        check(r.status_code == 422, "visitors without a code can ask for one", str(r.status_code))
+
+        check(h.get("notice") is True, "the privacy notice and terms name who runs the site", "SITE_OWNER or CONTACT_EMAIL is not set")
+        check(all(web.get(p).status_code == 200 for p in ("/privacy", "/terms")), "the privacy notice and terms open")
+        check(web.get("/share.jpg").headers.get("content-type") == "image/jpeg", "a link shows a picture when it is shared")
 
         if not local:
             check(url.scheme == "https", "the address is https")
@@ -89,7 +94,7 @@ def main(site, local=False):
     print("\nHOSTED CHECK PASSED" if not failed else f"\n{len(failed)} to fix: " + "; ".join(failed))
     print("""
 Still by hand:
-  Alerts   Operator page, Safety: all four ready, then "Send a test alert". Both people see it.
+  Alerts   Operator page, Safety: all five ready, then "Send a test alert". Both people see it.
   Email    Sign up a test account in Gmail, iCloud and Outlook. Not in spam.
   Recovery On staging, restart the worker during a date, and restore last night's backup into a new database (DEPLOYMENT.md, section 8).
   Phones   LIVE_TEST_SCRIPT.md, on an iPhone and an Android, and from a link inside WhatsApp and Instagram.""")

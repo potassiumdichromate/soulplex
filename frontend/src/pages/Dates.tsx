@@ -2,6 +2,9 @@ import { TwinReview } from "./TwinReview";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ChevronLeft,
+  ChevronRight,
+  RotateCcw,
   FastForward,
   Sparkles,
   Heart,
@@ -31,7 +34,10 @@ import { LiveDates } from "./LiveDates";
 import { ProfileSheet } from "./Discover";
 import { seeking, vitals, PROMPTS } from "../about";
 import { headUrl, bodyColors } from "../faces";
+import { DateScene, readingTime, type Actor } from "../scene";
 import { isRevealed, toMeet, veil } from "../met";
+import { useDraft } from "../drafts";
+import { EmailMe } from "./EmailMe";
 import { CoachCard } from "./Studio";
 
 const replayed = new Set<string>();
@@ -363,20 +369,6 @@ function Retry({ s }: { s: Experience }) {
   );
 }
 
-/** Asked once, at the moment it is useful. Off until they say yes. */
-function EmailMe() {
-  const { user, perform, setUser, busy } = useStore();
-  if (!user || user.studio?.email_updates) return null;
-  return (
-    <button className="btn ghost sm" disabled={busy} onClick={() => perform(
-      async () => setUser(await api("/settings", "PUT", { email_updates: true })),
-      "We'll email you when something happens. Turn it off in Settings.",
-    )}>
-      <Mail size={14} /> Email me when it's back
-    </button>
-  );
-}
-
 /** What to expect while the twins talk. If it drags on, say whether dates are running at all. */
 function WaitNote({ s }: { s: Experience }) {
   const [late, setLate] = useState<"" | "slow" | "paused">("");
@@ -407,24 +399,8 @@ function WaitNote({ s }: { s: Experience }) {
   );
 }
 
-function Process({ s, stage, lines }: { s: Experience; stage: number; lines: { speaker_id: string; mood?: string }[] }) {
-  const { user } = useStore();
+function Process({ s, stage }: { s: Experience; stage: number }) {
   const t = VENUES[s.venue];
-  const last = (id: string) => [...lines].reverse().find((l) => l.speaker_id === id)?.mood;
-  const state = (id: string) =>
-    s.status === "queued"
-      ? `🚶 Heading to ${placeOf(s.venue, s.spot)}`
-      : s.status === "running"
-        ? "💬 In conversation"
-        : stage >= 4
-          ? "🏠 Back home"
-          : last(id)
-            ? `${MOOD_ICON[last(id)!] ?? "🙂"} ${last(id)}`
-            : t.mode === "walk"
-              ? "🚶 Walking together"
-              : t.mode === "stand"
-                ? "🧍 Arriving"
-                : "🪑 Taking a seat";
   return (
     <section className="process">
       <div className="process-type">
@@ -444,22 +420,6 @@ function Process({ s, stage, lines }: { s: Experience; stage: number; lines: { s
           </li>
         ))}
       </ol>
-      <div className="agent-states">
-        <div>
-          <Wisp hue={user!.hue} size={30} self face={user!.face} seed={user!.id} />
-          <span>
-            <b>Your twin</b>
-            <small>{state(user!.id)}</small>
-          </span>
-        </div>
-        <div>
-          <Wisp hue={s.partner.hue} size={30} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
-          <span>
-            <b>{twinName(s)}</b>
-            <small>{state(s.partner.id)}</small>
-          </span>
-        </div>
-      </div>
     </section>
   );
 }
@@ -472,24 +432,6 @@ const COVERED: Record<string, string> = {
 
 const unstop = (text: string) => text.replace(/[.\s]+$/, "");
 
-/** Before the first line: where they are. It's the replay's first beat, never a wait for something that is ready. */
-function Arrival({ s, start }: { s: Experience; start: () => void }) {
-  const { user } = useStore();
-  const v = VENUES[s.venue];
-  return (
-    <button type="button" className="arrival" onClick={start}>
-      <span className="arrival-pair" aria-hidden="true">
-        <Wisp hue={user!.hue} size={62} self face={user!.face} seed={user!.id} />
-        <i>{v.icon}</i>
-        <Wisp hue={s.partner.hue} size={62} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
-      </span>
-      <strong>{placeOf(s.venue, s.spot)}</strong>
-      <span>{s.partner.anonymous === false ? "Two twins, saying hello." : "Two twins, two code names. Neither knows who the other belongs to."}</span>
-      <small>Tap to begin</small>
-    </button>
-  );
-}
-
 /** Both said yes. The profile waits behind one tap, so meeting someone feels like it, and isn't open on a shared screen. */
 function Meet({ s }: { s: Experience }) {
   const { user, meet } = useStore();
@@ -501,7 +443,7 @@ function Meet({ s }: { s: Experience }) {
         <Wisp hue={s.partner.hue} size={66} face={s.partner.face} seed={s.partner.id} />
       </span>
       <h3>You both said yes.</h3>
-      <p>Behind {s.partner.alias || "that twin"} is a real person who chose to share with you too.</p>
+      <p>Behind {s.partner.alias || "that twin"} is a real person who chose to share with you too.{s.other.noted ? " They left you a note." : ""}</p>
       <button className="btn primary" onClick={() => {
         meet(s.id);
         // the profile is taller than this card: keep it, not what follows it, in view
@@ -519,6 +461,7 @@ function RecapTop({ s }: { s: Experience }) {
   const a = s.output.assessment!;
   const both = s.click?.shared?.[0];
   const ask = a.explore?.[0];
+  const differ = a.differ?.[0]; // only what the conversation really showed, so often there is none
   const line = s.moment != null ? s.output.dialogue?.[s.moment] : undefined;
   const cafe = VENUES[s.venue]?.venue === "cafe";
   return (
@@ -535,7 +478,7 @@ function RecapTop({ s }: { s: Experience }) {
       )}
       {a.shared.length > 0 && (
         <>
-          <h4>What you both brought up</h4>
+          <h4>What brought you together</h4>
           <div className="chips">
             {a.shared.map((x) => <span key={x} className="chip mint">✓ {x}</span>)}
           </div>
@@ -547,7 +490,8 @@ function RecapTop({ s }: { s: Experience }) {
           <div><dt>Them</dt><dd>{both.theirs}</dd></div>
         </dl>
       )}
-      {ask && <div className="to-explore"><h4>Something to explore</h4><p>{ask}</p></div>}
+      {differ && <div className="to-differ"><h4>Where you might differ</h4><p>{differ}</p></div>}
+      {ask && <div className="to-explore"><h4>What to ask next</h4><p>{ask}</p></div>}
       <p className="fine">Based only on what you both chose to share. A conversation aid, not a verdict.</p>
     </section>
   );
@@ -675,6 +619,9 @@ function RevealedProfile({ s }: { s: Experience }) {
           </span>
         </div>
       </div>
+      {s.other.contribution && (
+        <blockquote className="their-note"><small>{p.name} left you a note</small>{s.other.contribution}</blockquote>
+      )}
       {v.length > 0 && (
         <div className="vitals">
           {v.map((x) => (
@@ -709,24 +656,30 @@ function openers(s: Experience) {
 
 /** The private chat. It works only while `chat` is "open". */
 function ChatBox({ s }: { s: Experience }) {
-  const { perform, busy } = useStore();
+  const { perform, busy, loadScenes } = useStore();
   const [list, setList] = useState<DirectMessage[] | null>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useDraft("chat:" + s.id);
+  const [lost, setLost] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
     let alive = true;
     const load = () =>
       api<DirectMessage[]>("/scenes/" + s.id + "/messages")
-        .then((x) => alive && setList(x))
-        .catch(() => alive && setList((l) => l ?? []));
+        .then((x) => alive && (setList(x), setLost(false)))
+        .catch((e) => {
+          if (!alive) return;
+          // Closed or gone on the other side: show that at once. Anything else is the connection.
+          if (e instanceof ApiError && e.status >= 400 && e.status < 500) void loadScenes().catch(() => {});
+          else setLost(true);
+        });
     load();
-    const id = setInterval(load, 4000);
+    const id = setInterval(() => void (document.hidden || load()), 2500);
     return () => {
       alive = false;
       clearInterval(id);
     };
-  }, [s.id]);
+  }, [s.id, loadScenes]);
   const n = list?.length ?? 0;
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" });
@@ -744,7 +697,7 @@ function ChatBox({ s }: { s: Experience }) {
       </h4>
       <div className="chat" ref={box} aria-live="polite">
         {!list ? (
-          <p className="fine">Opening the chat…</p>
+          <p className="fine">{lost ? "Can't reach the chat right now. Trying again…" : "Opening the chat…"}</p>
         ) : !list.length ? (
           <div className="openers">
             <p className="fine">You both said yes. Start with something your twins found:</p>
@@ -776,7 +729,7 @@ function ChatBox({ s }: { s: Experience }) {
           }}
         />
         <div className="composer-row">
-          <small className="fine">Messages are moderated. Meet somewhere public the first time.</small>
+          <small className="fine" role={lost ? "status" : undefined}>{lost && list ? "Connection lost. Your words are kept here, and we're trying again." : "Messages are moderated. Meet somewhere public the first time."}</small>
           <button className="btn primary sm" disabled={busy || !text.trim()} onClick={send}>
             <Send size={14} /> Send
           </button>
@@ -887,6 +840,7 @@ function ChatStep({ s }: { s: Experience }) {
             <Check size={14} /> You chose to start a private chat. <b>Waiting for them to choose too.</b>
           </p>
           <div className="decide">
+            <EmailMe label="Email me when the chat opens" />
             <button className="btn ghost sm" disabled={busy} onClick={() => choose(false)}>
               Take it back
             </button>
@@ -911,18 +865,19 @@ function ChatStep({ s }: { s: Experience }) {
 
 /** Step one: share the limited profile if they agree too, or pass. */
 function ShareStep({ s }: { s: Experience }) {
-  const { perform, busy, loadScenes } = useStore();
-  const [words, setWords] = useState(s.mine.contribution);
+  const { user, perform, busy, loadScenes } = useStore();
+  const [words, setWords] = useDraft("note:" + s.id, s.mine.contribution);
   const decide = (decision: "accept" | "pass" | "pending") =>
     perform(
       async () => {
-        await api("/scenes/" + s.id + "/participation", "PUT", {
+        const now = await api<Experience>("/scenes/" + s.id + "/participation", "PUT", {
           reviewed: true,
           contribution: words.trim(),
           decision,
           next_step: s.mine.next_step === "public_cafe" ? "public_cafe" : "video",
         });
         await loadScenes();
+        if (decision === "accept" && isRevealed(now)) return "You both said yes.";
       },
       decision === "accept"
         ? "Saved. Your profile shows only if they choose to share too."
@@ -937,6 +892,7 @@ function ShareStep({ s }: { s: Experience }) {
           <Check size={14} /> You chose to share your limited profile.{" "}
           {s.other.decision === "pass" ? <b>They chose not to share this time.</b> : <b>Waiting for them to choose too.</b>}
         </p>
+        {s.other.decision !== "pass" && <EmailMe label="Email me if they say yes too" />}
         <p className="fine">{UNSEEN}</p>
         <Withdraw s={s} label="Cancel my choice" />
       </div>
@@ -946,27 +902,19 @@ function ShareStep({ s }: { s: Experience }) {
   if (!s.can_connect) return null;
   return (
     <div className="share-step">
-      <h3>Want to meet the person behind this twin?</h3>
+      <h3>Your twins have met. Would you like to?</h3>
       <p className="fine">
-        If you both choose to share, each of you sees the other's photo, first name, age, city, intention and public
+        If you both choose to share, each of you sees the other's {user?.photo_uploads ? "photo, " : ""}first name, age, city, intention and public
         About details. Nothing else, and never contact details.
       </p>
-      {s.output.question && <p className="fine">{s.output.question}</p>}
+      <p className="note-ask"><b>Leave a note, if you like.</b> {s.output.question}</p>
       <textarea
         aria-label="A note for them (optional)"
-        placeholder="Optional: a note in your own words. They see it after they've made their own choice. No contact details."
+        placeholder="They'll read it only if you both say yes. No contact details."
         value={words}
         maxLength={800}
         onChange={(e) => setWords(e.target.value)}
       />
-      {s.other.contribution && (
-        <div className="their-words">
-          <Wisp hue={s.partner.hue} size={22} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
-          <span>
-            <b>They wrote:</b> {s.other.contribution}
-          </span>
-        </div>
-      )}
       <div className="decide">
         <button className="btn primary" disabled={busy} onClick={() => decide("accept")}>
           <Heart size={16} /> Share my limited profile if they agree too
@@ -992,7 +940,7 @@ function NextSteps({ s }: { s: Experience }) {
   const { perform, busy, loadScenes, go } = useStore();
   const [reportOpen, setReportOpen] = useState(false);
   const [blockAsk, setBlockAsk] = useState(false);
-  const [report, setReport] = useState("");
+  const [report, setReport] = useDraft("report:" + s.id);
   const revealed = isRevealed(s);
   return (
     <section className="your-turn">
@@ -1078,6 +1026,7 @@ function NextSteps({ s }: { s: Experience }) {
             onClick={() =>
               perform(async () => {
                 await api("/reports", "POST", { target_id: s.partner.id, reason: report });
+                setReport("");
                 setReportOpen(false);
               }, "Thank you. The team has your report. You can also block them here.")
             }
@@ -1121,7 +1070,7 @@ function Invitation({ s }: { s: Experience }) {
           </button>
         </div>
         <p className="fine">
-          Your twin only shares what you marked shareable. Your name, photo and age stay private unless you both choose
+          Your twin only shares what you marked shareable. Your name, age and profile stay private unless you both choose
           to share after a café date.
         </p>
       </div>
@@ -1176,8 +1125,8 @@ function DateDetail({ s }: { s: Experience }) {
   // The replay is for deciding. Once they have chosen, or are talking, it doesn't stand between them and the person.
   const animate = s.status === "completed" && !s.stale && s.mine.decision === "pending" && !isRevealed(s) && !replayed.has(s.id);
   const [started, start] = useState(false);
-  const [paused, pause] = useState(false);
   const [reduced] = useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [paused, pause] = useState(reduced);
   useEffect(()=>{
     const stop=()=>{if(document.hidden)pause(true)};
     document.addEventListener("visibilitychange",stop);
@@ -1185,8 +1134,8 @@ function DateDetail({ s }: { s: Experience }) {
   },[]);
   const firstReply = lines.findIndex((l,i)=>i>0 && l.speaker_id===user?.id && lines[i-1].speaker_id!==user?.id);
   const choosing = animate && !started && !s.mine.reviewed && !s.mine.feedback?.review_version && firstReply > 0;
-  const [shown, setShown] = useState(animate ? 0 : lines.length);
-  const end = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(animate ? (reduced ? 1 : 0) : lines.length);
+  const stage = useRef<HTMLDivElement>(null);
   const talking = useRef(s.chat === "open");
   useEffect(() => {
     // Coming back to a chat opens at the chat, not at the top of a date they have already read.
@@ -1195,6 +1144,7 @@ function DateDetail({ s }: { s: Experience }) {
   const arriving = s.status === "completed" && !s.stale && !choosing && !reduced && shown === 0 && lines.length > 0;
   const done = s.status === "completed" && shown >= lines.length;
 
+  const saying = lines[shown - 1]?.text ?? "";
   useEffect(() => {
     if (choosing || s.stale || s.status!=="completed") return;
     if (shown >= lines.length) {
@@ -1202,13 +1152,18 @@ function DateDetail({ s }: { s: Experience }) {
       return;
     }
     if (paused || document.hidden) return;
-    const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 3600 : 2100);
+    const t = setTimeout(() => setShown((n) => n + 1), shown === 0 ? 4200 : readingTime(saying));
     return () => clearTimeout(t);
-  }, [shown, lines.length, s.status, s.id, choosing, s.stale, paused]);
+  }, [shown, lines.length, saying, s.status, s.id, choosing, s.stale, paused]);
 
+  // The scene is what they came for: bring it into view when it starts, and the recap when it ends.
+  const watching = s.status === "completed" && !s.stale && !choosing && !done;
+  const watched = useRef(false);
   useEffect(() => {
-    if (shown > 0 && shown <= lines.length) end.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "nearest" });
-  }, [shown, lines.length, reduced]);
+    if (watching) watched.current = true;
+    if (!watched.current) return;
+    requestAnimationFrame(() => stage.current?.scrollIntoView({ behavior: reduced ? "instant" : "smooth", block: "nearest" }));
+  }, [watching, reduced]);
 
   // drive the 3D scene (only once both sides have said yes to the date)
   const going = s.status !== "invited" && s.status !== "declined";
@@ -1245,17 +1200,24 @@ function DateDetail({ s }: { s: Experience }) {
   }, [s.status, done]);
 
   const v = VENUES[s.venue];
+  const two: [Actor, Actor] = [
+    { name: "Your twin", face: user!.face, seed: user!.id, hue: user!.hue, gender: user!.gender },
+    { name: twinName(s), face: s.partner.face, seed: s.partner.id, hue: s.partner.hue, gender: s.partner.gender },
+  ];
+  const at = lines[Math.min(shown, lines.length) - 1];
+  const longest = useMemo(() => lines.reduce((m, l) => (l.text.length > m.length ? l.text : m), ""), [lines]);
+  const step = (n: number) => { pause(true); setShown((x) => Math.max(1, Math.min(lines.length, x + n))); };
   return (
-    <Panel className="date-panel">
+    <Panel className={"date-panel" + (watching ? " watching-date" : "")}>
       <button className="back link" onClick={() => go("dates")}>
         <ArrowLeft size={15} /> All dates
       </button>
       <header className="date-head">
-        <div className="pair big">
+        {!watching && <div className="pair big">
           <Wisp hue={user!.hue} size={56} self name={user!.name} face={user!.face} seed={user!.id} />
           <span className="thread" style={{ "--a": user!.hue, "--b": s.partner.hue } as React.CSSProperties} />
           <Wisp hue={s.partner.hue} size={56} name={s.partner.name} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
-        </div>
+        </div>}
         <div>
           <span className="eyebrow">
             {v.icon} {v.name}
@@ -1272,17 +1234,16 @@ function DateDetail({ s }: { s: Experience }) {
           </small>
         </div>
       </header>
-      {going && !arriving && s.partner.anonymous !== false && user!.alias && (
+      {going && !watching && s.partner.anonymous !== false && user!.alias && (
         <p className="fine code-names">Twins use code names until you both share. Yours is <b>{user!.alias.replace(/^Twin /, "")}</b>.</p>
       )}
 
       {choosing && <FirstReply prompt={lines[firstReply-1].text} reply={lines[firstReply].text}
         play={()=>{start(true);pause(reduced);if(reduced)setShown(1)}} skip={()=>{start(true);setShown(lines.length)}}/>}
-      {going && !s.stale && !choosing && !arriving && s.status !== "failed" && (
+      {going && s.status !== "completed" && s.status !== "failed" && (
         <Process
           s={s}
-          stage={s.status === "completed" ? (done ? 4 : (lines[Math.max(0, shown - 1)]?.stage ?? 0)) : s.status === "running" ? stageNow(s).idx : -1}
-          lines={lines.slice(0, shown)}
+          stage={s.status === "running" ? stageNow(s).idx : -1}
         />
       )}
       {choosing ? null : s.status === "invited" && s.incoming ? (
@@ -1295,6 +1256,7 @@ function DateDetail({ s }: { s: Experience }) {
           </div>
           <h3>Invitation sent to {twinName(s)}</h3>
           <p className="fine">Their owner reviews invitations personally. Your twins meet as soon as they accept.</p>
+          <EmailMe />
         </div>
       ) : s.status === "declined" ? (
         <Empty icon={<Coffee />} title={s.incoming ? "You declined this invitation" : "They declined this time"}>
@@ -1323,10 +1285,7 @@ function DateDetail({ s }: { s: Experience }) {
         </Empty>
       ) : s.status !== "completed" ? (
         <div className="waiting">
-          <div className="orbit">
-            <Wisp hue={user!.hue} size={30} self face={user!.face} seed={user!.id} />
-            <Wisp hue={s.partner.hue} size={30} face={s.partner.face} seed={s.partner.id} gender={s.partner.gender} />
-          </div>
+          {s.status === "running" && <DateScene type={s.venue} place={placeOf(s.venue, s.spot)} two={two} phase="waiting" step={stageNow(s).idx} />}
           <h3>{s.status === "queued" ? "Your twins are walking over…" : "They're deep in conversation…"}</h3>
           <p className="fine">{v.blurb}</p>
           {s.status === "running" && (s.progress ?? 0) > 0 ? (
@@ -1340,54 +1299,65 @@ function DateDetail({ s }: { s: Experience }) {
         </div>
       ) : (
         <>
-          {arriving ? <Arrival s={s} start={() => setShown(1)} /> : <p className="scene-premise">{v.blurb}</p>}
-          <div className="dialogue" aria-label="Date conversation" role="log" aria-live="polite">
-            {lines.slice(0, shown).map((l, i) => {
-              const mine = l.speaker_id === user!.id;
-              const st = l.stage ?? Math.floor(i / 2);
-              const header = i === 0 || (lines[i - 1].stage ?? Math.floor((i - 1) / 2)) !== st;
-              return (
-                <Fragment key={i}>
-                {header && v.stages[st] && (
-                  <div className="stage-head">
-                    <span>{v.stages[st].icon}</span> Step {st + 1} · {v.stages[st].title}
-                  </div>
-                )}
-                <div className={"line " + (mine ? "mine" : "theirs")}>
-                  <Wisp hue={mine ? user!.hue : s.partner.hue} size={30} self={mine} face={mine ? user!.face : s.partner.face} seed={mine ? user!.id : s.partner.id} gender={mine ? user!.gender : s.partner.gender} />
-                  <div>
-                    <small>
-                      {mine ? "Your twin" : l.speaker || twinName(s)}
-                      {l.mood && <em className="mood"> · {MOOD_ICON[l.mood] ?? ""} {l.mood}</em>}
-                    </small>
-                    <p>{l.text}</p>
-                  </div>
+          {watching && (
+            <div ref={stage} className="watch">
+              <DateScene type={s.venue} place={placeOf(s.venue, s.spot)} two={two} longest={longest}
+                phase={arriving ? "arriving" : paused ? "paused" : "talking"}
+                line={at && { who: at.speaker_id === user!.id ? 0 : 1, text: at.text, mood: at.mood, stage: at.stage ?? Math.floor((shown - 1) / 2) }}>
+                <div className="sc-card">
+                  <h3>{s.partner.anonymous === false ? "Two twins, saying hello" : "Two twins, two code names"}</h3>
+                  {s.partner.anonymous !== false && <p>Neither knows who the other belongs to.</p>}
+                  <button className="btn primary sm" onClick={() => setShown(1)}>Tap to begin</button>
                 </div>
-                </Fragment>
-              );
-            })}
-            {!paused && shown > 0 && shown < lines.length && (
-              <div aria-hidden="true" className={"line " + (lines[shown].speaker_id === user!.id ? "mine" : "theirs")}>
-                <Wisp hue={lines[shown].speaker_id === user!.id ? user!.hue : s.partner.hue} size={30} face={lines[shown].speaker_id === user!.id ? user!.face : s.partner.face} seed={lines[shown].speaker_id === user!.id ? user!.id : s.partner.id} gender={lines[shown].speaker_id === user!.id ? user!.gender : s.partner.gender} />
-                <div>
-                  <Typing />
-                </div>
+              </DateScene>
+              <div className="sr" role="log" aria-live="polite" aria-label="Date conversation">
+                {lines.slice(0, shown).map((l, i) => <p key={i}>{l.speaker_id === user!.id ? "Your twin" : l.speaker || twinName(s)}: {l.text}</p>)}
               </div>
-            )}
-            <div ref={end} />
-          </div>
-          {shown < lines.length && (
-            <section className="replay-actions" aria-label="Replay controls">
-              <div><span role="status">{shown} of {lines.length} messages</span>
-                <button className="link" onClick={()=>pause(!paused)}>{paused?"Resume":"Pause"}</button>
-              </div>
-              {paused && <button className="btn primary sm" onClick={()=>setShown(n=>Math.min(lines.length,n+1))}>Next message</button>}
-              <button className="btn ghost sm" onClick={() => setShown(lines.length)}>
-                <FastForward size={14} /> Skip to the recap
-              </button>
-            </section>
+              <section className="replay-actions sc-controls" aria-label="Replay controls">
+                  {shown > 0 && <div>
+                    <button className="btn ghost sm icon" aria-label="Previous message" disabled={shown < 2} onClick={() => step(-1)}><ChevronLeft size={18} /></button>
+                    <button className="btn ghost sm" onClick={() => pause(!paused)}>{paused ? "Resume" : "Pause"}</button>
+                    <button className="btn ghost sm icon" aria-label="Next message" onClick={() => step(1)}><ChevronRight size={18} /></button>
+                    <span role="status">{shown} of {lines.length}</span>
+                  </div>}
+                  <button className="link skip" onClick={() => setShown(lines.length)}><FastForward size={14} /> Skip to the recap</button>
+              </section>
+            </div>
           )}
+          {done && <div ref={stage} />}
           {done && s.output.assessment && <RecapTop s={s} />}
+          {done && (
+            <details className="transcript">
+              <summary>Read the conversation · {lines.length} messages</summary>
+              <button className="btn ghost sm" onClick={() => { start(true); pause(reduced); setShown(reduced ? 1 : 0); }}><RotateCcw size={14} /> Watch it again</button>
+              <div className="dialogue" aria-label="Date conversation">
+                {lines.map((l, i) => {
+                  const mine = l.speaker_id === user!.id;
+                  const st = l.stage ?? Math.floor(i / 2);
+                  const header = i === 0 || (lines[i - 1].stage ?? Math.floor((i - 1) / 2)) !== st;
+                  return (
+                    <Fragment key={i}>
+                      {header && v.stages[st] && (
+                        <div className="stage-head">
+                          <span>{v.stages[st].icon}</span> Step {st + 1} · {v.stages[st].title}
+                        </div>
+                      )}
+                      <div className={"line " + (mine ? "mine" : "theirs")}>
+                        <Wisp hue={mine ? user!.hue : s.partner.hue} size={30} self={mine} face={mine ? user!.face : s.partner.face} seed={mine ? user!.id : s.partner.id} gender={mine ? user!.gender : s.partner.gender} />
+                        <div>
+                          <small>
+                            {mine ? "Your twin" : l.speaker || twinName(s)}
+                            {l.mood && <em className="mood"> · {MOOD_ICON[l.mood] ?? ""} {l.mood}</em>}
+                          </small>
+                          <p>{l.text}</p>
+                        </div>
+                      </div>
+                    </Fragment>
+                  );
+                })}
+              </div>
+            </details>
+          )}
           {done && <NextSteps s={s} />}
           {done && s.output.assessment && (
             <details className="full-recap">

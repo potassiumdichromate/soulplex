@@ -384,9 +384,9 @@ def _assign_scope(db, user, field_id, body):
         raise HTTPException(404, "There is no answered fact to permission.")
     row.permission_scope = body.permission_scope
     row.answer_version += 1
-    from .studio import label_of
+    from .studio import spoken
 
-    text = ". ".join(label_of(field_id, option) for option in row.option_ids)
+    text = spoken(field_id, row.option_ids)
     if "other" in row.option_ids and body.permission_scope != "private":
         raise HTTPException(422, "Custom answers stay private here. Review a general version in your Twin tab.")
     if body.permission_scope == "shareable":
@@ -417,6 +417,11 @@ def _assign_scope(db, user, field_id, body):
             linked.content = linked.source_quote = text
             linked.version += 1
             linked.status = "approved"
+        # The private note that says the same thing would only show up beside it as a double.
+        for line in preview_lines([row]):
+            note = db.scalar(select(Memory).where(Memory.user_id == user.id, Memory.source_id == "studio:" + line[:80]))
+            if note and note.id != linked.id and note.visibility != "shareable":
+                note.status, note.version = "rejected", note.version + 1
     log(db, user, "fact_scope", field_id)
     user.memory_version += 1
     _sync(db, user)
@@ -581,7 +586,10 @@ def get_permissions(request: Request, db: Session = Depends(get_db)):
 @router.put("/privacy/permissions")
 def put_permissions(body: ConsentIn, request: Request, db: Session = Depends(get_db)):
     user = _me(request, db, True)
+    step = (user.studio or {}).get("step")
     result = _set_permissions(db, user, body)
+    # Changed outside setup, so setup stays where it was: a switch in Settings must not leave it "unfinished".
+    user.studio = {**(user.studio or {}), "step": step}
     db.commit()
     return result
 

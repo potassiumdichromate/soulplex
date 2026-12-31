@@ -225,3 +225,10 @@ export function PasswordInput(props: Omit<InputHTMLAttributes<HTMLInputElement>,
     </span>
   );
 }
+
+/** The privacy notice and the terms. They open in a new tab, so a half-filled sign-up form is still there afterwards. */
+export function LegalLinks({ inline = false }: { inline?: boolean }) {
+  const link = (to: string, text: string) => <a className="legal-link" href={to} target="_blank" rel="noopener">{text}</a>;
+  if (inline) return <>{link("/terms", "terms")} and {link("/privacy", "privacy notice")}</>;
+  return <span className="legal-links">{link("/privacy", "Privacy")}{link("/terms", "Terms")}</span>;
+}

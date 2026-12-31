@@ -599,7 +599,7 @@ function sceneData(s: Scene, me: User) {
     error: s.error, tokens: 0, created: s.created,
     mine: { reviewed: mine.reviewed, contribution: mine.contribution, decision: mine.decision, next_step: mine.next_step, feedback: mine.feedback, chat: !!mine.chat_ok },
     other: {
-      contribution: !changed && mine.contribution ? hide(other.contribution) : "",
+      contribution: !changed && revealed ? hide(other.contribution) : "",
       // their choice shows only once you've made yours, so it can't press you either way
       decision: mine.decision !== "pending" ? other.decision : "pending",
       next_step: revealed ? other.next_step : "",
@@ -890,7 +890,7 @@ export function handle(path: string, method: string, body: Body): any {
 function route(path: string, method: string, b: Body): any {
   const m = (re: RegExp) => path.match(re);
   const M_ = method;
-  if (path === "/health") return { ok: true, version: "1.3.2", mode: "demo" };
+  if (path === "/health") return { ok: true, version: "1.3.5", mode: "demo" };
   if (path === "/me") {
     const u = me();
     return { user: ownProfile(u), csrf: "static", mode: "demo" };
